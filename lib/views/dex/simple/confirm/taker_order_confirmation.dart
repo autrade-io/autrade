@@ -28,7 +28,7 @@ import 'package:web_dex/shared/widgets/coin_item/coin_item_size.dart';
 import 'package:web_dex/shared/widgets/segwit_icon.dart';
 import 'package:web_dex/views/dex/dex_helpers.dart';
 import 'package:web_dex/views/dex/simple/form/taker/taker_form_exchange_rate.dart';
-import 'package:web_dex/views/dex/simple/form/taker/taker_form_total_fees.dart';
+import 'package:web_dex/views/dex/simple/confirm/taker_cost_breakdown.dart';
 
 class TakerOrderConfirmation extends StatefulWidget {
   const TakerOrderConfirmation({super.key});
@@ -87,7 +87,11 @@ class _TakerOrderConfirmationState extends State<TakerOrderConfirmation> {
                   const SizedBox(height: 24),
                   const TakerFormExchangeRate(),
                   const SizedBox(height: 10),
-                  const TakerFormTotalFees(),
+                  const SizedBox(height: 6),
+                  TakerCostBreakdown(
+                    preimage: preimage,
+                    sellAmount: sellAmount,
+                  ),
                   const SizedBox(height: 24),
                   _buildError(),
                   Flexible(child: _buildButtons(sellCoin, buyCoin)),

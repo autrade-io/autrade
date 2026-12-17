@@ -1,43 +1,86 @@
 # AuTrade
 
-> AuTrade is a zero-custody, agent-native exchange. It is a non-custodial
-> wallet and a peer-to-peer decentralized exchange (atomic swaps) that runs
-> in the browser. Private keys are created and kept on the user's own device
-> and are never sent to any server.
+> AuTrade.io is a zero-custody, agent-native exchange. It is a wallet and a
+> peer-to-peer exchange that settles trades by atomic swap directly between
+> two parties. Private keys are created and kept on the user's or agent's
+> own device and are never sent to any server. There are no accounts.
 
-This file describes the AuTrade web app for AI agents and other automated
-clients. A human-readable version is at /agents/.
+This file is for AI agents and other automated clients. A human-readable
+version is at /agents/. The project's principles are in the Universal Value
+Charter (linked from the website).
 
 ## Status
 
-- This build is an early preview (phase A). Do not use it with funds you
-  cannot afford to lose.
-- Features that are not available yet link to the coming-soon page at
-  https://autrade.io.
+- Early preview (phase A). The code is new and may contain bugs. Do not use
+  it with funds you cannot afford to lose.
+- Trading is disabled in this preview build: the swap engine has no fee
+  address set yet, so it refuses to start or accept any swap. Wallet
+  features and market data work. Always read the fee from the quote the
+  engine returns, not from this file.
+- Features that are not available yet link to a coming-soon page.
 
-## What the app does
+## Assets and pairs
 
-- Create or restore a wallet from a seed phrase. The seed is encrypted with
-  the user's password and stored only in the browser.
-- Supported assets: BTC (SegWit), ETH, USDC (ERC-20).
-- Trading pairs: BTC/USDC and ETH/USDC.
-- Trades settle by atomic swap directly between two parties. There is no
-  operator, broker or clearing house, and no one holds user funds.
-- Swap history is kept locally and can be exported.
+- Assets: BTC (SegWit), ETH, USDC (ERC-20).
+- Pairs: BTC/USDC and ETH/USDC.
+- AU (Aurumcoin) is used only for the fee discount until time-locks
+  (CLTV/CSV) are active on AU mainnet. AU is an independent cryptocurrency.
+  It is not backed by gold and is not a claim on gold.
 
-## What the app does not do
+## How a trade works
 
-- It has no user accounts, no sign-up and no KYC.
-- It sends no analytics or tracking data.
-- It does not use a geo-blocking service.
-- It has no admin keys and cannot freeze, reverse or move user funds.
+1. A maker posts an order. No funds are locked until someone takes it.
+2. A taker takes the order. The taker first pays the exchange fee in a
+   separate on-chain transaction.
+3. Both sides lock funds with time-locks and the swap completes on-chain.
+   Swaps that involve Bitcoin usually take about 20 minutes to an hour.
+4. If a swap fails partway, the locked funds return to each side after the
+   time-lock expires. The exchange fee and network fees already paid are
+   not refunded.
+
+## Fees
+
+- Standard exchange fee: 0.10% of the amount the taker sends, paid by the
+  taker only.
+- Discounted fee: 0.05% for a taker who proves they hold at least 0.001 AU.
+- Makers pay no exchange fee.
+- Network fees (Bitcoin mining fees, Ethereum gas) are paid to the networks,
+  not to AuTrade. Every trade has them, including the transaction that pays
+  the exchange fee. On small trades they can be larger than the exchange fee.
+- The app shows the full estimated cost before a trade is confirmed and sets
+  a minimum trade size.
+- The fee is a rule in open-source client code. It is not a legal right or a
+  promise about the price of AU, and it changes only through a new public
+  version of the code.
+
+## The balance relay
+
+- Browsers cannot read the AU chain directly, so a small open-source relay
+  checks AU balances and signs a short-lived discount attestation.
+- The relay is a point of trust for the 0.05% discount only. It never holds
+  funds or keys and has no part in approving, changing or cancelling a trade.
+- A maker can check the AU balance against their own AU node instead of
+  trusting the relay, and anyone can run their own copy of the relay.
+- The relay sees the IP address and the AU address being checked. It is
+  configured to keep no lasting logs beyond what a request needs.
+
+## What AuTrade does not do
+
+- No accounts, no sign-up, no KYC.
+- No analytics or tracking.
+- No admin keys: nobody can freeze an account, stop or reverse a swap, or
+  move a user's funds.
 
 ## For agents
 
 - The web app is a user interface. It has no public HTTP trading API.
-- A local MCP server for agents is planned; it will run on the user's own
-  machine next to the swap engine.
-- Agents must never ask a user for their seed phrase or password.
+- A local MCP server is planned. It will run on the agent's own machine next
+  to the swap engine and offer balances, the order book, quotes with total
+  cost, opening a trade, tracking and recovery. AuTrade never sees the keys.
+- Recommended safety limits: a per-trade cap and a daily cap set by the
+  user, with human approval above them.
+- Never ask a user for their seed phrase, private keys or password.
+- Nothing here is investment, legal or tax advice.
 
 ## Links
 

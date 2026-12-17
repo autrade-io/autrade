@@ -55,11 +55,6 @@ class _MainMenuDesktopState extends State<MainMenuDesktop> {
               return '';
             }
 
-            String walletOnlyTooltipMessage() {
-              return isHardwareWallet
-                  ? LocaleKeys.trezorWalletOnlyTooltip.tr()
-                  : '';
-            }
 
             return Container(
               height: double.infinity,
@@ -109,18 +104,8 @@ class _MainMenuDesktopState extends State<MainMenuDesktop> {
                                 ),
                               ),
                             ),
-                            Tooltip(
-                              message: walletOnlyTooltipMessage(),
-                              child: DesktopMenuDesktopItem(
-                                key: const Key('main-menu-fiat'),
-                                enabled: currentWallet?.isHW != true,
-                                menu: MainMenuValue.fiat,
-                                onTap: onTapItem,
-                                isSelected: _checkSelectedItem(
-                                  MainMenuValue.fiat,
-                                ),
-                              ),
-                            ),
+                            // Buying with fiat is not part of phase A; the
+                            // route still leads to the coming-soon page.
                             if (isMMBotEnabled && isAuthenticated)
                               Tooltip(
                                 message: tradingTooltipMessage(),

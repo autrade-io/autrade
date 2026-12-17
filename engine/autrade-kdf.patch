@@ -1,0 +1,118 @@
+diff --git a/mm2src/coins/lp_coins.rs b/mm2src/coins/lp_coins.rs
+index 63a66a78..32fa60a1 100644
+--- a/mm2src/coins/lp_coins.rs
++++ b/mm2src/coins/lp_coins.rs
+@@ -4108,24 +4108,10 @@ impl DexFee {
+         DexFee::Standard(dex_fee)
+     }
+ 
+-    /// Returns DEX fee rate. GLEEC trades get a 50% discount (1% vs 2% base rate).
+-    pub fn dex_fee_rate(base: &str, rel: &str) -> MmNumber {
+-        #[cfg(any(feature = "for-tests", test))]
+-        let fee_discount_tickers: &[&str] = match std::env::var("MYCOIN_FEE_DISCOUNT") {
+-            Ok(_) => &["GLEEC", "MYCOIN"],
+-            Err(_) => &["GLEEC"],
+-        };
+-        #[cfg(not(any(feature = "for-tests", test)))]
+-        let fee_discount_tickers: &[&str] = &["GLEEC"];
+-
+-        if fee_discount_tickers.contains(&base) || fee_discount_tickers.contains(&rel) {
+-            // 1% fee (50% discount)
+-            BigRational::new(1.into(), 100.into()).into()
+-        } else {
+-            // 2% fee (standard rate)
+-            BigRational::new(2.into(), 100.into()).into()
+-        }
+-    }
++    /// Returns the AuTrade DEX fee rate: 0.10% of the amount the taker sends,
++    /// for every pair. The 0.05% AU-holder tier needs a verified attestation
++    /// and is not implemented yet.
++    pub fn dex_fee_rate(_base: &str, _rel: &str) -> MmNumber { BigRational::new(1.into(), 1000.into()).into() }
+ 
+     /// Drops the dex fee in KMD by 25%. This cut will be burned during the taker fee payment.
+     ///
+diff --git a/mm2src/common/common.rs b/mm2src/common/common.rs
+index 40ec76b3..d7f3b00f 100644
+--- a/mm2src/common/common.rs
++++ b/mm2src/common/common.rs
+@@ -219,11 +219,29 @@ pub const APPLICATION_GRPC_WEB_TEXT_PROTO: &str = "application/grpc-web-text+pro
+ 
+ pub const SATOSHIS: u64 = 100_000_000;
+ 
+-/// Dex fee public key for chains where SECP256K1 is supported
+-pub const DEX_FEE_ADDR_PUBKEY: &str = "03a778d9bd346fa704cf3e2508cd074d93a1bbc1e504fbecbb0a8d48e7cccbbf5c";
+-/// Public key to collect the burn part of dex fee, for chains where SECP256K1 is supported
+-/// Burn currently disabled - using same address as fee address in case there is a bug that enables burn (can be re-enabled later)
+-pub const DEX_BURN_ADDR_PUBKEY: &str = "03a778d9bd346fa704cf3e2508cd074d93a1bbc1e504fbecbb0a8d48e7cccbbf5c";
++/// Placeholder for the AuTrade fee public key. It is the BIP-341 "nothing up
++/// my sleeve" point, so nobody knows its private key. While it is in use the
++/// engine refuses to start orders and swaps (see `dex_fee_key_is_placeholder`).
++pub const AUTRADE_FEE_PUBKEY_PLACEHOLDER: &str = "0250929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac0";
++
++/// Dex fee public key for chains where SECP256K1 is supported (compressed, hex).
++/// Set it at build time with the `AUTRADE_DEX_FEE_PUBKEY` environment variable.
++/// One key covers every SECP256K1 chain: each coin derives its own address
++/// format (BTC, ETH and ERC-20 tokens, UTXO forks) from it.
++pub const DEX_FEE_ADDR_PUBKEY: &str = match option_env!("AUTRADE_DEX_FEE_PUBKEY") {
++    Some(key) => key,
++    None => AUTRADE_FEE_PUBKEY_PLACEHOLDER,
++};
++/// Burning is disabled in AuTrade: the burn key is the fee key, so no part of
++/// the fee is split off even if a burn path is reached.
++pub const DEX_BURN_ADDR_PUBKEY: &str = DEX_FEE_ADDR_PUBKEY;
++
++/// True while the build has no real AuTrade fee key. Trading is refused then.
++pub fn dex_fee_key_is_placeholder() -> bool { DEX_FEE_ADDR_PUBKEY == AUTRADE_FEE_PUBKEY_PLACEHOLDER }
++
++/// Error text returned when trading is refused because of the placeholder key.
++pub const DEX_FEE_KEY_NOT_SET_ERR: &str =
++    "AuTrade fee key is not configured in this build; trading is disabled (set AUTRADE_DEX_FEE_PUBKEY)";
+ 
+ // TODO: Update ED25519 pubkey for Sia when GUI support is added
+ pub const DEX_FEE_PUBKEY_ED25519: &str = "77b0936728f63257b074c7b3fb2c4fad98df345f57de1ec418fc42619e4e29f8";
+diff --git a/mm2src/mm2_main/src/lp_ordermatch.rs b/mm2src/mm2_main/src/lp_ordermatch.rs
+index 42d6d713..ffc5acc2 100644
+--- a/mm2src/mm2_main/src/lp_ordermatch.rs
++++ b/mm2src/mm2_main/src/lp_ordermatch.rs
+@@ -3448,6 +3448,10 @@ struct StateMachineParams<'a> {
+ #[allow(unreachable_code, unused_variables)] // TODO: remove with `ibc-routing-for-swaps` feature removal.
+ #[cfg_attr(test, mockable)]
+ fn lp_connect_start_bob(ctx: MmArc, maker_match: MakerMatch, maker_order: MakerOrder, taker_p2p_pubkey: PublicKey) {
++    if common::dex_fee_key_is_placeholder() {
++        error!("{}", common::DEX_FEE_KEY_NOT_SET_ERR);
++        return;
++    }
+     let spawner = ctx.spawner();
+     let uuid = maker_match.request.uuid;
+ 
+@@ -3691,6 +3695,10 @@ async fn start_maker_swap_state_machine<
+ 
+ #[allow(unreachable_code, unused_variables)] // TODO: remove with `ibc-routing-for-swaps` feature removal.
+ fn lp_connected_alice(ctx: MmArc, taker_order: TakerOrder, taker_match: TakerMatch, maker_p2p_pubkey: PublicKey) {
++    if common::dex_fee_key_is_placeholder() {
++        error!("{}", common::DEX_FEE_KEY_NOT_SET_ERR);
++        return;
++    }
+     let spawner = ctx.spawner();
+     let uuid = taker_match.reserved.taker_order_uuid;
+ 
+@@ -4733,6 +4741,9 @@ pub async fn lp_auto_buy(
+     rel_coin: &MmCoinEnum,
+     input: SellBuyRequest,
+ ) -> Result<Vec<u8>, String> {
++    if common::dex_fee_key_is_placeholder() {
++        return ERR!("{}", common::DEX_FEE_KEY_NOT_SET_ERR);
++    }
+     if input.price < MmNumber::from(BigRational::new(1.into(), 100_000_000.into())) {
+         return ERR!("Price is too low, minimum is 0.00000001");
+     }
+@@ -5467,6 +5478,9 @@ pub async fn check_balance_update_loop(ctx: MmWeak, ticker: String, balance: Opt
+ }
+ 
+ pub async fn create_maker_order(ctx: &MmArc, req: SetPriceReq) -> Result<MakerOrder, String> {
++    if common::dex_fee_key_is_placeholder() {
++        return ERR!("{}", common::DEX_FEE_KEY_NOT_SET_ERR);
++    }
+     let base_coin: MmCoinEnum = match try_s!(lp_coinfind(ctx, &req.base).await) {
+         Some(coin) => coin,
+         None => return ERR!("Base coin {} is not found", req.base),

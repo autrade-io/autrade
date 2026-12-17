@@ -8,6 +8,7 @@ import 'package:web_dex/model/coin.dart';
 import 'package:web_dex/views/dex/simple/form/common/dex_info_container.dart';
 import 'package:web_dex/views/dex/simple/form/exchange_info/dex_compared_to_cex.dart';
 import 'package:web_dex/views/dex/simple/form/taker/taker_form_exchange_rate.dart';
+import 'package:web_dex/views/dex/simple/form/taker/taker_fee_tiers.dart';
 import 'package:web_dex/views/dex/simple/form/taker/taker_form_total_fees.dart';
 
 class TakerFormExchangeInfo extends StatelessWidget {
@@ -22,6 +23,8 @@ class TakerFormExchangeInfo extends StatelessWidget {
         _TakerComparedToCex(),
         SizedBox(height: 8),
         TakerFormTotalFees(),
+        SizedBox(height: 8),
+        TakerFeeTiers(),
       ],
     );
   }

@@ -42,17 +42,21 @@ Fixes from 0.9.7 and later can be cherry-picked as needed.
   (`lib/app_config/app_config.dart`) and its native name in
   `lib/views/main_layout/widgets/language_picker.dart`. Missing keys fall
   back to English. Right-to-left languages switch the layout automatically.
+- **Swap engine.** AuTrade's own KDF build: 0.10% taker fee to one fee key,
+  no burn, and trading disabled until the real fee key is set. See
+  `engine/README.md`.
 - **Agents.** `web/llms.txt` and `web/agents/index.html`.
 - **Legal.** Generic drafts in `assets/legal/`. They must be reviewed by a
   lawyer before launch.
 
 ## Known items before real-money use
 
-1. **Trading fee address.** Stock KDF sends the DEX fee to the original
-   vendor's fee address at its own rate. AuTrade needs a KDF build with its
-   own fee address and the 0.10% rate before any real trade.
-2. **Network ID.** KDF uses netid 6133, which joins the original vendor's
-   order book. A separate AuTrade netid means a separate, empty order book.
+1. **Trading fee key.** The bundled engine is AuTrade's build (0.10%, no
+   burn) with a placeholder fee key, so trading is refused. Build it with the
+   real `AUTRADE_DEX_FEE_PUBKEY` before any real trade (`engine/README.md`).
+2. **Network ID.** KDF uses netid 6133, the order book shared with other
+   Komodo-based wallets, whose makers expect their own fee. AuTrade needs its
+   own netid and seed nodes, and its own makers to fill the order book.
 3. **ETH and USDC transaction history** still uses the vendor's Etherscan
    proxy (`EtherscanProtocolHelper`). Replace it with an AuTrade or public
    indexer.
@@ -73,10 +77,10 @@ Fixes from 0.9.7 and later can be cherry-picked as needed.
    flutter run -d chrome
    ```
 
-   The first run downloads the KDF engine from the public GitHub release and
-   checks its checksum. If the engine files are already in
-   `sdk/packages/komodo_defi_framework/web/kdf/bin`, skip the download with
-   `$env:OVERRIDE_DEFI_API_DOWNLOAD = "false"` before `flutter run`.
+   The AuTrade engine files are already in
+   `sdk/packages/komodo_defi_framework/web/kdf/bin`. Always set
+   `$env:OVERRIDE_DEFI_API_DOWNLOAD = "false"` before `flutter run`, so the
+   build does not replace them with the upstream engine.
 
 ## Build the web app
 

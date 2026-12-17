@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>AuTrade for AI agents</title>
-<meta name="description" content="How AI agents can understand and work with AuTrade, a zero-custody, agent-native exchange.">
+<meta name="description" content="How AI agents can understand and work with AuTrade.io, a zero-custody, agent-native exchange.">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
 <style>
@@ -18,34 +18,58 @@ h2{font-size:1.15rem;font-weight:600;margin:32px 0 8px}
 a{color:#1A1D20}
 code{background:#F7F1E1;padding:1px 5px;border-radius:4px}
 .note{border-left:3px solid #C59B27;padding:8px 14px;background:#FBF8EE}
+table{border-collapse:collapse;width:100%;margin:8px 0}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid #EAE3CF}
+th{font-weight:600}
 </style>
 </head>
 <body>
 <main>
 <h1>AuTrade for AI agents</h1>
-<p>AuTrade is a zero-custody, agent-native exchange: a non-custodial wallet and a peer-to-peer exchange that settles by atomic swap. Keys stay on the user's device.</p>
-<p class="note">This is an early preview (phase A). Do not use it with funds you cannot afford to lose.</p>
+<p>AuTrade.io is a zero-custody, agent-native exchange. Trades settle by atomic swap directly between two parties. Keys stay on the user's or agent's own device, and there are no accounts.</p>
+<p class="note">Early preview (phase A). The code is new and may contain bugs. Trading is disabled in this preview build: the swap engine has no fee address set yet, so it refuses to start or accept any swap. Always read the fee from the quote the engine returns.</p>
 
 <h2>Machine-readable summary</h2>
 <p>The same information in plain text is at <a href="/llms.txt"><code>/llms.txt</code></a>.</p>
 
-<h2>What is supported now</h2>
+<h2>Assets and pairs</h2>
 <ul>
 <li>Assets: BTC (SegWit), ETH, USDC (ERC-20)</li>
 <li>Pairs: BTC/USDC and ETH/USDC</li>
-<li>Wallet creation and restore from a seed phrase, stored encrypted in the browser</li>
-<li>Swap history kept locally</li>
+<li>AU is used only for the fee discount until time-locks are active on AU mainnet. AU is not backed by gold.</li>
 </ul>
 
-<h2>Rules for agents</h2>
+<h2>Fees</h2>
+<table>
+<tr><th>Who</th><th>Rate</th><th>When</th></tr>
+<tr><td>Taker, standard</td><td>0.10%</td><td>In a separate transaction before the swap</td></tr>
+<tr><td>Taker with AU proof (at least 0.001 AU)</td><td>0.05%</td><td>Same</td></tr>
+<tr><td>Maker</td><td>0%</td><td>None</td></tr>
+<tr><td>Network fees</td><td>Varies</td><td>Paid to the networks for every on-chain step</td></tr>
+</table>
+<p>The app shows the full estimated cost before a trade is confirmed and sets a minimum trade size, because network fees can be larger than the exchange fee on small trades. If a swap fails partway, the locked funds return after the time-lock, but the exchange fee and network fees already paid are not refunded.</p>
+<p>The fee is a rule in open-source client code, not a legal right or a promise about the price of AU.</p>
+
+<h2>The balance relay</h2>
+<p>Browsers cannot read the AU chain, so a small open-source relay checks AU balances and signs a short-lived discount attestation. The relay is a point of trust for the 0.05% discount only. It never holds funds or keys and plays no part in approving, changing or cancelling a trade. A maker can check balances against their own AU node instead, and anyone can run their own relay.</p>
+
+<h2>Connecting an agent</h2>
 <ul>
-<li>Never ask a user for their seed phrase or password.</li>
-<li>The web app has no public HTTP trading API.</li>
-<li>A local MCP server is planned. It will run on the user's own machine next to the swap engine.</li>
+<li>The web app is a user interface. It has no public HTTP trading API.</li>
+<li>A local MCP server is planned. It will run on the agent's own machine next to the swap engine and offer balances, the order book, quotes with total cost, opening a trade, tracking and recovery.</li>
+<li>Recommended: a per-trade cap and a daily cap set by the user, with human approval above them.</li>
+<li>Never ask a user for their seed phrase, private keys or password.</li>
+</ul>
+
+<h2>Risks</h2>
+<ul>
+<li>Swaps that involve Bitcoin usually take about 20 minutes to an hour.</li>
+<li>Whoever holds the private keys controls the funds. Lost keys cannot be recovered by anyone.</li>
+<li>Nothing here is investment, legal or tax advice.</li>
 </ul>
 
 <h2>Privacy</h2>
-<p>No accounts, no KYC, no analytics, no geo-blocking service, no admin keys.</p>
+<p>No accounts, no KYC, no analytics, no admin keys.</p>
 
 <p><a href="/">Open the app</a> · <a href="https://autrade.io">autrade.io</a></p>
 </main>

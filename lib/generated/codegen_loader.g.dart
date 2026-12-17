@@ -975,5 +975,15 @@ abstract class  LocaleKeys {
   static const sdk_errors_auth_wallet_not_found = 'sdk_errors.auth_wallet_not_found';
   static const sdk_errors_general = 'sdk_errors.general';
   static const sdk_errors = 'sdk_errors';
+  static const costBreakdownTitle = 'costBreakdownTitle';
+  static const costBreakdownExchangeFee = 'costBreakdownExchangeFee';
+  static const costBreakdownExchangeFeeRate = 'costBreakdownExchangeFeeRate';
+  static const costBreakdownNetworkFees = 'costBreakdownNetworkFees';
+  static const costBreakdownFeeNotRefunded = 'costBreakdownFeeNotRefunded';
+  static const costBreakdownSwapTime = 'costBreakdownSwapTime';
+  static const feeTiersTitle = 'feeTiersTitle';
+  static const feeTiersStandard = 'feeTiersStandard';
+  static const feeTiersAuProof = 'feeTiersAuProof';
+  static const feeTiersMaker = 'feeTiersMaker';
 
 }

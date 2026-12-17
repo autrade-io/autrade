@@ -37,11 +37,6 @@ class MainMenuBarMobile extends StatelessWidget {
           return '';
         }
 
-        String walletOnlyTooltipMessage() {
-          return isHardwareWallet
-              ? LocaleKeys.trezorWalletOnlyTooltip.tr()
-              : '';
-        }
 
         return DecoratedBox(
           decoration: BoxDecoration(
@@ -77,16 +72,7 @@ class MainMenuBarMobile extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Expanded(
-                    child: Tooltip(
-                      message: walletOnlyTooltipMessage(),
-                      child: MainMenuBarMobileItem(
-                        value: MainMenuValue.fiat,
-                        enabled: currentWallet?.isHW != true,
-                        isActive: selected == MainMenuValue.fiat,
-                      ),
-                    ),
-                  ),
+                  // Buying with fiat is not part of phase A.
                   if (isMMBotEnabled)
                     Expanded(
                       child: Tooltip(

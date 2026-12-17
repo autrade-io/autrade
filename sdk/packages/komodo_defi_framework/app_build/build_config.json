@@ -2,7 +2,7 @@
   "api": {
     "api_commit_hash": "d56a7bc5028f10b9c1bb8370bb2ee16444796a23",
     "branch": "main",
-    "fetch_at_build_enabled": true,
+    "fetch_at_build_enabled": false,
     "concurrent_downloads_enabled": true,
     "source_urls": [
       "https://api.github.com/repos/GLEECBTC/komodo-defi-framework"

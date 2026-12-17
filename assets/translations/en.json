@@ -988,5 +988,15 @@
     "auth_unauthorized": "Authorization failed. Please sign in again.{}",
     "auth_wallet_not_found": "Wallet not found. Please verify the wallet name.{}",
     "general": "Something went wrong. Please try again.{}"
-  }
+  },
+  "costBreakdownTitle": "Cost of this trade",
+  "costBreakdownExchangeFee": "Exchange fee",
+  "costBreakdownExchangeFeeRate": "Exchange fee ({})",
+  "costBreakdownNetworkFees": "Network fees (paid to the networks, not to AuTrade)",
+  "costBreakdownFeeNotRefunded": "The exchange fee is paid in a separate transaction before the swap starts. If the swap fails partway, your locked funds return after the time-lock, but the exchange fee and the network fees already paid are not refunded.",
+  "costBreakdownSwapTime": "A swap waits for blockchain confirmations. Swaps that involve Bitcoin usually take about 20 minutes to an hour. Keep the app open until it finishes.",
+  "feeTiersTitle": "AuTrade exchange fee",
+  "feeTiersStandard": "• 0.10% of the amount you send (standard)",
+  "feeTiersAuProof": "• 0.05% with proof of holding 0.001 AU (coming soon)",
+  "feeTiersMaker": "• Makers pay no exchange fee. Network fees are extra."
 }

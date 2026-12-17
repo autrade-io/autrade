@@ -1,0 +1,60 @@
+# AuTrade swap engine
+
+The browser app runs the Komodo DeFi Framework (KDF) swap engine compiled to
+WebAssembly. AuTrade uses its own build of the engine, made from upstream
+commit `d56a7bc5028f10b9c1bb8370bb2ee16444796a23` plus `autrade-kdf.patch`.
+
+## What the patch changes
+
+- **Fee rate.** The taker pays 0.10% of the amount they send, for every pair
+  (upstream: 2%, or 1% when GLEEC is in the pair). Makers pay nothing. The
+  0.05% AU-holder tier is not implemented yet.
+- **Fee key.** The fee goes to one compressed secp256k1 public key, set at
+  build time with `AUTRADE_DEX_FEE_PUBKEY`. Each coin derives its own address
+  from that key (BTC SegWit, ETH and ERC-20 tokens, UTXO forks).
+- **No burn.** The burn key equals the fee key, so no part of the fee is split.
+- **Placeholder guard.** Without `AUTRADE_DEX_FEE_PUBKEY` the build uses the
+  BIP-341 "nothing up my sleeve" point, whose private key nobody knows, and
+  refuses `buy`, `sell`, `setprice` and swap start. Quotes still work, so the
+  app can show prices and fees.
+
+## Build
+
+Requires Rust 1.94.0 with the `wasm32-unknown-unknown` target, wasm-pack and
+`protoc` (the protobuf compiler).
+
+```sh
+git clone https://github.com/GLEECBTC/komodo-defi-framework.git kdf
+cd kdf
+git checkout d56a7bc5028f10b9c1bb8370bb2ee16444796a23
+git apply ../engine/autrade-kdf.patch
+# Leave AUTRADE_DEX_FEE_PUBKEY unset for a preview build (trading disabled).
+AUTRADE_DEX_FEE_PUBKEY=<compressed public key, 66 hex characters> \
+RUSTUP_TOOLCHAIN=1.94.0 \
+wasm-pack build --release mm2src/mm2_bin_lib --target web \
+  --out-dir ../../target/target-wasm-release
+```
+
+If wasm-pack cannot download its own `wasm-opt`, build with `--no-opt` and run
+a local binaryen instead:
+
+```sh
+wasm-opt -O --enable-bulk-memory --enable-nontrapping-float-to-int \
+  --enable-sign-ext --enable-mutable-globals --enable-reference-types \
+  --enable-multivalue target/target-wasm-release/kdflib_bg.wasm \
+  -o target/target-wasm-release/kdflib_bg.wasm
+```
+
+Copy the contents of `target/target-wasm-release` to
+`sdk/packages/komodo_defi_framework/web/kdf/bin/`.
+
+## Network
+
+Makers check that the taker paid their own fee rate to their own fee key, so
+AuTrade's engine cannot trade with makers on the shared Komodo/Gleec network
+(netid 6133). AuTrade needs its own netid and seed nodes. The netid is
+`kDefaultNetId` in `sdk/packages/komodo_defi_types/lib/src/constants.dart`,
+and seed nodes are in
+`sdk/packages/komodo_defi_framework/assets/config/seed_nodes.json`. Until an
+AuTrade seed node exists, the preview stays on netid 6133 so the order book
+can be viewed; trading is refused by the placeholder guard.
