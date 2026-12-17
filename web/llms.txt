@@ -40,15 +40,19 @@ Charter (linked from the website).
 
 ## Fees
 
+- Full fee rules: /fees/ (human-readable) and /fees/fees.json.
 - Standard exchange fee: 0.10% of the amount the taker sends, paid by the
-  taker only.
+  taker only, in the coin the taker sends. Same rate on every pair.
+- If 0.10% of a swap is below the taker coin's minimum transaction amount,
+  the fee is that minimum.
 - Discounted fee: 0.05% for a taker who proves they hold at least 0.001 AU.
 - Makers pay no exchange fee.
 - Network fees (Bitcoin mining fees, Ethereum gas) are paid to the networks,
   not to AuTrade. Every trade has them, including the transaction that pays
   the exchange fee. On small trades they can be larger than the exchange fee.
-- The app shows the full estimated cost before a trade is confirmed and sets
-  a minimum trade size.
+- The app shows the full estimated cost before a trade is confirmed.
+- Planned minimum trade sizes: $50 for BTC/USDC and $10 for ETH/USDC. This
+  preview does not enforce them yet.
 - The fee is a rule in open-source client code. It is not a legal right or a
   promise about the price of AU, and it changes only through a new public
   version of the code.

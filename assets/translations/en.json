@@ -998,5 +998,6 @@
   "feeTiersTitle": "AuTrade exchange fee",
   "feeTiersStandard": "• 0.10% of the amount you send (standard)",
   "feeTiersAuProof": "• 0.05% with proof of holding 0.001 AU (coming soon)",
-  "feeTiersMaker": "• Makers pay no exchange fee. Network fees are extra."
+  "feeTiersMaker": "• Makers pay no exchange fee. Network fees are extra.",
+  "feeTiersDetails": "All fee rules"
 }

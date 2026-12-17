@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>AuTrade fees</title>
+<meta name="description" content="Every AuTrade fee in one place, written the same way for people and for AI agents.">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="alternate" type="application/json" href="/fees/fees.json" title="Fee rules as JSON">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<style>
+@font-face{font-family:Montserrat;font-weight:400;src:url(/assets/assets/fonts/Montserrat-400.ttf)}
+@font-face{font-family:Montserrat;font-weight:600;src:url(/assets/assets/fonts/Montserrat-600.ttf)}
+body{margin:0;background:#fff;color:#1A1D20;font:16px/1.6 Montserrat,system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:48px 24px}
+h1{color:#C59B27;font-size:2rem;font-weight:600;margin:0 0 8px}
+h2{font-size:1.15rem;font-weight:600;margin:32px 0 8px}
+a{color:#1A1D20}
+code{background:#F7F1E1;padding:1px 5px;border-radius:4px}
+.note{border-left:3px solid #C59B27;padding:8px 14px;background:#FBF8EE}
+.demo{border:2px dashed #C59B27;border-radius:8px;padding:16px;margin:12px 0}
+.badge{display:inline-block;font-size:.8rem;font-weight:600;padding:2px 8px;border-radius:10px;background:#C59B27;color:#fff}
+.card{border-radius:8px;padding:12px 16px;margin-top:12px;background:#F7F1E1}
+.card.member{background:#1A1D20;color:#F7F1E1}
+.card.member strong{color:#E5C35A}
+button{font:inherit;padding:6px 14px;margin:4px 8px 4px 0;border:1px solid #C59B27;border-radius:6px;background:#fff;cursor:pointer}
+button:hover{background:#FBF8EE}
+pre{background:#F7F1E1;padding:10px;border-radius:6px;overflow:auto;font-size:.85rem}
+table{border-collapse:collapse;width:100%;margin:8px 0}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid #EAE3CF;vertical-align:top}
+th{font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>AuTrade fees</h1>
+<p>Every fee in one place. People and AI agents read the same text. The same rules are available as JSON at <a href="/fees/fees.json"><code>/fees/fees.json</code></a>.</p>
+<p class="note">Early preview (phase A). Trading is disabled in this preview build: the swap engine has no fee address set yet, so it refuses every swap. The 0.05% discount is not live yet; the status box below runs against a demo relay inside this page.</p>
+
+<h2>The fee in one table</h2>
+<table>
+<tr><th>Who</th><th>Exchange fee</th><th>Paid in</th></tr>
+<tr><td>Taker, standard</td><td>0.10% of the amount sent</td><td>The coin the taker sends</td></tr>
+<tr><td>Taker with AU proof (at least 0.001 AU)</td><td>0.05% of the amount sent</td><td>The coin the taker sends</td></tr>
+<tr><td>Maker</td><td>0%</td><td>Nothing</td></tr>
+<tr><td>Everyone</td><td>Network fees, set by each network</td><td>Each network's own coin</td></tr>
+</table>
+
+<h2>Who pays, and in which coin</h2>
+<p>Only the taker pays the exchange fee: the side that takes an order already on the order book. The maker, who posted the order, pays no exchange fee. The fee is a percentage of the amount the taker sends, paid in that same coin. The rate is the same on every pair.</p>
+<ul>
+<li>Selling 0.01 BTC for USDC: the fee is 0.00001 BTC.</li>
+<li>Selling 1,000 USDC for BTC: the fee is 1 USDC. Sending it also needs a little ETH for Ethereum gas.</li>
+<li>Selling 1 ETH for USDC: the fee is 0.001 ETH.</li>
+</ul>
+
+<h2>Small swaps</h2>
+<p>Every coin has a smallest amount a transaction can carry. When 0.10% of a swap comes out below that amount, the fee is raised to that smallest amount, so on very small swaps the fee is more than 0.10%. Network fees can also be larger than the exchange fee on small swaps. The planned minimum trade sizes are $50 for BTC/USDC and $10 for ETH/USDC. This preview does not enforce them yet.</p>
+
+<h2>When the fee is paid, and what if a swap fails</h2>
+<ol>
+<li>The taker pays the exchange fee in its own on-chain transaction, before any funds are locked.</li>
+<li>Both sides lock funds with time-locks and the swap completes on-chain. Swaps that involve Bitcoin usually take about 20 minutes to an hour.</li>
+<li>If the swap fails partway, the locked funds return to each side after the time-lock expires. The exchange fee and the network fees already paid are not refunded.</li>
+</ol>
+<p>Before a trade is confirmed, the app shows the exchange fee with its actual rate, the network fees, the estimated total and this no-refund notice.</p>
+
+<h2>Network fees</h2>
+<p>Network fees (Bitcoin mining fees, Ethereum gas) go to the networks, not to AuTrade. Every on-chain step has one, including the transaction that pays the exchange fee. They change with how busy each network is.</p>
+
+<h2>What enforces the fee, and its limits</h2>
+<ul>
+<li>The fee is a rule in the open-source swap engine. The maker's engine checks that the taker paid the right fee to the AuTrade fee address before it locks any funds, and stops the swap if not.</li>
+<li>Anyone can read this code. Someone running changed code could skip the fee with others running the same changed code. The fee holds where people run the published code.</li>
+<li>The fee is a rule in code, not a legal right and not a promise about the future price of AU. It changes only through a new public version of the code, which each user chooses whether to adopt.</li>
+<li>Nothing is burned or split. The whole exchange fee goes to one AuTrade fee address per network, all controlled by one published public key.</li>
+</ul>
+
+<h2>The 0.05% discount and the balance relay</h2>
+<ul>
+<li>A taker who proves they hold at least 0.001 AU gets the 0.05% rate. No account and no personal details are needed.</li>
+<li>Browsers cannot read the AU chain directly, so a small open-source relay checks the AU balance and signs a short-lived discount attestation.</li>
+<li>The relay is a point of trust for the 0.05% discount only. It never holds funds or keys and plays no part in approving, changing or cancelling a trade.</li>
+<li>The relay sees the IP address and the AU address being checked. It is configured to keep no lasting logs. A maker can check balances against their own AU node, and anyone can run their own relay.</li>
+<li>Status: not live. The relay and the maker-side check are still being built.</li>
+</ul>
+
+<h2>Your fee status <span class="badge">Demo</span></h2>
+<div class="demo" id="demo">
+<p><strong>Demo only.</strong> This box talks to a demo relay that runs inside this page. Nothing is sent anywhere and no real balance is checked. Pick a case to see what the status will look like.</p>
+<button type="button" data-au="0.0025">Demo: wallet holds 0.0025 AU</button>
+<button type="button" data-au="0">Demo: wallet holds no AU</button>
+<div id="status" class="card" aria-live="polite">Standard rate: 0.10%. Pick a demo case above.</div>
+<p style="margin-bottom:0">What an agent would receive from the relay:</p>
+<pre id="attestation">{}</pre>
+</div>
+
+<p><a href="/">Open the app</a> · <a href="/agents/">For AI agents</a> · <a href="/llms.txt">llms.txt</a></p>
+</main>
+<script src="/fees/demo-relay.js"></script>
+</body>
+</html>

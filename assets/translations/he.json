@@ -1000,5 +1000,6 @@
   "feeTiersTitle": "עמלת המסחר של AuTrade",
   "feeTiersStandard": "• ‏0.10% מהסכום שנשלח (רגיל)",
   "feeTiersAuProof": "• ‏0.05% עם הוכחת החזקה של 0.001 AU (בקרוב)",
-  "feeTiersMaker": "• מייקרים לא משלמים עמלת מסחר. עמלות הרשת בנוסף."
+  "feeTiersMaker": "• מייקרים לא משלמים עמלת מסחר. עמלות הרשת בנוסף.",
+  "feeTiersDetails": "כל כללי העמלות"
 }

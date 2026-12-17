@@ -985,5 +985,6 @@ abstract class  LocaleKeys {
   static const feeTiersStandard = 'feeTiersStandard';
   static const feeTiersAuProof = 'feeTiersAuProof';
   static const feeTiersMaker = 'feeTiersMaker';
+  static const feeTiersDetails = 'feeTiersDetails';
 
 }

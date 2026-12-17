@@ -1,0 +1,31 @@
+{
+  "status": "preview: trading disabled in this build; 0.05% tier not live",
+  "exchange_fee": {
+    "payer": "taker",
+    "paid_in": "the coin the taker sends",
+    "same_rate_on_every_pair": true,
+    "tiers": [
+      {"name": "standard", "rate": "0.001"},
+      {"name": "au_holder", "rate": "0.0005", "requires": "proof of holding at least 0.001 AU", "live": false}
+    ],
+    "maker_rate": "0",
+    "minimum": "if rate x amount is below the taker coin's minimum transaction amount, the fee is that minimum",
+    "paid_when": "in a separate on-chain transaction before any funds are locked",
+    "refunded_if_swap_fails": false,
+    "burned_or_split": false,
+    "enforced_by": "the open-source swap engine; the maker's engine validates the taker fee before locking funds"
+  },
+  "network_fees": {
+    "paid_to": "each network (Bitcoin miners, Ethereum gas)",
+    "includes_fee_transaction": true,
+    "refunded_if_swap_fails": false
+  },
+  "planned_minimum_trade_usd": {"BTC/USDC": 50, "ETH/USDC": 10, "enforced_in_preview": false},
+  "balance_relay": {
+    "role": "point of trust for the 0.05% discount only",
+    "holds_funds_or_keys": false,
+    "can_approve_change_or_cancel_trades": false,
+    "live": false
+  },
+  "human_readable": "/fees/"
+}
