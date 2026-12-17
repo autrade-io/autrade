@@ -26,7 +26,7 @@ class StoredSettings {
 
   static StoredSettings initial() {
     return StoredSettings(
-      mode: ThemeMode.dark,
+      mode: ThemeMode.light, // AuTrade brand: white background by default
       analytics: AnalyticsSettings.initial(),
       marketMakerBotSettings: MarketMakerBotSettings.initial(),
       testCoinsEnabled: true,

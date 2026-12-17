@@ -13,6 +13,7 @@ import 'package:web_dex/shared/utils/balance_utils.dart';
 import 'package:web_dex/shared/utils/extensions/sdk_extensions.dart';
 import 'package:web_dex/shared/utils/formatters.dart';
 import 'package:web_dex/views/common/header/actions/account_switcher.dart';
+import 'package:web_dex/views/main_layout/widgets/language_picker.dart';
 
 class MainLayoutTopBar extends StatelessWidget {
   const MainLayoutTopBar({super.key});
@@ -71,12 +72,6 @@ class MainLayoutTopBar extends StatelessWidget {
     BuildContext context,
     double horizontalPadding,
   ) {
-    final languageCodes = localeList.map((e) => e.languageCode).toList();
-    final langCode2flags = {
-      for (var loc in languageCodes)
-        loc: SvgPicture.asset('$assetsPath/flags/$loc.svg'),
-    };
-
     return [
       Padding(
         padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
@@ -84,11 +79,7 @@ class MainLayoutTopBar extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             if (showLanguageSwitcher) ...[
-              LanguageSwitcher(
-                currentLocale: context.locale.toString(),
-                languageCodes: languageCodes,
-                flags: langCode2flags,
-              ),
+              const LanguagePicker(),
               const SizedBox(width: 16),
             ],
             SizedBox(height: 40, child: const AccountSwitcher()),

@@ -1,25 +1,13 @@
 {
-    "name": "Gleec Dex",
-    "short_name": "Gleec Dex",
+    "name": "AuTrade",
+    "short_name": "AuTrade",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#202337",
-    "theme_color": "#8C41FF",
-    "description": "Trade, store, send, receive, and access fiat on-ramp across multiple blockchains with Gleec Dex.",
+    "background_color": "#FFFFFF",
+    "theme_color": "#FFFFFF",
+    "description": "A non-custodial wallet and peer-to-peer exchange for BTC, ETH and USDC.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
-    "related_applications": [
-        {
-            "platform": "play",
-            "url": "https://play.google.com/store/apps/details?id=com.gleec.gleecdex",
-            "id": "com.gleec.gleecdex"
-        },
-        {
-            "platform": "itunes",
-            "url": "https://apps.apple.com/us/app/gleecdex-wallet/id1563795528",
-            "id": "1563795528"
-        }
-    ],
     "icons": [
         {
             "src": "/icons/android-chrome-96x96.png",

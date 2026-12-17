@@ -87,16 +87,6 @@ class MainMenuBarMobile extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Expanded(
-                    child: Tooltip(
-                      message: tradingTooltipMessage(),
-                      child: MainMenuBarMobileItem(
-                        value: MainMenuValue.bridge,
-                        enabled: currentWallet?.isHW != true,
-                        isActive: selected == MainMenuValue.bridge,
-                      ),
-                    ),
-                  ),
                   if (isMMBotEnabled)
                     Expanded(
                       child: Tooltip(
@@ -108,16 +98,6 @@ class MainMenuBarMobile extends StatelessWidget {
                         ),
                       ),
                     ),
-                  Expanded(
-                    child: Tooltip(
-                      message: LocaleKeys.nftDisabledTooltip.tr(),
-                      child: MainMenuBarMobileItem(
-                        value: MainMenuValue.nft,
-                        enabled: false,
-                        isActive: selected == MainMenuValue.nft,
-                      ),
-                    ),
-                  ),
                   Expanded(
                     child: MainMenuBarMobileItem(
                       value: MainMenuValue.settings,

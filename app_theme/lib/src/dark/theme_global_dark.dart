@@ -14,8 +14,9 @@ ThemeData get themeGlobalDark {
   //TODO! Implement all light-theme equivalent properties
   final ColorScheme colorScheme = ColorScheme.fromSeed(
     brightness: Brightness.dark,
-    seedColor: const Color(0xFF8C41FF), // GLEEC Purple primary
-    primary: const Color(0xFF8C41FF), // GLEEC Purple primary
+    seedColor: const Color(0xFFC59B27), // AuTrade brand color
+    primary: const Color(0xFFC59B27), // AuTrade brand color
+    onPrimary: const Color(0xFF1A1D20), // charcoal text on gold
     // secondary: const Color(0xFF00C3AA),
     tertiary: const Color(0xFF0A0A0A), // CORRECTED - darker for sidebar/header
     surface: const Color(0xFF141414), // Card color (correct)
@@ -75,7 +76,8 @@ ThemeData get themeGlobalDark {
   final customTheme = ThemeCustomDark();
   final theme = ThemeData(
     useMaterial3: false,
-    fontFamily: 'Manrope',
+    fontFamily: 'Montserrat',
+    fontFamilyFallback: const ['Heebo'],
     scaffoldBackgroundColor: colorScheme.onSurface,
     cardColor: colorScheme.surface,
     cardTheme: CardThemeData(
@@ -104,9 +106,9 @@ ThemeData get themeGlobalDark {
     hintColor: const Color.fromRGBO(183, 187, 191, 1),
     snackBarTheme: snackBarThemeLight(),
     textSelectionTheme: TextSelectionThemeData(
-      cursorColor: const Color(0xFF8C41FF), // GLEEC Purple primary
-      selectionColor: const Color(0xFF8C41FF).withAlpha(77), // 0.3 * 255
-      selectionHandleColor: const Color(0xFF8C41FF), // GLEEC Purple primary
+      cursorColor: const Color(0xFFC59B27), // AuTrade brand color
+      selectionColor: const Color(0xFFC59B27).withAlpha(77), // 0.3 * 255
+      selectionHandleColor: const Color(0xFFC59B27), // AuTrade brand color
     ),
     inputDecorationTheme: InputDecorationTheme(
       enabledBorder: outlineBorderLight(Colors.transparent),

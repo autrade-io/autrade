@@ -409,7 +409,7 @@ Color getProtocolColor(CoinType type) {
     case CoinType.erc20:
       return const Color.fromRGBO(108, 147, 237, 1);
     case CoinType.grc20:
-      return const Color(0xFF8C41FF);
+      return const Color(0xFFC59B27);
     case CoinType.smartChain:
       return const Color.fromRGBO(32, 22, 49, 1);
     case CoinType.bep20:

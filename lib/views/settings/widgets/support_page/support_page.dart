@@ -98,7 +98,7 @@ class SupportPage extends StatelessWidget {
                         height: 40,
                         allowMultiline: true,
                         onPressed: () {
-                          launchURLString('https://www.gleec.com/contact');
+                          launchURLString(autradeWebsiteUrl);
                         },
                       ),
                     ],

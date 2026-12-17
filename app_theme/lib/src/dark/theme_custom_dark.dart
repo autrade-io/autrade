@@ -49,7 +49,7 @@ class ThemeCustomDark extends ThemeExtension<ThemeCustomDark>
   @override
   final Color fiatAmountColor = const Color.fromRGBO(168, 177, 185, 1);
   @override
-  final Color headerFloatBoxColor = const Color(0xFF8C41FF); // GLEEC primary
+  final Color headerFloatBoxColor = const Color(0xFFC59B27); // AuTrade brand color
   @override
   final Color headerIconColor = const Color.fromRGBO(255, 255, 255, 1);
   @override
@@ -67,9 +67,9 @@ class ThemeCustomDark extends ThemeExtension<ThemeCustomDark>
   @override
   final Color noColor = Colors.transparent;
   @override
-  final Color increaseColor = const Color(0xFF00C058); // GLEEC OK color
+  final Color increaseColor = const Color(0xFF00C058); // OK color
   @override
-  final Color decreaseColor = const Color(0xFFE52167); // GLEEC Warning color
+  final Color decreaseColor = const Color(0xFFE52167); // Warning color
   @override
   final Color zebraDarkColor = const Color(0xFF0F0F0F);
   @override
@@ -114,7 +114,7 @@ class ThemeCustomDark extends ThemeExtension<ThemeCustomDark>
   @override
   final Gradient defaultSwitchColor = const LinearGradient(
     stops: [0, 93],
-    colors: [Color(0xFF6B1FE0), Color(0xFF8C41FF)], // GLEEC purple gradient
+    colors: [Color(0xFFA67F1C), Color(0xFFC59B27)], // AuTrade brand color
   );
   @override
   final Color settingsMenuItemBackgroundColor = const Color(0xFF141414);
@@ -128,7 +128,7 @@ class ThemeCustomDark extends ThemeExtension<ThemeCustomDark>
   @override
   final Color rewardBoxShadowColor = const Color.fromRGBO(0, 0, 0, 0.1);
   @override
-  final Color defaultBorderButtonBorder = const Color(0xFF8C41FF); // GLEEC primary
+  final Color defaultBorderButtonBorder = const Color(0xFFC59B27); // AuTrade brand color
   @override
   final Color defaultBorderButtonBackground = const Color.fromRGBO(
     22,
@@ -158,7 +158,7 @@ class ThemeCustomDark extends ThemeExtension<ThemeCustomDark>
       blurRadius: 8,
       color: Color.fromRGBO(0, 0, 0, 0.3),
     ),
-    filterPopupItemBorderColor: Color(0xFF8C41FF), // GLEEC primary
+    filterPopupItemBorderColor: Color(0xFFC59B27), // AuTrade brand color
   );
   @override
   final DexPageTheme dexPageTheme = const DexPageTheme(
@@ -190,9 +190,9 @@ class ThemeCustomDark extends ThemeExtension<ThemeCustomDark>
     expandMore: Color.fromRGBO(153, 168, 181, 1),
   );
   @override
-  final Color asksColor = const Color(0xFFE52167); // GLEEC Warning
+  final Color asksColor = const Color(0xFFE52167); // Warning
   @override
-  final Color bidsColor = const Color(0xFF00C058); // GLEEC OK color
+  final Color bidsColor = const Color(0xFF00C058); // OK color
   @override
   final Color targetColor = Colors.orange;
   @override

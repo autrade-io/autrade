@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import '../../app_theme.dart';
 
 const ColorSchemeExtension _colorSchemeExtension = ColorSchemeExtension(
-  primary: Color(0xFF8C41FF), // GLEEC Purple primary (Figma)
-  p50: Color(0xFF6B1FE0), // Darker purple
-  p40: Color(0xFF5016B0), // Even darker purple
-  p10: Color(0xFF1A0A30), // Very dark purple
+  primary: Color(0xFFC59B27), // AuTrade brand color
+  p50: Color(0xFFA67F1C), // Darker purple
+  p40: Color(0xFF7A5E14), // Even darker purple
+  p10: Color(0xFF2A2418), // Very dark purple
   secondary: Color(0xFF8790B2), // Muted gray-blue for text/accents on dark
   s70: Color.fromRGBO(135, 144, 178, 1), // #8790B2
   s50: Color.fromRGBO(99, 105, 133, 1),
@@ -17,19 +17,19 @@ const ColorSchemeExtension _colorSchemeExtension = ColorSchemeExtension(
   e10: Color.fromRGBO(46, 8, 26, 1),
   e20: Color.fromRGBO(92, 16, 52, 1),
   e50: Color.fromRGBO(184, 26, 83, 1),
-  error: Color(0xFFE52167), // GLEEC Warning color
+  error: Color(0xFFE52167), // Warning color
   g10: Color.fromRGBO(0, 19, 9, 1),
   g20: Color.fromRGBO(0, 38, 17, 1),
-  green: Color(0xFF00C058), // GLEEC OK color
+  green: Color(0xFF00C058), // OK color
   surf: Color.fromRGBO(255, 255, 255, 1),
-  surfCont: Color(0xFF171A2C), // GLEEC backgroundColorDeep
-  surfContHigh: Color(0xFF202337), // GLEEC backgroundColor
-  surfContHighest: Color(0xFF24273D), // GLEEC secondBackgroundColor
+  surfCont: Color(0xFF171A2C), // backgroundColorDeep
+  surfContHigh: Color(0xFF202337), // backgroundColor
+  surfContHighest: Color(0xFF24273D), // secondBackgroundColor
   surfContLow: Color(0xFF0F1221), // Deeper background
   surfContLowest: Color(0xFF0A0C15), // Darkest
   orange: Color.fromRGBO(237, 170, 70, 1),
   yellow: Color.fromRGBO(230, 188, 65, 1),
-  purple: Color(0xFF8C41FF), // GLEEC Purple primary
+  purple: Color(0xFFC59B27), // AuTrade brand color
 );
 
 final ColorScheme _colorScheme = theme.global.dark.colorScheme.copyWith(

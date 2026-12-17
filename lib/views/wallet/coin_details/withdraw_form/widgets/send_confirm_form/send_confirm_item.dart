@@ -124,7 +124,7 @@ class _ValueText extends StatelessWidget {
       style: TextStyle(
           color: isWarningShown ? Colors.orange[300] : null,
           fontSize: 14,
-          fontFamily: 'Manrope',
+          fontFamily: 'Montserrat',
           fontWeight: FontWeight.w500),
     );
   }

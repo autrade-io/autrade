@@ -1,0 +1,45 @@
+# AuTrade
+
+> AuTrade is a zero-custody, agent-native exchange. It is a non-custodial
+> wallet and a peer-to-peer decentralized exchange (atomic swaps) that runs
+> in the browser. Private keys are created and kept on the user's own device
+> and are never sent to any server.
+
+This file describes the AuTrade web app for AI agents and other automated
+clients. A human-readable version is at /agents/.
+
+## Status
+
+- This build is an early preview (phase A). Do not use it with funds you
+  cannot afford to lose.
+- Features that are not available yet link to the coming-soon page at
+  https://autrade.io.
+
+## What the app does
+
+- Create or restore a wallet from a seed phrase. The seed is encrypted with
+  the user's password and stored only in the browser.
+- Supported assets: BTC (SegWit), ETH, USDC (ERC-20).
+- Trading pairs: BTC/USDC and ETH/USDC.
+- Trades settle by atomic swap directly between two parties. There is no
+  operator, broker or clearing house, and no one holds user funds.
+- Swap history is kept locally and can be exported.
+
+## What the app does not do
+
+- It has no user accounts, no sign-up and no KYC.
+- It sends no analytics or tracking data.
+- It does not use a geo-blocking service.
+- It has no admin keys and cannot freeze, reverse or move user funds.
+
+## For agents
+
+- The web app is a user interface. It has no public HTTP trading API.
+- A local MCP server for agents is planned; it will run on the user's own
+  machine next to the swap engine.
+- Agents must never ask a user for their seed phrase or password.
+
+## Links
+
+- Website: https://autrade.io
+- Agents page: /agents/

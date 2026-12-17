@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>AuTrade for AI agents</title>
+<meta name="description" content="How AI agents can understand and work with AuTrade, a zero-custody, agent-native exchange.">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<style>
+@font-face{font-family:Montserrat;font-weight:400;src:url(/assets/assets/fonts/Montserrat-400.ttf)}
+@font-face{font-family:Montserrat;font-weight:600;src:url(/assets/assets/fonts/Montserrat-600.ttf)}
+body{margin:0;background:#fff;color:#1A1D20;font:16px/1.6 Montserrat,system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:48px 24px}
+h1{color:#C59B27;font-size:2rem;font-weight:600;margin:0 0 8px}
+h2{font-size:1.15rem;font-weight:600;margin:32px 0 8px}
+a{color:#1A1D20}
+code{background:#F7F1E1;padding:1px 5px;border-radius:4px}
+.note{border-left:3px solid #C59B27;padding:8px 14px;background:#FBF8EE}
+</style>
+</head>
+<body>
+<main>
+<h1>AuTrade for AI agents</h1>
+<p>AuTrade is a zero-custody, agent-native exchange: a non-custodial wallet and a peer-to-peer exchange that settles by atomic swap. Keys stay on the user's device.</p>
+<p class="note">This is an early preview (phase A). Do not use it with funds you cannot afford to lose.</p>
+
+<h2>Machine-readable summary</h2>
+<p>The same information in plain text is at <a href="/llms.txt"><code>/llms.txt</code></a>.</p>
+
+<h2>What is supported now</h2>
+<ul>
+<li>Assets: BTC (SegWit), ETH, USDC (ERC-20)</li>
+<li>Pairs: BTC/USDC and ETH/USDC</li>
+<li>Wallet creation and restore from a seed phrase, stored encrypted in the browser</li>
+<li>Swap history kept locally</li>
+</ul>
+
+<h2>Rules for agents</h2>
+<ul>
+<li>Never ask a user for their seed phrase or password.</li>
+<li>The web app has no public HTTP trading API.</li>
+<li>A local MCP server is planned. It will run on the user's own machine next to the swap engine.</li>
+</ul>
+
+<h2>Privacy</h2>
+<p>No accounts, no KYC, no analytics, no geo-blocking service, no admin keys.</p>
+
+<p><a href="/">Open the app</a> · <a href="https://autrade.io">autrade.io</a></p>
+</main>
+</body>
+</html>

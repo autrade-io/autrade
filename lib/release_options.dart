@@ -1,1 +1,1 @@
-const bool showLanguageSwitcher = false;
+const bool showLanguageSwitcher = true;

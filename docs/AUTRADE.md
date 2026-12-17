@@ -1,0 +1,89 @@
+# AuTrade phase A: notes for developers
+
+This repository is the AuTrade web wallet and DEX. It is a fork of the
+open-source Gleec Wallet (GPL-3.0), which is built on the Komodo DeFi SDK
+(MIT) and the Komodo DeFi Framework (KDF) swap engine.
+
+## Base version and why
+
+- Wallet: tag `0.9.6`.
+- SDK: commit `240b9eb6f`, vendored into `sdk/` (it was a git submodule).
+- KDF engine: `v3.0.0-beta`, commit `d56a7bc`, downloaded from the public
+  GitHub release `kdf_d56a7bc-wasm.zip`, sha256
+  `7653ef16352d4afec8ac11b2c54efd89618e7034d79c06bcc266948109e66ac9`.
+
+Later wallet versions pin KDF commits whose source is not in the public KDF
+repository, and their binaries are only on vendor-run servers. 0.9.6 is the
+newest version whose engine can be built and checked from public source.
+Fixes from 0.9.7 and later can be cherry-picked as needed.
+
+## What changed from upstream
+
+- **Network sources.** `sdk/packages/komodo_defi_framework/app_build/build_config.json`
+  downloads KDF only from the public GitHub repository, with a pinned checksum.
+  Coin configs are vendored and limited to BTC (SegWit), ETH and USDC (ERC-20).
+  Runtime updates of coin configs and seed nodes are off and enforced in code
+  (`komodo_asset_update_manager.dart`, `seed_node_service.dart`), so no remote
+  file can change which coins or network the app uses.
+- **Removed services.** Firebase and Matomo analytics, the geo-blocking
+  service, the remote legal-document refresh, the update checker and the
+  vendor price server (`enableKomodoPrice` now defaults to false).
+- **Coming-soon page.** Fiat on-ramp, bridge and NFT routes show
+  `lib/views/coming_soon/coming_soon_page.dart`, which links to autrade.io.
+  Bridge and NFT are removed from the menus.
+- **Branding.** Gold `#C59B27` for the logo and accents, charcoal `#1A1D20` for
+  text and buttons, white background by default. Fonts: Montserrat (Latin)
+  with Heebo (Hebrew) as fallback, both bundled under the SIL Open Font License.
+- **Languages.** A language picker in the top bar. English and Hebrew are
+  listed; Hebrew covers the main screens and falls back to English elsewhere.
+  Right-to-left layout is automatic.
+- **Agents.** `web/llms.txt` and `web/agents/index.html`.
+- **Legal.** Generic drafts in `assets/legal/`. They must be reviewed by a
+  lawyer before launch.
+
+## Known items before real-money use
+
+1. **Trading fee address.** Stock KDF sends the DEX fee to the original
+   vendor's fee address at its own rate. AuTrade needs a KDF build with its
+   own fee address and the 0.10% rate before any real trade.
+2. **Network ID.** KDF uses netid 6133, which joins the original vendor's
+   order book. A separate AuTrade netid means a separate, empty order book.
+3. **ETH and USDC transaction history** still uses the vendor's Etherscan
+   proxy (`EtherscanProtocolHelper`). Replace it with an AuTrade or public
+   indexer.
+4. **Market-maker bot prices** still point to the vendor's price feed
+   (`lib/model/settings/market_maker_bot_settings.dart`).
+5. NFT-related endpoints remain in code but are unreachable from the UI.
+
+## Run locally on Windows
+
+1. Install Git for Windows and Google Chrome.
+2. Install Flutter 3.41.4 (stable) and add its `bin` folder to PATH.
+3. In PowerShell:
+
+   ```powershell
+   git clone <this repository> C:\autrade-wallet
+   cd C:\autrade-wallet
+   flutter pub get --enforce-lockfile
+   flutter run -d chrome
+   ```
+
+   The first run downloads the KDF engine from the public GitHub release and
+   checks its checksum. If the engine files are already in
+   `sdk/packages/komodo_defi_framework/web/kdf/bin`, skip the download with
+   `$env:OVERRIDE_DEFI_API_DOWNLOAD = "false"` before `flutter run`.
+
+## Build the web app
+
+```bash
+flutter build web --release --csp --no-web-resources-cdn
+```
+
+The output in `build/web` is a static site. Serve it with any static file
+server that sends `application/wasm` for `.wasm` files.
+
+## Tests
+
+```bash
+flutter test test_units/main.dart
+```

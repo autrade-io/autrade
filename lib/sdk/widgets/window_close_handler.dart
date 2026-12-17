@@ -76,7 +76,7 @@ class _WindowCloseHandlerState extends State<WindowCloseHandler>
     } else if (kIsWeb) {
       // Web platform: Use beforeunload event
       showMessageBeforeUnload(
-        'This will close Gleec Wallet and stop all trading activities.',
+        'This will close AuTrade and stop all trading activities.',
       );
     } else {
       // Mobile platforms: Use lifecycle observer
@@ -110,7 +110,7 @@ class _WindowCloseHandlerState extends State<WindowCloseHandler>
               return AlertDialog(
                 title: const Text('Do you really want to quit?'),
                 content: const Text(
-                  'This will close Gleec Wallet and stop all trading activities.',
+                  'This will close AuTrade and stop all trading activities.',
                 ),
                 actions: [
                   TextButton(

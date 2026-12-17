@@ -1,12 +1,12 @@
 (() => {
     let themeIndex = +localStorage.getItem('flutter.themeMode');
-    themeIndex = themeIndex === 0 ? 2 : themeIndex;
+    themeIndex = themeIndex === 0 ? 1 : themeIndex;
     if (themeIndex === 2) {
         const loading = document.querySelector('.loading');
         if (loading != null) { loading.classList.add('loading_dark'); }
     }
-    const lightBackgroundColor = '#f5f5f5';
-    const darkBackgroundColor = '#121420';
+    const lightBackgroundColor = '#ffffff';
+    const darkBackgroundColor = '#1a1d20';
     const ultraDarkBackgroundColor = '#000000';
     const headTag = document.querySelector('head');
     const lightThemeColorMetaTag = document.createElement('meta');

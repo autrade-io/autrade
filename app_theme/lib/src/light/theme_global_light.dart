@@ -12,8 +12,9 @@ ThemeData get themeGlobalLight {
       );
 
   final ColorScheme colorScheme = const ColorScheme.light().copyWith(
-    primary: const Color(0xFF8C41FF), // GLEEC Purple primary
-    inversePrimary: const Color(0xFFB87DFF), // Lighter purple for gradients
+    primary: const Color(0xFF1A1D20), // AuTrade brand color
+    onPrimary: const Color(0xFFFFFFFF),
+    inversePrimary: const Color(0xFFC59B27), // Lighter purple for gradients
     secondary: const Color(0xFF666666), // Muted gray for accents
     tertiary: const Color.fromARGB(255, 192, 225, 255),
     surface: const Color.fromRGBO(255, 255, 255, 1),
@@ -73,7 +74,8 @@ ThemeData get themeGlobalLight {
   final customTheme = ThemeCustomLight();
   final theme = ThemeData(
     useMaterial3: false,
-    fontFamily: 'Manrope',
+    fontFamily: 'Montserrat',
+    fontFamilyFallback: const ['Heebo'],
     scaffoldBackgroundColor: colorScheme.onSurface,
     cardColor: colorScheme.surface,
     cardTheme: CardThemeData(
@@ -100,9 +102,9 @@ ThemeData get themeGlobalLight {
     hintColor: const Color.fromRGBO(183, 187, 191, 1),
     snackBarTheme: snackBarThemeLight(),
     textSelectionTheme: TextSelectionThemeData(
-      cursorColor: const Color(0xFF8C41FF), // GLEEC Purple primary
-      selectionColor: const Color(0xFF8C41FF).withAlpha(77), // 0.3 * 255
-      selectionHandleColor: const Color(0xFF8C41FF), // GLEEC Purple primary
+      cursorColor: const Color(0xFF1A1D20), // AuTrade brand color
+      selectionColor: const Color(0xFF1A1D20).withAlpha(77), // 0.3 * 255
+      selectionHandleColor: const Color(0xFF1A1D20), // AuTrade brand color
     ),
     inputDecorationTheme: InputDecorationTheme(
       enabledBorder: outlineBorderLight(Colors.transparent),
@@ -152,7 +154,7 @@ ThemeData get themeGlobalLight {
       // remove icons shift
       type: BottomNavigationBarType.fixed,
       backgroundColor: colorScheme.surface,
-      selectedItemColor: const Color(0xFF8C41FF), // GLEEC Purple primary
+      selectedItemColor: const Color(0xFF1A1D20), // AuTrade brand color
       unselectedItemColor: textColor,
       unselectedLabelStyle: const TextStyle(
         fontSize: 12,

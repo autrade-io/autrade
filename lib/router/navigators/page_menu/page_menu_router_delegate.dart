@@ -3,11 +3,9 @@ import 'package:web_dex/common/screen.dart';
 import 'package:web_dex/model/main_menu_value.dart';
 import 'package:web_dex/router/routes.dart';
 import 'package:web_dex/router/state/routing_state.dart';
-import 'package:web_dex/views/bridge/bridge_page.dart';
 import 'package:web_dex/views/dex/dex_page.dart';
-import 'package:web_dex/views/fiat/fiat_page.dart';
+import 'package:web_dex/views/coming_soon/coming_soon_page.dart';
 import 'package:web_dex/views/market_maker_bot/market_maker_bot_page.dart';
-import 'package:web_dex/views/nfts/nft_page.dart';
 import 'package:web_dex/views/settings/settings_page.dart';
 import 'package:web_dex/views/settings/widgets/support_page/support_page.dart';
 import 'package:web_dex/views/wallet/wallet_page/wallet_page.dart';
@@ -27,20 +25,16 @@ class PageMenuRouterDelegate extends RouterDelegate<AppRoutePath>
           action: routingState.walletState.coinsManagerAction,
         );
       case MainMenuValue.fiat:
-        return isMobile ? const FiatPage() : empty;
+        return isMobile ? ComingSoonPage(title: MainMenuValue.fiat.title) : empty;
       case MainMenuValue.dex:
         return isMobile ? const DexPage() : empty;
       case MainMenuValue.bridge:
-        return isMobile ? const BridgePage() : empty;
+        return isMobile ? ComingSoonPage(title: MainMenuValue.bridge.title) : empty;
       case MainMenuValue.marketMakerBot:
         return isMobile ? const MarketMakerBotPage() : empty;
       case MainMenuValue.nft:
         return isMobile
-            ? NftPage(
-                key: const Key('nft-page'),
-                pageState: routingState.nftsState.pageState,
-                uuid: routingState.nftsState.uuid,
-              )
+            ? ComingSoonPage(title: MainMenuValue.nft.title)
             : empty;
       case MainMenuValue.settings:
         return isMobile

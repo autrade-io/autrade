@@ -2,10 +2,10 @@ import 'package:app_theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
 const ColorSchemeExtension _colorSchemeExtension = ColorSchemeExtension(
-  primary: Color(0xFF8C41FF), // GLEEC Purple primary (Figma)
-  p50: Color(0xFFA66AFF), // Lighter purple
-  p40: Color(0xFFC5A0FF), // Even lighter purple
-  p10: Color(0xFFF0E6FF), // Very light purple
+  primary: Color(0xFF1A1D20), // AuTrade brand color
+  p50: Color(0xFF3A3F45), // Lighter purple
+  p40: Color(0xFF8A8F96), // Even lighter purple
+  p10: Color(0xFFF7F1E1), // Very light purple
   secondary: Color(0xFF666666), // Muted gray for text/accents on light
   s70: Color.fromRGBO(125, 144, 161, 1),
   s50: Color.fromRGBO(162, 175, 187, 1),
@@ -16,10 +16,10 @@ const ColorSchemeExtension _colorSchemeExtension = ColorSchemeExtension(
   e10: Color.fromRGBO(253, 236, 242, 1),
   e20: Color.fromRGBO(251, 217, 228, 1),
   e50: Color.fromRGBO(242, 152, 179, 1),
-  error: Color(0xFFE52167), // GLEEC Warning color
+  error: Color(0xFFE52167), // Warning color
   g10: Color.fromRGBO(230, 249, 239, 1),
   g20: Color.fromRGBO(204, 243, 223, 1),
-  green: Color(0xFF00C058), // GLEEC OK color
+  green: Color(0xFF00C058), // OK color
   surf: Color.fromRGBO(255, 255, 255, 1),
   surfCont: Color.fromRGBO(255, 255, 255, 1),
   surfContHigh: Color.fromRGBO(245, 245, 250, 1),
@@ -28,7 +28,7 @@ const ColorSchemeExtension _colorSchemeExtension = ColorSchemeExtension(
   surfContLowest: Color.fromRGBO(248, 249, 252, 1),
   orange: Color.fromRGBO(237, 170, 70, 1),
   yellow: Color.fromRGBO(230, 188, 65, 1),
-  purple: Color(0xFF8C41FF), // GLEEC Purple primary
+  purple: Color(0xFF1A1D20), // AuTrade brand color
 );
 
 final ColorScheme _colorScheme = theme.global.light.colorScheme.copyWith(

@@ -10,18 +10,20 @@ const double mainLayoutPadding = 29;
 const double appBarHeight = 70;
 const int scaleOnInfinitePrecision = 20; // ETH has 18 decimals, so use more
 const String allWalletsStorageKey = 'all-wallets';
-const String defaultDexCoin = 'GLEEC';
+const String defaultDexCoin = 'BTC-segwit';
 const String trezorWalletNamePrefix = 'my trezor';
-const List<Locale> localeList = [Locale('en')];
+const List<Locale> localeList = [Locale('en'), Locale('he')];
 const String assetsPath = 'assets';
 const String coinsAssetsPath = 'packages/komodo_defi_framework/assets';
 
-// Note: GLEEC does not appear to have a public Discord server.
-// Using info@gleec.com as primary support contact.
-final Uri discordSupportChannelUrl = Uri.parse(
-  'mailto:info@gleec.com?subject=GLEEC%20Wallet%20Support',
-);
-final Uri discordInviteUrl = Uri.parse('https://www.gleec.com/contact');
+/// Public AuTrade website. Features that are not built yet link to this
+/// site's coming-soon page instead of a third-party service.
+const String autradeWebsiteUrl = 'https://autrade.io';
+final Uri comingSoonUrl = Uri.parse(autradeWebsiteUrl);
+
+// AuTrade has no support chat yet; both links open the public website.
+final Uri discordSupportChannelUrl = Uri.parse(autradeWebsiteUrl);
+final Uri discordInviteUrl = Uri.parse(autradeWebsiteUrl);
 
 /// Const to define if Bitrefill integration is enabled in the app.
 const bool isBitrefillIntegrationEnabled = false;
@@ -59,16 +61,10 @@ const double kSimulatedBestOrdersFailureRate = 0.5; // 50%
 // This information is here because it is not contextual and is branded.
 // Names of their own are not localized. Also, the application is initialized before
 // the localization package is initialized.
-String get appTitle => 'Gleec Dex | Non-Custodial Multi-Coin Wallet & DEX';
-String get appShortTitle => 'Gleec Dex';
+String get appTitle => 'AuTrade | Non-Custodial Wallet & DEX';
+String get appShortTitle => 'AuTrade';
 
 Map<String, int> priorityCoinsAbbrMap = {
-  // GLEEC has highest priority for GLEEC Wallet
-  'GLEEC': 1000,
-
-  // KMD has high priority (Komodo ecosystem)
-  'KMD': 900,
-
   // Top 10 cryptocurrencies by market cap (as of current data)
   // Rank 1: Bitcoin (~$2.21 trillion)
   'BTC': 100,
@@ -119,16 +115,9 @@ Map<String, int> priorityCoinsAbbrMap = {
 /// These coins will appear first in the order specified here, before other coins.
 /// Order matters: coins are displayed in the order they appear in this list.
 const List<String> unauthenticatedUserPriorityTickers = [
-  'GLEEC',
   'BTC',
-  'KMD',
   'ETH',
-  'TRX',
-  'BNB',
-  'LTC',
-  'DASH',
-  'ZEC',
-  'DOGE',
+  'USDC',
 ];
 
 /// List of coins that are excluded from the list of coins displayed on the
@@ -150,7 +139,7 @@ const Set<String> excludedAssetList = {
   'SMTF-v2',
   'SFUSD',
 
-  // NFT v2 coins: https://github.com/GLEECBTC/coins/pull/1061 will be
+  // NFT v2 coins will be
   // used in the background, so users do not need to see them.
   'NFT_ETH',
   'NFT_AVAX',
@@ -197,18 +186,13 @@ const List<String> appWalletOnlyAssetList = [
 /// This will not affect existing wallets.
 /// Reduced to minimize initial connections and resource usage.
 List<String> get enabledByDefaultCoins => [
-  'GLEEC', // GLEEC ecosystem coin
-  'KMD', // Komodo ecosystem coin
-  'BTC-segwit', // Default Fiat Ramps coin
+  'BTC-segwit',
   'ETH',
-  'TRX',
-  'USDT-ERC20',
-  'USDT-TRC20',
   'USDC-ERC20',
 ];
 
 const String logsDbName = 'logs';
-const String appFolder = 'GleecWallet';
+const String appFolder = 'AuTradeWallet';
 
 Future<String> get applicationDocumentsDirectory async => kIsWeb
     ? appFolder

@@ -100,11 +100,11 @@ final class AppBootstrapper {
 
     // Register the unified analytics repository with GetIt
     // This will make sure we have a singleton instance across the app
-    // that handles both Firebase and Matomo analytics simultaneously
+    // with no analytics providers
     AnalyticsRepository.register(stored.analytics);
 
     log(
-      'AppBootstrapper: Unified Analytics repository (Firebase + Matomo) registered with GetIt',
+      'AppBootstrapper: Unified Analytics repository registered with GetIt',
     );
     return;
   }

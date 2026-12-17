@@ -6,8 +6,6 @@ import 'package:web_dex/model/settings/analytics_settings.dart';
 import 'package:web_dex/shared/utils/utils.dart';
 import 'package:web_dex/shared/constants.dart';
 import 'analytics_api.dart';
-import 'firebase_analytics_api.dart';
-import 'matomo_analytics_api.dart';
 
 abstract class AnalyticsEventData {
   const AnalyticsEventData();
@@ -119,22 +117,9 @@ class AnalyticsRepository implements AnalyticsRepo {
         );
       }
 
-      // Add Firebase Analytics provider
-      final firebaseProvider = FirebaseAnalyticsApi();
-      _providers.add(firebaseProvider);
-
-      // Add Matomo Analytics provider when configuration is present
-      final bool hasMatomoConfig =
-          matomoUrl.isNotEmpty && matomoSiteId.isNotEmpty;
-      if (hasMatomoConfig) {
-        final matomoProvider = MatomoAnalyticsApi();
-        _providers.add(matomoProvider);
-      } else if (kDebugMode) {
-        log(
-          'Matomo provider not registered: missing MATOMO_URL and/or MATOMO_SITE_ID',
-          path: 'analytics -> AnalyticsRepository -> _initializeProviders',
-        );
-      }
+      // AuTrade registers no analytics provider: nothing about how the app
+      // is used is sent to any third party. The repository stays in place so
+      // existing call sites keep compiling; every event becomes a no-op.
 
       // Initialize all providers
       final initFutures = _providers.map(

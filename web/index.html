@@ -7,68 +7,54 @@
     <meta content="IE=Edge" http-equiv="X-UA-Compatible">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="description"
-        content="Trade, store, send, receive, and access fiat on-ramp across multiple blockchains with Gleec Dex.">
-    <title>Gleec Dex | Non-Custodial Multi-Coin Wallet &amp; DEX</title><!-- Open Graph Protocol -->
-    <meta property="og:site_name" content="Gleec Dex" />
+        content="AuTrade is a non-custodial wallet and peer-to-peer exchange for BTC, ETH and USDC. Your keys stay on your device.">
+    <meta name="referrer" content="no-referrer">
+    <title>AuTrade | Non-Custodial Wallet &amp; DEX</title>
+    <!-- Open Graph Protocol -->
+    <meta property="og:site_name" content="AuTrade" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Gleec Dex | Non-Custodial Multi-Coin Wallet &amp; DEX" />
+    <meta property="og:title" content="AuTrade | Non-Custodial Wallet &amp; DEX" />
     <meta property="og:description"
-        content="Trade, store, send, receive, and access fiat on-ramp across multiple blockchains with Gleec Dex." />
-    <meta property="og:image" content="/thumbnail-dex-v2.jpg" />
+        content="A non-custodial wallet and peer-to-peer exchange for BTC, ETH and USDC." />
+    <meta property="og:image" content="/social-card.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Gleec Dex social preview card" /><!-- Twitter Card -->
+    <meta property="og:image:alt" content="AuTrade" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Gleec Dex | Non-Custodial Multi-Coin Wallet &amp; DEX" />
+    <meta name="twitter:title" content="AuTrade | Non-Custodial Wallet &amp; DEX" />
     <meta name="twitter:description"
-        content="Trade, store, send, receive, and access fiat on-ramp across multiple blockchains with Gleec Dex." />
-    <meta name="twitter:site" content="@GleecOfficial" />
-    <meta name="twitter:image" content="/thumbnail-dex-v2.jpg" />
-    <meta name="twitter:image:alt" content="Gleec Dex social preview card" /><!-- iOS meta tags & icons -->
+        content="A non-custodial wallet and peer-to-peer exchange for BTC, ETH and USDC." />
+    <meta name="twitter:image" content="/social-card.jpg" />
+    <!-- iOS meta tags & icons -->
     <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black">
-    <meta name="apple-mobile-web-app-title" content="Gleec Dex">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="AuTrade">
     <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
     <link rel="manifest" href="manifest.json">
-    <link rel="mask-icon" href="/icons/safari-pinned-tab.svg" color="#8C41FF">
     <link rel="shortcut icon" href="/favicon.ico">
-    <meta name="msapplication-TileColor" content="#8C41FF">
+    <meta name="msapplication-TileColor" content="#1A1D20">
     <meta name="msapplication-config" content="/icons/browserconfig.xml">
-    <meta name="theme-color" content="#8C41FF">
+    <meta name="theme-color" content="#FFFFFF">
+    <!-- Machine-readable description for AI agents -->
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+    <link rel="help" href="/agents/">
     <!-- Preload coin configs. This will no longer be needed in the near future when build-time coins are removed -->
     <link rel="preload" as="fetch" href="assets/packages/komodo_defi_framework/assets/config/coins.json" crossorigin>
     <link rel="preload" as="fetch" href="assets/packages/komodo_defi_framework/assets/config/coins_config.json"
         crossorigin>
     <script src="/assets/packages/flutter_inappwebview_web/assets/web/web_support.js" defer="defer"></script>
     <script src="/services/theme_checker/theme_checker.js"></script>
-    <link rel="prefetch" href="/icons/logo_icon.webp" as="image"><!-- Preconnects -->
-    <link rel="preconnect" href="https://www.gstatic.com" />
-    <link rel="preconnect" href="https://www.googletagmanager.com" />
-    <link rel="preconnect" href="https://worldtimeapi.org" /><!-- Preload resources -->
-    <link rel="preload" as="fetch"
-        href="https://defistats.gleec.com/api/v3/prices/tickers_v2?expire_at=600" crossorigin>
+    <link rel="prefetch" href="/icons/logo_icon.webp" as="image">
     <script type="application/ld+json">{
             "@context": "https://schema.org",
             "@type": "WebApplication",
-            "name": "Gleec Dex",
-            "url": "https://dex.gleec.com/dex",
-            "description": "Trade, store, send, receive, and access fiat on-ramp across multiple blockchains with Gleec Dex.",
+            "name": "AuTrade",
+            "url": "https://autrade.io",
+            "description": "A non-custodial wallet and peer-to-peer exchange for BTC, ETH and USDC.",
             "applicationCategory": "FinanceApplication",
-            "operatingSystem": "All",
-            "maintainer": {
-                "@type": "Organization",
-                "name": "GLEEC",
-                "url": "https://www.gleec.com",
-                "email": "info@gleec.com",
-                "sameAs": [
-                    "https://x.com/GleecOfficial",
-                    "https://www.instagram.com/gleecofficial/",
-                    "https://www.linkedin.com/company/gleec/"
-                    ],
-                "description": "GLEEC is a multi-chain cryptocurrency platform providing secure wallet and DEX solutions."
-              }
+            "operatingSystem": "All"
         }</script>
 </head>
 
@@ -76,11 +62,11 @@
     <script src="flutter_bootstrap.js" async></script><!-- Background -->
     <style>
         body.light {
-            background-color: #e6ebeb
+            background-color: #ffffff
         }
 
         body.dark {
-            background-color: #202337
+            background-color: #1a1d20
         }
     </style>
     <script>var queryParams = new URLSearchParams(window.location.search), theme = queryParams.get("brightness"); theme ||= window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light", document.body.classList.add(theme)</script>
@@ -139,7 +125,7 @@
                 }
             }
         </style><img src="/icons/logo_icon.webp" width="192" height="192"
-            alt="Gleec Dex is starting... Please wait." />
+            alt="AuTrade is starting... Please wait." />
     </div>
     <script
         async="false">window.addEventListener("DOMContentLoaded", (d => { const initWasm = window.kdf && window.kdf.init_wasm ? window.kdf.init_wasm : window.init_wasm; console.log("DOM fully loaded and parsed"), initWasm && !0 !== window.is_mm2_preload_busy && (window.is_mm2_preload_busy = !0, initWasm().then((() => { window.is_mm2_preloaded = !0 })).finally((() => { window.is_mm2_preload_busy = !1 }))) }))</script>
