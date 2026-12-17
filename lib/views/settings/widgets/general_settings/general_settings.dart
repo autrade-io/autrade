@@ -1,3 +1,5 @@
+import 'package:web_dex/app_config/app_config.dart';
+import 'package:web_dex/views/main_layout/widgets/language_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:web_dex/bloc/trading_status/trading_status_bloc.dart';
@@ -26,6 +28,10 @@ class GeneralSettings extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (isMobile) const SizedBox(height: 20),
+        if (isMobile && localeList.length > 1) ...[
+          const SettingsLanguagePicker(),
+          const SizedBox(height: 16),
+        ],
         const SettingsThemeSwitcher(),
         const SizedBox(height: 25),
         const SettingsManageAnalytics(),

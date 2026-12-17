@@ -34,9 +34,14 @@ Fixes from 0.9.7 and later can be cherry-picked as needed.
 - **Branding.** Gold `#C59B27` for the logo and accents, charcoal `#1A1D20` for
   text and buttons, white background by default. Fonts: Montserrat (Latin)
   with Heebo (Hebrew) as fallback, both bundled under the SIL Open Font License.
-- **Languages.** A language picker in the top bar. English and Hebrew are
-  listed; Hebrew covers the main screens and falls back to English elsewhere.
-  Right-to-left layout is automatic.
+- **Languages.** English (default) and Hebrew. The app always starts in
+  English; the user picks a language from the picker at the bottom of the
+  side menu, above the light/dark switch (in Settings on mobile), and the
+  choice is remembered. Text lives in `assets/translations/*.json` (UTF-8).
+  To add a language, add its JSON file, list its locale in `localeList`
+  (`lib/app_config/app_config.dart`) and its native name in
+  `lib/views/main_layout/widgets/language_picker.dart`. Missing keys fall
+  back to English. Right-to-left languages switch the layout automatically.
 - **Agents.** `web/llms.txt` and `web/agents/index.html`.
 - **Legal.** Generic drafts in `assets/legal/`. They must be reviewed by a
   lawyer before launch.

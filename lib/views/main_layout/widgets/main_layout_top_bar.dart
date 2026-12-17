@@ -7,13 +7,11 @@ import 'package:web_dex/app_config/app_config.dart';
 import 'package:web_dex/bloc/coins_bloc/coins_bloc.dart';
 import 'package:web_dex/bloc/settings/settings_bloc.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
-import 'package:web_dex/release_options.dart';
 import 'package:web_dex/shared/constants.dart';
 import 'package:web_dex/shared/utils/balance_utils.dart';
 import 'package:web_dex/shared/utils/extensions/sdk_extensions.dart';
 import 'package:web_dex/shared/utils/formatters.dart';
 import 'package:web_dex/views/common/header/actions/account_switcher.dart';
-import 'package:web_dex/views/main_layout/widgets/language_picker.dart';
 
 class MainLayoutTopBar extends StatelessWidget {
   const MainLayoutTopBar({super.key});
@@ -77,13 +75,7 @@ class MainLayoutTopBar extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            if (showLanguageSwitcher) ...[
-              const LanguagePicker(),
-              const SizedBox(width: 16),
-            ],
-            SizedBox(height: 40, child: const AccountSwitcher()),
-          ],
+          children: [SizedBox(height: 40, child: const AccountSwitcher())],
         ),
       ),
     ];

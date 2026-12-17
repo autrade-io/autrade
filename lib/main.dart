@@ -118,6 +118,9 @@ Future<void> main() async {
     runApp(
       EasyLocalization(
         supportedLocales: localeList,
+        // Always start in English rather than the browser's language.
+        startLocale: localeList.first,
+        saveLocale: localeList.length > 1,
         fallbackLocale: localeList.first,
         useFallbackTranslations: true,
         useOnlyLangCode: true,

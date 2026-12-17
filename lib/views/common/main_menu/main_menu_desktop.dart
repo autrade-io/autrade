@@ -3,6 +3,8 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:komodo_ui_kit/komodo_ui_kit.dart';
+import 'package:web_dex/views/main_layout/widgets/language_picker.dart';
+import 'package:web_dex/app_config/app_config.dart';
 import 'package:web_dex/bloc/trading_status/trading_status_bloc.dart';
 import 'package:web_dex/bloc/auth_bloc/auth_bloc.dart';
 import 'package:web_dex/bloc/settings/settings_bloc.dart';
@@ -160,25 +162,39 @@ class _MainMenuDesktopState extends State<MainMenuDesktop> {
                           final ColorSchemeExtension colorScheme = Theme.of(
                             context,
                           ).extension<ColorSchemeExtension>()!;
-                          return DexThemeSwitcher(
-                            isDarkTheme: isDarkTheme,
-                            lightThemeTitle: LocaleKeys.lightMode.tr(),
-                            darkThemeTitle: LocaleKeys.darkMode.tr(),
-                            buttonKeyValue: 'theme-switcher',
-                            onThemeModeChanged: (mode) {
-                              settings.add(
-                                ThemeModeChanged(
-                                  mode: isDarkTheme
-                                      ? ThemeMode.light
-                                      : ThemeMode.dark,
+                          return Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (localeList.length > 1) ...[
+                                SideMenuLanguagePicker(
+                                  textColor: colorScheme.primary,
+                                  thumbBgColor: colorScheme.surfContLow,
+                                  backgroundColor: colorScheme.p10,
                                 ),
-                              );
-                            },
-                            switcherStyle: DexThemeSwitcherStyle(
-                              textColor: colorScheme.primary,
-                              thumbBgColor: colorScheme.surfContLow,
-                              switcherBgColor: colorScheme.p10,
-                            ),
+                                const SizedBox(height: 12),
+                              ],
+                              DexThemeSwitcher(
+                                isDarkTheme: isDarkTheme,
+                                lightThemeTitle: LocaleKeys.lightMode.tr(),
+                                darkThemeTitle: LocaleKeys.darkMode.tr(),
+                                buttonKeyValue: 'theme-switcher',
+                                onThemeModeChanged: (mode) {
+                                  settings.add(
+                                    ThemeModeChanged(
+                                      mode: isDarkTheme
+                                          ? ThemeMode.light
+                                          : ThemeMode.dark,
+                                    ),
+                                  );
+                                },
+                                switcherStyle: DexThemeSwitcherStyle(
+                                  textColor: colorScheme.primary,
+                                  thumbBgColor: colorScheme.surfContLow,
+                                  switcherBgColor: colorScheme.p10,
+                                ),
+                              ),
+                            ],
                           );
                         },
                       ),

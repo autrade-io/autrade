@@ -12,6 +12,8 @@ const int scaleOnInfinitePrecision = 20; // ETH has 18 decimals, so use more
 const String allWalletsStorageKey = 'all-wallets';
 const String defaultDexCoin = 'BTC-segwit';
 const String trezorWalletNamePrefix = 'my trezor';
+// English is the default. Add a locale here (and its file in
+// assets/translations) to offer it in the language picker.
 const List<Locale> localeList = [Locale('en'), Locale('he')];
 const String assetsPath = 'assets';
 const String coinsAssetsPath = 'packages/komodo_defi_framework/assets';
