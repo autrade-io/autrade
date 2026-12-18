@@ -95,3 +95,5 @@ Charter (linked from the website).
 
 - Website: https://autrade.io
 - Agents page: /agents/
+- How it works (wallet setup, order book, swaps): /help/
+- Fees: /fees/

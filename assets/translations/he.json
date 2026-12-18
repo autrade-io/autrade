@@ -1001,5 +1001,11 @@
   "feeTiersStandard": "• ‏0.10% מהסכום שנשלח (רגיל)",
   "feeTiersAuProof": "• ‏0.05% עם הוכחת החזקה של 0.001 AU (בקרוב)",
   "feeTiersMaker": "• מייקרים לא משלמים עמלת מסחר. עמלות הרשת בנוסף.",
-  "feeTiersDetails": "כל כללי העמלות"
+  "feeTiersDetails": "כל כללי העמלות",
+  "infoLinksTitle": "עזרה ומידע",
+  "infoLinkHowItWorks": "איך זה עובד",
+  "infoLinkFees": "עמלות",
+  "infoLinkAgents": "לסוכני AI",
+  "infoLinkLlms": "llms.txt",
+  "orderBookPickPair": "בחר את המטבע שאתה מוכר ואז מטבע לקנייה. ההזמנות הפתוחות לצמד הזה יופיעו כאן."
 }

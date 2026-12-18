@@ -986,5 +986,11 @@ abstract class  LocaleKeys {
   static const feeTiersAuProof = 'feeTiersAuProof';
   static const feeTiersMaker = 'feeTiersMaker';
   static const feeTiersDetails = 'feeTiersDetails';
+  static const infoLinksTitle = 'infoLinksTitle';
+  static const infoLinkHowItWorks = 'infoLinkHowItWorks';
+  static const infoLinkFees = 'infoLinkFees';
+  static const infoLinkAgents = 'infoLinkAgents';
+  static const infoLinkLlms = 'infoLinkLlms';
+  static const orderBookPickPair = 'orderBookPickPair';
 
 }

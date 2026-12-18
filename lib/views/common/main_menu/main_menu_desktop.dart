@@ -16,6 +16,7 @@ import 'package:web_dex/model/main_menu_value.dart';
 import 'package:web_dex/model/wallet.dart';
 import 'package:web_dex/router/state/routing_state.dart';
 import 'package:web_dex/shared/widgets/autrade_logo.dart';
+import 'package:web_dex/views/common/main_menu/info_links.dart';
 import 'package:web_dex/views/common/main_menu/main_menu_desktop_item.dart';
 
 class MainMenuDesktop extends StatefulWidget {
@@ -151,6 +152,8 @@ class _MainMenuDesktopState extends State<MainMenuDesktop> {
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
+                              InfoLinks(textColor: colorScheme.primary),
+                              const SizedBox(height: 12),
                               if (localeList.length > 1) ...[
                                 SideMenuLanguagePicker(
                                   textColor: colorScheme.primary,

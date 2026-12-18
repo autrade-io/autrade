@@ -69,7 +69,7 @@ class _OrderbookViewState extends State<OrderbookView> {
       initialData: _model.response,
       stream: _model.outResponse,
       builder: (context, snapshot) {
-        if (!_model.isComplete) return const SizedBox.shrink();
+        if (!_model.isComplete) return const _OrderbookPairHint();
 
         final OrderbookResult? result = snapshot.data;
 
@@ -130,6 +130,45 @@ class _OrderbookViewState extends State<OrderbookView> {
           ),
         );
       },
+    );
+  }
+}
+
+/// Shown in place of the order book until both coins of the pair are known,
+/// so people can see where the order book lives on the swap screen.
+class _OrderbookPairHint extends StatelessWidget {
+  const _OrderbookPairHint();
+
+  @override
+  Widget build(BuildContext context) {
+    return GradientBorder(
+      key: const Key('orderbook-pair-hint'),
+      innerColor: dexPageColors.frontPlate,
+      gradient: dexPageColors.formPlateGradient,
+      child: Container(
+        constraints: BoxConstraints(maxWidth: theme.custom.dexFormWidth),
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(left: 10),
+              child: OrderbookTableTitle(
+                LocaleKeys.orderBook.tr(),
+                titleTextSize: 14,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 10, 10, 4),
+              child: Text(
+                LocaleKeys.orderBookPickPair.tr(),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

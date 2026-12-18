@@ -999,5 +999,11 @@
   "feeTiersStandard": "• 0.10% of the amount you send (standard)",
   "feeTiersAuProof": "• 0.05% with proof of holding 0.001 AU (coming soon)",
   "feeTiersMaker": "• Makers pay no exchange fee. Network fees are extra.",
-  "feeTiersDetails": "All fee rules"
+  "feeTiersDetails": "All fee rules",
+  "infoLinksTitle": "Help and info",
+  "infoLinkHowItWorks": "How it works",
+  "infoLinkFees": "Fees",
+  "infoLinkAgents": "For AI agents",
+  "infoLinkLlms": "llms.txt",
+  "orderBookPickPair": "Choose the coin you sell, then a coin to buy. The open orders for that pair show here."
 }
