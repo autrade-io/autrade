@@ -86,8 +86,13 @@ Fixes from 0.9.7 and later can be cherry-picked as needed.
 ## Build the web app
 
 ```bash
-flutter build web --release --csp --no-web-resources-cdn
+flutter build web --release --csp --no-web-resources-cdn \
+  --dart-define=COMMIT_HASH=$(git rev-parse --short=8 HEAD) \
+  --dart-define=BUILD_DATE=$(date -u +%Y-%m-%d)
 ```
+
+The two `--dart-define` values fill the build date and commit shown in
+Settings. Without them both show "unknown".
 
 The output in `build/web` is a static site. Serve it with any static file
 server that sends `application/wasm` for `.wasm` files. On Windows,

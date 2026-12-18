@@ -5,20 +5,21 @@
   function demoRelay(auBalance) {
     var now = Math.floor(Date.now() / 1000);
     var holds = auBalance >= MIN_AU;
+    // Same shape as a real attestation (see #attestation), with made-up values.
     return {
-      demo: true,
-      tier: holds ? 'au_holder' : 'standard',
-      fee_rate: holds ? '0.0005' : '0.001',
-      au_balance_at_least_min: holds,
-      min_au: String(MIN_AU),
-      issued_at: now,
-      expires_at: now + 600,
-      signature: 'demo-not-a-real-signature'
+      v: 1,
+      kid: 'demo-0',
+      takerKey: '03' + '00'.repeat(32),
+      auRef: 'demo-' + (holds ? 'holder' : 'none'),
+      eligible: holds,
+      issuedAt: now,
+      expiresAt: now + 600,
+      sig: 'DEMO-NOT-A-SIGNATURE'
     };
   }
   function show(att) {
     var status = document.getElementById('status');
-    if (att.tier === 'au_holder') {
+    if (att.eligible) {
       status.className = 'card member';
       status.innerHTML = '<strong>AU holder</strong>: you have the 0.05% rate (demo). ' +
         'In this demo the attestation lasts 10 minutes; the real duration is not set yet.';

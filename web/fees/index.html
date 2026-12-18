@@ -55,8 +55,13 @@ th{font-weight:600}
 <li>Selling 1 ETH for USDC: the fee is 0.001 ETH.</li>
 </ul>
 
-<h2>Small swaps</h2>
-<p>Every coin has a smallest amount a transaction can carry. When 0.10% of a swap comes out below that amount, the fee is raised to that smallest amount, so on very small swaps the fee is more than 0.10%. Network fees can also be larger than the exchange fee on small swaps. The planned minimum trade sizes are $50 for BTC/USDC and $10 for ETH/USDC. This preview does not enforce them yet.</p>
+<h2>Small swaps and minimum sizes</h2>
+<ul>
+<li><strong>Fee floor.</strong> On BTC the fee is never below 0.00001 BTC. When 0.10% of a BTC swap comes out lower, the fee is 0.00001 BTC, so on very small BTC swaps the fee is more than 0.10%. ETH and USDC have no floor.</li>
+<li><strong>Engine minimum.</strong> The swap engine refuses an order or a quote below 0.0001 BTC (error <code>VolumeTooLow</code>). For ETH and USDC the engine minimum is the smallest unit of the coin.</li>
+<li><strong>Planned minimum trade sizes.</strong> $50 for BTC/USDC and $10 for ETH/USDC. This build neither blocks nor warns below them. They are only a recommendation for now.</li>
+<li>Network fees can be larger than the exchange fee on small swaps.</li>
+</ul>
 
 <h2>When the fee is paid, and what if a swap fails</h2>
 <ol>
@@ -84,7 +89,52 @@ th{font-weight:600}
 <li>The relay is a point of trust for the 0.05% discount only. It can never hold funds or keys, block a swap or change the 0.10% fee. If an attestation is missing or rejected, the taker simply pays the regular 0.10%. It plays no part in approving, changing or cancelling a trade.</li>
 <li>The relay sees the IP address and the AU address being checked. It is configured to keep no lasting logs. A maker can check balances against their own AU node, and anyone can run their own relay.</li>
 <li>The 0.05% tier is not active yet. It turns on once the infrastructure is ready: a swap-protocol update that carries the discount proof between the two sides, and the relay.</li>
+<li>That update is a new negotiation message between the two engines (planned <code>NegotiationDataMsg::V4</code>; the engine has V1 to V3 today). Unless both the maker's and the taker's engines support it, the discount is not applied and the taker pays 0.10%.</li>
+<li>Relay public keys will be published at <a href="/fees/relay-keys.json"><code>/fees/relay-keys.json</code></a>, each with a key id (<code>kid</code>). It is empty for now because the relay does not run yet.</li>
 </ul>
+
+<h2 id="fee-address">The fee address</h2>
+<p>Not set yet. This build uses a placeholder public key, <code>0250929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac0</code>, the BIP-341 "nothing up my sleeve" point that nobody holds the private key for. While it is in use the engine refuses every swap. The real key will be one compressed secp256k1 public key, published here and in <a href="/fees/fees.json"><code>fees.json</code></a> (field <code>fee_address</code>), with the BTC address and the ETH address (also used for USDC) derived from it.</p>
+
+<h2 id="schema">fees.json fields</h2>
+<p>All rates are in basis points (bps): 1 bps = 0.01%, so 10 bps = 0.10%. Amounts are decimal strings in whole coins, not satoshi or wei.</p>
+<table>
+<tr><th>Field</th><th>Type</th><th>Meaning</th></tr>
+<tr><td><code>live</code></td><td>boolean</td><td><code>false</code> while trading is disabled in this build.</td></tr>
+<tr><td><code>taker_fee_bps</code></td><td>number</td><td>Standard taker fee: <code>10</code> (0.10%).</td></tr>
+<tr><td><code>discount_fee_bps</code></td><td>number</td><td>Taker fee with a valid AU attestation: <code>5</code> (0.05%).</td></tr>
+<tr><td><code>maker_fee_bps</code></td><td>number</td><td><code>0</code>.</td></tr>
+<tr><td><code>discount.live</code></td><td>boolean</td><td><code>false</code> until the V4 message and the relay are ready.</td></tr>
+<tr><td><code>discount.fallback</code></td><td>string</td><td>When the taker pays <code>taker_fee_bps</code> instead.</td></tr>
+<tr><td><code>discount.relay_keys_url</code></td><td>string</td><td>Where the relay public keys are published.</td></tr>
+<tr><td><code>fee_floor_per_coin</code></td><td>object</td><td>Smallest fee per coin, in whole coins.</td></tr>
+<tr><td><code>engine_min_volume_per_coin</code></td><td>object</td><td>Smallest order the engine accepts, in whole coins.</td></tr>
+<tr><td><code>min_trade_usd</code></td><td>object</td><td>Planned minimum sizes in USD, with <code>enforced</code> and <code>warned</code> (both <code>false</code> in this build).</td></tr>
+<tr><td><code>fee_address</code></td><td>object</td><td><code>set: false</code> and the placeholder key until the real key is published.</td></tr>
+</table>
+
+<h3 id="attestation">Attestation format <span class="badge">Demo</span></h3>
+<p>The relay will sign a short-lived attestation like this one. This example is made up: its <code>kid</code> and <code>sig</code> are not real, and no relay produced it.</p>
+<pre>{
+  "v": 1,
+  "kid": "demo-0",
+  "takerKey": "03&lt;taker swap public key, 33 bytes hex&gt;",
+  "auRef": "&lt;sha256 of the AU address, hex&gt;",
+  "eligible": true,
+  "issuedAt": 1766059200,
+  "expiresAt": 1766059800,
+  "sig": "DEMO-NOT-A-SIGNATURE"
+}</pre>
+<table>
+<tr><th>Field</th><th>Meaning</th></tr>
+<tr><td><code>v</code></td><td>Format version.</td></tr>
+<tr><td><code>kid</code></td><td>Id of the relay key that signed it, listed in <code>/fees/relay-keys.json</code>.</td></tr>
+<tr><td><code>takerKey</code></td><td>The taker's swap public key, so the attestation is good for that taker only.</td></tr>
+<tr><td><code>auRef</code></td><td>A hash of the AU address that was checked, not the address itself.</td></tr>
+<tr><td><code>eligible</code></td><td><code>true</code> if the address held at least 0.001 AU.</td></tr>
+<tr><td><code>issuedAt</code>, <code>expiresAt</code></td><td>Unix seconds. An expired attestation counts as missing.</td></tr>
+<tr><td><code>sig</code></td><td>The relay's signature over the other fields.</td></tr>
+</table>
 
 <h2>Your fee status <span class="badge">Demo</span></h2>
 <div class="demo" id="demo">
@@ -93,7 +143,7 @@ th{font-weight:600}
 <button type="button" data-au="0">Demo: wallet holds no AU</button>
 <div id="status" class="card" aria-live="polite">Standard rate: 0.10%. Pick a demo case above.</div>
 <p style="margin-bottom:0">What an agent would receive from the relay:</p>
-<pre id="attestation">{}</pre>
+<pre id="attestation">Pick a demo case above. The demo attestation appears here.</pre>
 </div>
 
 <p><a href="/">Open the app</a> · <a href="/help/">How it works</a> · <a href="/agents/">For AI agents</a> · <a href="/llms.txt">llms.txt</a></p>

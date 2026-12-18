@@ -1,47 +1,75 @@
 {
-  "status": "preview: trading disabled in this build; 0.05% tier not live",
-  "exchange_fee": {
-    "payer": "taker",
-    "paid_in": "the coin the taker sends",
-    "same_rate_on_every_pair": true,
-    "tiers": [
-      {
-        "name": "standard",
-        "rate": "0.001"
-      },
-      {
-        "name": "au_holder",
-        "rate": "0.0005",
-        "requires": "proof of holding at least 0.001 AU",
-        "live": false,
-        "activates_when": "a swap-protocol update that carries the discount proof between the two sides, and the relay, are ready"
-      }
-    ],
-    "maker_rate": "0",
-    "minimum": "if rate x amount is below the taker coin's minimum transaction amount, the fee is that minimum",
-    "paid_when": "in a separate on-chain transaction before any funds are locked",
-    "refunded_if_swap_fails": false,
-    "burned_or_split": false,
-    "enforced_by": "the open-source swap engine; the maker's engine validates the taker fee before locking funds"
+  "schema_version": 1,
+  "schema": "/fees/#schema",
+  "live": false,
+  "status": "preview: trading disabled in this build (no fee address set); the 0.05% discount is not live",
+  "units": {
+    "bps": "basis points; 1 bps = 0.01%, so 10 bps = 0.10%",
+    "amounts": "decimal strings in whole coins (BTC, ETH, USDC), not satoshi or wei",
+    "usd": "US dollars, numbers"
+  },
+  "payer": "taker",
+  "paid_in": "the coin the taker sends",
+  "same_rate_on_every_pair": true,
+  "taker_fee_bps": 10,
+  "maker_fee_bps": 0,
+  "discount_fee_bps": 5,
+  "discount": {
+    "live": false,
+    "requires": "a relay attestation that the taker holds at least min_au",
+    "min_au": "0.001",
+    "relay_keys_url": "/fees/relay-keys.json",
+    "attestation_example": "/fees/#attestation",
+    "needs_protocol": "a swap-negotiation message that carries the proof between maker and taker (planned NegotiationDataMsg::V4; the engine has V1 to V3 today)",
+    "fallback": "the taker pays taker_fee_bps if the attestation is missing, rejected or expired, or if either the maker's or the taker's engine does not support the planned V4 message",
+    "activates_when": "the V4 swap-protocol update and the relay are both ready"
+  },
+  "fee_floor_per_coin": {
+    "rule": "if amount x rate is below the coin's floor, the fee is the floor",
+    "BTC-segwit": "0.00001",
+    "ETH": "0",
+    "USDC-ERC20": "0"
+  },
+  "engine_min_volume_per_coin": {
+    "rule": "the swap engine refuses an order or quote below this volume (error VolumeTooLow)",
+    "BTC-segwit": "0.0001",
+    "ETH": "0.000000000000000001",
+    "USDC-ERC20": "0.000001"
+  },
+  "min_trade_usd": {
+    "BTC/USDC": 50,
+    "ETH/USDC": 10,
+    "enforced": false,
+    "warned": false,
+    "status": "planned; this build neither blocks nor warns below these sizes"
+  },
+  "paid_when": "in a separate on-chain transaction before any funds are locked",
+  "refunded_if_swap_fails": false,
+  "burned_or_split": false,
+  "enforced_by": "the open-source swap engine; the maker's engine validates the taker fee before locking funds",
+  "fee_address": {
+    "set": false,
+    "pubkey": null,
+    "btc": null,
+    "eth_and_usdc": null,
+    "placeholder_pubkey": "0250929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac0",
+    "placeholder_note": "the BIP-341 nothing-up-my-sleeve point; nobody knows its private key, and the engine refuses every swap while it is in use",
+    "will_be": "one compressed secp256k1 public key; BTC and ETH addresses are derived from it, and USDC uses the ETH address"
   },
   "network_fees": {
     "paid_to": "each network (Bitcoin miners, Ethereum gas)",
     "includes_fee_transaction": true,
     "refunded_if_swap_fails": false
   },
-  "planned_minimum_trade_usd": {
-    "BTC/USDC": 50,
-    "ETH/USDC": 10,
-    "enforced_in_preview": false
-  },
   "balance_relay": {
     "role": "point of trust for the 0.05% discount only",
+    "live": false,
     "holds_funds_or_keys": false,
     "can_block_a_swap": false,
     "can_change_the_standard_fee": false,
     "can_approve_change_or_cancel_trades": false,
-    "if_attestation_missing_or_rejected": "taker pays the regular 0.10%",
-    "live": false
+    "if_attestation_missing_or_rejected": "taker pays taker_fee_bps (0.10%)"
   },
+  "failure_semantics": "/llms.txt (section: Failure and retry semantics)",
   "human_readable": "/fees/"
 }

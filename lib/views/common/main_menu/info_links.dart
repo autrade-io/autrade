@@ -113,7 +113,7 @@ class _InfoLinkItem extends StatelessWidget {
     final BorderRadius radius = BorderRadius.circular(10);
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 6),
+      margin: const EdgeInsets.only(bottom: 4),
       decoration: BoxDecoration(
         borderRadius: radius,
         color: themeData.colorScheme.onSurface,
@@ -128,7 +128,7 @@ class _InfoLinkItem extends StatelessWidget {
             customBorder: RoundedRectangleBorder(borderRadius: radius),
             mouseCursor: SystemMouseCursors.click,
             child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 12, 10),
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 12, 8),
               child: Row(
                 children: [
                   Icon(link.icon, size: 20, color: color),

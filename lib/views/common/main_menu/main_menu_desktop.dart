@@ -56,34 +56,35 @@ class _MainMenuDesktopState extends State<MainMenuDesktop> {
               return '';
             }
 
-
-            return Container(
+            // The side menu scrolls when the window is too short for it,
+            // so its items never overlap.
+            return SizedBox(
               height: double.infinity,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // Logo section at top
-                  Container(
-                    padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
-                    child: InkWell(
-                      hoverColor: theme.custom.noColor,
-                      splashColor: theme.custom.noColor,
-                      highlightColor: theme.custom.noColor,
-                      onTap: () {
-                        routingState.selectedMenu = MainMenuValue.wallet;
-                      },
-                      child: const AuTradeLogo(height: 32),
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Logo section at top
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
+                      child: InkWell(
+                        hoverColor: theme.custom.noColor,
+                        splashColor: theme.custom.noColor,
+                        highlightColor: theme.custom.noColor,
+                        onTap: () {
+                          routingState.selectedMenu = MainMenuValue.wallet;
+                        },
+                        child: const AuTradeLogo(height: 32),
+                      ),
                     ),
-                  ),
 
-                  // Navigation menu items
-                  Expanded(
-                    child: Container(
+                    // Navigation menu items
+                    Container(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: FocusTraversalGroup(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
-                          mainAxisAlignment: MainAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
                           children: [
                             DesktopMenuDesktopItem(
                               key: const Key('main-menu-wallet'),
@@ -120,7 +121,7 @@ class _MainMenuDesktopState extends State<MainMenuDesktop> {
                                   ),
                                 ),
                               ),
-                            const Spacer(),
+                            const SizedBox(height: 8),
                             Divider(thickness: 1),
                             DesktopMenuDesktopItem(
                               key: const Key('main-menu-settings'),
@@ -138,57 +139,57 @@ class _MainMenuDesktopState extends State<MainMenuDesktop> {
                         ),
                       ),
                     ),
-                  ),
 
-                  // Bottom section with theme switcher
-                  Container(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-                    child: Theme(
-                      data: isDarkTheme ? newThemeDark : newThemeLight,
-                      child: Builder(
-                        builder: (context) {
-                          final ColorSchemeExtension colorScheme = Theme.of(
-                            context,
-                          ).extension<ColorSchemeExtension>()!;
-                          return Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              if (localeList.length > 1) ...[
-                                SideMenuLanguagePicker(
-                                  textColor: colorScheme.primary,
-                                  thumbBgColor: colorScheme.surfContLow,
-                                  backgroundColor: colorScheme.p10,
+                    // Bottom section with theme switcher
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                      child: Theme(
+                        data: isDarkTheme ? newThemeDark : newThemeLight,
+                        child: Builder(
+                          builder: (context) {
+                            final ColorSchemeExtension colorScheme = Theme.of(
+                              context,
+                            ).extension<ColorSchemeExtension>()!;
+                            return Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                if (localeList.length > 1) ...[
+                                  SideMenuLanguagePicker(
+                                    textColor: colorScheme.primary,
+                                    thumbBgColor: colorScheme.surfContLow,
+                                    backgroundColor: colorScheme.p10,
+                                  ),
+                                  const SizedBox(height: 12),
+                                ],
+                                DexThemeSwitcher(
+                                  isDarkTheme: isDarkTheme,
+                                  lightThemeTitle: LocaleKeys.lightMode.tr(),
+                                  darkThemeTitle: LocaleKeys.darkMode.tr(),
+                                  buttonKeyValue: 'theme-switcher',
+                                  onThemeModeChanged: (mode) {
+                                    settings.add(
+                                      ThemeModeChanged(
+                                        mode: isDarkTheme
+                                            ? ThemeMode.light
+                                            : ThemeMode.dark,
+                                      ),
+                                    );
+                                  },
+                                  switcherStyle: DexThemeSwitcherStyle(
+                                    textColor: colorScheme.primary,
+                                    thumbBgColor: colorScheme.surfContLow,
+                                    switcherBgColor: colorScheme.p10,
+                                  ),
                                 ),
-                                const SizedBox(height: 12),
                               ],
-                              DexThemeSwitcher(
-                                isDarkTheme: isDarkTheme,
-                                lightThemeTitle: LocaleKeys.lightMode.tr(),
-                                darkThemeTitle: LocaleKeys.darkMode.tr(),
-                                buttonKeyValue: 'theme-switcher',
-                                onThemeModeChanged: (mode) {
-                                  settings.add(
-                                    ThemeModeChanged(
-                                      mode: isDarkTheme
-                                          ? ThemeMode.light
-                                          : ThemeMode.dark,
-                                    ),
-                                  );
-                                },
-                                switcherStyle: DexThemeSwitcherStyle(
-                                  textColor: colorScheme.primary,
-                                  thumbBgColor: colorScheme.surfContLow,
-                                  switcherBgColor: colorScheme.p10,
-                                ),
-                              ),
-                            ],
-                          );
-                        },
+                            );
+                          },
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             );
           },

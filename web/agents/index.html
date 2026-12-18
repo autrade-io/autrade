@@ -48,16 +48,21 @@ th{font-weight:600}
 <tr><td>Network fees</td><td>Varies</td><td>Paid to the networks for every on-chain step</td></tr>
 </table>
 <p>The taker pays the exchange fee in the coin they send. Every rule, with examples, is on the <a href="/fees/">fees page</a> and in <a href="/fees/fees.json"><code>/fees/fees.json</code></a>.</p>
-<p>The app shows the full estimated cost before a trade is confirmed. Network fees can be larger than the exchange fee on small trades. Planned minimum trade sizes are $50 for BTC/USDC and $10 for ETH/USDC; this preview does not enforce them yet. If a swap fails partway, the locked funds return after the time-lock, but the exchange fee and network fees already paid are not refunded.</p>
+<p>The app shows the full estimated cost before a trade is confirmed. Network fees can be larger than the exchange fee on small trades. On BTC the fee is never below 0.00001 BTC; ETH and USDC have no floor. The engine refuses orders below 0.0001 BTC. Planned minimum trade sizes are $50 for BTC/USDC and $10 for ETH/USDC; this build neither blocks nor warns below them. If a swap fails partway, the locked funds return after the time-lock, but the exchange fee and network fees already paid are not refunded.</p>
 <p>The fee is a rule in open-source client code, not a legal right or a promise about the price of AU.</p>
 
 <h2>The balance relay</h2>
 <p>Browsers cannot read the AU chain, so a small open-source relay checks AU balances and signs a short-lived discount attestation. The relay is a point of trust for the 0.05% discount only. It can never hold funds or keys, block a swap or change the 0.10% fee. If an attestation is missing or rejected, the taker simply pays the regular 0.10%. It plays no part in approving, changing or cancelling a trade. The 0.05% tier is not active yet. It turns on once the infrastructure is ready: a swap-protocol update that carries the discount proof between the two sides, and the relay. A maker can check balances against their own AU node instead, and anyone can run their own relay.</p>
+<p>The proof needs a new negotiation message between the two engines (planned <code>NegotiationDataMsg::V4</code>). Unless both the maker's and the taker's engines support it, the discount is not applied and the taker pays 0.10%. Relay keys will be listed by <code>kid</code> at <a href="/fees/relay-keys.json"><code>/fees/relay-keys.json</code></a> (empty for now). A made-up attestation example is at <a href="/fees/#attestation">/fees/#attestation</a>.</p>
+
+<h2>Fee address</h2>
+<p>Not set yet. This build uses a placeholder key that nobody holds the private key for, so the engine refuses every swap. The real key will be published at <a href="/fees/#fee-address">/fees/#fee-address</a> and in <code>fees.json</code>.</p>
 
 <h2>Connecting an agent</h2>
 <ul>
 <li>The web app is a user interface. It has no public HTTP trading API.</li>
 <li>A local MCP server is planned. It will run on the agent's own machine next to the swap engine and offer balances, the order book, quotes with total cost, opening a trade, tracking and recovery.</li>
+<li>Example engine calls, error codes and what to do after each failure are in <a href="/llms.txt"><code>/llms.txt</code></a> under "Failure and retry semantics" and "Engine RPC and planned MCP".</li>
 <li>Recommended: a per-trade cap and a daily cap set by the user, with human approval above them.</li>
 <li>Never ask a user for their seed phrase, private keys or password.</li>
 </ul>

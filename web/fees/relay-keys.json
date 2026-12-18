@@ -1,0 +1,16 @@
+{
+  "status": "not published: the balance relay does not run yet, so there are no real keys",
+  "live": false,
+  "format": {
+    "kid": "key id that an attestation names in its kid field",
+    "alg": "ES256K (secp256k1 ECDSA over SHA-256)",
+    "public_key": "compressed secp256k1 public key, hex",
+    "valid_from": "unix seconds",
+    "valid_until": "unix seconds or null"
+  },
+  "keys": [],
+  "demo_key_not_real": {
+    "kid": "demo-0",
+    "note": "used only by the demo box on /fees/; it signs nothing and must never be trusted"
+  }
+}

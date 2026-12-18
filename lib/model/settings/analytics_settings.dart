@@ -2,7 +2,8 @@ class AnalyticsSettings {
   const AnalyticsSettings({required this.isSendAllowed});
 
   static AnalyticsSettings initial() {
-    return const AnalyticsSettings(isSendAllowed: true);
+    // AuTrade sends no analytics; the setting stays off.
+    return const AnalyticsSettings(isSendAllowed: false);
   }
 
   final bool isSendAllowed;
@@ -14,13 +15,8 @@ class AnalyticsSettings {
   }
 
   static AnalyticsSettings fromJson(Map<String, dynamic>? json) {
-    if (json == null) {
-      return AnalyticsSettings.initial();
-    }
-
-    return AnalyticsSettings(
-      isSendAllowed: json['send_allowed'] ?? false,
-    );
+    // AuTrade sends no analytics, whatever an older saved setting says.
+    return AnalyticsSettings.initial();
   }
 
   Map<String, dynamic> toJson() => <String, dynamic>{
