@@ -1,40 +1,42 @@
-# Gleec Wallet & DEX
+# AuTrade
 
-[![style: very good analysis](https://img.shields.io/badge/style-very_good_analysis-B22C89.svg)](https://pub.dev/packages/very_good_analysis)
+AuTrade is a zero-custody, agent-native exchange. Trades settle by atomic swap
+directly between two wallets. Keys stay on the user's or agent's own device,
+and there are no accounts.
 
-<a href="https://dex.gleec.com" target="_blank">![web_app](https://github.com/GLEECBTC/gleec-wallet-archive/assets/10762374/ca06f4bc-2e7a-40c6-9e06-e0872a32cbdf)</a>
+This repository holds the AuTrade web wallet and its swap-engine patch.
 
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/GLEECBTC/gleec-wallet?quickstart=1)
+> **Status: early preview (phase A).** Trading is disabled in this build: the
+> swap engine has no fee key set yet, so it refuses every swap. Do not use it
+> with funds you cannot afford to lose.
 
-### Runs on:
+## What it does today
 
-- Web
-- Desktop
-  - Windows
-  - MacOS
-  - Linux
-- Mobile
-  - Android
-  - iOS
+- Create, import and unlock a wallet in the browser.
+- BTC (SegWit), ETH and USDC (ERC-20): balances, receive and send.
+- Swap screen with the order book, fee tiers and the full cost of a trade
+  before it is confirmed.
+- English and Hebrew, chosen from the side menu.
+- Pages for AI agents: `/llms.txt`, `/agents/`, `/fees/` and
+  `/fees/fees.json`.
 
----
+## Fees
 
-## Developer guide.
+The taker pays 0.10% of the amount they send, in that coin. Makers pay no
+exchange fee. A 0.05% tier for holders of at least 0.001 AU is planned and not
+active yet. Network fees are separate. Full rules: [`web/fees/`](web/fees/)
+and [`web/llms.txt`](web/llms.txt).
 
-### Index
+## Build and run
 
-- [Code of Conduct](docs/CODE_OF_CONDUCT.md)
-- [Project setup](docs/PROJECT_SETUP.md)
-- [Firebase Setup](docs/FIREBASE_SETUP.md)
-- [Coins config, update](docs/COINS_CONFIG.md)
-- [App version, update](docs/UPDATE_APP_VERSION.md)
-- [Run the App](docs/BUILD_RUN_APP.md)
-- [Build release version of the App](docs/BUILD_RELEASE.md)
-- [Manual testing and debugging](docs/MANUAL_TESTING_DEBUGGING.md)
-- [Localization](docs/LOCALIZATION.md)
-- [Unit testing](docs/UNIT_TESTING.md)
-- [Integration testing](docs/INTEGRATION_TESTING.md)
-- [SDK Dependency Management](docs/SDK_DEPENDENCY_MANAGEMENT.md)
-- [Gitflow and branching strategy](docs/GITFLOW_BRANCHING.md)
-- [Issue: create and maintain](docs/ISSUE.md) ...in progress
-- [Contribution guide](docs/CONTRIBUTION_GUIDE.md)
+See [docs/AUTRADE.md](docs/AUTRADE.md) for the base versions, what changed
+from upstream, known items, and how to build and run locally. The swap engine
+patch and its build steps are in [engine/](engine/).
+
+## License and credits
+
+AuTrade is free software under the GNU General Public License v3.0, see
+[LICENSE](LICENSE). It is a modified fork of the Gleec Wallet, which builds on
+the Komodo Wallet, the Komodo DeFi SDK and the Komodo DeFi Framework. See
+[NOTICE](NOTICE) for credits and a summary of the changes. The upstream README
+and changelog are kept in [docs/upstream/](docs/upstream/).

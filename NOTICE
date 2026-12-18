@@ -1,0 +1,24 @@
+AuTrade
+Copyright (C) 2026 AuTrade contributors
+
+This program is a modified version of the Gleec Wallet
+(https://github.com/GLEECBTC/gleec-wallet), version 0.9.6, which is licensed
+under the GNU General Public License v3.0 and builds on the Komodo Wallet.
+
+It includes the Komodo DeFi SDK (vendored in sdk/, MIT License, see the
+LICENSE files in sdk/) and uses the Komodo DeFi Framework swap engine
+(https://github.com/GLEECBTC/komodo-defi-framework), modified by the patch in
+engine/.
+
+The original copyright notices of these projects are kept in their files.
+
+Main changes made by AuTrade contributors, starting December 2026:
+- Rebranded the app as AuTrade and limited it to BTC, ETH and USDC.
+- Removed analytics, geo-blocking, fiat purchase, NFT, bridge and other
+  vendor services.
+- Added a Hebrew translation and a language picker.
+- Added the total-cost breakdown and fee tiers to the swap screens.
+- Added pages for AI agents (llms.txt, agents page, fees page).
+- Changed the swap engine fee to 0.10% on every pair, with a fee key set at
+  build time and trading refused until one is set.
+See the git history for every change.

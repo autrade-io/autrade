@@ -8,9 +8,9 @@ open-source Gleec Wallet (GPL-3.0), which is built on the Komodo DeFi SDK
 
 - Wallet: tag `0.9.6`.
 - SDK: commit `240b9eb6f`, vendored into `sdk/` (it was a git submodule).
-- KDF engine: `v3.0.0-beta`, commit `d56a7bc`, downloaded from the public
-  GitHub release `kdf_d56a7bc-wasm.zip`, sha256
-  `7653ef16352d4afec8ac11b2c54efd89618e7034d79c06bcc266948109e66ac9`.
+- KDF engine: `v3.0.0-beta`, commit `d56a7bc`, built from public source with
+  the AuTrade patch in `engine/` (see `engine/README.md`). Downloading the
+  upstream engine at build time is switched off.
 
 Later wallet versions pin KDF commits whose source is not in the public KDF
 repository, and their binaries are only on vendor-run servers. 0.9.6 is the
@@ -77,8 +77,9 @@ Fixes from 0.9.7 and later can be cherry-picked as needed.
    flutter run -d chrome
    ```
 
-   The AuTrade engine files are already in
-   `sdk/packages/komodo_defi_framework/web/kdf/bin`. Always set
+   The engine files are not stored in git. Build them from `engine/`, or
+   unpack a released engine archive, into
+   `sdk/packages/komodo_defi_framework/web/kdf/bin` first. Always set
    `$env:OVERRIDE_DEFI_API_DOWNLOAD = "false"` before `flutter run`, so the
    build does not replace them with the upstream engine.
 
@@ -89,7 +90,8 @@ flutter build web --release --csp --no-web-resources-cdn
 ```
 
 The output in `build/web` is a static site. Serve it with any static file
-server that sends `application/wasm` for `.wasm` files.
+server that sends `application/wasm` for `.wasm` files. On Windows,
+`tools/serve-preview.ps1` serves `build/web` at http://localhost:8080.
 
 ## Tests
 

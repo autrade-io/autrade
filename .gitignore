@@ -113,3 +113,7 @@ web/kdf/*
 **/*.jks
 **/*.p12
 android/key.properties
+
+# Local preview packages and personal notes
+*.zip
+notes-private/
