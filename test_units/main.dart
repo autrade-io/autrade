@@ -38,6 +38,7 @@ import 'tests/wallet/coin_details/receive_address_faucet_widget_test.dart';
 import 'tests/wallet/coin_details/rewards_widget_test.dart';
 import 'tests/wallet/coin_details/transaction_details_logic_test.dart';
 import 'tests/wallet/coin_details/transaction_views_widget_test.dart';
+import 'tests/views/info_links_test.dart';
 import 'tests/wallet/coin_details/withdraw_form_bloc_test.dart';
 import 'tests/wallet/coin_details/withdraw_form_fill_section_test.dart';
 import 'tests/utils/convert_double_to_string_tests.dart';
@@ -52,6 +53,10 @@ import 'tests/utils/transaction_history/sanitize_transaction_tests.dart';
 /// Run in terminal flutter test test_units/main.dart
 /// More info at documentation "Unit and Widget testing" section
 void main() {
+  group('AuTrade page links:', () {
+    testInfoLinks();
+  });
+
   group('Formatters:', () {
     testCutTrailingZeros();
     testFormatAmount();

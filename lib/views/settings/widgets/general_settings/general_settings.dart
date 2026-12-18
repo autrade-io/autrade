@@ -35,7 +35,7 @@ class GeneralSettings extends StatelessWidget {
         ],
         const SettingsThemeSwitcher(),
         const SizedBox(height: 25),
-        const InfoLinks(showTitle: true),
+        const InfoLinks(),
         const SizedBox(height: 25),
         const SettingsManageAnalytics(),
         const SizedBox(height: 25),

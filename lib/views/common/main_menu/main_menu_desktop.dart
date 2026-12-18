@@ -132,6 +132,8 @@ class _MainMenuDesktopState extends State<MainMenuDesktop> {
                                 MainMenuValue.settings,
                               ),
                             ),
+                            const SizedBox(height: 4),
+                            const InfoLinks(),
                           ],
                         ),
                       ),
@@ -152,8 +154,6 @@ class _MainMenuDesktopState extends State<MainMenuDesktop> {
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              InfoLinks(textColor: colorScheme.primary),
-                              const SizedBox(height: 12),
                               if (localeList.length > 1) ...[
                                 SideMenuLanguagePicker(
                                   textColor: colorScheme.primary,

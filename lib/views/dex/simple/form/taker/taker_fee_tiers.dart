@@ -2,7 +2,7 @@ import 'package:app_theme/app_theme.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
-import 'package:web_dex/shared/utils/utils.dart';
+import 'package:web_dex/views/common/main_menu/info_links.dart';
 
 /// The AuTrade exchange fee tiers, shown before a trade is confirmed.
 /// Rates must match `dex_fee_rate` in the AuTrade build of the swap engine.
@@ -24,15 +24,18 @@ class TakerFeeTiers extends StatelessWidget {
         Text(LocaleKeys.feeTiersMaker.tr(), style: smallStyle),
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: TextButton(
-            key: const Key('taker-fee-tiers-details'),
-            style: TextButton.styleFrom(
-              padding: EdgeInsets.zero,
-              minimumSize: Size.zero,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          child: AuTradePageLink(
+            path: '/fees/',
+            builder: (context, followLink) => TextButton(
+              key: const Key('taker-fee-tiers-details'),
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.zero,
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              onPressed: followLink,
+              child: Text(LocaleKeys.feeTiersDetails.tr(), style: smallStyle),
             ),
-            onPressed: () => launchURLString('/fees/', inSeparateTab: true),
-            child: Text(LocaleKeys.feeTiersDetails.tr(), style: smallStyle),
           ),
         ),
       ],
