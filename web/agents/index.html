@@ -52,7 +52,7 @@ th{font-weight:600}
 <p>The fee is a rule in open-source client code, not a legal right or a promise about the price of AU.</p>
 
 <h2>The balance relay</h2>
-<p>Browsers cannot read the AU chain, so a small open-source relay checks AU balances and signs a short-lived discount attestation. The relay is a point of trust for the 0.05% discount only. It never holds funds or keys and plays no part in approving, changing or cancelling a trade. A maker can check balances against their own AU node instead, and anyone can run their own relay.</p>
+<p>Browsers cannot read the AU chain, so a small open-source relay checks AU balances and signs a short-lived discount attestation. The relay is a point of trust for the 0.05% discount only. It can never hold funds or keys, block a swap or change the 0.10% fee. If an attestation is missing or rejected, the taker simply pays the regular 0.10%. It plays no part in approving, changing or cancelling a trade. The 0.05% tier is not active yet. It turns on once the infrastructure is ready: a swap-protocol update that carries the discount proof between the two sides, and the relay. A maker can check balances against their own AU node instead, and anyone can run their own relay.</p>
 
 <h2>Connecting an agent</h2>
 <ul>

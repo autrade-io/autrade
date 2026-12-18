@@ -5,8 +5,17 @@
     "paid_in": "the coin the taker sends",
     "same_rate_on_every_pair": true,
     "tiers": [
-      {"name": "standard", "rate": "0.001"},
-      {"name": "au_holder", "rate": "0.0005", "requires": "proof of holding at least 0.001 AU", "live": false}
+      {
+        "name": "standard",
+        "rate": "0.001"
+      },
+      {
+        "name": "au_holder",
+        "rate": "0.0005",
+        "requires": "proof of holding at least 0.001 AU",
+        "live": false,
+        "activates_when": "a swap-protocol update that carries the discount proof between the two sides, and the relay, are ready"
+      }
     ],
     "maker_rate": "0",
     "minimum": "if rate x amount is below the taker coin's minimum transaction amount, the fee is that minimum",
@@ -20,11 +29,18 @@
     "includes_fee_transaction": true,
     "refunded_if_swap_fails": false
   },
-  "planned_minimum_trade_usd": {"BTC/USDC": 50, "ETH/USDC": 10, "enforced_in_preview": false},
+  "planned_minimum_trade_usd": {
+    "BTC/USDC": 50,
+    "ETH/USDC": 10,
+    "enforced_in_preview": false
+  },
   "balance_relay": {
     "role": "point of trust for the 0.05% discount only",
     "holds_funds_or_keys": false,
+    "can_block_a_swap": false,
+    "can_change_the_standard_fee": false,
     "can_approve_change_or_cancel_trades": false,
+    "if_attestation_missing_or_rejected": "taker pays the regular 0.10%",
     "live": false
   },
   "human_readable": "/fees/"

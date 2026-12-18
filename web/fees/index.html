@@ -81,9 +81,9 @@ th{font-weight:600}
 <ul>
 <li>A taker who proves they hold at least 0.001 AU gets the 0.05% rate. No account and no personal details are needed.</li>
 <li>Browsers cannot read the AU chain directly, so a small open-source relay checks the AU balance and signs a short-lived discount attestation.</li>
-<li>The relay is a point of trust for the 0.05% discount only. It never holds funds or keys and plays no part in approving, changing or cancelling a trade.</li>
+<li>The relay is a point of trust for the 0.05% discount only. It can never hold funds or keys, block a swap or change the 0.10% fee. If an attestation is missing or rejected, the taker simply pays the regular 0.10%. It plays no part in approving, changing or cancelling a trade.</li>
 <li>The relay sees the IP address and the AU address being checked. It is configured to keep no lasting logs. A maker can check balances against their own AU node, and anyone can run their own relay.</li>
-<li>Status: not live. The relay and the maker-side check are still being built.</li>
+<li>The 0.05% tier is not active yet. It turns on once the infrastructure is ready: a swap-protocol update that carries the discount proof between the two sides, and the relay.</li>
 </ul>
 
 <h2>Your fee status <span class="badge">Demo</span></h2>

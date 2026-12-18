@@ -61,8 +61,13 @@ Charter (linked from the website).
 
 - Browsers cannot read the AU chain directly, so a small open-source relay
   checks AU balances and signs a short-lived discount attestation.
-- The relay is a point of trust for the 0.05% discount only. It never holds
-  funds or keys and has no part in approving, changing or cancelling a trade.
+- The relay is a point of trust for the 0.05% discount only. It can never
+  hold funds or keys, block a swap or change the 0.10% fee. If an
+  attestation is missing or rejected, the taker simply pays the regular
+  0.10%. It has no part in approving, changing or cancelling a trade.
+- The 0.05% tier is not active yet. It turns on once the infrastructure is
+  ready: a swap-protocol update that carries the discount proof between the
+  two sides, and the relay.
 - A maker can check the AU balance against their own AU node instead of
   trusting the relay, and anyone can run their own copy of the relay.
 - The relay sees the IP address and the AU address being checked. It is
