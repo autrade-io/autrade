@@ -32,6 +32,9 @@ class SettingsMenu extends StatelessWidget {
           if (showSecurity) SettingsMenuValue.security,
           SettingsMenuValue.privacy,
           if (context.isFeedbackAvailable) SettingsMenuValue.feedback,
+          SettingsMenuValue.help,
+          SettingsMenuValue.fees,
+          SettingsMenuValue.agents,
         };
         return FocusTraversalGroup(
           child: Column(

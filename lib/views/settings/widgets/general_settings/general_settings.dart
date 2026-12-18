@@ -6,7 +6,6 @@ import 'package:web_dex/bloc/trading_status/trading_status_bloc.dart';
 import 'package:web_dex/common/screen.dart';
 import 'package:web_dex/shared/widgets/hidden_with_wallet.dart';
 import 'package:web_dex/shared/widgets/hidden_without_wallet.dart';
-import 'package:web_dex/views/common/main_menu/info_links.dart';
 import 'package:web_dex/views/settings/widgets/general_settings/import_swaps.dart';
 import 'package:web_dex/views/settings/widgets/general_settings/settings_download_logs.dart';
 import 'package:web_dex/views/settings/widgets/general_settings/settings_hide_balances.dart';
@@ -33,8 +32,6 @@ class GeneralSettings extends StatelessWidget {
           const SizedBox(height: 16),
         ],
         const SettingsThemeSwitcher(),
-        const SizedBox(height: 25),
-        const InfoLinks(),
         const SizedBox(height: 25),
         const SettingsHideBalances(),
         const SizedBox(height: 25),

@@ -17,9 +17,11 @@ This repository holds the AuTrade web wallet and its swap-engine patch.
 - Swap screen with the order book, fee tiers and the full cost of a trade
   before it is confirmed.
 - English and Hebrew, chosen from the side menu.
-- A "How it works" page at `/help/`, linked from the side menu (and from
-  Settings on phones) together with the fee and agent pages.
-- Pages for AI agents: `/llms.txt`, `/agents/`, `/fees/` and
+- How it works, Fees and For AI agents screens inside the app, opened from the
+  side menu (and from Settings on phones). The Fees screen reads
+  `/fees/fees.json`, so the app and agents see the same rules.
+- The same content as static pages for agents and crawlers, which cannot read
+  the app's canvas: `/help/`, `/fees/`, `/agents/`, `/llms.txt` and
   `/fees/fees.json`.
 
 ## Fees

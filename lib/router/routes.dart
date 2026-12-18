@@ -154,6 +154,15 @@ class SettingsRoutePath implements AppRoutePath {
   SettingsRoutePath.feedback()
     : location = '/${firstUriSegment.settings}/feedback',
       selectedMenu = SettingsMenuValue.feedback;
+  SettingsRoutePath.help()
+    : location = '/${firstUriSegment.settings}/help',
+      selectedMenu = SettingsMenuValue.help;
+  SettingsRoutePath.fees()
+    : location = '/${firstUriSegment.settings}/fees',
+      selectedMenu = SettingsMenuValue.fees;
+  SettingsRoutePath.agents()
+    : location = '/${firstUriSegment.settings}/agents',
+      selectedMenu = SettingsMenuValue.agents;
 
   @override
   final String location;

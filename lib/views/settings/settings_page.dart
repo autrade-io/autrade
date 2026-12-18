@@ -5,6 +5,9 @@ import 'package:web_dex/generated/codegen_loader.g.dart';
 import 'package:web_dex/model/settings_menu_value.dart';
 import 'package:web_dex/router/state/routing_state.dart';
 import 'package:web_dex/views/common/page_header/page_header.dart';
+import 'package:web_dex/views/autrade_info/agents_info_page.dart';
+import 'package:web_dex/views/autrade_info/fees_info_page.dart';
+import 'package:web_dex/views/autrade_info/help_info_page.dart';
 import 'package:web_dex/views/common/pages/page_layout.dart';
 import 'package:web_dex/views/settings/widgets/common/settings_content_wrapper.dart';
 import 'package:web_dex/views/settings/widgets/general_settings/general_settings.dart';
@@ -50,6 +53,12 @@ class SettingsPage extends StatelessWidget {
         return const KycPolicyPage();
       case SettingsMenuValue.support:
         return SupportPage();
+      case SettingsMenuValue.help:
+        return const HelpInfoPage();
+      case SettingsMenuValue.fees:
+        return const FeesInfoPage();
+      case SettingsMenuValue.agents:
+        return const AgentsInfoPage();
 
       case SettingsMenuValue.feedback:
       case SettingsMenuValue.none:
@@ -97,6 +106,9 @@ class _MobileContentLayout extends StatelessWidget {
       case SettingsMenuValue.kycPolicy:
       case SettingsMenuValue.support:
       case SettingsMenuValue.feedback:
+      case SettingsMenuValue.help:
+      case SettingsMenuValue.fees:
+      case SettingsMenuValue.agents:
         return PageLayout(
           header: PageHeader(
             title: selectedMenu.title,

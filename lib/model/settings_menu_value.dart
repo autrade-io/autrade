@@ -8,6 +8,9 @@ enum SettingsMenuValue {
   kycPolicy,
   support,
   feedback,
+  help,
+  fees,
+  agents,
   none;
 
   String get title {
@@ -24,6 +27,12 @@ enum SettingsMenuValue {
         return LocaleKeys.support.tr();
       case SettingsMenuValue.feedback:
         return LocaleKeys.feedback.tr();
+      case SettingsMenuValue.help:
+        return LocaleKeys.infoLinkHowItWorks.tr();
+      case SettingsMenuValue.fees:
+        return LocaleKeys.infoLinkFees.tr();
+      case SettingsMenuValue.agents:
+        return LocaleKeys.infoLinkAgents.tr();
       case SettingsMenuValue.none:
         return '';
     }
@@ -43,6 +52,12 @@ enum SettingsMenuValue {
         return 'support';
       case SettingsMenuValue.feedback:
         return 'feedback';
+      case SettingsMenuValue.help:
+        return 'help';
+      case SettingsMenuValue.fees:
+        return 'fees';
+      case SettingsMenuValue.agents:
+        return 'agents';
       case SettingsMenuValue.none:
         return 'none';
     }

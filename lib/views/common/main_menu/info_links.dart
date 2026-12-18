@@ -3,6 +3,9 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/link.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
+import 'package:web_dex/model/main_menu_value.dart';
+import 'package:web_dex/model/settings_menu_value.dart';
+import 'package:web_dex/router/state/routing_state.dart';
 
 /// Absolute address of a static page served next to the app, such as
 /// `/fees/`. It must be absolute: url_launcher treats a path without a
@@ -29,43 +32,57 @@ class AuTradePageLink extends StatelessWidget {
 }
 
 class _InfoLink {
-  const _InfoLink(this.key, this.path, this.label, this.icon);
+  const _InfoLink(this.key, this.label, this.icon, {this.screen, this.path});
 
   final String key;
-  final String path;
   final String label;
   final IconData icon;
+
+  /// Screen inside the app, for pages people read.
+  final SettingsMenuValue? screen;
+
+  /// Static file opened in a new tab, for files agents read.
+  final String? path;
 }
 
-/// Links to the static AuTrade pages: the help page, the fee rules,
-/// the page for AI agents and llms.txt. Styled like the side-menu items.
+/// Opens one of the AuTrade info screens inside the app, so the side menu
+/// and top bar stay in place.
+void openAuTradeInfoScreen(SettingsMenuValue screen) {
+  routingState.selectedMenu = MainMenuValue.settings;
+  routingState.settingsState.selectedMenu = screen;
+}
+
+/// The Help and info group in the side menu. Help, Fees and For AI agents
+/// open inside the app; llms.txt is a plain file and opens in a new tab.
+/// The static pages /help/, /fees/ and /agents/ stay for agents and
+/// crawlers, which cannot read the app's canvas.
 class InfoLinks extends StatelessWidget {
   const InfoLinks({super.key});
 
   static const List<_InfoLink> _links = [
     _InfoLink(
       'info-link-help',
-      '/help/',
       LocaleKeys.infoLinkHowItWorks,
       Icons.help_outline,
+      screen: SettingsMenuValue.help,
     ),
     _InfoLink(
       'info-link-fees',
-      '/fees/',
       LocaleKeys.infoLinkFees,
       Icons.percent,
+      screen: SettingsMenuValue.fees,
     ),
     _InfoLink(
       'info-link-agents',
-      '/agents/',
       LocaleKeys.infoLinkAgents,
       Icons.smart_toy_outlined,
+      screen: SettingsMenuValue.agents,
     ),
     _InfoLink(
       'info-link-llms',
-      '/llms.txt',
       LocaleKeys.infoLinkLlms,
       Icons.description_outlined,
+      path: '/llms.txt',
     ),
   ];
 
@@ -74,82 +91,110 @@ class InfoLinks extends StatelessWidget {
     final ThemeData themeData = Theme.of(context);
     final Color color = theme.custom.mainMenuItemColor;
 
-    return Column(
-      key: const Key('info-links'),
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 8),
-          child: Text(
-            LocaleKeys.infoLinksTitle.tr(),
-            style: themeData.textTheme.labelSmall?.copyWith(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: color.withValues(alpha: 0.7),
+    return ListenableBuilder(
+      listenable: routingState.settingsState,
+      builder: (context, _) {
+        final onSettings = routingState.selectedMenu == MainMenuValue.settings;
+        final current = routingState.settingsState.selectedMenu;
+        return Column(
+          key: const Key('info-links'),
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 8),
+              child: Text(
+                LocaleKeys.infoLinksTitle.tr(),
+                style: themeData.textTheme.labelSmall?.copyWith(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: color.withValues(alpha: 0.7),
+                ),
+              ),
             ),
-          ),
-        ),
-        for (final link in _links) _InfoLinkItem(link: link, color: color),
-      ],
+            for (final link in _links)
+              _InfoLinkItem(
+                link: link,
+                color: color,
+                isSelected:
+                    onSettings && link.screen != null && link.screen == current,
+              ),
+          ],
+        );
+      },
     );
   }
 }
 
 class _InfoLinkItem extends StatelessWidget {
-  const _InfoLinkItem({required this.link, required this.color});
+  const _InfoLinkItem({
+    required this.link,
+    required this.color,
+    required this.isSelected,
+  });
 
   final _InfoLink link;
   final Color color;
+  final bool isSelected;
 
   @override
   Widget build(BuildContext context) {
     final ThemeData themeData = Theme.of(context);
+    final Color itemColor = isSelected ? themeData.colorScheme.primary : color;
     final TextStyle? textStyle = themeData.textTheme.labelLarge?.copyWith(
       fontSize: 14,
       fontWeight: FontWeight.w600,
-      color: color,
+      color: itemColor,
     );
     final BorderRadius radius = BorderRadius.circular(10);
 
+    Widget row(VoidCallback? onTap) => InkWell(
+      key: Key(link.key),
+      onTap: onTap,
+      customBorder: RoundedRectangleBorder(borderRadius: radius),
+      mouseCursor: SystemMouseCursors.click,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 12, 8),
+        child: Row(
+          children: [
+            Icon(link.icon, size: 20, color: itemColor),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                link.label.tr(),
+                style: textStyle,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            if (link.path != null)
+              Icon(
+                Icons.open_in_new,
+                size: 14,
+                color: itemColor.withValues(alpha: 0.6),
+              ),
+          ],
+        ),
+      ),
+    );
+
+    final String? path = link.path;
+    final SettingsMenuValue? screen = link.screen;
     return Container(
       margin: const EdgeInsets.only(bottom: 4),
       decoration: BoxDecoration(
         borderRadius: radius,
-        color: themeData.colorScheme.onSurface,
+        color: isSelected
+            ? themeData.colorScheme.primary.withValues(alpha: 0.12)
+            : themeData.colorScheme.onSurface,
       ),
       child: Material(
         type: MaterialType.transparency,
-        child: AuTradePageLink(
-          path: link.path,
-          builder: (context, followLink) => InkWell(
-            key: Key(link.key),
-            onTap: followLink,
-            customBorder: RoundedRectangleBorder(borderRadius: radius),
-            mouseCursor: SystemMouseCursors.click,
-            child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 12, 8),
-              child: Row(
-                children: [
-                  Icon(link.icon, size: 20, color: color),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      link.label.tr(),
-                      style: textStyle,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  Icon(
-                    Icons.open_in_new,
-                    size: 14,
-                    color: color.withValues(alpha: 0.6),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
+        child: path != null
+            ? AuTradePageLink(
+                path: path,
+                builder: (context, followLink) => row(followLink),
+              )
+            : row(screen == null ? null : () => openAuTradeInfoScreen(screen)),
       ),
     );
   }

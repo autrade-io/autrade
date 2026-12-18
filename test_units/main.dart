@@ -40,6 +40,7 @@ import 'tests/wallet/coin_details/transaction_details_logic_test.dart';
 import 'tests/wallet/coin_details/transaction_views_widget_test.dart';
 import 'tests/views/info_links_test.dart';
 import 'tests/autrade/dynamic_minimum_test.dart';
+import 'tests/autrade/fee_schedule_test.dart';
 import 'tests/wallet/coin_details/withdraw_form_bloc_test.dart';
 import 'tests/wallet/coin_details/withdraw_form_fill_section_test.dart';
 import 'tests/utils/convert_double_to_string_tests.dart';
@@ -60,6 +61,10 @@ void main() {
 
   group('AuTrade dynamic minimum:', () {
     testDynamicMinimum();
+  });
+
+  group('AuTrade info screens:', () {
+    testFeeSchedule();
   });
 
   group('Formatters:', () {

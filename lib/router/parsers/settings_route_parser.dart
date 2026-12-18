@@ -26,6 +26,20 @@ class _SettingsRouteParser implements BaseRouteParser {
       return SettingsRoutePath.kyc();
     }
 
+    // AuTrade info screens inside the app. The static pages with the same
+    // content stay at /help/, /fees/ and /agents/ for agents and crawlers.
+    if (uri.pathSegments[1] == 'help') {
+      return SettingsRoutePath.help();
+    }
+
+    if (uri.pathSegments[1] == 'fees') {
+      return SettingsRoutePath.fees();
+    }
+
+    if (uri.pathSegments[1] == 'agents') {
+      return SettingsRoutePath.agents();
+    }
+
     // TODO: Remove since the feedback is now handled by `BetterFeedback`
     if (uri.pathSegments[1] == 'feedback') {
       return SettingsRoutePath.feedback();
