@@ -39,9 +39,24 @@
   "min_trade_usd": {
     "BTC/USDC": 50,
     "ETH/USDC": 10,
-    "enforced": false,
-    "warned": false,
-    "status": "planned; this build neither blocks nor warns below these sizes"
+    "role": "default dollar floors; the live minimum is dynamic, see dynamic_minimum"
+  },
+  "dynamic_minimum": {
+    "enforced_in_web_app_taker": true,
+    "enforced_for_makers": false,
+    "enforced_by_engine": false,
+    "formula": "minimum_usd = max(engine_min_usd, floor_usd, min_by_fee_usd); min_by_fee_usd = network_fees_usd * buffer_multiplier / max_network_fee_share",
+    "buffer_multiplier": 2.0,
+    "max_network_fee_share": 0.02,
+    "network_fees_counted": "every network fee in the quote: sending the coin, receiving the other coin, and the separate transaction that pays the exchange fee",
+    "price_source": "the app's USD price feed; a Chainlink cross-check is planned",
+    "total_cost_up_to": "exchange fee + network fees * buffer_multiplier",
+    "errors": {
+      "fee_too_high": "network fees with the buffer would be above 2% of the trade value",
+      "below_dynamic_minimum": "the trade is below the dollar floor or the engine minimum",
+      "price_unavailable": "a USD price is missing, so the minimum cannot be checked; the trade is blocked"
+    },
+    "note": "The check runs in the web app before the Confirm button. An agent that calls the engine directly must run it itself; the engine does not."
   },
   "paid_when": "in a separate on-chain transaction before any funds are locked",
   "refunded_if_swap_fails": false,

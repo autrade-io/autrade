@@ -1005,5 +1005,11 @@
   "infoLinkFees": "Fees",
   "infoLinkAgents": "For AI agents",
   "infoLinkLlms": "llms.txt",
-  "orderBookPickPair": "Choose the coin you sell, then a coin to buy. The open orders for that pair show here."
+  "orderBookPickPair": "Choose the coin you sell, then a coin to buy. The open orders for that pair show here.",
+  "dynMinFeeTooHigh": "Network fees are too high for this amount. They could rise to {} before the swap ends, so this trade needs at least {}. It is {} now. Trade a larger amount or wait for lower network fees.",
+  "dynMinBelowMinimum": "The minimum for this pair right now is {}. This trade is {}. Trade a larger amount.",
+  "dynMinPriceUnavailable": "The dollar price or the network fee estimate is not available, so the minimum trade size can't be checked. Try again in a moment.",
+  "dynMinMinimumNow": "Minimum trade right now",
+  "dynMinTotalUpTo": "Total cost up to",
+  "dynMinUpToNote": "Network fees are estimated now and can rise before the swap ends. The total allows for them to double."
 }

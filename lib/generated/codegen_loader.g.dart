@@ -992,5 +992,11 @@ abstract class  LocaleKeys {
   static const infoLinkAgents = 'infoLinkAgents';
   static const infoLinkLlms = 'infoLinkLlms';
   static const orderBookPickPair = 'orderBookPickPair';
+  static const dynMinFeeTooHigh = 'dynMinFeeTooHigh';
+  static const dynMinBelowMinimum = 'dynMinBelowMinimum';
+  static const dynMinPriceUnavailable = 'dynMinPriceUnavailable';
+  static const dynMinMinimumNow = 'dynMinMinimumNow';
+  static const dynMinTotalUpTo = 'dynMinTotalUpTo';
+  static const dynMinUpToNote = 'dynMinUpToNote';
 
 }

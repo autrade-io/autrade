@@ -29,6 +29,7 @@ import 'package:web_dex/shared/widgets/segwit_icon.dart';
 import 'package:web_dex/views/dex/dex_helpers.dart';
 import 'package:web_dex/views/dex/simple/form/taker/taker_form_exchange_rate.dart';
 import 'package:web_dex/views/dex/simple/confirm/taker_cost_breakdown.dart';
+import 'package:web_dex/views/dex/simple/confirm/taker_dynamic_minimum.dart';
 
 class TakerOrderConfirmation extends StatefulWidget {
   const TakerOrderConfirmation({super.key});
@@ -63,6 +64,7 @@ class _TakerOrderConfirmationState extends State<TakerOrderConfirmation> {
           if (sellCoin == null || buyCoin == null) {
             return Center(child: Text(LocaleKeys.dexErrorMessage.tr()));
           }
+          final minimum = evaluateTakerPreimage(preimage, coinsBloc);
           final scrollController = ScrollController();
           return DexScrollbar(
             scrollController: scrollController,
@@ -91,10 +93,18 @@ class _TakerOrderConfirmationState extends State<TakerOrderConfirmation> {
                   TakerCostBreakdown(
                     preimage: preimage,
                     sellAmount: sellAmount,
+                    minimum: minimum,
                   ),
                   const SizedBox(height: 24),
+                  TakerDynamicMinimumNotice(result: minimum),
                   _buildError(),
-                  Flexible(child: _buildButtons(sellCoin, buyCoin)),
+                  Flexible(
+                    child: _buildButtons(
+                      sellCoin,
+                      buyCoin,
+                      minimumAllowsTrade: minimum.allowsTrade,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -118,17 +128,31 @@ class _TakerOrderConfirmationState extends State<TakerOrderConfirmation> {
     );
   }
 
-  Widget _buildButtons(Coin sellCoin, Coin buyCoin) {
+  Widget _buildButtons(
+    Coin sellCoin,
+    Coin buyCoin, {
+    required bool minimumAllowsTrade,
+  }) {
     return Row(
       children: [
         Flexible(child: _buildBackButton()),
         const SizedBox(width: 23),
-        Flexible(child: _buildConfirmButton(sellCoin, buyCoin)),
+        Flexible(
+          child: _buildConfirmButton(
+            sellCoin,
+            buyCoin,
+            minimumAllowsTrade: minimumAllowsTrade,
+          ),
+        ),
       ],
     );
   }
 
-  Widget _buildConfirmButton(Coin sellCoin, Coin buyCoin) {
+  Widget _buildConfirmButton(
+    Coin sellCoin,
+    Coin buyCoin, {
+    required bool minimumAllowsTrade,
+  }) {
     final tradingStatusState = context.watch<TradingStatusBloc>().state;
     final bool tradingEnabled = tradingStatusState.canTradeAssets([
       sellCoin.id,
@@ -153,7 +177,8 @@ class _TakerOrderConfirmationState extends State<TakerOrderConfirmation> {
                     ),
                   )
                 : null,
-            onPressed: inProgress || !tradingEnabled
+            // Below the AuTrade dynamic minimum the swap cannot start.
+            onPressed: inProgress || !tradingEnabled || !minimumAllowsTrade
                 ? null
                 : () => _startSwap(context),
             text: tradingEnabled

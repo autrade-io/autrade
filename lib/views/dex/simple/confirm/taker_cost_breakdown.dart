@@ -5,10 +5,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rational/rational.dart';
 import 'package:web_dex/bloc/coins_bloc/coins_repo.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
+import 'package:web_dex/model/autrade/dynamic_minimum.dart';
 import 'package:web_dex/model/trade_preimage.dart';
 import 'package:web_dex/model/trade_preimage_extended_fee_info.dart';
 import 'package:web_dex/shared/utils/formatters.dart';
 import 'package:web_dex/views/dex/dex_helpers.dart';
+import 'package:web_dex/views/dex/simple/confirm/taker_dynamic_minimum.dart';
 import 'package:web_dex/views/dex/simple/form/taker/taker_fee_tiers.dart';
 
 /// Shows the full estimated cost of a taker swap before it is confirmed:
@@ -20,10 +22,14 @@ class TakerCostBreakdown extends StatelessWidget {
     super.key,
     required this.preimage,
     required this.sellAmount,
+    this.minimum,
   });
 
   final TradePreimage preimage;
   final Rational? sellAmount;
+
+  /// Result of the dynamic minimum check, if it could be run.
+  final DynamicMinimumResult? minimum;
 
   @override
   Widget build(BuildContext context) {
@@ -36,13 +42,15 @@ class TakerCostBreakdown extends StatelessWidget {
     final networkFees = <(TradePreimageExtendedFeeInfo, String)>[
       (
         preimage.baseCoinFee,
-        LocaleKeys.swapFeeDetailsSendCoinTxFee
-            .tr(args: [preimage.baseCoinFee.coin]),
+        LocaleKeys.swapFeeDetailsSendCoinTxFee.tr(
+          args: [preimage.baseCoinFee.coin],
+        ),
       ),
       (
         preimage.relCoinFee,
-        LocaleKeys.swapFeeDetailsReceiveCoinTxFee
-            .tr(args: [preimage.relCoinFee.coin]),
+        LocaleKeys.swapFeeDetailsReceiveCoinTxFee.tr(
+          args: [preimage.relCoinFee.coin],
+        ),
       ),
       if (preimage.feeToSendTakerFee != null)
         (
@@ -61,8 +69,10 @@ class TakerCostBreakdown extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(LocaleKeys.costBreakdownTitle.tr(),
-              style: labelStyle.copyWith(fontWeight: FontWeight.w700)),
+          Text(
+            LocaleKeys.costBreakdownTitle.tr(),
+            style: labelStyle.copyWith(fontWeight: FontWeight.w700),
+          ),
           const SizedBox(height: 8),
           if (exchangeFee != null)
             _row(
@@ -77,8 +87,13 @@ class TakerCostBreakdown extends StatelessWidget {
           for (final (fee, label) in networkFees)
             Padding(
               padding: const EdgeInsetsDirectional.only(start: 8, top: 2),
-              child: _row(context, label, _amount(context, fee), smallStyle,
-                  smallStyle),
+              child: _row(
+                context,
+                label,
+                _amount(context, fee),
+                smallStyle,
+                smallStyle,
+              ),
             ),
           const Divider(height: 16),
           _row(
@@ -88,6 +103,27 @@ class TakerCostBreakdown extends StatelessWidget {
             labelStyle.copyWith(fontWeight: FontWeight.w700),
             valueStyle.copyWith(fontWeight: FontWeight.w700),
           ),
+          if (minimum?.totalCostUpToUsd != null) ...[
+            const SizedBox(height: 4),
+            _row(
+              context,
+              LocaleKeys.dynMinTotalUpTo.tr(),
+              formatUsd(minimum!.totalCostUpToUsd!),
+              labelStyle.copyWith(fontWeight: FontWeight.w700),
+              valueStyle.copyWith(fontWeight: FontWeight.w700),
+            ),
+            Text(LocaleKeys.dynMinUpToNote.tr(), style: smallStyle),
+          ],
+          if (minimum?.minimumUsd != null) ...[
+            const SizedBox(height: 6),
+            _row(
+              context,
+              LocaleKeys.dynMinMinimumNow.tr(),
+              formatUsd(minimum!.minimumUsd!),
+              labelStyle,
+              valueStyle,
+            ),
+          ],
           const SizedBox(height: 10),
           const TakerFeeTiers(),
           const SizedBox(height: 10),
@@ -112,15 +148,25 @@ class TakerCostBreakdown extends StatelessWidget {
   }
 
   String _amount(BuildContext context, TradePreimageExtendedFeeInfo fee) {
-    final amount =
-        cutTrailingZeros(formatAmt(double.tryParse(fee.amount) ?? 0));
-    final fiat =
-        getFormattedFiatAmount(context, fee.coin, fee.amountRational, 8);
+    final amount = cutTrailingZeros(
+      formatAmt(double.tryParse(fee.amount) ?? 0),
+    );
+    final fiat = getFormattedFiatAmount(
+      context,
+      fee.coin,
+      fee.amountRational,
+      8,
+    );
     return '$amount ${fee.coin} ($fiat)';
   }
 
-  Widget _row(BuildContext context, String label, String value,
-      TextStyle? labelStyle, TextStyle? valueStyle) {
+  Widget _row(
+    BuildContext context,
+    String label,
+    String value,
+    TextStyle? labelStyle,
+    TextStyle? valueStyle,
+  ) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
