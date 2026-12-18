@@ -45,6 +45,7 @@
     "enforced_in_web_app_taker": true,
     "enforced_for_makers": false,
     "enforced_by_engine": false,
+    "enforced_in_planned_mcp": true,
     "formula": "minimum_usd = max(engine_min_usd, floor_usd, min_by_fee_usd); min_by_fee_usd = network_fees_usd * buffer_multiplier / max_network_fee_share",
     "buffer_multiplier": 2.0,
     "max_network_fee_share": 0.02,
