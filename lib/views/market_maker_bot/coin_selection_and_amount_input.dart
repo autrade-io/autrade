@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:komodo_defi_sdk/komodo_defi_sdk.dart';
+import 'package:web_dex/views/dex/simple/form/taker/coin_item/coin_group.dart';
 import 'package:web_dex/bloc/coins_bloc/coins_repo.dart';
 import 'package:web_dex/bloc/settings/settings_bloc.dart';
 import 'package:web_dex/bloc/trading_status/trading_status_bloc.dart';
@@ -117,7 +118,7 @@ class _CoinSelectionAndAmountInputState
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       widget.selectedCoin == null
-                          ? AssetLogo.placeholder(isBlank: true)
+                          ? const EmptyCoinIcon()
                           : AssetLogo.ofId(widget.selectedCoin!.id),
                       const SizedBox(width: 9),
                       CoinNameAndProtocol(widget.selectedCoin, true),

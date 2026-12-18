@@ -1,7 +1,7 @@
-import 'package:app_theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:komodo_ui_kit/komodo_ui_kit.dart';
+import 'package:web_dex/views/dex/simple/form/common/dex_form_columns.dart';
 import 'package:web_dex/bloc/auth_bloc/auth_bloc.dart';
 import 'package:web_dex/bloc/coins_bloc/coins_repo.dart';
 import 'package:web_dex/bloc/dex_tab_bar/dex_tab_bar_bloc.dart';
@@ -140,50 +140,24 @@ class _MakerFormDesktopLayoutState extends State<_MakerFormDesktopLayout> {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.max,
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // We want to place form in the middle of the screen,
-        // and orderbook, when shown, should be on the right side
-        // (leaving the form in the middle)
-        const Expanded(flex: 3, child: SizedBox.shrink()),
-        Flexible(
-          flex: 6,
-          child: DexScrollbar(
-            scrollController: _mainScrollController,
-            isMobile: isMobile,
-            child: SingleChildScrollView(
-              key: const Key('maker-form-layout-scroll'),
-              controller: _mainScrollController,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: theme.custom.dexFormWidth,
-                ),
-                child: const Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    MakerFormContent(),
-                    MakerFormSellCoinTable(),
-                    MakerFormBuyCoinTable(),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-        Expanded(
-          flex: 3,
-          child: Padding(
-            padding: const EdgeInsets.only(left: 20),
-            child: SingleChildScrollView(
-              controller: _orderbookScrollController,
-              child: const MakerFormOrderbook(),
-            ),
-          ),
-        ),
-      ],
+    return DexFormColumns(
+      formScrollKey: const Key('maker-form-layout-scroll'),
+      formScrollController: _mainScrollController,
+      orderbookScrollController: _orderbookScrollController,
+      formScrollbar: (child) => DexScrollbar(
+        scrollController: _mainScrollController,
+        isMobile: isMobile,
+        child: child,
+      ),
+      form: const Stack(
+        clipBehavior: Clip.none,
+        children: [
+          MakerFormContent(),
+          MakerFormSellCoinTable(),
+          MakerFormBuyCoinTable(),
+        ],
+      ),
+      orderbook: const MakerFormOrderbook(),
     );
   }
 }
@@ -223,7 +197,7 @@ class _MakerFormMobileLayoutState extends State<_MakerFormMobileLayout> {
       key: const Key('maker-form-layout-scroll'),
       controller: _scrollController,
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: theme.custom.dexFormWidth),
+        constraints: const BoxConstraints(maxWidth: autradeSwapFormWidth),
         child: const Stack(
           children: [
             Column(

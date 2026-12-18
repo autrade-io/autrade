@@ -9,10 +9,9 @@ class DexFormTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final titleStyle = TextStyle(
-      fontSize: 11,
-      fontWeight: FontWeight.w500,
+      fontSize: 14,
+      fontWeight: FontWeight.w600,
       color: dexPageColors.activeText,
-      letterSpacing: 4,
     );
 
     return Text(title, style: titleStyle);

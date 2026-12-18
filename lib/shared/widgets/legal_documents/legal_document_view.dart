@@ -123,10 +123,19 @@ class _LegalDocumentViewState extends State<LegalDocumentView> {
       decorationColor: Theme.of(context).colorScheme.primary,
     );
 
+    final textTheme = Theme.of(context).textTheme;
+    final body = textTheme.bodyMedium?.copyWith(height: 1.5);
+
+    // Same heading and body sizes as the AuTrade help screens.
     return base.copyWith(
       a: linkStyle,
-      p: Theme.of(context).textTheme.bodyMedium,
-      listBullet: Theme.of(context).textTheme.bodyMedium,
+      p: body,
+      listBullet: body,
+      h1: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+      h2: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+      h3: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+      h2Padding: const EdgeInsets.only(top: 18),
+      h3Padding: const EdgeInsets.only(top: 12),
     );
   }
 

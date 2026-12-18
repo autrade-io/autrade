@@ -38,7 +38,7 @@ class _AccountSwitcherState extends State<AccountSwitcher> {
   @override
   Widget build(BuildContext context) {
     return ConnectWalletWrapper(
-      buttonSize: const Size(160, 30),
+      buttonSize: const Size(190, 32),
       withIcon: true,
       eventType: WalletsManagerEventType.header,
       child: UiDropdown(

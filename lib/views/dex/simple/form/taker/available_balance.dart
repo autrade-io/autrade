@@ -1,3 +1,4 @@
+import 'package:app_theme/app_theme.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:rational/rational.dart';
@@ -19,12 +20,12 @@ class AvailableBalance extends StatelessWidget {
     final theme = Theme.of(context);
     final labelStyle =
         theme.textTheme.bodySmall?.copyWith(
-          fontSize: 12,
+          fontSize: 13,
           fontWeight: FontWeight.w400,
           color: theme.colorScheme.onSurfaceVariant,
         ) ??
         TextStyle(
-          fontSize: 12,
+          fontSize: 13,
           fontWeight: FontWeight.w400,
           color: theme.colorScheme.onSurfaceVariant,
         );
@@ -81,14 +82,14 @@ class _Balance extends StatelessWidget {
       text: value,
       style:
           Theme.of(context).textTheme.bodySmall?.copyWith(
-            fontSize: 12,
+            fontSize: 13,
             fontWeight: FontWeight.w600,
-            color: Theme.of(context).colorScheme.onSurface,
+            color: dexPageColors.activeText,
           ) ??
           TextStyle(
-            fontSize: 12,
+            fontSize: 13,
             fontWeight: FontWeight.w600,
-            color: Theme.of(context).colorScheme.onSurface,
+            color: dexPageColors.activeText,
           ),
       textAlign: TextAlign.end,
     );

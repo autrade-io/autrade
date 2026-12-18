@@ -93,19 +93,20 @@ class _MetadataRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(top: 4),
-      child: Wrap(
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 8,
-        runSpacing: 4,
+      // Label and value stay on one line; the value shrinks if space is short.
+      child: Row(
         children: [
-          Text('$label:', style: _textStyle),
-          CopiedTextV2(
-            copiedValue: value,
-            isTruncated: true,
-            backgroundColor: Theme.of(
-              context,
-            ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
-            textColor: Theme.of(context).textTheme.bodyMedium?.color,
+          Text('$label:', style: _textStyle, maxLines: 1, softWrap: false),
+          const SizedBox(width: 6),
+          Flexible(
+            child: CopiedTextV2(
+              copiedValue: value,
+              isTruncated: true,
+              backgroundColor: Theme.of(
+                context,
+              ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
+              textColor: Theme.of(context).textTheme.bodyMedium?.color,
+            ),
           ),
         ],
       ),

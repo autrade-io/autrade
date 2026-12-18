@@ -11,30 +11,56 @@ class TakerFeeTiers extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final themeData = Theme.of(context);
     final labelStyle = theme.custom.tradingFormDetailsLabel;
-    final smallStyle = Theme.of(context).textTheme.bodySmall;
+    // Same size as the Rate and Total fees rows above it.
+    final lineStyle = labelStyle.copyWith(
+      fontWeight: FontWeight.w400,
+      height: 1.4,
+    );
+    final linkColor = themeData.colorScheme.primary;
+    Widget line(String text) => Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Text(text, style: lineStyle),
+    );
+
     return Column(
       key: const Key('taker-fee-tiers'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(LocaleKeys.feeTiersTitle.tr(), style: labelStyle),
+        Text(
+          LocaleKeys.feeTiersTitle.tr(),
+          style: labelStyle.copyWith(fontWeight: FontWeight.w600),
+        ),
         const SizedBox(height: 2),
-        Text(LocaleKeys.feeTiersStandard.tr(), style: smallStyle),
-        Text(LocaleKeys.feeTiersAuProof.tr(), style: smallStyle),
-        Text(LocaleKeys.feeTiersMaker.tr(), style: smallStyle),
+        line(LocaleKeys.feeTiersStandard.tr()),
+        line(LocaleKeys.feeTiersAuProof.tr()),
+        line(LocaleKeys.feeTiersMaker.tr()),
+        const SizedBox(height: 8),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: AuTradePageLink(
             path: '/fees/',
-            builder: (context, followLink) => TextButton(
+            builder: (context, followLink) => InkWell(
               key: const Key('taker-fee-tiers-details'),
-              style: TextButton.styleFrom(
-                padding: EdgeInsets.zero,
-                minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              onTap: followLink,
+              mouseCursor: SystemMouseCursors.click,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    LocaleKeys.feeTiersDetails.tr(),
+                    style: lineStyle.copyWith(
+                      color: linkColor,
+                      fontWeight: FontWeight.w600,
+                      decoration: TextDecoration.underline,
+                      decorationColor: linkColor,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Icon(Icons.open_in_new, size: 14, color: linkColor),
+                ],
               ),
-              onPressed: followLink,
-              child: Text(LocaleKeys.feeTiersDetails.tr(), style: smallStyle),
             ),
           ),
         ),

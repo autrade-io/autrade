@@ -1,4 +1,3 @@
-import 'package:app_theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:komodo_ui_kit/komodo_ui_kit.dart';
@@ -6,6 +5,7 @@ import 'package:web_dex/bloc/taker_form/taker_bloc.dart';
 import 'package:web_dex/bloc/taker_form/taker_state.dart';
 import 'package:web_dex/common/screen.dart';
 import 'package:web_dex/views/dex/simple/confirm/taker_order_confirmation.dart';
+import 'package:web_dex/views/dex/simple/form/common/dex_form_columns.dart';
 import 'package:web_dex/views/dex/simple/form/tables/coins_table/taker_sell_coins_table.dart';
 import 'package:web_dex/views/dex/simple/form/tables/orders_table/taker_orders_table.dart';
 import 'package:web_dex/views/dex/simple/form/taker/taker_form_content.dart';
@@ -64,56 +64,30 @@ class _TakerFormDesktopLayoutState extends State<_TakerFormDesktopLayout> {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.max,
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // We want to place form in the middle of the screen,
-        // and orderbook, when shown, should be on the right side
-        // (leaving the form in the middle)
-        const Expanded(flex: 3, child: SizedBox.shrink()),
-        Flexible(
-          flex: 6,
-          child: DexScrollbar(
-            scrollController: _mainScrollController,
-            isMobile: isMobile,
-            child: SingleChildScrollView(
-              key: const Key('taker-form-layout-scroll'),
-              controller: _mainScrollController,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: theme.custom.dexFormWidth,
-                ),
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    const TakerFormContent(),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 52, 16, 0),
-                      child: TakerSellCoinsTable(),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 167, 16, 0),
-                      child: TakerOrdersTable(),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+    return DexFormColumns(
+      formScrollKey: const Key('taker-form-layout-scroll'),
+      formScrollController: _mainScrollController,
+      orderbookScrollController: _orderbookScrollController,
+      formScrollbar: (child) => DexScrollbar(
+        scrollController: _mainScrollController,
+        isMobile: isMobile,
+        child: child,
+      ),
+      form: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          const TakerFormContent(),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 52, 16, 0),
+            child: TakerSellCoinsTable(),
           ),
-        ),
-        Expanded(
-          flex: 3,
-          child: Padding(
-            padding: const EdgeInsets.only(left: 20),
-            child: SingleChildScrollView(
-              controller: _orderbookScrollController,
-              child: const TakerOrderbook(),
-            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 167, 16, 0),
+            child: TakerOrdersTable(),
           ),
-        ),
-      ],
+        ],
+      ),
+      orderbook: const TakerOrderbook(),
     );
   }
 }
@@ -152,7 +126,7 @@ class _TakerFormMobileLayoutState extends State<_TakerFormMobileLayout> {
     return SingleChildScrollView(
       controller: _scrollController,
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: theme.custom.dexFormWidth),
+        constraints: const BoxConstraints(maxWidth: autradeSwapFormWidth),
         child: Stack(
           children: [
             const Column(
