@@ -1086,5 +1086,6 @@
   "auiBeforeYouConfirm": "לפני שאתה מאשר",
   "auiLicensesTitle": "רישיונות קוד פתוח",
   "auiLicensesOpen": "הצג רישיונות",
-  "auiTxHistoryOffEvm": "AuTrade עדיין לא מציג את ההיסטוריה של המטבע הזה. אפשר לראות את העסקאות שלך בסייר הבלוקים."
+  "auiTxHistoryOffEvm": "AuTrade עדיין לא מציג את ההיסטוריה של המטבע הזה. אפשר לראות את העסקאות שלך בסייר הבלוקים.",
+  "auiComingPhaseB": "יגיע בשלב B"
 }

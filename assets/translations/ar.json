@@ -1084,5 +1084,6 @@
   "auiBeforeYouConfirm": "قبل أن تؤكد",
   "auiLicensesTitle": "تراخيص المصادر المفتوحة",
   "auiLicensesOpen": "عرض التراخيص",
-  "auiTxHistoryOffEvm": "لا يعرض AuTrade سجل هذه العملة بعد. يمكنك رؤية معاملاتك في مستكشف الكتل."
+  "auiTxHistoryOffEvm": "لا يعرض AuTrade سجل هذه العملة بعد. يمكنك رؤية معاملاتك في مستكشف الكتل.",
+  "auiComingPhaseB": "قادم في المرحلة B"
 }

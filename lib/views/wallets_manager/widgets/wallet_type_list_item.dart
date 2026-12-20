@@ -5,7 +5,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:komodo_ui_kit/komodo_ui_kit.dart';
 import 'package:web_dex/app_config/app_config.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
-import 'package:web_dex/shared/utils/platform_tuner.dart';
 import 'package:web_dex/model/wallet.dart';
 
 class WalletTypeListItem extends StatelessWidget {
@@ -60,10 +59,25 @@ class WalletTypeListItem extends StatelessWidget {
               )
             ],
           ),
-        )
+        ),
+        if (_isPhaseB(type))
+          Padding(
+            key: Key('wallet-type-phase-b-${type.name}'),
+            padding: const EdgeInsetsDirectional.only(top: 4, end: 4),
+            child: Text(
+              LocaleKeys.auiComingPhaseB.tr(),
+              style: TextStyle(
+                fontSize: 12,
+                color: dexPageColors.inactiveText,
+              ),
+            ),
+          ),
       ],
     );
   }
+
+  static bool _isPhaseB(WalletType type) =>
+      type == WalletType.trezor || type == WalletType.metamask;
 
   String get _iconPath {
     switch (type) {
@@ -102,8 +116,8 @@ class WalletTypeListItem extends StatelessWidget {
       case WalletType.iguana:
       case WalletType.hdwallet:
         return true;
+      // AuTrade: hardware wallets and MetaMask come in phase B.
       case WalletType.trezor:
-        return !PlatformTuner.isNativeMobile;
       case WalletType.keplr:
       case WalletType.metamask:
         return false;

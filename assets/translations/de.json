@@ -1084,5 +1084,6 @@
   "auiBeforeYouConfirm": "Bevor du bestätigst",
   "auiLicensesTitle": "Open-Source-Lizenzen",
   "auiLicensesOpen": "Lizenzen anzeigen",
-  "auiTxHistoryOffEvm": "AuTrade zeigt den Verlauf dieses Coins noch nicht an. Deine Transaktionen siehst du im Block-Explorer."
+  "auiTxHistoryOffEvm": "AuTrade zeigt den Verlauf dieses Coins noch nicht an. Deine Transaktionen siehst du im Block-Explorer.",
+  "auiComingPhaseB": "Kommt in Phase B"
 }

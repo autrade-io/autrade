@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rational/rational.dart';
@@ -8,6 +9,10 @@ import 'package:web_dex/mm2/mm2_api/rpc/best_orders/best_orders.dart';
 import 'package:web_dex/model/autrade/trading_status.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
 import 'package:web_dex/model/stored_settings.dart';
+import 'package:web_dex/model/wallet.dart';
+import 'package:web_dex/shared/widgets/disclaimer/eula_tos_checkboxes.dart';
+import 'package:web_dex/views/wallets_manager/widgets/wallet_type_list_item.dart';
+import 'package:web_dex/views/wallets_manager/widgets/wallets_type_list.dart';
 import 'package:web_dex/views/autrade_info/trading_status_banner.dart';
 import 'package:web_dex/views/dex/simple/confirm/swap_confirm_notice.dart';
 import 'package:web_dex/views/dex/simple/form/common/dex_small_button.dart';
@@ -228,5 +233,47 @@ void testTradingStatus() {
     final status = json['trading_status'] as Map<String, dynamic>;
     expect(status['works_now'], isNot(contains('order_book')));
     expect(status['not_running_yet'], contains('order_book'));
+  });
+
+  testWidgets('the terms checkbox starts unticked and ticks only on a tap', (
+    tester,
+  ) async {
+    final changes = <bool>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: EulaTosCheckboxes(onCheck: changes.add)),
+      ),
+    );
+    expect(find.byIcon(Icons.check), findsNothing);
+    await tester.tap(find.byKey(const Key('checkbox-eula-tos')));
+    await tester.pump();
+    expect(find.byIcon(Icons.check), findsOneWidget);
+    expect(changes, [true]);
+  });
+
+  testWidgets('connect options: no Keplr, hardware and MetaMask are phase B', (
+    tester,
+  ) async {
+    // Desktop, as in a browser on a computer, where the hardware option shows.
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: WalletsTypeList(onWalletTypeClick: (_) {}),
+          ),
+        ),
+      ),
+    );
+    expect(find.byKey(const Key('wallet-type-list-item-keplr')), findsNothing);
+    for (final type in [WalletType.trezor, WalletType.metamask]) {
+      expect(
+        find.byKey(Key('wallet-type-phase-b-${type.name}')),
+        findsOneWidget,
+      );
+    }
+    expect(find.byType(WalletTypeListItem), findsNWidgets(3));
+    debugDefaultTargetPlatformOverride = null;
   });
 }

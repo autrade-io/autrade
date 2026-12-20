@@ -1,9 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
-import 'package:web_dex/app_config/app_config.dart';
 import 'package:web_dex/blocs/update_bloc.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
+import 'package:web_dex/shared/widgets/autrade_logo.dart';
 import 'package:komodo_ui_kit/komodo_ui_kit.dart';
 
 class UpdatePopUp extends StatelessWidget {
@@ -25,11 +25,8 @@ class UpdatePopUp extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Image.asset(
-          '$assetsPath/logo/update_logo.png',
-          height: 150,
-          filterQuality: FilterQuality.high,
-        ),
+        // AuTrade's own logo in place of the upstream one.
+        const AuTradeLogo(height: 56),
         Padding(
           padding: const EdgeInsets.only(top: 30.0),
           child: Text(

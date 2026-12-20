@@ -1084,5 +1084,6 @@
   "auiBeforeYouConfirm": "Before you confirm",
   "auiLicensesTitle": "Open-source licenses",
   "auiLicensesOpen": "View licenses",
-  "auiTxHistoryOffEvm": "AuTrade doesn't show the history of this coin yet. You can see your transactions on the block explorer."
+  "auiTxHistoryOffEvm": "AuTrade doesn't show the history of this coin yet. You can see your transactions on the block explorer.",
+  "auiComingPhaseB": "Coming in phase B"
 }

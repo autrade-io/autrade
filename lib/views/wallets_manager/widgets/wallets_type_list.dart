@@ -13,6 +13,8 @@ class WalletsTypeList extends StatelessWidget {
     return Column(
       children: WalletType.values
           .where((type) => type != WalletType.hdwallet)
+          // AuTrade: Keplr is a Cosmos wallet and has no place here.
+          .where((type) => type != WalletType.keplr)
           // Hide hardware wallet on native mobile apps
           .where(
               (type) => !(PlatformTuner.isNativeMobile && type == WalletType.trezor),

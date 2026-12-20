@@ -1,8 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:web_dex/app_config/app_config.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
 import 'package:web_dex/services/feedback/feedback_service.dart';
+import 'package:web_dex/shared/widgets/autrade_logo.dart';
 import 'package:web_dex/shared/ui/ui_light_button.dart';
 
 // TODO: Repurpose this widget to show a thank you message after feedback is.
@@ -23,12 +23,8 @@ class FeedbackFormThanks extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Image.asset(
-            '$assetsPath/logo/komodian_thanks.png',
-            height: 162,
-            width: 169,
-            filterQuality: FilterQuality.high,
-          ),
+          // AuTrade's own logo in place of the upstream mascot.
+          const AuTradeLogo(height: 56),
           Padding(
             padding: const EdgeInsets.only(top: 26),
             child: Text(LocaleKeys.feedbackFormThanksTitle.tr(),
