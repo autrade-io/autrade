@@ -12,8 +12,10 @@ const int scaleOnInfinitePrecision = 20; // ETH has 18 decimals, so use more
 const String allWalletsStorageKey = 'all-wallets';
 const String defaultDexCoin = 'BTC-segwit';
 const String trezorWalletNamePrefix = 'my trezor';
-// English is the default. Add a locale here (and its file in
-// assets/translations) to offer it in the language picker.
+// Languages in picker order. English stays first: it is the default and
+// the fallback for any missing string. Hebrew stays last. Add a new locale
+// between them, together with its file in assets/translations and its
+// native name in kLanguageNativeNames.
 const List<Locale> localeList = [Locale('en'), Locale('he')];
 const String assetsPath = 'assets';
 const String coinsAssetsPath = 'packages/komodo_defi_framework/assets';
@@ -116,11 +118,7 @@ Map<String, int> priorityCoinsAbbrMap = {
 /// Priority ticker symbols for unauthenticated users' asset list.
 /// These coins will appear first in the order specified here, before other coins.
 /// Order matters: coins are displayed in the order they appear in this list.
-const List<String> unauthenticatedUserPriorityTickers = [
-  'BTC',
-  'ETH',
-  'USDC',
-];
+const List<String> unauthenticatedUserPriorityTickers = ['BTC', 'ETH', 'USDC'];
 
 /// List of coins that are excluded from the list of coins displayed on the
 /// coin lists (e.g. wallet page, coin selection dropdowns, etc.)
@@ -187,11 +185,7 @@ const List<String> appWalletOnlyAssetList = [
 /// Coins that are enabled by default on restore from seed or registration.
 /// This will not affect existing wallets.
 /// Reduced to minimize initial connections and resource usage.
-List<String> get enabledByDefaultCoins => [
-  'BTC-segwit',
-  'ETH',
-  'USDC-ERC20',
-];
+List<String> get enabledByDefaultCoins => ['BTC-segwit', 'ETH', 'USDC-ERC20'];
 
 const String logsDbName = 'logs';
 const String appFolder = 'AuTradeWallet';
