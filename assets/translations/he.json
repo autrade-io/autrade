@@ -1088,5 +1088,6 @@
   "auiLicensesOpen": "הצג רישיונות",
   "auiTxHistoryOffEvm": "AuTrade עדיין לא מציג את ההיסטוריה של המטבע הזה. אפשר לראות את העסקאות שלך בסייר הבלוקים.",
   "auiComingPhaseB": "יגיע בשלב B",
-  "auiLanguageLoadFailed": "לא הצלחנו לטעון את השפה הזו. ודאו ש־AuTrade עדיין פועל ונסו שוב."
+  "auiLanguageLoadFailed": "לא הצלחנו לטעון את השפה הזו. ודאו ש־AuTrade עדיין פועל ונסו שוב.",
+  "auiEulaTitle": "הסכם רישיון למשתמש קצה"
 }

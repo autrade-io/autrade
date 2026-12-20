@@ -160,6 +160,7 @@ class _PortfolioGrowthChartState extends State<PortfolioGrowthChart> {
                         },
                       ),
                     ],
+                    rangeExtent: growthChartRange(chartData),
                     backgroundColor: Theme.of(context).colorScheme.surface,
                     markerSelectionStrategy: CartesianSelectionStrategy(
                       snapToClosest: true,
@@ -287,4 +288,18 @@ class _PortfolioGrowthChartTooltip extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Value range for the growth chart. A portfolio value is never negative, so
+/// when no point is below zero the axis starts at zero instead of showing a
+/// negative tick; an empty or all-zero series gets the range 0 to 1.
+ChartExtent growthChartRange(List<ChartData> data) {
+  if (data.any((point) => point.y < 0)) {
+    return const ChartExtent.tight(paddingPortion: 0.1);
+  }
+  final maxY = data.fold<double>(
+    0,
+    (max, point) => point.y > max ? point.y : max,
+  );
+  return ChartExtent.withBounds(min: 0, max: maxY > 0 ? maxY * 1.1 : 1);
 }

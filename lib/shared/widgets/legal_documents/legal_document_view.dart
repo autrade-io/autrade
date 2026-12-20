@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -10,17 +10,47 @@ import 'package:web_dex/services/legal_documents/legal_document.dart';
 import 'package:web_dex/services/legal_documents/legal_documents_repository.dart';
 import 'package:komodo_ui_kit/komodo_ui_kit.dart';
 
+/// Right to left only when the text itself is in a right-to-left script.
+TextDirection legalTextDirection(String text) =>
+    RegExp('[\u0590-\u08FF]').hasMatch(text)
+    ? TextDirection.rtl
+    : TextDirection.ltr;
+
+/// The markdown without its first line when that line is a top heading.
+String withoutLeadingTitle(String markdown) {
+  final text = markdown.trimLeft();
+  if (!text.startsWith('# ')) return markdown;
+  final end = text.indexOf('\n');
+  return end == -1 ? '' : text.substring(end + 1).trimLeft();
+}
+
+/// Height for a legal text inside a dialog: two thirds of the window, but
+/// always leaving room for the dialog's own padding, title and button, so
+/// the top of the text is never cut off.
+double legalDialogBodyHeight(BuildContext context) {
+  final height = MediaQuery.of(context).size.height;
+  final fitted = height - 280;
+  final preferred = height * 2 / 3;
+  final value = fitted < preferred ? fitted : preferred;
+  return value < 200 ? 200 : value;
+}
+
 class LegalDocumentView extends StatefulWidget {
   const LegalDocumentView({
     super.key,
     required this.document,
     this.padding = const EdgeInsets.all(16),
     this.scrollable = false,
+    this.hideLeadingTitle = false,
   });
 
   final LegalDocumentType document;
   final EdgeInsetsGeometry padding;
   final bool scrollable;
+
+  /// Leaves out the document's own first heading, for dialogs that show a
+  /// translated title above the text.
+  final bool hideLeadingTitle;
 
   @override
   State<LegalDocumentView> createState() => _LegalDocumentViewState();
@@ -71,15 +101,23 @@ class _LegalDocumentViewState extends State<LegalDocumentView> {
 
     final markdown = Padding(
       padding: widget.padding,
-      child: MarkdownBody(
-        data: _content!.markdown,
-        selectable: true,
-        softLineBreak: true,
-        styleSheet: _buildStyleSheet(context),
-        onTapLink: (_, String? href, __) {
-          if (href == null || href.isEmpty) return;
-          unawaited(launchUrlString(href));
-        },
+      // The legal texts are written in English. Lay them out left to right
+      // even when the app is in a right-to-left language, so punctuation
+      // stays at the end of each sentence.
+      child: Directionality(
+        textDirection: legalTextDirection(_content!.markdown),
+        child: MarkdownBody(
+          data: widget.hideLeadingTitle
+              ? withoutLeadingTitle(_content!.markdown)
+              : _content!.markdown,
+          selectable: true,
+          softLineBreak: true,
+          styleSheet: _buildStyleSheet(context),
+          onTapLink: (_, String? href, __) {
+            if (href == null || href.isEmpty) return;
+            unawaited(launchUrlString(href));
+          },
+        ),
       ),
     );
 

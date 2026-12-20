@@ -42,6 +42,7 @@ import 'tests/views/info_links_test.dart';
 import 'tests/views/dex_form_columns_test.dart';
 import 'tests/autrade/dynamic_minimum_test.dart';
 import 'tests/autrade/fee_schedule_test.dart';
+import 'tests/autrade/legal_and_chart_test.dart';
 import 'tests/autrade/locale_order_test.dart';
 import 'tests/autrade/trading_status_test.dart';
 import 'tests/autrade/translation_loader_test.dart';
@@ -63,6 +64,7 @@ void main() {
     testInfoLinks();
     testDexFormColumns();
     testLocaleOrder();
+    testLegalAndChart();
     testTranslationLoader();
     testTradingStatus();
   });

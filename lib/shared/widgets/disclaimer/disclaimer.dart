@@ -17,14 +17,14 @@ class Disclaimer extends StatelessWidget {
           alignment: AlignmentDirectional.centerStart,
           child: Text(
             LocaleKeys.settingsMenuTerms.tr(),
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
           ),
         ),
         const SizedBox(height: 12),
         SizedBox(
-          height: MediaQuery.of(context).size.height * 2 / 3,
+          height: legalDialogBodyHeight(context),
           child: const LegalDocumentView(
             document: LegalDocumentType.termsOfService,
             scrollable: true,

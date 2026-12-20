@@ -417,7 +417,9 @@ class AuthBloc extends Bloc<AuthBlocEvent, AuthBlocState> with TrezorAuthMixin {
         walletType: event.wallet.config.type,
         provenance: WalletProvenance.imported,
         createdAt: DateTime.now(),
-        hasBackup: event.wallet.config.hasBackup,
+        // AuTrade: a wallet restored from its seed phrase or seed file is
+        // backed up by definition, since the user already holds the seed.
+        hasBackup: true,
         activatedCoins: <String>{...allowedDefaultCoins, ...allowedWalletCoins},
       );
       _emitLoggedInState(emit, optimisticUser);
@@ -440,9 +442,7 @@ class AuthBloc extends Bloc<AuthBlocEvent, AuthBlocState> with TrezorAuthMixin {
                 await _kdfSdk.setWalletType(event.wallet.config.type);
                 await _kdfSdk.setWalletProvenance(WalletProvenance.imported);
                 await _kdfSdk.setWalletCreatedAt(DateTime.now());
-                await _kdfSdk.confirmSeedBackup(
-                  hasBackup: event.wallet.config.hasBackup,
-                );
+                await _kdfSdk.confirmSeedBackup();
               },
             );
             await _runNonCriticalRestoreStep(

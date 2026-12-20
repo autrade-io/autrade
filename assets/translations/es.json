@@ -1086,5 +1086,6 @@
   "auiLicensesOpen": "Ver licencias",
   "auiTxHistoryOffEvm": "AuTrade aún no muestra el historial de esta moneda. Puedes ver tus transacciones en el explorador de bloques.",
   "auiComingPhaseB": "Llega en la fase B",
-  "auiLanguageLoadFailed": "No se pudo cargar este idioma. Comprueba que AuTrade sigue en marcha e inténtalo de nuevo."
+  "auiLanguageLoadFailed": "No se pudo cargar este idioma. Comprueba que AuTrade sigue en marcha e inténtalo de nuevo.",
+  "auiEulaTitle": "Acuerdo de licencia de usuario final"
 }

@@ -322,7 +322,13 @@ extension KdfUserWalletExtension on KdfUser {
         pubKey: walletId.pubkeyHash,
         activatedCoins:
             metadata.valueOrNull<List<String>>('activated_coins') ?? [],
-        hasBackup: metadata['has_backup'] as bool? ?? false,
+        // AuTrade: a wallet restored from its seed phrase or seed file counts
+        // as backed up, including ones restored by earlier builds that saved
+        // it as not backed up. Wallets migrated from an old app do not.
+        hasBackup:
+            (metadata['has_backup'] as bool? ?? false) ||
+            (provenance == WalletProvenance.imported &&
+                migratedLegacySource == null),
         type: walletType,
         provenance: provenance,
         createdAt: createdAt,
