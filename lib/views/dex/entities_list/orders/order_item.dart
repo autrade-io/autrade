@@ -97,8 +97,8 @@ class _OrderItemState extends State<OrderItem> {
   }
 
   Color get _protocolColor => widget.order.orderType == TradeSide.taker
-      ? const Color.fromRGBO(47, 179, 239, 1)
-      : const Color.fromRGBO(106, 77, 227, 1);
+      ? const Color.fromRGBO(197, 155, 39, 1)
+      : const Color.fromRGBO(166, 127, 28, 1);
 }
 
 class _OrderItemDesktop extends StatelessWidget {
@@ -162,8 +162,8 @@ class _OrderItemDesktop extends StatelessWidget {
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                   color: isTaker
-                      ? const Color.fromRGBO(47, 179, 239, 1)
-                      : const Color.fromRGBO(106, 77, 227, 1),
+                      ? const Color.fromRGBO(197, 155, 39, 1)
+                      : const Color.fromRGBO(166, 127, 28, 1),
                 ),
               ),
               if (isTaker)

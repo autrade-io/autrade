@@ -99,7 +99,7 @@ class _PasswordDialogContentState extends State<PasswordDialogContent> {
                           : LocaleKeys.continueText.tr(),
                       prefix: _inProgress
                           ? const Padding(
-                              padding: EdgeInsets.only(right: 8),
+                              padding: EdgeInsetsDirectional.only(end: 8),
                               child: SizedBox(
                                 width: 16,
                                 height: 16,
@@ -302,7 +302,7 @@ class _PasswordDialogContentWithLoadingState
                             : LocaleKeys.continueText.tr(),
                         prefix: _inProgress
                             ? const Padding(
-                                padding: EdgeInsets.only(right: 8),
+                                padding: EdgeInsetsDirectional.only(end: 8),
                                 child: SizedBox(
                                   width: 16,
                                   height: 16,

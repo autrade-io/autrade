@@ -74,7 +74,7 @@ class _CoinsManagerFiltersState extends State<CoinsManagerFilters> {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       const Padding(
-                        padding: EdgeInsets.only(left: 20.0),
+                        padding: EdgeInsetsDirectional.only(start: 20.0),
                         child: CoinsManagerSelectAllButton(),
                       ),
                       const Spacer(),

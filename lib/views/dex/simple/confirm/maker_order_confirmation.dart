@@ -145,7 +145,7 @@ class _MakerOrderConfirmationState extends State<MakerOrderConfirmation> {
         key: const Key('make-order-confirm-button'),
         prefix: _inProgress
             ? Padding(
-                padding: const EdgeInsets.only(right: 8),
+                padding: const EdgeInsetsDirectional.only(end: 8),
                 child: UiSpinner(
                   height: 10,
                   width: 10,

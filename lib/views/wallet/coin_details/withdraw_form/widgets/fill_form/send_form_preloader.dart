@@ -17,7 +17,7 @@ class FillFormPreloader extends StatelessWidget {
           const UiSpinner(),
           if (message != null)
             Padding(
-              padding: const EdgeInsets.only(left: 8),
+              padding: const EdgeInsetsDirectional.only(start: 8),
               child: Text(
                 message!,
                 style: theme.currentGlobal.textTheme.bodySmall,

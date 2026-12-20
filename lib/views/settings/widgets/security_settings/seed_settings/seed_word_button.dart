@@ -48,7 +48,7 @@ class SeedWordButton extends StatelessWidget {
                   if (isSelected)
                     Container(
                       alignment: Alignment.centerRight,
-                      padding: const EdgeInsets.only(right: 8),
+                      padding: const EdgeInsetsDirectional.only(end: 8),
                       child: Icon(
                         Icons.close,
                         size: 13,

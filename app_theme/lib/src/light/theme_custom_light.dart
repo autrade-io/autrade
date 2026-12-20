@@ -84,7 +84,7 @@ class ThemeCustomLight extends ThemeExtension<ThemeCustomLight>
   final Gradient authorizePageBackgroundColor = const RadialGradient(
     center: Alignment.bottomCenter,
     colors: [
-      Color.fromRGBO(202, 225, 245, 1),
+      Color.fromRGBO(247, 241, 225, 1),
       Color.fromRGBO(241, 242, 250, 1),
     ],
   );
@@ -105,7 +105,7 @@ class ThemeCustomLight extends ThemeExtension<ThemeCustomLight>
   final Gradient userRewardBoxColor = const LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Colors.white, Color.fromRGBO(218, 228, 251, 1)],
+    colors: [Colors.white, Color.fromRGBO(247, 241, 225, 1)],
     stops: [0.05, 0.33],
   );
   @override
@@ -132,8 +132,8 @@ class ThemeCustomLight extends ThemeExtension<ThemeCustomLight>
     inactiveOrderFormTab: Color.fromRGBO(58, 61, 66, 1),
     formPlateGradient: LinearGradient(
       colors: [
-        Color.fromRGBO(134, 213, 255, 1),
-        Color.fromRGBO(178, 107, 255, 1),
+        Color.fromRGBO(255, 255, 255, 1),
+        Color.fromRGBO(247, 241, 225, 1),
       ],
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,

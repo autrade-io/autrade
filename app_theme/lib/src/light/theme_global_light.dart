@@ -186,7 +186,7 @@ ThemeData get themeGlobalLight {
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: SegmentedButton.styleFrom(
         backgroundColor: const Color.fromRGBO(243, 245, 246, 1),
-        surfaceTintColor: Colors.purple,
+        surfaceTintColor: Colors.transparent,
         selectedBackgroundColor: colorScheme.primary,
         foregroundColor: textColor.withAlpha(179), // 0.7 * 255
         selectedForegroundColor: Colors.white,

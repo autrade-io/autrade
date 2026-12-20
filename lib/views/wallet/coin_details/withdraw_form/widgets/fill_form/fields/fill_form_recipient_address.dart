@@ -126,7 +126,7 @@ class _ErrorAddressRow extends StatelessWidget {
             ),
           ),
           const Padding(
-            padding: EdgeInsets.only(left: 6.0),
+            padding: EdgeInsetsDirectional.only(start: 6.0),
             child: ConvertAddressButton(),
           ),
         ],

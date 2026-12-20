@@ -27,7 +27,7 @@ class TakerFormBuyAmount extends StatelessWidget {
           ),
         ),
         const Padding(
-          padding: EdgeInsets.only(right: 18),
+          padding: EdgeInsetsDirectional.only(end: 18),
           child: _BuyPriceField(),
         ),
       ],

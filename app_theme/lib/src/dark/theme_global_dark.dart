@@ -143,7 +143,7 @@ ThemeData get themeGlobalDark {
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: SegmentedButton.styleFrom(
         backgroundColor: colorScheme.surfaceContainerLowest,
-        surfaceTintColor: Colors.purple,
+        surfaceTintColor: Colors.transparent,
         selectedBackgroundColor: colorScheme.primary,
         foregroundColor: textColor.withAlpha(179), // 0.7 * 255
         selectedForegroundColor: textColor,

@@ -206,7 +206,7 @@ class _Header extends StatelessWidget {
         HideZeroBalanceCheckbox(hideZeroBalance: hideZeroBalance),
         if (!isMobile)
           Padding(
-            padding: const EdgeInsets.only(left: 24.0),
+            padding: const EdgeInsetsDirectional.only(start: 24.0),
             child: SizedBox(
               width: 200,
               child: CreateButton(

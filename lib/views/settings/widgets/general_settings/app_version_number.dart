@@ -11,7 +11,7 @@ class AppVersionNumber extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(left: 12),
+      padding: const EdgeInsetsDirectional.only(start: 12),
       child: BlocBuilder<VersionInfoBloc, VersionInfoState>(
         builder: (context, state) {
           if (state is VersionInfoLoaded) {

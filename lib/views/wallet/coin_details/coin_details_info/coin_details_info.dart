@@ -313,7 +313,7 @@ class _DesktopCoinDetails extends StatelessWidget {
     final canTradeCoin = tradingState.canTradeAssets([coin.id]);
 
     return Padding(
-      padding: const EdgeInsets.only(right: 8.0),
+      padding: const EdgeInsetsDirectional.only(end: 8.0),
       child: Column(
         children: [
           SizedBox(height: 16),
@@ -909,7 +909,7 @@ class _FiatBalance extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.only(left: 6.0),
+            padding: const EdgeInsetsDirectional.only(start: 6.0),
             child: CoinFiatBalance(
               coin,
               isSelectable: true,
@@ -967,7 +967,7 @@ class _GetRewardsButton extends StatelessWidget {
             child: Row(
               children: [
                 Padding(
-                  padding: const EdgeInsets.only(right: 6.0),
+                  padding: const EdgeInsetsDirectional.only(end: 6.0),
                   child: SvgPicture.asset(
                     '$assetsPath/ui_icons/rewards.svg',
                     colorFilter: ColorFilter.mode(

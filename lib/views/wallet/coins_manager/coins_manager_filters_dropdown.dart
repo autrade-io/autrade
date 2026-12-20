@@ -73,7 +73,7 @@ class _Switcher extends StatelessWidget {
                     width: 14,
                   ),
             Padding(
-              padding: const EdgeInsets.only(left: 12.0),
+              padding: const EdgeInsetsDirectional.only(start: 12.0),
               child: Text(
                 isOpen ? LocaleKeys.close.tr() : LocaleKeys.filters.tr(),
                 style: const TextStyle(

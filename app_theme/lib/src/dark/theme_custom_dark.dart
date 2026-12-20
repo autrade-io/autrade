@@ -86,8 +86,8 @@ class ThemeCustomDark extends ThemeExtension<ThemeCustomDark>
   final Gradient authorizePageBackgroundColor = const RadialGradient(
     center: Alignment.bottomCenter,
     colors: [
-      Color.fromRGBO(42, 188, 241, 0.1),
-      Color.fromRGBO(42, 188, 241, 0),
+      Color.fromRGBO(197, 155, 39, 0.1),
+      Color.fromRGBO(197, 155, 39, 0),
     ],
   );
   @override
@@ -143,8 +143,8 @@ class ThemeCustomDark extends ThemeExtension<ThemeCustomDark>
     inactiveOrderFormTab: Color.fromRGBO(152, 155, 182, 1),
     formPlateGradient: LinearGradient(
       colors: [
-        Color.fromRGBO(134, 213, 255, 1),
-        Color.fromRGBO(178, 107, 255, 1),
+        Color.fromRGBO(42, 34, 16, 1),
+        Color.fromRGBO(20, 20, 20, 1),
       ],
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,

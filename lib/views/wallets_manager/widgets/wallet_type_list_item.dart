@@ -42,7 +42,7 @@ class WalletTypeListItem extends StatelessWidget {
                   width: 25,
                 ),
               Padding(
-                padding: const EdgeInsets.only(left: 8),
+                padding: const EdgeInsetsDirectional.only(start: 8),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.end,

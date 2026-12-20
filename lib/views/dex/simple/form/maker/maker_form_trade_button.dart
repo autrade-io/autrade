@@ -55,7 +55,7 @@ class MakerFormTradeButton extends StatelessWidget {
                             : LocaleKeys.tradingDisabled.tr(),
                         prefix: inProgress
                             ? Padding(
-                                padding: const EdgeInsets.only(right: 4),
+                                padding: const EdgeInsetsDirectional.only(end: 4),
                                 child: UiSpinner(
                                   width: 10,
                                   height: 10,
@@ -72,7 +72,7 @@ class MakerFormTradeButton extends StatelessWidget {
                               : LocaleKeys.tradingDisabled.tr(),
                           prefix: inProgress
                               ? Padding(
-                                  padding: const EdgeInsets.only(right: 4),
+                                  padding: const EdgeInsetsDirectional.only(end: 4),
                                   child: UiSpinner(
                                     width: 10,
                                     height: 10,

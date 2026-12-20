@@ -29,7 +29,7 @@ class WalletsManagerControls extends StatelessWidget {
       key: const Key('create-wallet-button'),
       height: 50,
       prefix: const Padding(
-        padding: EdgeInsets.only(right: 10.0),
+        padding: EdgeInsetsDirectional.only(end: 10.0),
         child: Icon(Icons.add, size: 15),
       ),
       text: LocaleKeys.walletsManagerCreateWalletButton.tr(),
@@ -51,7 +51,7 @@ class WalletsManagerControls extends StatelessWidget {
           size: 15,
         ),
         Padding(
-          padding: const EdgeInsets.only(left: 10.0),
+          padding: const EdgeInsetsDirectional.only(start: 10.0),
           child: Text(
             LocaleKeys.walletsManagerImportWalletButton.tr(),
             style: Theme.of(context).textTheme.labelLarge?.copyWith(

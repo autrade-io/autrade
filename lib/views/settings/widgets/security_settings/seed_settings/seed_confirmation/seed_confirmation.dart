@@ -84,12 +84,12 @@ class _SeedConfirmationState extends State<SeedConfirmation> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Padding(
-                      padding: EdgeInsets.only(right: 10),
+                      padding: EdgeInsetsDirectional.only(end: 10),
                       child: _Title(),
                     ),
                     const SizedBox(height: 16),
                     Padding(
-                      padding: const EdgeInsets.only(right: 10),
+                      padding: const EdgeInsetsDirectional.only(end: 10),
                       child: _SelectedWordsField(
                         selectedWords: _selectedWords,
                         confirmationError: _confirmationError,
@@ -103,7 +103,7 @@ class _SeedConfirmationState extends State<SeedConfirmation> {
                     ),
                     const SizedBox(height: 24),
                     Padding(
-                      padding: const EdgeInsets.only(right: 10),
+                      padding: const EdgeInsetsDirectional.only(end: 10),
                       child: _ControlButtons(
                         onConfirmPressed: _isReadyForCheck
                             ? () => _onConfirmPressed()
@@ -230,7 +230,7 @@ class _JumbledSeedWords extends StatelessWidget {
           return FractionallySizedBox(
             widthFactor: isMobile ? 0.5 : 0.25,
             child: Padding(
-              padding: const EdgeInsets.only(right: 10),
+              padding: const EdgeInsetsDirectional.only(end: 10),
               child: SeedWordButton(
                 text: w.word,
                 onPressed: () => onWordPressed(w),

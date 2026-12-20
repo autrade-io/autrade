@@ -178,7 +178,7 @@ class CoinDetailsCommonButtonsDesktopLayout extends StatelessWidget {
           ),
         ),
         Container(
-          margin: const EdgeInsets.only(left: 21),
+          margin: const EdgeInsetsDirectional.only(start: 21),
           constraints: const BoxConstraints(maxWidth: 120),
           child: CoinDetailsReceiveButton(
             isMobile: isMobile,
@@ -189,7 +189,7 @@ class CoinDetailsCommonButtonsDesktopLayout extends StatelessWidget {
         ),
         if (canTradeCoin)
           Container(
-            margin: const EdgeInsets.only(left: 21),
+            margin: const EdgeInsetsDirectional.only(start: 21),
             constraints: const BoxConstraints(maxWidth: 120),
             child: CoinDetailsSwapButton(
               isMobile: isMobile,
@@ -200,7 +200,7 @@ class CoinDetailsCommonButtonsDesktopLayout extends StatelessWidget {
           ),
         if (isBitrefillIntegrationEnabled)
           Container(
-            margin: const EdgeInsets.only(left: 21),
+            margin: const EdgeInsetsDirectional.only(start: 21),
             constraints: const BoxConstraints(maxWidth: 120),
             child: BitrefillButton(
               key: Key(
@@ -213,7 +213,7 @@ class CoinDetailsCommonButtonsDesktopLayout extends StatelessWidget {
           ),
         if (coin.id.subClass == CoinSubClass.zhtlc)
           Container(
-            margin: const EdgeInsets.only(left: 21),
+            margin: const EdgeInsetsDirectional.only(start: 21),
             constraints: const BoxConstraints(maxWidth: 120),
             child: ZhtlcConfigButton(coin: coin, isMobile: isMobile),
           ),
@@ -273,7 +273,7 @@ class CoinDetailsReceiveButton extends StatelessWidget {
       key: const Key('coin-details-receive-button'),
       height: isMobile ? 52 : 40,
       prefix: Container(
-        padding: const EdgeInsets.only(right: 14),
+        padding: const EdgeInsetsDirectional.only(end: 14),
         child: SvgPicture.asset('$assetsPath/others/receive.svg'),
       ),
       textStyle: themeData.textTheme.labelLarge?.copyWith(
@@ -314,7 +314,7 @@ class CoinDetailsSendButton extends StatelessWidget {
       key: const Key('coin-details-send-button'),
       height: isMobile ? 52 : 40,
       prefix: Container(
-        padding: const EdgeInsets.only(right: 14),
+        padding: const EdgeInsetsDirectional.only(end: 14),
         child: SvgPicture.asset('$assetsPath/others/send.svg'),
       ),
       textStyle: themeData.textTheme.labelLarge?.copyWith(
@@ -365,7 +365,7 @@ class CoinDetailsSwapButton extends StatelessWidget {
       backgroundColor: coinActionButtonColor(themeData),
       text: LocaleKeys.swap.tr(),
       prefix: Padding(
-        padding: const EdgeInsets.only(right: 10),
+        padding: const EdgeInsetsDirectional.only(end: 10),
         child: SvgPicture.asset('$assetsPath/others/swap.svg'),
       ),
       onPressed: !coin.isActive ? null : onClickSwapButton,
@@ -445,7 +445,7 @@ class ZhtlcConfigButton extends StatelessWidget {
       key: const Key('coin-details-zhtlc-config-button'),
       height: isMobile ? 52 : 40,
       prefix: Container(
-        padding: const EdgeInsets.only(right: 14),
+        padding: const EdgeInsetsDirectional.only(end: 14),
         child: const Icon(Icons.settings, size: 18),
       ),
       textStyle: themeData.textTheme.labelLarge?.copyWith(

@@ -100,14 +100,14 @@ class _UiTabBarState extends State<UiTabBar> {
         decoration: BoxDecoration(
           color: isSelected ? Theme.of(context).colorScheme.primary : null,
           shape: BoxShape.circle,
-          border: Border.all(color: const Color.fromRGBO(158, 213, 244, 1)),
+          border: Border.all(color: const Color.fromRGBO(197, 155, 39, 1)),
         ),
         child: Center(
           child: Icon(
             Icons.more_horiz,
             color: isSelected
                 ? Colors.white
-                : const Color.fromRGBO(158, 213, 244, 1),
+                : const Color.fromRGBO(197, 155, 39, 1),
           ),
         ),
       ),

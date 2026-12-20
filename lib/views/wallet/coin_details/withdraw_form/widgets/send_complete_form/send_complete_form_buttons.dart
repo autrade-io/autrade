@@ -50,7 +50,7 @@ class _MobileButtons extends StatelessWidget {
           ),
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.only(left: 16.0),
+            padding: const EdgeInsetsDirectional.only(start: 16.0),
             child: UiPrimaryButton(
               key: const Key('send-complete-done'),
               height: height,

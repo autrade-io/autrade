@@ -83,7 +83,7 @@ class CoinsManagerSelectedTypesList extends StatelessWidget {
                     }
 
                     return Padding(
-                      padding: const EdgeInsets.only(right: 8.0),
+                      padding: const EdgeInsetsDirectional.only(end: 8.0),
                       child: CoinsManagerFilterTypeLabel(
                         text: type.formatted,
                         backgroundColor: protocolColor,

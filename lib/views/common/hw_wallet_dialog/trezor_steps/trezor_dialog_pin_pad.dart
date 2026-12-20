@@ -87,7 +87,7 @@ class _TrezorDialogPinPadState extends State<TrezorDialogPinPad> {
       inputContentPadding:
           const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
       suffixIcon: Padding(
-        padding: const EdgeInsets.only(right: 12.0),
+        padding: const EdgeInsetsDirectional.only(end: 12.0),
         child: IconButton(
           hoverColor: Colors.transparent,
           splashColor: Colors.transparent,

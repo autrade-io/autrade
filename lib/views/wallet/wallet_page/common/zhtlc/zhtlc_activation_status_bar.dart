@@ -244,7 +244,7 @@ class _ActivationStatusDetails extends StatelessWidget {
         '(${progressPercentage.toStringAsFixed(0)}%)';
 
     return Padding(
-      padding: const EdgeInsets.only(left: 24.0),
+      padding: const EdgeInsetsDirectional.only(start: 24.0),
       child: Row(
         children: [
           Container(

@@ -30,14 +30,14 @@ class SettingsThemeSwitcher extends StatelessWidget {
           children: [
             const Expanded(
               child: Padding(
-                padding: EdgeInsets.only(right: 6.0),
+                padding: EdgeInsetsDirectional.only(end: 6.0),
                 child: _SettingsModeSelector(mode: ThemeMode.light),
               ),
             ),
             const SizedBox(width: 10),
             const Expanded(
               child: Padding(
-                padding: EdgeInsets.only(right: 6.0),
+                padding: EdgeInsetsDirectional.only(end: 6.0),
                 child: _SettingsModeSelector(mode: ThemeMode.dark),
               ),
             ),

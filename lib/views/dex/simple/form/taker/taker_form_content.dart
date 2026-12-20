@@ -174,7 +174,7 @@ class TradeButtonSpinner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.only(right: 4),
+      padding: const EdgeInsetsDirectional.only(end: 4),
       child: UiSpinner(
         width: 10,
         height: 10,

@@ -88,8 +88,8 @@ class InProgressItem extends StatelessWidget {
   }
 
   Color get _protocolColor => swap.isTaker
-      ? const Color.fromRGBO(47, 179, 239, 1)
-      : const Color.fromRGBO(106, 77, 227, 1);
+      ? const Color.fromRGBO(197, 155, 39, 1)
+      : const Color.fromRGBO(166, 127, 28, 1);
 }
 
 class _InProgressItemDesktop extends StatelessWidget {

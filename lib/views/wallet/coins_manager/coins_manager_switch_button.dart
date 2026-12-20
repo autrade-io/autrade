@@ -18,7 +18,7 @@ class CoinsManagerSwitchButton extends StatelessWidget {
       buttonKey: const Key('coins-manager-switch-button'),
       prefix: state.isSwitching
           ? Padding(
-              padding: const EdgeInsets.only(right: 8),
+              padding: const EdgeInsetsDirectional.only(end: 8),
               child: UiSpinner(
                 color: theme.custom.defaultGradientButtonTextColor,
                 width: 14,

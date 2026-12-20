@@ -54,7 +54,7 @@ class SwapDetailsStep extends StatelessWidget {
       return theme.custom.tradingDetailsTheme.swapStepTextCurrentColor;
     }
 
-    return const Color.fromRGBO(106, 77, 227, 1);
+    return const Color.fromRGBO(166, 127, 28, 1);
   }
 
   @override

@@ -94,7 +94,7 @@ class _CoinsManagerListItemDesktop extends StatelessWidget {
           mainAxisSize: MainAxisSize.max,
           children: [
             Padding(
-              padding: const EdgeInsets.only(right: 20.0),
+              padding: const EdgeInsetsDirectional.only(end: 20.0),
               child: UiSwitcher(
                 value: isSelected,
                 onChanged: (_) => onSelect(),
@@ -159,7 +159,7 @@ class _CoinsManagerListItemDesktop extends StatelessWidget {
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.only(left: 4.0),
+                      padding: const EdgeInsetsDirectional.only(start: 4.0),
                       child: Text(
                         coin.abbr,
                         style: TextStyle(
@@ -171,7 +171,7 @@ class _CoinsManagerListItemDesktop extends StatelessWidget {
                     ),
                     Flexible(
                       child: Padding(
-                        padding: const EdgeInsets.only(left: 4.0),
+                        padding: const EdgeInsetsDirectional.only(start: 4.0),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [

@@ -173,7 +173,7 @@ class _Line extends StatelessWidget {
     return Container(
       height: line.height,
       width: line.width,
-      margin: const EdgeInsets.only(right: 20),
+      margin: const EdgeInsetsDirectional.only(end: 20),
       decoration: BoxDecoration(
         color: line.color,
         borderRadius: const BorderRadius.all(

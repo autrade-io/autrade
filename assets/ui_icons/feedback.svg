@@ -2,16 +2,16 @@
 <svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
 <defs>
 <linearGradient id="paint0_linear_3173_9890" x1="14.4443" y1="10.8329" x2="11.5554" y2="10.8329" gradientUnits="userSpaceOnUse">
-<stop stop-color="#6A4DE3"/>
-<stop offset="1" stop-color="#2279F1"/>
+<stop stop-color="#C59B27"/>
+<stop offset="1" stop-color="#C59B27"/>
 </linearGradient>
 <linearGradient id="paint1_linear_3173_9890" x1="14.4443" y1="18.7784" x2="11.5554" y2="18.7784" gradientUnits="userSpaceOnUse">
-<stop stop-color="#6A4DE3"/>
-<stop offset="1" stop-color="#2279F1"/>
+<stop stop-color="#C59B27"/>
+<stop offset="1" stop-color="#C59B27"/>
 </linearGradient>
 <linearGradient id="paint2_linear_3173_9890" x1="26" y1="13" x2="0" y2="13" gradientUnits="userSpaceOnUse">
-<stop stop-color="#6A4DE3"/>
-<stop offset="1" stop-color="#2279F1"/>
+<stop stop-color="#C59B27"/>
+<stop offset="1" stop-color="#C59B27"/>
 </linearGradient>
 </defs>
 <path d="M12.9999 5.77734C13.8666 5.77734 14.4443 6.35512 14.4443 7.22179V14.444C14.4443 15.3107 13.8666 15.8885 12.9999 15.8885C12.1332 15.8885 11.5554 15.3107 11.5554 14.444V7.22179C11.5554 6.35512 12.1332 5.77734 12.9999 5.77734Z" fill="url(#paint0_linear_3173_9890)"/>

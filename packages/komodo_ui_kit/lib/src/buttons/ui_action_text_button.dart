@@ -29,7 +29,7 @@ class ActionTextButton extends StatelessWidget {
                   Theme.of(context).textTheme.bodyLarge!,
             ),
             Padding(
-              padding: const EdgeInsets.only(left: 10),
+              padding: const EdgeInsetsDirectional.only(start: 10),
               child: Text(
                 secondaryText,
                 style: TextStyle(

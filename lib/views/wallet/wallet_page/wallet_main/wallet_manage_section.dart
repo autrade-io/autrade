@@ -131,7 +131,9 @@ class CoinsWithBalanceCheckbox extends StatelessWidget {
   Widget build(BuildContext context) {
     return LimitedBox(
       maxHeight: 44,
-      maxWidth: 200,
+      // Wide enough for the label in every language, so it does not wrap
+      // and get cut off.
+      maxWidth: 340,
       child: Card(
         margin: EdgeInsets.zero,
         elevation: 0,
@@ -141,7 +143,7 @@ class CoinsWithBalanceCheckbox extends StatelessWidget {
         ),
         child: Container(
           alignment: Alignment.center,
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           child: UiCheckbox(
             key: const Key('coins-with-balance-checkbox'),
             value: withBalance,
