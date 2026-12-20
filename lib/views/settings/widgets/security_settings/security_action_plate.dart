@@ -2,6 +2,7 @@ import 'package:app_theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:komodo_ui_kit/komodo_ui_kit.dart';
 import 'package:web_dex/common/screen.dart';
+import 'package:web_dex/shared/widgets/autrade_logo.dart';
 
 /// Generic reusable widget for security actions in the settings page.
 ///
@@ -19,7 +20,7 @@ class SecurityActionPlate extends StatelessWidget {
   /// [trailingWidget] Custom widget to display instead of the default action button
   /// [showWarningIndicator] Whether to show a warning indicator next to the title
   /// [warningIndicatorColor] Optional color for the warning indicator (defaults to decrease color)
-  /// [iconColor] Optional color for the icon (defaults to primary color)
+  /// [iconColor] Optional color for the icon (defaults to the AuTrade gold)
   /// [buttonTextColor] Optional color for the button text (defaults to theme color)
   const SecurityActionPlate({
     super.key,
@@ -109,8 +110,11 @@ class _ResponsiveBody extends StatelessWidget {
     return Container(
       padding: _getPadding(isDesktop),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.tertiary,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(18.0),
+        border: Border.all(
+          color: Theme.of(context).dividerColor.withValues(alpha: 0.6),
+        ),
       ),
       child: useColumnLayout
           ? _buildColumnLayout(isDesktop)
@@ -208,7 +212,7 @@ class _ActionIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final defaultColor = iconColor ?? Theme.of(context).colorScheme.primary;
+    final defaultColor = iconColor ?? autradeGold;
 
     return DefaultIconStyle(color: defaultColor, size: 50.0, child: icon);
   }
@@ -359,7 +363,7 @@ class _ActionButton extends StatelessWidget {
       height: height,
       text: actionText,
       textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
-        color: buttonTextColor ?? theme.custom.defaultGradientButtonTextColor,
+        color: buttonTextColor ?? Theme.of(context).colorScheme.onPrimary,
       ),
     );
   }

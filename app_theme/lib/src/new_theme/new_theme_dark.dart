@@ -11,9 +11,9 @@ const ColorSchemeExtension _colorSchemeExtension = ColorSchemeExtension(
   s70: Color.fromRGBO(135, 144, 178, 1), // #8790B2
   s50: Color.fromRGBO(99, 105, 133, 1),
   s40: Color.fromRGBO(73, 78, 99, 1),
-  s30: Color.fromRGBO(48, 53, 85, 1), // #303555
-  s20: Color.fromRGBO(36, 39, 61, 1), // #24273D
-  s10: Color.fromRGBO(32, 35, 55, 1), // #202337
+  s30: Color.fromRGBO(48, 48, 48, 1), // #303555
+  s20: Color.fromRGBO(38, 38, 38, 1), // #24273D
+  s10: Color.fromRGBO(28, 28, 28, 1), // #202337
   e10: Color.fromRGBO(46, 8, 26, 1),
   e20: Color.fromRGBO(92, 16, 52, 1),
   e50: Color.fromRGBO(184, 26, 83, 1),
@@ -22,11 +22,11 @@ const ColorSchemeExtension _colorSchemeExtension = ColorSchemeExtension(
   g20: Color.fromRGBO(0, 38, 17, 1),
   green: Color(0xFF00C058), // OK color
   surf: Color.fromRGBO(255, 255, 255, 1),
-  surfCont: Color(0xFF171A2C), // backgroundColorDeep
-  surfContHigh: Color(0xFF202337), // backgroundColor
-  surfContHighest: Color(0xFF24273D), // secondBackgroundColor
-  surfContLow: Color(0xFF0F1221), // Deeper background
-  surfContLowest: Color(0xFF0A0C15), // Darkest
+  surfCont: Color(0xFF161616), // backgroundColorDeep
+  surfContHigh: Color(0xFF1C1C1C), // backgroundColor
+  surfContHighest: Color(0xFF262626), // secondBackgroundColor
+  surfContLow: Color(0xFF0E0E0E), // Deeper background
+  surfContLowest: Color(0xFF0A0A0A), // Darkest
   orange: Color.fromRGBO(237, 170, 70, 1),
   yellow: Color.fromRGBO(230, 188, 65, 1),
   purple: Color(0xFFC59B27), // AuTrade brand color

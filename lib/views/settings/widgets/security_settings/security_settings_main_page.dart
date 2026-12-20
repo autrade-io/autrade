@@ -3,7 +3,6 @@ import 'package:web_dex/views/settings/widgets/security_settings/change_password
 import 'package:web_dex/views/settings/widgets/security_settings/legacy_migration_cleanup_plate.dart';
 import 'package:web_dex/views/settings/widgets/security_settings/plate_seed_backup.dart';
 import 'package:web_dex/views/settings/widgets/security_settings/plate_private_key_backup.dart';
-import 'package:web_dex/views/settings/widgets/security_settings/unban_pubkeys_plate.dart';
 
 class SecuritySettingsMainPage extends StatelessWidget {
   const SecuritySettingsMainPage({
@@ -34,8 +33,9 @@ class SecuritySettingsMainPage extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        SizedBox(width: double.infinity, child: UnbanPubkeysPlate()),
-        const SizedBox(height: 12),
+        // The Unban Pubkeys action is too technical for regular users, so it
+        // is not shown here. UnbanPubkeysPlate is kept for a later
+        // advanced-settings screen.
         const ChangePasswordSection(),
       ],
     );

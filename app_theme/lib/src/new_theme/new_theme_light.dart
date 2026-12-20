@@ -22,10 +22,10 @@ const ColorSchemeExtension _colorSchemeExtension = ColorSchemeExtension(
   green: Color(0xFF00C058), // OK color
   surf: Color.fromRGBO(255, 255, 255, 1),
   surfCont: Color.fromRGBO(255, 255, 255, 1),
-  surfContHigh: Color.fromRGBO(245, 245, 250, 1),
-  surfContHighest: Color.fromRGBO(235, 237, 245, 1),
-  surfContLow: Color.fromRGBO(253, 253, 255, 1),
-  surfContLowest: Color.fromRGBO(248, 249, 252, 1),
+  surfContHigh: Color.fromRGBO(245, 245, 243, 1),
+  surfContHighest: Color.fromRGBO(237, 235, 230, 1),
+  surfContLow: Color.fromRGBO(253, 253, 252, 1),
+  surfContLowest: Color.fromRGBO(249, 248, 245, 1),
   orange: Color.fromRGBO(237, 170, 70, 1),
   yellow: Color.fromRGBO(230, 188, 65, 1),
   purple: Color(0xFF1A1D20), // AuTrade brand color

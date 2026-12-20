@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:komodo_ui_kit/komodo_ui_kit.dart';
 import 'package:komodo_defi_rpc_methods/komodo_defi_rpc_methods.dart';
-import 'package:app_theme/app_theme.dart';
 import 'package:web_dex/bloc/security_settings/security_settings_bloc.dart';
 import 'package:web_dex/bloc/security_settings/security_settings_event.dart';
 import 'package:web_dex/bloc/security_settings/security_settings_state.dart';
@@ -48,7 +47,7 @@ class _UnbanPubkeysPlateState extends State<UnbanPubkeysPlate> {
                   ? '${LocaleKeys.unbanPubkeys.tr()}...'
                   : LocaleKeys.unbanPubkeys.tr(),
               textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
-                color: theme.custom.defaultGradientButtonTextColor,
+                color: Theme.of(context).colorScheme.onPrimary,
               ),
             ),
           );

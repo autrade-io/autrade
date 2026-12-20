@@ -3,6 +3,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:web_dex/bloc/auth_bloc/auth_bloc.dart';
+import 'package:web_dex/shared/widgets/autrade_logo.dart';
 import 'package:web_dex/common/screen.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
 import 'package:web_dex/model/wallet.dart';
@@ -135,7 +136,7 @@ class _BackupSeedNotificationState extends State<BackupSeedNotification> {
             fontSize: 14,
           ),
       line: BackupNotificationLineStyle(
-          width: 8, height: 45, color: theme.custom.warningColor),
+          width: 8, height: 45, color: autradeGold),
     );
   }
 }
@@ -236,12 +237,12 @@ class BackupNotification extends StatelessWidget {
             Theme.of(context).textTheme.headlineMedium?.copyWith(fontSize: 20),
         descriptionStyle: textStyle,
         line: BackupNotificationLineStyle(
-          color: theme.custom.warningColor,
+          color: autradeGold,
           width: 15,
           height: 96,
         ),
         buttonBackgroundColor: Theme.of(context).colorScheme.primary,
-        buttonTextColor: Colors.white,
+        buttonTextColor: Theme.of(context).colorScheme.onPrimary,
         isBelowButton: true,
       ),
       hideOnMobile: false,

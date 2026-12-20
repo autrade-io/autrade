@@ -9,6 +9,7 @@ import 'package:komodo_defi_types/komodo_defi_types.dart';
 import 'package:komodo_ui/komodo_ui.dart';
 import 'package:komodo_ui_kit/komodo_ui_kit.dart';
 import 'package:web_dex/app_config/app_config.dart';
+import 'package:web_dex/shared/widgets/autrade_logo.dart';
 import 'package:web_dex/bloc/auth_bloc/auth_bloc.dart';
 import 'package:web_dex/bloc/coin_addresses/bloc/coin_addresses_bloc.dart';
 import 'package:web_dex/bloc/coins_bloc/coins_bloc.dart';
@@ -279,7 +280,7 @@ class CoinDetailsReceiveButton extends StatelessWidget {
         fontSize: 14,
         fontWeight: FontWeight.w600,
       ),
-      backgroundColor: themeData.colorScheme.tertiary,
+      backgroundColor: coinActionButtonColor(themeData),
       onPressed: coin.isSuspended || !hasAddresses
           ? null
           : () => _handleReceive(context),
@@ -320,7 +321,7 @@ class CoinDetailsSendButton extends StatelessWidget {
         fontSize: 14,
         fontWeight: FontWeight.w600,
       ),
-      backgroundColor: themeData.colorScheme.tertiary,
+      backgroundColor: coinActionButtonColor(themeData),
       onPressed: !coin.isActive || lastKnownBalance == Decimal.zero
           ? null
           : () {
@@ -361,7 +362,7 @@ class CoinDetailsSwapButton extends StatelessWidget {
         fontSize: 14,
         fontWeight: FontWeight.w600,
       ),
-      backgroundColor: themeData.colorScheme.tertiary,
+      backgroundColor: coinActionButtonColor(themeData),
       text: LocaleKeys.swap.tr(),
       prefix: Padding(
         padding: const EdgeInsets.only(right: 10),
@@ -451,9 +452,16 @@ class ZhtlcConfigButton extends StatelessWidget {
         fontSize: 14,
         fontWeight: FontWeight.w600,
       ),
-      backgroundColor: themeData.colorScheme.tertiary,
+      backgroundColor: coinActionButtonColor(themeData),
       onPressed: coin.isActive ? () => _handleConfigUpdate(context) : null,
       text: LocaleKeys.zhtlcConfigButton.tr(),
     );
   }
 }
+
+/// Background of the coin page action buttons in the AuTrade palette: cream
+/// in the light theme and a gold tint in the dark theme.
+Color coinActionButtonColor(ThemeData themeData) =>
+    themeData.brightness == Brightness.dark
+        ? autradeGold.withValues(alpha: 0.2)
+        : themeData.colorScheme.tertiary;

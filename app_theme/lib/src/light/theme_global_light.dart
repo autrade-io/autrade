@@ -3,7 +3,7 @@ import 'theme_custom_light.dart';
 
 ThemeData get themeGlobalLight {
   const Color inputBackgroundColor = Color.fromRGBO(243, 245, 246, 1);
-  const Color textColor = Color.fromRGBO(69, 96, 120, 1);
+  const Color textColor = Color.fromRGBO(58, 61, 66, 1);
 
   OutlineInputBorder outlineBorderLight(Color lightAccentColor) =>
       OutlineInputBorder(
@@ -16,7 +16,7 @@ ThemeData get themeGlobalLight {
     onPrimary: const Color(0xFFFFFFFF),
     inversePrimary: const Color(0xFFC59B27), // Lighter purple for gradients
     secondary: const Color(0xFF666666), // Muted gray for accents
-    tertiary: const Color.fromARGB(255, 192, 225, 255),
+    tertiary: const Color.fromARGB(255, 247, 241, 225), // AuTrade cream
     surface: const Color.fromRGBO(255, 255, 255, 1),
     onSurface: const Color.fromRGBO(251, 251, 251, 1),
     error: const Color.fromRGBO(229, 33, 103, 1),
@@ -86,7 +86,7 @@ ThemeData get themeGlobalLight {
     ),
     colorScheme: colorScheme,
     primaryColor: colorScheme.primary,
-    dividerColor: const Color.fromRGBO(208, 214, 237, 1),
+    dividerColor: const Color.fromRGBO(229, 225, 214, 1),
     appBarTheme: AppBarTheme(color: colorScheme.surface),
     iconTheme: IconThemeData(color: colorScheme.primary),
     progressIndicatorTheme: ProgressIndicatorThemeData(
@@ -190,7 +190,7 @@ ThemeData get themeGlobalLight {
         selectedBackgroundColor: colorScheme.primary,
         foregroundColor: textColor.withAlpha(179), // 0.7 * 255
         selectedForegroundColor: Colors.white,
-        side: const BorderSide(color: Color.fromRGBO(208, 214, 237, 1)),
+        side: const BorderSide(color: Color.fromRGBO(229, 225, 214, 1)),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
       ),

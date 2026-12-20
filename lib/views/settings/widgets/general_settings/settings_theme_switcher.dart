@@ -155,7 +155,7 @@ class _SettingsModeSelector extends StatelessWidget {
   Color _getColor(ThemeMode mode, BuildContext context) {
     switch (mode) {
       case ThemeMode.dark:
-        return const Color.fromRGBO(14, 16, 27, 1);
+        return const Color.fromRGBO(10, 10, 10, 1);
       case ThemeMode.light:
         return const Color.fromRGBO(255, 255, 255, 1);
       case ThemeMode.system:
@@ -168,7 +168,7 @@ class _SettingsModeSelector extends StatelessWidget {
       case ThemeMode.dark:
         return const Color.fromRGBO(255, 255, 255, 1);
       case ThemeMode.light:
-        return const Color.fromRGBO(125, 144, 161, 1);
+        return const Color.fromRGBO(122, 125, 130, 1);
       case ThemeMode.system:
         return const Color.fromRGBO(0, 0, 0, 0);
     }

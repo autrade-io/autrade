@@ -44,7 +44,7 @@ class ThemeCustomDark extends ThemeExtension<ThemeCustomDark>
   final TextStyle tradingFormDetailsContent = const TextStyle(
     fontSize: 14,
     fontWeight: FontWeight.w700,
-    color: Color.fromRGBO(106, 139, 235, 1),
+    color: Color.fromRGBO(197, 155, 39, 1),
   );
   @override
   final Color fiatAmountColor = const Color.fromRGBO(168, 177, 185, 1);
@@ -53,17 +53,12 @@ class ThemeCustomDark extends ThemeExtension<ThemeCustomDark>
   @override
   final Color headerIconColor = const Color.fromRGBO(255, 255, 255, 1);
   @override
-  final Color buttonColorDefault = const Color.fromRGBO(23, 29, 48, 1);
+  final Color buttonColorDefault = const Color(0xFF1E1E1E);
 
   @override
-  final Color buttonColorDefaultHover = const Color.fromRGBO(76, 128, 233, 1);
+  final Color buttonColorDefaultHover = const Color(0xFFC59B27);
   @override
-  final Color buttonTextColorDefaultHover = const Color.fromRGBO(
-    245,
-    249,
-    255,
-    1,
-  );
+  final Color buttonTextColorDefaultHover = const Color(0xFF1A1D20);
   @override
   final Color noColor = Colors.transparent;
   @override
@@ -84,19 +79,9 @@ class ThemeCustomDark extends ThemeExtension<ThemeCustomDark>
     1,
   );
   @override
-  final Color simpleButtonBackgroundColor = const Color.fromRGBO(
-    136,
-    146,
-    235,
-    0.2,
-  );
+  final Color simpleButtonBackgroundColor = const Color(0x33C59B27);
   @override
-  final Color disabledButtonBackgroundColor = const Color.fromRGBO(
-    90,
-    104,
-    230,
-    0.3,
-  );
+  final Color disabledButtonBackgroundColor = const Color(0x1FFFFFFF);
   @override
   final Gradient authorizePageBackgroundColor = const RadialGradient(
     center: Alignment.bottomCenter,
@@ -110,7 +95,7 @@ class ThemeCustomDark extends ThemeExtension<ThemeCustomDark>
   @override
   final Color defaultGradientButtonTextColor = Colors.white;
   @override
-  final Color defaultCheckboxColor = const Color.fromRGBO(81, 121, 233, 1);
+  final Color defaultCheckboxColor = const Color(0xFFC59B27);
   @override
   final Gradient defaultSwitchColor = const LinearGradient(
     stops: [0, 93],
@@ -130,22 +115,12 @@ class ThemeCustomDark extends ThemeExtension<ThemeCustomDark>
   @override
   final Color defaultBorderButtonBorder = const Color(0xFFC59B27); // AuTrade brand color
   @override
-  final Color defaultBorderButtonBackground = const Color.fromRGBO(
-    22,
-    25,
-    39,
-    1,
-  );
+  final Color defaultBorderButtonBackground = const Color(0xFF141414);
   @override
   final Color successColor = const Color.fromRGBO(0, 192, 88, 1);
 
   @override
-  final Color defaultCircleButtonBackground = const Color.fromRGBO(
-    222,
-    235,
-    255,
-    0.56,
-  );
+  final Color defaultCircleButtonBackground = const Color(0x33C59B27);
   @override
   final TradingDetailsTheme tradingDetailsTheme = const TradingDetailsTheme();
   @override
@@ -174,19 +149,19 @@ class ThemeCustomDark extends ThemeExtension<ThemeCustomDark>
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
     ),
-    frontPlate: Color.fromRGBO(32, 35, 55, 1),
+    frontPlate: Color.fromRGBO(28, 28, 28, 1),
     frontPlateInner: Color.fromRGBO(21, 25, 33, 1),
-    frontPlateBorder: Color.fromRGBO(43, 49, 87, 1),
+    frontPlateBorder: Color.fromRGBO(42, 42, 42, 1),
     activeText: Colors.white,
     inactiveText: Color.fromRGBO(123, 131, 152, 1),
-    blueText: Color.fromRGBO(100, 124, 233, 1),
-    smallButton: Color.fromRGBO(35, 45, 72, 1),
+    blueText: Color.fromRGBO(197, 155, 39, 1),
+    smallButton: Color.fromRGBO(30, 30, 30, 1),
     smallButtonText: Color.fromRGBO(141, 150, 167, 1),
-    pagePlateDivider: Color.fromRGBO(32, 37, 63, 1),
-    coinPlateDivider: Color.fromRGBO(44, 51, 81, 1),
-    formPlateDivider: Color.fromRGBO(48, 57, 96, 1),
-    emptyPlace: Color.fromRGBO(40, 44, 69, 1),
-    tokenName: Color.fromRGBO(69, 96, 120, 1),
+    pagePlateDivider: Color.fromRGBO(34, 34, 34, 1),
+    coinPlateDivider: Color.fromRGBO(40, 40, 40, 1),
+    formPlateDivider: Color.fromRGBO(44, 44, 44, 1),
+    emptyPlace: Color.fromRGBO(32, 32, 32, 1),
+    tokenName: Color.fromRGBO(154, 154, 154, 1),
     expandMore: Color.fromRGBO(153, 168, 181, 1),
   );
   @override
@@ -204,21 +179,21 @@ class ThemeCustomDark extends ThemeExtension<ThemeCustomDark>
   @override
   final Color specificButtonBackgroundColor = const Color(0xFF141414);
   @override
-  final Color balanceColor = const Color.fromRGBO(106, 139, 235, 1);
+  final Color balanceColor = const Color(0xFFC59B27);
   @override
   final Color subBalanceColor = const Color.fromRGBO(124, 136, 171, 1);
   @override
   final Color subCardBackgroundColor = const Color(0xFF0F0F0F);
   @override
-  final Color lightButtonColor = const Color.fromRGBO(0, 212, 170, 0.12);
+  final Color lightButtonColor = const Color(0x1FC59B27);
   @override
   final Color filterItemBorderColor = const Color.fromRGBO(52, 56, 77, 1);
   @override
   final Color warningColor = const Color.fromRGBO(229, 33, 103, 1);
   @override
-  final Color progressBarColor = const Color.fromRGBO(69, 96, 120, 0.33);
+  final Color progressBarColor = const Color(0x33FFFFFF);
   @override
-  final Color progressBarPassedColor = const Color.fromRGBO(137, 147, 236, 1);
+  final Color progressBarPassedColor = const Color(0xFFC59B27);
   @override
   final Color progressBarNotPassedColor = const Color.fromRGBO(
     194,
@@ -229,34 +204,19 @@ class ThemeCustomDark extends ThemeExtension<ThemeCustomDark>
   @override
   final Color dexSubTitleColor = const Color.fromRGBO(255, 255, 255, 1);
   @override
-  final Color selectedMenuBackgroundColor = const Color.fromRGBO(
-    46,
-    52,
-    112,
-    1,
-  );
+  final Color selectedMenuBackgroundColor = const Color(0xFF2A2210);
   @override
   final Color tabBarShadowColor = const Color.fromRGBO(255, 255, 255, 0.08);
   @override
   final Color smartchainLabelBorderColor = const Color.fromRGBO(32, 22, 49, 1);
   @override
-  final Color mainMenuSelectedItemBackgroundColor = const Color.fromRGBO(
-    0,
-    212,
-    170,
-    0.12,
-  );
+  final Color mainMenuSelectedItemBackgroundColor = const Color(0x1FC59B27);
   @override
   final Color searchFieldMobile = const Color.fromRGBO(42, 47, 62, 1);
   @override
-  final Color walletEditButtonsBackgroundColor = const Color.fromRGBO(
-    29,
-    33,
-    53,
-    1,
-  );
+  final Color walletEditButtonsBackgroundColor = const Color(0xFF1E1E1E);
   @override
-  final Color swapButtonColor = const Color.fromRGBO(64, 146, 219, 1);
+  final Color swapButtonColor = const Color(0xFFC59B27);
   @override
   final bridgeFormHeader = const TextStyle(
     fontSize: 11,
@@ -266,11 +226,11 @@ class ThemeCustomDark extends ThemeExtension<ThemeCustomDark>
   @override
   final Color keyPadColor = const Color(0xFF000000);
   @override
-  final Color keyPadTextColor = const Color.fromRGBO(129, 151, 182, 1);
+  final Color keyPadTextColor = const Color(0xFF9A9A9A);
   @override
   final Color dexCoinProtocolColor = const Color.fromRGBO(168, 177, 185, 1);
   @override
-  final Color dialogBarrierColor = const Color.fromRGBO(3, 26, 43, 0.36);
+  final Color dialogBarrierColor = const Color(0x80000000);
   @override
   final Color noTransactionsTextColor = const Color.fromRGBO(196, 196, 196, 1);
 }
