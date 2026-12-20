@@ -75,7 +75,7 @@ ThemeData get themeGlobalLight {
   final theme = ThemeData(
     useMaterial3: false,
     fontFamily: 'Montserrat',
-    fontFamilyFallback: const ['Heebo'],
+    fontFamilyFallback: const ['Heebo', 'NotoSansArabic', 'NotoSansSC'],
     scaffoldBackgroundColor: colorScheme.onSurface,
     cardColor: colorScheme.surface,
     cardTheme: CardThemeData(

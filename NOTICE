@@ -16,7 +16,10 @@ Main changes made by AuTrade contributors, starting December 2026:
 - Rebranded the app as AuTrade and limited it to BTC, ETH and USDC.
 - Removed analytics, geo-blocking, fiat purchase, NFT, bridge and other
   vendor services.
-- Added a Hebrew translation and a language picker.
+- Added Hebrew, Spanish, French, German, Russian, Simplified Chinese and
+  Arabic translations and a language picker.
+- Bundled Noto Sans Arabic and Noto Sans SC (SIL Open Font License 1.1),
+  subset to the glyphs the app uses. License texts are in assets/fonts/.
 - Added the total-cost breakdown and fee tiers to the swap screens.
 - Added pages for AI agents (llms.txt, agents page, fees page).
 - Changed the swap engine fee to 0.10% on every pair, with a fee key set at

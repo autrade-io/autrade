@@ -32,9 +32,18 @@ Fixes from 0.9.7 and later can be cherry-picked as needed.
   `lib/views/coming_soon/coming_soon_page.dart`, which links to autrade.io.
   Bridge and NFT are removed from the menus.
 - **Branding.** Gold `#C59B27` for the logo and accents, charcoal `#1A1D20` for
-  text and buttons, white background by default. Fonts: Montserrat (Latin)
-  with Heebo (Hebrew) as fallback, both bundled under the SIL Open Font License.
-- **Languages.** English (default) and Hebrew. The app always starts in
+  text and buttons, white background by default. Fonts: Montserrat (Latin
+  and Cyrillic) with Heebo (Hebrew), Noto Sans Arabic and Noto Sans SC
+  (Simplified Chinese) as fallbacks, all bundled under the SIL Open Font
+  License. The two Noto fonts are subset to the glyphs the app uses (Arabic
+  blocks; the characters in `zh.json` plus CJK punctuation), regular and bold
+  only, to keep the download small. `web/flutter_bootstrap.js` points the
+  engine's fallback-font lookup at this site, so a missing glyph never makes
+  the browser contact a third-party font server.
+- **Languages.** English (default), Spanish, French, German, Russian,
+  Simplified Chinese, Arabic and Hebrew, in that order in the picker. The
+  non-English files are machine-drafted and not yet reviewed by native
+  speakers. The app always starts in
   English; the user picks a language from the picker at the bottom of the
   side menu, above the light/dark switch (in Settings on mobile), and the
   choice is remembered. Text lives in `assets/translations/*.json` (UTF-8).

@@ -8,6 +8,12 @@ import 'package:web_dex/app_config/app_config.dart';
 /// [localeList] and has a translation file in assets/translations.
 const Map<String, String> kLanguageNativeNames = {
   'en': 'English',
+  'es': 'Español',
+  'fr': 'Français',
+  'de': 'Deutsch',
+  'ru': 'Русский',
+  'zh': '简体中文',
+  'ar': 'العربية',
   'he': '\u05e2\u05d1\u05e8\u05d9\u05ea', // Hebrew
 };
 

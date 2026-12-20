@@ -16,7 +16,9 @@ This repository holds the AuTrade web wallet and its swap-engine patch.
 - BTC (SegWit), ETH and USDC (ERC-20): balances, receive and send.
 - Swap screen with the order book, fee tiers and the full cost of a trade
   before it is confirmed.
-- English and Hebrew, chosen from the side menu.
+- English, Spanish, French, German, Russian, Simplified Chinese, Arabic and
+  Hebrew, chosen from the side menu. Translations other than English are
+  drafts that still need review by native speakers.
 - How it works, Fees and For AI agents screens inside the app, opened from the
   side menu (and from Settings on phones). The Fees screen reads
   `/fees/fees.json`, so the app and agents see the same rules.

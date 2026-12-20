@@ -16,7 +16,16 @@ const String trezorWalletNamePrefix = 'my trezor';
 // the fallback for any missing string. Hebrew stays last. Add a new locale
 // between them, together with its file in assets/translations and its
 // native name in kLanguageNativeNames.
-const List<Locale> localeList = [Locale('en'), Locale('he')];
+const List<Locale> localeList = [
+  Locale('en'),
+  Locale('es'),
+  Locale('fr'),
+  Locale('de'),
+  Locale('ru'),
+  Locale('zh'),
+  Locale('ar'),
+  Locale('he'),
+];
 const String assetsPath = 'assets';
 const String coinsAssetsPath = 'packages/komodo_defi_framework/assets';
 
