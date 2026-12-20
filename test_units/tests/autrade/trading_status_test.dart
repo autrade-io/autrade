@@ -8,6 +8,9 @@ import 'package:rational/rational.dart';
 import 'package:web_dex/mm2/mm2_api/rpc/best_orders/best_orders.dart';
 import 'package:web_dex/model/autrade/trading_status.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
+import 'package:komodo_defi_types/komodo_defi_types.dart'
+    show AssetChainId, AssetId, AssetSymbol, CoinSubClass;
+import 'package:web_dex/app_config/app_config.dart';
 import 'package:web_dex/model/stored_settings.dart';
 import 'package:web_dex/model/wallet.dart';
 import 'package:web_dex/shared/widgets/disclaimer/eula_tos_checkboxes.dart';
@@ -275,5 +278,24 @@ void testTradingStatus() {
     }
     expect(find.byType(WalletTypeListItem), findsNWidgets(3));
     debugDefaultTargetPlatformOverride = null;
+  });
+
+  test('BTC, ETH and USDC are always-on coins', () {
+    for (final abbr in ['BTC-segwit', 'ETH', 'USDC-ERC20']) {
+      expect(isAutradeCoreCoin(abbr), isTrue, reason: abbr);
+    }
+    expect(isAutradeCoreCoin('DOC'), isFalse);
+  });
+
+  test('ETH is shown as plain "Ethereum"', () {
+    final eth = AssetId(
+      id: 'ETH',
+      name: 'Ethereum',
+      symbol: AssetSymbol(assetConfigId: 'ETH'),
+      chainId: AssetChainId(chainId: 1),
+      derivationPath: null,
+      subClass: CoinSubClass.erc20,
+    );
+    expect(eth.displayName, 'Ethereum');
   });
 }

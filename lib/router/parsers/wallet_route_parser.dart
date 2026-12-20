@@ -13,9 +13,11 @@ class WalletRouteParser implements BaseRouteParser {
     if (uri.pathSegments.length < 2) {
       return WalletRoutePath.wallet();
     }
+    // AuTrade: the Add/Remove assets pages are gone; those addresses open
+    // the wallet.
     if (uri.pathSegments[1] == 'add-assets' ||
         uri.pathSegments[1] == 'remove-assets') {
-      return WalletRoutePath.action(uri.pathSegments[1]);
+      return WalletRoutePath.wallet();
     }
 
     final Coin? coin = _coinsBloc.state.walletCoins[uri.pathSegments[1]];

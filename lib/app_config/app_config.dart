@@ -196,6 +196,10 @@ const List<String> appWalletOnlyAssetList = [
 /// Reduced to minimize initial connections and resource usage.
 List<String> get enabledByDefaultCoins => ['BTC-segwit', 'ETH', 'USDC-ERC20'];
 
+/// AuTrade's coins are always on: the user cannot turn them off, and there is
+/// no page to add others.
+bool isAutradeCoreCoin(String abbr) => enabledByDefaultCoins.contains(abbr);
+
 const String logsDbName = 'logs';
 const String appFolder = 'AuTradeWallet';
 

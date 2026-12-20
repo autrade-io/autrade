@@ -20,6 +20,7 @@ import 'package:web_dex/shared/widgets/coin_balance.dart';
 import 'package:web_dex/shared/widgets/coin_fiat_balance.dart';
 import 'package:web_dex/shared/widgets/coin_item/coin_item.dart';
 import 'package:web_dex/shared/widgets/coin_item/coin_item_size.dart';
+import 'package:web_dex/app_config/app_config.dart';
 import 'package:web_dex/views/wallet/common/address_icon.dart';
 
 /// Widget for showing an authenticated user's balance and anddresses for a
@@ -505,6 +506,8 @@ class CoinMoreActionsButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // AuTrade: its coins cannot be turned off.
+    if (isAutradeCoreCoin(coin.abbr)) return const SizedBox.shrink();
     return PopupMenuButton<CoinMoreActions>(
       icon: const Icon(Icons.more_vert),
       onSelected: (action) async {

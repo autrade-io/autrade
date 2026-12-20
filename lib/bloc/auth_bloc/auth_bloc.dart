@@ -174,6 +174,12 @@ class AuthBloc extends Bloc<AuthBlocEvent, AuthBlocState> with TrezorAuthMixin {
         return emit(AuthBlocState.error(AuthException.notSignedIn()));
       }
 
+      // AuTrade: BTC, ETH and USDC are always on, also for a wallet where
+      // an earlier build let them be turned off.
+      await _kdfSdk.addActivatedCoins(
+        _filterBlockedAssets(enabledByDefaultCoins),
+      );
+
       _log.info('Successfully logged in to wallet');
       emit(AuthBlocState.loggedIn(currentUser));
 

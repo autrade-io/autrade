@@ -106,6 +106,9 @@ class AssetId extends Equatable {
     // Only append suffix for top-level (parent) assets. Child assets already
     // convey their network via parent linkage and UI badges.
     if (isChildAsset) return name;
+    // AuTrade: Ethereum mainnet is the only EVM network, so ETH needs no
+    // "(ERC20)" suffix.
+    if (subClass == CoinSubClass.erc20) return name;
     final String? suffix = subClass.tokenStandardSuffix;
     if (suffix == null) return name;
     return '$name ($suffix)';

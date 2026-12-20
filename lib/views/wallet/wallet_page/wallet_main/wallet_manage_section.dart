@@ -1,13 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:komodo_ui_kit/komodo_ui_kit.dart';
-import 'package:web_dex/bloc/coins_manager/coins_manager_bloc.dart';
 import 'package:web_dex/common/screen.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
 import 'package:web_dex/model/authorize_mode.dart';
-import 'package:web_dex/router/state/routing_state.dart';
-import 'package:web_dex/router/state/wallet_state.dart';
 import 'package:web_dex/views/wallet/wallet_page/wallet_main/wallet_manager_search_field.dart';
 
 class WalletManageSection extends StatelessWidget {
@@ -66,15 +62,8 @@ class WalletManageSection extends StatelessWidget {
                     withBalance: withBalance,
                     onWithBalanceChange: onWithBalanceChange,
                   ),
-                  const SizedBox(width: 16),
-                  UiPrimaryButton(
-                    buttonKey: const Key('add-assets-button'),
-                    onPressed: () => _onAddAssetsPress(context),
-                    text: LocaleKeys.addAssets.tr(),
-                    height: 40,
-                    width: 112,
-                    borderRadius: 10,
-                  ),
+                  // AuTrade: BTC, ETH and USDC are always on, so there is no
+                  // Add assets button.
                 ],
               ],
             ),
@@ -126,12 +115,6 @@ class WalletManageSection extends StatelessWidget {
     );
   }
 
-  void _onAddAssetsPress(BuildContext context) {
-    context.read<CoinsManagerBloc>().add(
-      const CoinsManagerCoinsListReset(CoinsManagerAction.add),
-    );
-    routingState.walletState.action = coinsManagerRouteAction.addAssets;
-  }
 }
 
 class CoinsWithBalanceCheckbox extends StatelessWidget {

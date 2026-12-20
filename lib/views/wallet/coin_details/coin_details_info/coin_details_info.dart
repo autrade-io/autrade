@@ -161,6 +161,8 @@ class _CoinDetailsInfoState extends State<CoinDetailsInfo>
 
   Widget _buildDisableButton() {
     if (_haveTransaction) return const SizedBox();
+    // AuTrade: its coins cannot be turned off.
+    if (isAutradeCoreCoin(widget.coin.abbr)) return const SizedBox();
 
     return DisableCoinButton(
       onClick: () {

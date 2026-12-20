@@ -5,7 +5,6 @@ import 'package:web_dex/model/coin.dart';
 import 'package:web_dex/router/state/routing_state.dart';
 import 'package:web_dex/router/state/wallet_state.dart';
 import 'package:web_dex/views/wallet/coin_details/coin_details.dart';
-import 'package:web_dex/views/wallet/coins_manager/coins_manager_page.dart';
 import 'package:web_dex/views/wallet/wallet_page/wallet_main/wallet_main.dart';
 
 class WalletPage extends StatelessWidget {
@@ -29,14 +28,8 @@ class WalletPage extends StatelessWidget {
           );
         }
 
-        final action = this.action;
-        if (action != CoinsManagerAction.none) {
-          return CoinsManagerPage(
-            action: action,
-            closePage: _onBackButtonPressed,
-          );
-        }
-
+        // AuTrade: BTC, ETH and USDC are always on, so the Add/Remove
+        // assets page (with its custom token import) is never shown.
         return const WalletMain();
       },
     );

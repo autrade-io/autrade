@@ -268,6 +268,12 @@ class CoinsBloc extends Bloc<CoinsEvent, CoinsState> {
   ) async {
     final currentWalletCoins = state.walletCoins;
     final currentCoins = state.coins;
+    // AuTrade: BTC, ETH and USDC are never turned off.
+    final requested = event.coinIds
+        .where((id) => !isAutradeCoreCoin(id))
+        .toList();
+    if (requested.isEmpty) return;
+    event = CoinsDeactivated(requested);
     final Set<String> coinIdsToDisable = {...event.coinIds};
 
     if (currentWalletCoins.isEmpty) {

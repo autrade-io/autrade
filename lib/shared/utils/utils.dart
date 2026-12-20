@@ -673,6 +673,8 @@ void confirmBeforeDisablingCoin(
   BuildContext context, {
   void Function()? onConfirm,
 }) {
+  // AuTrade: its coins cannot be turned off.
+  if (isAutradeCoreCoin(coin.abbr)) return;
   final tradingEntitiesBloc = RepositoryProvider.of<TradingEntitiesBloc>(
     context,
   );

@@ -113,12 +113,8 @@ class _MainLayoutState extends State<MainLayout> {
                   ? MainMenuBarMobile()
                   : null,
               floatingActionButton: MainLayoutFab(
-                showAddCoinButton:
-                    isMobile &&
-                    routingState.selectedMenu == MainMenuValue.wallet &&
-                    routingState.walletState.selectedCoin.isEmpty &&
-                    routingState.walletState.action.isEmpty &&
-                    context.watch<AuthBloc>().state.mode == AuthorizeMode.logIn,
+                // AuTrade: BTC, ETH and USDC are always on; no Add assets.
+                showAddCoinButton: false,
                 isMini: isMobile,
               ),
             );
