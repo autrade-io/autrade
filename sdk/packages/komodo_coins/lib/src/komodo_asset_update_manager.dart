@@ -142,6 +142,7 @@ class KomodoAssetsUpdateManager implements AssetsUpdateManager {
       // build config (`runtime_updates_enabled`) allow them.
       final autoUpdate =
           enableAutoUpdate && runtimeConfig.runtimeUpdatesEnabled;
+      _remoteChecksEnabled = runtimeConfig.runtimeUpdatesEnabled;
       final configProviders = await _createConfigSources(runtimeConfig);
       final newAssetsManager = StrategicCoinConfigManager(
         configSources: configProviders,
@@ -212,6 +213,9 @@ class KomodoAssetsUpdateManager implements AssetsUpdateManager {
       // Don't rethrow - we want the app to continue working even if Hive fails
     }
   }
+
+  /// Whether the build allows contacting the remote coins repository.
+  bool _remoteChecksEnabled = true;
 
   @override
   bool get isInitialized => _initialized;
@@ -286,6 +290,9 @@ class KomodoAssetsUpdateManager implements AssetsUpdateManager {
     if (!isInitialized) {
       await init();
     }
+    // With runtime updates off (AuTrade), the bundled coin list is final:
+    // report it as the latest instead of asking the remote coins repository.
+    if (!_remoteChecksEnabled) return getCurrentCommitHash();
     return updates.getLatestCommitHash();
   }
 
@@ -297,6 +304,7 @@ class KomodoAssetsUpdateManager implements AssetsUpdateManager {
     if (!isInitialized) {
       await init();
     }
+    if (!_remoteChecksEnabled) return false;
     return updates.isUpdateAvailable();
   }
 

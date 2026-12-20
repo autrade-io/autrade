@@ -47,7 +47,7 @@ class _ConnectWalletButtonState extends State<ConnectWalletButton> {
             height: widget.buttonSize.height,
             prefix: widget.withIcon
                 ? Padding(
-                    padding: const EdgeInsets.only(right: 7.0),
+                    padding: const EdgeInsetsDirectional.only(end: 7.0),
                     child: SvgPicture.asset(
                       walletIconPath,
                       colorFilter: ColorFilter.mode(

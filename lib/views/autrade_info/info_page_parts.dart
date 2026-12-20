@@ -13,6 +13,9 @@ class InfoPageCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Depend on the locale so this rebuilds when the language changes,
+    // even where the widget is const.
+    EasyLocalization.of(context);
     final theme = Theme.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 20),
@@ -55,6 +58,9 @@ class InfoSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Depend on the locale so this rebuilds when the language changes,
+    // even where the widget is const.
+    EasyLocalization.of(context);
     final theme = Theme.of(context);
     final body = theme.textTheme.bodyMedium?.copyWith(height: 1.5);
     return Padding(
@@ -100,6 +106,9 @@ class InfoNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Depend on the locale so this rebuilds when the language changes,
+    // even where the widget is const.
+    EasyLocalization.of(context);
     final theme = Theme.of(context);
     return Container(
       width: double.infinity,
@@ -126,6 +135,9 @@ class InfoTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Depend on the locale so this rebuilds when the language changes,
+    // even where the widget is const.
+    EasyLocalization.of(context);
     final theme = Theme.of(context);
     final divider = theme.dividerColor.withValues(alpha: 0.3);
     return Column(
@@ -170,6 +182,9 @@ class InfoFileLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Depend on the locale so this rebuilds when the language changes,
+    // even where the widget is const.
+    EasyLocalization.of(context);
     final theme = Theme.of(context);
     final color = theme.colorScheme.primary;
     return AuTradePageLink(
@@ -212,6 +227,9 @@ class InfoFullPageLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Depend on the locale so this rebuilds when the language changes,
+    // even where the widget is const.
+    EasyLocalization.of(context);
     return Padding(
       padding: const EdgeInsets.only(top: 20),
       child: InfoFileLink(label: LocaleKeys.auiFullPage.tr(), path: path),

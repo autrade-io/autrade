@@ -6,6 +6,9 @@ open-source Gleec Wallet (GPL-3.0), which is built on the Komodo DeFi SDK
 
 ## Base version and why
 
+AuTrade has its own version number, starting at `0.1.0` for the phase A
+preview (`pubspec.yaml`). The upstream versions it is built on:
+
 - Wallet: tag `0.9.6`.
 - SDK: commit `240b9eb6f`, vendored into `sdk/` (it was a git submodule).
 - KDF engine: `v3.0.0-beta`, commit `d56a7bc`, built from public source with

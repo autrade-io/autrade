@@ -80,6 +80,9 @@ class _DexFormColumnsState extends State<DexFormColumns> {
 
   @override
   Widget build(BuildContext context) {
+    // Depend on the locale so this rebuilds when the language changes,
+    // even where the widget is const.
+    EasyLocalization.of(context);
     final form = widget.form;
     final orderbook = widget.orderbook;
     final formScrollController = widget.formScrollController;

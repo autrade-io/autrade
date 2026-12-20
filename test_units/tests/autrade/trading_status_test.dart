@@ -7,6 +7,7 @@ import 'package:rational/rational.dart';
 import 'package:web_dex/mm2/mm2_api/rpc/best_orders/best_orders.dart';
 import 'package:web_dex/model/autrade/trading_status.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
+import 'package:web_dex/model/stored_settings.dart';
 import 'package:web_dex/views/autrade_info/trading_status_banner.dart';
 import 'package:web_dex/views/dex/simple/confirm/swap_confirm_notice.dart';
 import 'package:web_dex/views/dex/simple/form/common/dex_small_button.dart';
@@ -136,4 +137,56 @@ void testTradingStatus() {
     );
     expect(find.text(LocaleKeys.auiMakerConfirmNotice), findsOneWidget);
   });
+
+  test('settings: test coins off and no weak passwords by default', () {
+    final fresh = StoredSettings.initial();
+    expect(fresh.testCoinsEnabled, isFalse);
+    expect(fresh.weakPasswordsAllowed, isFalse);
+    final old = StoredSettings.fromJson({
+      'themeModeIndex': 0,
+      'weakPasswordsAllowed': true,
+    });
+    expect(old.weakPasswordsAllowed, isFalse);
+    expect(old.testCoinsEnabled, isFalse);
+  });
+
+  test('AuTrade has its own version number', () {
+    final pubspec = File('pubspec.yaml').readAsStringSync();
+    expect(pubspec, contains('\nversion: 0.1.0+'));
+  });
+
+  // Expected values are the Hebrew labels, written as escapes.
+  test('Hebrew names for the order types', () {
+    final he =
+        jsonDecode(File('assets/translations/he.json').readAsStringSync())
+            as Map<String, dynamic>;
+    expect(
+      he['takerOrder'],
+      '\u05e7\u05d1\u05dc\u05ea \u05d4\u05e6\u05e2\u05d4',
+    );
+    expect(
+      he['makerOrder'],
+      '\u05e4\u05e8\u05e1\u05d5\u05dd \u05d4\u05e6\u05e2\u05d4',
+    );
+  });
+
+  test(
+    'the coin icons, ERC badge, coin list and seed nodes are in the source',
+    () {
+      const base = 'sdk/packages/komodo_defi_framework/assets';
+      for (final f in [
+        'coin_icons/png/btc.png',
+        'coin_icons/png/eth.png',
+        'coin_icons/png/usdc.png',
+        'coin_icons/png/erc.png',
+        'config/coins.json',
+        'config/coins_config.json',
+        'config/seed_nodes.json',
+      ]) {
+        expect(File('$base/$f').existsSync(), isTrue, reason: f);
+      }
+      final html = File('web/index.html').readAsStringSync();
+      expect(html, isNot(contains('assets/config/coins.json"')));
+    },
+  );
 }

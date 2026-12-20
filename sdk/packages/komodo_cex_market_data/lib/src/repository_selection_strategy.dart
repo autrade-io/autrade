@@ -63,35 +63,32 @@ class DefaultRepositorySelectionStrategy
     required PriceRequestType requestType,
     required List<CexRepository> availableRepositories,
   }) async {
-    final candidates = <CexRepository>[];
-    await Future.wait(
-      availableRepositories.map((repo) async {
-        try {
-          final isSupported = await repo
-              .supports(assetId, fiatCurrency, requestType)
-              .timeout(_supportsTimeout, onTimeout: () => false);
-          if (isSupported) {
-            candidates.add(repo);
-          }
-        } catch (e, st) {
-          // Log errors but continue with other repositories
-          _logger.fine(
-            'Failed to check support for ${repo.runtimeType} with asset '
-            '${assetId.id} and fiat ${fiatCurrency.symbol} (requestType: $requestType)',
-            e,
-            st,
-          );
-        }
-      }),
-    );
-
-    // Sort by priority
-    candidates.sort(
-      (a, b) => RepositoryPriorityManager.getPriority(
-        a,
-      ).compareTo(RepositoryPriorityManager.getPriority(b)),
-    );
-
-    return candidates.isNotEmpty ? candidates.first : null;
+    // AuTrade: ask the sources one at a time, highest priority first, and
+    // stop at the first that supports the asset. Asking all of them at once
+    // made every backup source (CoinGecko) download its full coin list on
+    // each start, even when the main source (Binance) had the price.
+    final ordered = [...availableRepositories]
+      ..sort(
+        (a, b) => RepositoryPriorityManager.getPriority(
+          a,
+        ).compareTo(RepositoryPriorityManager.getPriority(b)),
+      );
+    for (final repo in ordered) {
+      try {
+        final isSupported = await repo
+            .supports(assetId, fiatCurrency, requestType)
+            .timeout(_supportsTimeout, onTimeout: () => false);
+        if (isSupported) return repo;
+      } catch (e, st) {
+        // Log errors but continue with other repositories
+        _logger.fine(
+          'Failed to check support for ${repo.runtimeType} with asset '
+          '${assetId.id} and fiat ${fiatCurrency.symbol} (requestType: $requestType)',
+          e,
+          st,
+        );
+      }
+    }
+    return null;
   }
 }

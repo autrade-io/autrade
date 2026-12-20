@@ -118,7 +118,7 @@ class _CoinDetailsInfoState extends State<CoinDetailsInfo>
             title: widget.coin.displayName,
             widgetTitle: widget.coin.mode == CoinMode.segwit
                 ? const Padding(
-                    padding: EdgeInsets.only(left: 6.0),
+                    padding: EdgeInsetsDirectional.only(start: 6.0),
                     child: SegwitIcon(height: 22),
                   )
                 : null,

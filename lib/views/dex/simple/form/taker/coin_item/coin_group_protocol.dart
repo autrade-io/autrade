@@ -12,11 +12,13 @@ class CoinGroupProtocol extends StatelessWidget {
   Widget build(BuildContext context) {
     if (coin == null) return const SizedBox();
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
         _CoinProtocol(coin!),
         if (coin?.mode == CoinMode.segwit)
+          // Directional, so the badge keeps its gap in right-to-left too.
           const Padding(
-            padding: EdgeInsets.only(left: 4.0),
+            padding: EdgeInsetsDirectional.only(start: 6.0),
             child: SegwitIcon(height: 18),
           ),
       ],

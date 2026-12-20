@@ -1,0 +1,77 @@
+[
+  {
+    "coin": "BTC-segwit",
+    "name": "bitcoin",
+    "fname": "Bitcoin",
+    "sign_message_prefix": "Bitcoin Signed Message:\n",
+    "rpcport": 8332,
+    "pubtype": 0,
+    "p2shtype": 5,
+    "wiftype": 128,
+    "segwit": true,
+    "bech32_hrp": "bc",
+    "address_format": {
+      "format": "segwit"
+    },
+    "orderbook_ticker": "BTC",
+    "txfee": 0,
+    "estimate_fee_mode": "ECONOMICAL",
+    "mm2": 1,
+    "required_confirmations": 1,
+    "avg_blocktime": 600,
+    "protocol": {
+      "type": "UTXO",
+      "chain_variant": "BTC"
+    },
+    "derivation_path": "m/84'/0'",
+    "trezor_coin": "Bitcoin",
+    "links": {
+      "github": "https://github.com/bitcoin/bitcoin",
+      "homepage": "https://bitcoin.org"
+    }
+  },
+  {
+    "coin": "ETH",
+    "name": "ethereum",
+    "fname": "Ethereum",
+    "rpcport": 80,
+    "mm2": 1,
+    "chain_id": 1,
+    "sign_message_prefix": "Ethereum Signed Message:\n",
+    "required_confirmations": 3,
+    "avg_blocktime": 15,
+    "protocol": {
+      "type": "ETH",
+      "protocol_data": {
+        "chain_id": 1
+      }
+    },
+    "trezor_coin": "Ethereum",
+    "derivation_path": "m/44'/60'",
+    "max_eth_tx_type": 2,
+    "swap_gas_fee_policy": "Medium"
+  },
+  {
+    "coin": "USDC-ERC20",
+    "name": "usdc_erc20",
+    "fname": "USD Coin",
+    "rpcport": 80,
+    "mm2": 1,
+    "chain_id": 1,
+    "required_confirmations": 3,
+    "avg_blocktime": 15,
+    "protocol": {
+      "type": "ERC20",
+      "protocol_data": {
+        "platform": "ETH",
+        "contract_address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+      }
+    },
+    "derivation_path": "m/44'/60'",
+    "trezor_coin": "USD//Coin",
+    "links": {
+      "github": "https://github.com/centrehq/centre-tokens",
+      "homepage": "https://www.centre.io"
+    }
+  }
+]

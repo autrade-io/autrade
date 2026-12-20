@@ -584,7 +584,13 @@ class _AnimatedNumberState extends State<_AnimatedNumber> {
       curve: widget.curve,
       builder: (context, value, child) {
         _currentValue = value;
-        return Text(widget.formatter(value), style: widget.style);
+        // Numbers keep left-to-right order in right-to-left languages, so a
+        // minus sign stays in front: -1.43%, not 1.43%-.
+        return Text(
+          widget.formatter(value),
+          style: widget.style,
+          textDirection: TextDirection.ltr,
+        );
       },
     );
   }

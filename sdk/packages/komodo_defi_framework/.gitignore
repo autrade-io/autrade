@@ -93,7 +93,18 @@ assets/config/coins_config.json
 assets/config/seed_nodes.json
 assets/config/coins_ci.json
 assets/config/seed_nodes.json
+# AuTrade keeps its own short coin list (BTC, ETH, USDC) and seed nodes in
+# the source, so a fresh checkout builds the same app with no download.
+!assets/config/coins.json
+!assets/config/coins_config.json
+!assets/config/seed_nodes.json
 assets/coin_icons/**/*.png
+# AuTrade bundles the icons of its own coins, so a fresh checkout shows them
+# without fetching anything. erc.png is the badge on ERC-20 tokens.
+!assets/coin_icons/png/btc.png
+!assets/coin_icons/png/eth.png
+!assets/coin_icons/png/usdc.png
+!assets/coin_icons/png/erc.png
 assets/coin_icons/**/*.jpg
 
 # MacOS

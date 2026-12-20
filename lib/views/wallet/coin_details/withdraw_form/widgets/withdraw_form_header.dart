@@ -27,7 +27,7 @@ class WithdrawFormHeader extends StatelessWidget {
           title: state.step.title,
           widgetTitle: _isSegwit
               ? const Padding(
-                  padding: EdgeInsets.only(left: 6.0),
+                  padding: EdgeInsetsDirectional.only(start: 6.0),
                   child: SegwitIcon(height: 22),
                 )
               : null,

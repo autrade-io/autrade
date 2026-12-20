@@ -11,6 +11,9 @@ class AgentsInfoPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Depend on the locale so this rebuilds when the language changes,
+    // even where the widget is const.
+    EasyLocalization.of(context);
     return InfoPageCard(
       title: LocaleKeys.infoLinkAgents.tr(),
       children: [

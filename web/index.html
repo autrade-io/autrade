@@ -40,8 +40,9 @@
     <!-- Machine-readable description for AI agents -->
     <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
     <link rel="help" href="/agents/">
-    <!-- Preload coin configs. This will no longer be needed in the near future when build-time coins are removed -->
-    <link rel="preload" as="fetch" href="assets/packages/komodo_defi_framework/assets/config/coins.json" crossorigin>
+    <!-- Preload the coin list the app reads at start. coins.json is not
+         preloaded: it is read later, so the browser warned that the preload
+         went unused. -->
     <link rel="preload" as="fetch" href="assets/packages/komodo_defi_framework/assets/config/coins_config.json"
         crossorigin>
     <script src="/assets/packages/flutter_inappwebview_web/assets/web/web_support.js" defer="defer"></script>

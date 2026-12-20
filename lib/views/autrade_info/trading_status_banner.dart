@@ -19,6 +19,9 @@ class TradingStatusBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Depend on the locale so this rebuilds when the language changes,
+    // even where the widget is const.
+    EasyLocalization.of(context);
     if (enabled) return const SizedBox.shrink();
     final textColor = dexPageColors.activeText;
     return Semantics(

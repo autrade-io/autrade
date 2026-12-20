@@ -22,6 +22,9 @@ class AuTradePageLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Depend on the locale so this rebuilds when the language changes,
+    // even where the widget is const.
+    EasyLocalization.of(context);
     return Link(
       uri: autradePageUri(path),
       target: LinkTarget.blank,
@@ -94,6 +97,9 @@ class InfoLinks extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Depend on the locale so this rebuilds when the language changes,
+    // even where the widget is const.
+    EasyLocalization.of(context);
     final ThemeData themeData = Theme.of(context);
     final Color color = theme.custom.mainMenuItemColor;
 
@@ -145,6 +151,9 @@ class _InfoLinkItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Depend on the locale so this rebuilds when the language changes,
+    // even where the widget is const.
+    EasyLocalization.of(context);
     final ThemeData themeData = Theme.of(context);
     final Color itemColor = isSelected ? themeData.colorScheme.primary : color;
     final TextStyle? textStyle = themeData.textTheme.labelLarge?.copyWith(

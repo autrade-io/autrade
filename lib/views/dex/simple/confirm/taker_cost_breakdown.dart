@@ -33,6 +33,9 @@ class TakerCostBreakdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Depend on the locale so this rebuilds when the language changes,
+    // even where the widget is const.
+    EasyLocalization.of(context);
     final coinsRepository = RepositoryProvider.of<CoinsRepo>(context);
     final labelStyle = theme.custom.tradingFormDetailsLabel;
     final valueStyle = theme.custom.tradingFormDetailsContent;

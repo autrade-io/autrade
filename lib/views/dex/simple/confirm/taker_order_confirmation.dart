@@ -285,7 +285,7 @@ class _TakerOrderConfirmationState extends State<TakerOrderConfirmation> {
             ),
             if (coin.mode == CoinMode.segwit)
               const Padding(
-                padding: EdgeInsets.only(left: 4),
+                padding: EdgeInsetsDirectional.only(start: 4),
                 child: SegwitIcon(height: 16),
               ),
           ],

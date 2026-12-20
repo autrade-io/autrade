@@ -141,11 +141,16 @@ mixin RepositoryFallbackMixin {
   }
 
   /// Gets repositories ordered by health and preference
+  ///
+  /// With [primaryOnly], only the first supporting healthy repository is
+  /// returned, so backup sources are not contacted until the first one
+  /// fails (AuTrade: CoinGecko stays a true fallback).
   Future<List<CexRepository>> _getHealthyRepositoriesInOrder(
     AssetId assetId,
     QuoteCurrency quoteCurrency,
-    PriceRequestType requestType,
-  ) async {
+    PriceRequestType requestType, {
+    bool primaryOnly = false,
+  }) async {
     // Filter healthy repositories
     final healthyRepos = priceRepositories.where(_isRepositoryHealthy).toList();
 
@@ -182,6 +187,7 @@ mixin RepositoryFallbackMixin {
       // No repository supports this asset/currency combination
       return <CexRepository>[];
     }
+    if (primaryOnly) return <CexRepository>[primaryRepo];
 
     // Order: primary first, then other healthy repos that support the asset,
     // then unhealthy repos that support the asset
@@ -242,6 +248,7 @@ mixin RepositoryFallbackMixin {
       assetId,
       quoteCurrency,
       requestType,
+      primaryOnly: true,
     );
 
     if (repositories.isEmpty) {

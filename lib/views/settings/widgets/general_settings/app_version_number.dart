@@ -23,11 +23,13 @@ class AppVersionNumber extends StatelessWidget {
                   _MetadataRow(
                     label: LocaleKeys.version.tr(),
                     value: state.appVersion!,
+                    truncate: false,
                   ),
                 if (state.buildDate != null)
                   _MetadataRow(
                     label: LocaleKeys.buildDate.tr(),
                     value: state.buildDate!,
+                    truncate: false,
                   ),
                 if (state.commitHash != null)
                   _MetadataRow(
@@ -71,7 +73,10 @@ class CoinsCommitInfo extends StatelessWidget {
             label: LocaleKeys.bundled.tr(),
             value: state.currentCoinsCommit!,
           ),
-        if (state.latestCoinsCommit != null)
+        // The coin list ships with the app and is never updated remotely,
+        // so a second row only appears if the two ever differ.
+        if (state.latestCoinsCommit != null &&
+            state.latestCoinsCommit != state.currentCoinsCommit)
           _MetadataRow(
             label: LocaleKeys.updated.tr(),
             value: state.latestCoinsCommit!,
@@ -84,10 +89,18 @@ class CoinsCommitInfo extends StatelessWidget {
 const _textStyle = TextStyle(fontSize: 13, fontWeight: FontWeight.w500);
 
 class _MetadataRow extends StatelessWidget {
-  const _MetadataRow({required this.label, required this.value});
+  const _MetadataRow({
+    required this.label,
+    required this.value,
+    this.truncate = true,
+  });
 
   final String label;
   final String value;
+
+  /// Shorten long values such as commit hashes in the middle. Short values
+  /// such as a date or version are shown whole.
+  final bool truncate;
 
   @override
   Widget build(BuildContext context) {
@@ -101,7 +114,7 @@ class _MetadataRow extends StatelessWidget {
           Flexible(
             child: CopiedTextV2(
               copiedValue: value,
-              isTruncated: true,
+              isTruncated: truncate,
               backgroundColor: Theme.of(
                 context,
               ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),

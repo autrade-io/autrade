@@ -29,7 +29,8 @@ class StoredSettings {
       mode: ThemeMode.light, // AuTrade brand: white background by default
       analytics: AnalyticsSettings.initial(),
       marketMakerBotSettings: MarketMakerBotSettings.initial(),
-      testCoinsEnabled: true,
+      // AuTrade: test coins are off unless the user turns them on.
+      testCoinsEnabled: false,
       weakPasswordsAllowed: false,
       hideZeroBalanceAssets: false,
       diagnosticLoggingEnabled: false,
@@ -46,8 +47,9 @@ class StoredSettings {
       marketMakerBotSettings: MarketMakerBotSettings.fromJson(
         json[storedMarketMakerSettingsKey],
       ),
-      testCoinsEnabled: json['testCoinsEnabled'] ?? true,
-      weakPasswordsAllowed: json['weakPasswordsAllowed'] ?? false,
+      testCoinsEnabled: json['testCoinsEnabled'] ?? false,
+      // AuTrade removed the option, so an old stored value is ignored.
+      weakPasswordsAllowed: false,
       hideZeroBalanceAssets: json['hideZeroBalanceAssets'] ?? false,
       diagnosticLoggingEnabled: json['diagnosticLoggingEnabled'] ?? false,
       hideBalances: json['hideBalances'] ?? false,

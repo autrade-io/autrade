@@ -11,6 +11,9 @@ class TakerFeeTiers extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Depend on the locale so this rebuilds when the language changes,
+    // even where the widget is const.
+    EasyLocalization.of(context);
     final themeData = Theme.of(context);
     final labelStyle = theme.custom.tradingFormDetailsLabel;
     // Same size as the Rate and Total fees rows above it.
