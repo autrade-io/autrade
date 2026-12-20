@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:komodo_ui/komodo_ui.dart' show showAddressSearch;
 import 'package:komodo_ui_kit/komodo_ui_kit.dart';
+import 'package:web_dex/model/coin_type.dart';
 import 'package:web_dex/bloc/coin_addresses/bloc/coin_addresses_bloc.dart';
 import 'package:web_dex/bloc/transaction_history/transaction_history_bloc.dart';
 import 'package:web_dex/bloc/transaction_history/transaction_history_state.dart';
@@ -207,7 +208,12 @@ class _IguanaCoinWithoutTxHistorySupport extends StatelessWidget {
 
     return Column(
       children: [
-        Text(LocaleKeys.noTxSupportHidden.tr(), textAlign: TextAlign.center),
+        Text(
+          coin.type == CoinType.erc20
+              ? LocaleKeys.auiTxHistoryOffEvm.tr()
+              : LocaleKeys.noTxSupportHidden.tr(),
+          textAlign: TextAlign.center,
+        ),
         Padding(
           padding: const EdgeInsets.only(top: 10.0),
           child: UiPrimaryButton(

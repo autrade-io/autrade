@@ -264,7 +264,7 @@
   "supportInfoTitle6": "Bietet ihr Nutzersupport an?",
   "supportInfoContent6": "Support und Neuigkeiten findest du auf der AuTrade-Website, <a href='https://autrade.io'>autrade.io</a>.",
   "supportInfoTitle7": "Wer steht hinter AuTrade?",
-  "supportInfoContent7": "AuTrade ist ein Open-Source-Projekt auf Basis des ebenfalls quelloffenen Komodo DeFi Framework und seiner Atomic-Swap-Technologie. Der Code ist öffentlich, und es gibt keine Admin-Schlüssel.",
+  "supportInfoContent7": "AuTrade ist ein Open-Source-Projekt auf Basis quelloffener Atomic-Swap-Technologie. Der Code ist öffentlich, und es gibt keine Admin-Schlüssel. Die Lizenzen des zugrunde liegenden Codes stehen in den Einstellungen.",
   "supportInfoTitle8": "Kann ich auf AuTrade aufbauen?",
   "supportInfoContent8": "Ja. AuTrade ist Open Source. KI-Agenten können mit der Agenten-Seite und /llms.txt in dieser App beginnen.",
   "supportInfoTitle9": "Auf welchen Geräten kann ich AuTrade nutzen?",
@@ -1069,7 +1069,7 @@
   "auiFeesAddressTitle": "Gebührenadresse",
   "auiFeesAddressNotSet": "Noch nicht festgelegt. Solange sie fehlt, lehnt die Swap-Engine jeden Swap ab.",
   "auiFeesAddressSet": "Festgelegt. Die Adresse steht auf der vollständigen Gebührenseite und in fees.json.",
-  "auiTradingOffBanner": "Vorabversion: Der Handel ist in diesem Build deaktiviert. Die Swap-Engine hat noch keine Gebührenadresse und lehnt daher jeden Swap ab. Preise, Orderbuch und Gebührenschätzungen funktionieren weiterhin.",
+  "auiTradingOffBanner": "Vorabversion: Der Handel ist in diesem Build deaktiviert. Die Swap-Engine hat noch keine Gebührenadresse, und AuTrades eigenes Netzwerk für das Orderbuch läuft noch nicht. Wallet und Preise funktionieren.",
   "auiTradingOffDetails": "Details",
   "auiConnectToSeeBalance": "Verbinde ein Wallet, um deinen Saldo zu sehen",
   "auiBuyListNote": "AuTrade handelt BTC und ETH gegen USDC. Aufgeführt sind nur Coins, die gerade jemand für dieses Paar anbietet.",
@@ -1081,5 +1081,8 @@
   "auiPhaseLater": "Später: Handel mit AU, sobald sein Netzwerk Zeitsperren unterstützt, und Kauf von Krypto per Karte oder Überweisung über einen externen Anbieter. AuTrade selbst verwahrt nie dein Geld.",
   "auiKeepOpenTaker": "Lass diese App oder diesen Browser-Tab geöffnet und das Gerät wach, bis der Swap abgeschlossen ist. Swaps mit Bitcoin dauern meist 20 Minuten bis eine Stunde. Wird sie zwischendurch geschlossen, kann der Swap fehlschlagen, und die Rückerstattung deiner gesperrten Mittel wartet, bis du die App wieder öffnest.",
   "auiMakerConfirmNotice": "Maker zahlen keine Handelsgebühr, aber bereits gezahlte Netzwerkgebühren werden nicht erstattet, wenn ein Swap fehlschlägt. Lass diese App oder diesen Browser-Tab geöffnet und das Gerät wach, solange die Order offen ist und bis alle ihre Swaps abgeschlossen sind.",
-  "auiBeforeYouConfirm": "Bevor du bestätigst"
+  "auiBeforeYouConfirm": "Bevor du bestätigst",
+  "auiLicensesTitle": "Open-Source-Lizenzen",
+  "auiLicensesOpen": "Lizenzen anzeigen",
+  "auiTxHistoryOffEvm": "AuTrade zeigt den Verlauf dieses Coins noch nicht an. Deine Transaktionen siehst du im Block-Explorer."
 }

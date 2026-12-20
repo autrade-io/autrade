@@ -79,6 +79,7 @@
     "mapped_folders": {
       "assets/coin_icons/png/": "icons"
     },
-    "concurrent_downloads_enabled": false
+    "concurrent_downloads_enabled": false,
+    "cdn_branch_mirrors": {}
   }
 }

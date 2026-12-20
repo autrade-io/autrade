@@ -177,7 +177,7 @@ class _KmdRewardsInfoState extends State<KmdRewardsInfo> {
                             text: LocaleKeys.rewardBoxReadMore.tr(),
                             onPressed: () {
                               launchURLString(
-                                'https://komodoplatform.com/en/docs/komodo/active-user-reward/',
+                                ''  // AuTrade: KMD is not offered; no Komodo link.,
                               );
                             },
                           ),
@@ -279,7 +279,7 @@ class _KmdRewardsInfoState extends State<KmdRewardsInfo> {
                             text: LocaleKeys.rewardBoxReadMore.tr(),
                             onPressed: () {
                               launchURLString(
-                                'https://komodoplatform.com/en/docs/komodo/active-user-reward/',
+                                ''  // AuTrade: KMD is not offered; no Komodo link.,
                               );
                             },
                           ),

@@ -127,7 +127,7 @@ class MarketMakerBotSettings extends Equatable {
       'save_orders_between_launches': saveOrdersBetweenLaunches,
       // Old builds included a price_url; provide the previous default
       'price_url':
-          'https://defistats.gleec.com/api/v3/prices/tickers_v2?expire_at=600',
+          '',
       'bot_refresh_rate': botRefreshRate,
       'trade_coin_pair_configs': tradeCoinPairConfigs
           .map((e) => e.toJson())

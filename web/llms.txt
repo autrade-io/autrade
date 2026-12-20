@@ -15,7 +15,8 @@ Charter (linked from the website).
 status: trading_disabled
 reason: fee_address_not_set
 trading_enabled: false
-works_now: wallet, prices, order_book, fee_estimates
+works_now: wallet, prices, fee_estimates
+not_running_yet: order_book, btc_balances
 pairs: BTC/USDC, ETH/USDC
 ```
 
@@ -28,6 +29,11 @@ The same status is in /fees/fees.json under `trading_status`.
   features and market data work. Always read the fee from the quote the
   engine returns, not from this file.
 - Features that are not available yet link to a coming-soon page.
+- Network: the order book uses AuTrade's own seed nodes, which are not
+  running yet, so the order book is empty in this preview. BTC balances
+  need AuTrade's own Bitcoin server, also not running yet. ETH and USDC
+  balances come from public Ethereum RPC nodes. The app contacts no
+  Komodo- or Gleec-run server.
 
 ## Assets and pairs
 

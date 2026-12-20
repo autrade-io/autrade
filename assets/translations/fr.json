@@ -264,7 +264,7 @@
   "supportInfoTitle6": "Proposez-vous une assistance aux utilisateurs ?",
   "supportInfoContent6": "L'assistance et les actualités sont disponibles sur le site d'AuTrade, <a href='https://autrade.io'>autrade.io</a>.",
   "supportInfoTitle7": "Qui est derrière AuTrade ?",
-  "supportInfoContent7": "AuTrade est un projet open source construit sur le Komodo DeFi Framework, lui aussi open source, et sur sa technologie d'échange atomique. Son code est public et il n'a pas de clés d'administration.",
+  "supportInfoContent7": "AuTrade est un projet open source construit sur une technologie d'échange atomique open source. Son code est public et il n'a pas de clés d'administration. Les licences du code sur lequel il repose figurent dans les Paramètres.",
   "supportInfoTitle8": "Puis-je construire sur AuTrade ?",
   "supportInfoContent8": "Oui. AuTrade est open source. Les agents d'IA peuvent commencer par la page dédiée aux agents et par /llms.txt dans cette application.",
   "supportInfoTitle9": "Sur quels appareils puis-je utiliser AuTrade ?",
@@ -1069,7 +1069,7 @@
   "auiFeesAddressTitle": "Adresse des frais",
   "auiFeesAddressNotSet": "Pas encore définie. Tant qu'elle manque, le moteur d'échange refuse tous les échanges.",
   "auiFeesAddressSet": "Définie. L'adresse figure sur la page complète des frais et dans fees.json.",
-  "auiTradingOffBanner": "Version préliminaire : l'échange est désactivé dans cette version. Le moteur d'échange n'a pas encore d'adresse de frais et refuse donc tous les échanges. Les prix, le carnet d'ordres et les estimations de frais fonctionnent toujours.",
+  "auiTradingOffBanner": "Version préliminaire : l'échange est désactivé dans cette version. Le moteur d'échange n'a pas encore d'adresse de frais et le réseau d'AuTrade pour le carnet d'ordres ne fonctionne pas encore. Le wallet et les prix fonctionnent.",
   "auiTradingOffDetails": "Détails",
   "auiConnectToSeeBalance": "Connectez un wallet pour voir votre solde",
   "auiBuyListNote": "AuTrade échange BTC et ETH contre USDC. Seules les cryptos que quelqu'un propose en ce moment pour cette paire sont listées.",
@@ -1081,5 +1081,8 @@
   "auiPhaseLater": "Plus tard : l'échange d'AU, quand son réseau prendra en charge les verrouillages temporels, et l'achat de cryptos par carte ou virement via un prestataire externe. AuTrade ne détient jamais votre argent.",
   "auiKeepOpenTaker": "Gardez cette application ou cet onglet ouvert, et l'appareil éveillé, jusqu'à la fin de l'échange. Les échanges avec Bitcoin prennent en général de 20 minutes à une heure. S'il se ferme en cours de route, l'échange peut échouer et le remboursement de vos fonds bloqués attendra que vous rouvriez l'application.",
   "auiMakerConfirmNotice": "Les makers ne paient pas de frais d'échange, mais les frais de réseau déjà payés ne sont pas remboursés si un échange échoue. Gardez cette application ou cet onglet ouvert, et l'appareil éveillé, tant que l'ordre est ouvert et jusqu'à la fin de tous ses échanges.",
-  "auiBeforeYouConfirm": "Avant de confirmer"
+  "auiBeforeYouConfirm": "Avant de confirmer",
+  "auiLicensesTitle": "Licences open source",
+  "auiLicensesOpen": "Voir les licences",
+  "auiTxHistoryOffEvm": "AuTrade n'affiche pas encore l'historique de cette crypto. Vous pouvez voir vos transactions sur l'explorateur de blocs."
 }

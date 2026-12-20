@@ -264,7 +264,7 @@
   "supportInfoTitle6": "¿Ofrecéis soporte a los usuarios?",
   "supportInfoContent6": "Encontrarás soporte y novedades en la web de AuTrade, <a href='https://autrade.io'>autrade.io</a>.",
   "supportInfoTitle7": "¿Quién está detrás de AuTrade?",
-  "supportInfoContent7": "AuTrade es un proyecto de código abierto basado en Komodo DeFi Framework, también de código abierto, y en su tecnología de intercambio atómico. Su código es público y no tiene claves de administrador.",
+  "supportInfoContent7": "AuTrade es un proyecto de código abierto basado en tecnología de intercambio atómico de código abierto. Su código es público y no tiene claves de administrador. Las licencias del código en el que se basa están en Ajustes.",
   "supportInfoTitle8": "¿Puedo construir sobre AuTrade?",
   "supportInfoContent8": "Sí. AuTrade es de código abierto. Los agentes de IA pueden empezar por la página para agentes y por /llms.txt en esta aplicación.",
   "supportInfoTitle9": "¿En qué dispositivos puedo usar AuTrade?",
@@ -1069,7 +1069,7 @@
   "auiFeesAddressTitle": "Dirección de comisiones",
   "auiFeesAddressNotSet": "Aún no está fijada. Mientras falte, el motor de intercambio rechaza todos los intercambios.",
   "auiFeesAddressSet": "Fijada. La dirección está en la página completa de comisiones y en fees.json.",
-  "auiTradingOffBanner": "Versión preliminar: el intercambio está desactivado en esta versión. El motor de intercambio aún no tiene dirección de comisiones, así que rechaza todos los intercambios. Los precios, el libro de órdenes y las estimaciones de comisiones siguen funcionando.",
+  "auiTradingOffBanner": "Versión preliminar: el intercambio está desactivado en esta versión. El motor de intercambio aún no tiene dirección de comisiones y la red propia de AuTrade para el libro de órdenes aún no funciona. El monedero y los precios sí funcionan.",
   "auiTradingOffDetails": "Detalles",
   "auiConnectToSeeBalance": "Conecta un monedero para ver tu saldo",
   "auiBuyListNote": "AuTrade opera BTC y ETH contra USDC. Solo aparecen las monedas que alguien ofrece ahora mismo para este par.",
@@ -1081,5 +1081,8 @@
   "auiPhaseLater": "Más adelante: operar con AU, cuando su red admita bloqueos temporales, y comprar cripto con tarjeta o transferencia a través de un proveedor externo. AuTrade nunca guarda tu dinero.",
   "auiKeepOpenTaker": "Mantén abierta esta aplicación o pestaña del navegador, y el dispositivo activo, hasta que termine el intercambio. Los intercambios con Bitcoin suelen tardar entre 20 minutos y una hora. Si se cierra a mitad, el intercambio puede fallar y el reembolso de tus fondos bloqueados esperará hasta que vuelvas a abrir la aplicación.",
   "auiMakerConfirmNotice": "Los creadores no pagan comisión de intercambio, pero las comisiones de red ya pagadas no se reembolsan si un intercambio falla. Mantén abierta esta aplicación o pestaña del navegador, y el dispositivo activo, mientras la orden esté abierta y hasta que terminen todos sus intercambios.",
-  "auiBeforeYouConfirm": "Antes de confirmar"
+  "auiBeforeYouConfirm": "Antes de confirmar",
+  "auiLicensesTitle": "Licencias de código abierto",
+  "auiLicensesOpen": "Ver licencias",
+  "auiTxHistoryOffEvm": "AuTrade aún no muestra el historial de esta moneda. Puedes ver tus transacciones en el explorador de bloques."
 }

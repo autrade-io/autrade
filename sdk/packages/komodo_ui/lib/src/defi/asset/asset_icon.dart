@@ -155,7 +155,8 @@ class _AssetIconResolver extends StatelessWidget {
 
   static const _coinImagesFolder =
       'packages/komodo_defi_framework/assets/coin_icons/png/';
-  static const _mediaCdnUrl = 'https://gleecbtc.github.io/coins/icons/';
+  // AuTrade: icons come only from the app's own bundle; no remote CDN.
+  static const _mediaCdnUrl = '';
 
   static final Map<String, bool> _assetExistenceCache = {};
   static final Map<String, bool> _cdnExistenceCache = {};
@@ -230,6 +231,7 @@ class _AssetIconResolver extends StatelessWidget {
     NetworkImage cdnImage,
     String sanitizedId,
   ) async {
+    if (_mediaCdnUrl.isEmpty) return false;
     if (!context.mounted) return false;
     final cdnSucceeded = await _didImagePrecacheSucceed(cdnImage, context);
     _cdnExistenceCache[sanitizedId] = cdnSucceeded;
@@ -323,6 +325,7 @@ class _AssetIconResolver extends StatelessWidget {
   }
 
   Widget _buildCdnImage() {
+    if (_mediaCdnUrl.isEmpty) return _buildFallbackIcon();
     return Image.network(
       _cdnUrl,
       filterQuality: FilterQuality.high,

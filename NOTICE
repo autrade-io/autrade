@@ -24,4 +24,9 @@ Main changes made by AuTrade contributors, starting December 2026:
 - Added pages for AI agents (llms.txt, agents page, fees page).
 - Changed the swap engine fee to 0.10% on every pair, with a fee key set at
   build time and trading refused until one is set.
+- Removed every runtime connection to Komodo- and Gleec-run services (seed
+  nodes, Bitcoin servers, price, history, NFT, faucet, icon and fiat
+  services), in the app and in the swap engine.
+- Added a licenses screen with these notices and the swap engine's license
+  terms (engine/LEGAL/).
 See the git history for every change.

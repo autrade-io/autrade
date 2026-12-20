@@ -264,7 +264,7 @@
   "supportInfoTitle6": "你们提供用户支持吗？",
   "supportInfoContent6": "支持和新闻请见 AuTrade 网站 <a href='https://autrade.io'>autrade.io</a>。",
   "supportInfoTitle7": "AuTrade 背后是谁？",
-  "supportInfoContent7": "AuTrade 是一个开源项目，基于开源的 Komodo DeFi Framework 及其原子兑换技术构建。代码公开，没有管理员密钥。",
+  "supportInfoContent7": "AuTrade 是一个开源项目，基于开源的原子兑换技术构建。代码公开，没有管理员密钥。其所依赖代码的许可证列在设置中。",
   "supportInfoTitle8": "我可以基于 AuTrade 开发吗？",
   "supportInfoContent8": "可以。AuTrade 是开源的。AI 代理可以从本应用中的代理页面和 /llms.txt 开始。",
   "supportInfoTitle9": "我可以在哪些设备上使用 AuTrade？",
@@ -1069,7 +1069,7 @@
   "auiFeesAddressTitle": "手续费地址",
   "auiFeesAddressNotSet": "尚未设置。在设置之前，兑换引擎会拒绝所有兑换。",
   "auiFeesAddressSet": "已设置。地址见完整手续费页面和 fees.json。",
-  "auiTradingOffBanner": "预览版：此版本已关闭交易。兑换引擎尚未设置手续费地址，因此会拒绝所有兑换。价格、订单簿和手续费估算仍可正常使用。",
+  "auiTradingOffBanner": "预览版：此版本已关闭交易。兑换引擎尚未设置手续费地址，AuTrade 自己的订单簿网络也尚未运行。钱包和价格可正常使用。",
   "auiTradingOffDetails": "详情",
   "auiConnectToSeeBalance": "连接钱包后即可查看余额",
   "auiBuyListNote": "AuTrade 支持 BTC 和 ETH 与 USDC 的交易。这里只列出此刻有人为该交易对提供报价的币。",
@@ -1081,5 +1081,8 @@
   "auiPhaseLater": "之后：待 AU 网络支持时间锁后开放 AU 交易，并通过外部服务商用银行卡或转账购买加密货币。AuTrade 本身从不持有你的资金。",
   "auiKeepOpenTaker": "在兑换完成前，请保持此应用或浏览器标签页打开，并让设备保持唤醒。涉及比特币的兑换通常需要 20 分钟到 1 小时。如果中途关闭，兑换可能失败，锁定资金的退款要等你重新打开应用后才会进行。",
   "auiMakerConfirmNotice": "挂单方无需支付交易手续费，但如果兑换失败，已支付的网络费不予退还。在订单开放期间以及其所有兑换完成之前，请保持此应用或浏览器标签页打开，并让设备保持唤醒。",
-  "auiBeforeYouConfirm": "确认前请注意"
+  "auiBeforeYouConfirm": "确认前请注意",
+  "auiLicensesTitle": "开源许可证",
+  "auiLicensesOpen": "查看许可证",
+  "auiTxHistoryOffEvm": "AuTrade 暂不显示此币的历史记录。你可以在区块浏览器中查看你的交易。"
 }

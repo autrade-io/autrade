@@ -257,6 +257,26 @@ index 63a66a78..df31eb39 100644
  
          TestCoin::min_tx_amount.clear_mock();
      }
+diff --git a/mm2src/coins/lp_price.rs b/mm2src/coins/lp_price.rs
+index 0ccb939e..015ecadc 100644
+--- a/mm2src/coins/lp_price.rs
++++ b/mm2src/coins/lp_price.rs
+@@ -11,11 +11,10 @@ use std::collections::HashMap;
+ use std::str::FromStr;
+ use std::str::Utf8Error;
+ 
+-pub const PRICE_ENDPOINTS: [&str; 3] = [
+-    "https://prices.gleec.com/api/v2/tickers",
+-    "https://prices.cipig.net:1717/api/v2/tickers",
+-    "https://defistats.gleec.com/api/v3/prices/tickers_v2",
+-];
++// AuTrade: no built-in price services. Upstream asked Gleec- and
++// Komodo-run hosts here, during every swap and for the market maker bot.
++// Swaps run without these prices; the bot needs a price URL in its config.
++pub const PRICE_ENDPOINTS: [&str; 0] = [];
+ 
+ #[derive(Debug)]
+ pub enum PriceServiceRequestError {
 diff --git a/mm2src/common/common.rs b/mm2src/common/common.rs
 index 40ec76b3..d7f3b00f 100644
 --- a/mm2src/common/common.rs

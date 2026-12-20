@@ -32,10 +32,7 @@ abstract class AssetRuntimeUpdateConfig with _$AssetRuntimeUpdateConfig {
     @Default(<String, String>{'assets/coin_icons/png/': 'icons'})
     Map<String, String> mappedFolders,
     @Default(false) bool concurrentDownloadsEnabled,
-    @Default(<String, String>{
-      'master': 'https://gleecbtc.github.io/coins',
-      'main': 'https://gleecbtc.github.io/coins',
-    })
+    @Default(<String, String>{})
     Map<String, String> cdnBranchMirrors,
   }) = _AssetRuntimeUpdateConfig;
 

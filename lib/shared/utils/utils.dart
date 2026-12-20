@@ -454,6 +454,9 @@ bool hasTxHistorySupport(Coin coin) {
     case CoinType.sbch:
     case CoinType.ubiq:
     case CoinType.hrc20:
+    // AuTrade: ETH and ERC-20 history came from a Gleec-run proxy. AuTrade
+    // does not contact it, so these coins link to the block explorer.
+    case CoinType.erc20:
       return false;
     case CoinType.trx:
     case CoinType.trc20:
@@ -462,7 +465,6 @@ bool hasTxHistorySupport(Coin coin) {
     case CoinType.tendermintToken:
     case CoinType.utxo:
     case CoinType.sia:
-    case CoinType.erc20:
     case CoinType.grc20:
     case CoinType.smartChain:
     case CoinType.bep20:

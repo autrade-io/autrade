@@ -70,7 +70,8 @@ class NftProvider {
   factory NftProvider.moralis() => const NftProvider(
     type: 'Moralis',
     info: NftProviderInfo(
-      url: 'https://moralis.gleec.com',
+      // AuTrade: no default NFT proxy; NFTs are not offered.
+      url: '',
       komodoProxy: true,
     ),
   );

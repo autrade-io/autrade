@@ -41,10 +41,7 @@ _AssetRuntimeUpdateConfig _$AssetRuntimeUpdateConfigFromJson(
       (json['cdn_branch_mirrors'] as Map<String, dynamic>?)?.map(
         (k, e) => MapEntry(k, e as String),
       ) ??
-      const <String, String>{
-        'master': 'https://gleecbtc.github.io/coins',
-        'main': 'https://gleecbtc.github.io/coins',
-      },
+      const <String, String>{},
 );
 
 Map<String, dynamic> _$AssetRuntimeUpdateConfigToJson(

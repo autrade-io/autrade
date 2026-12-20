@@ -189,4 +189,44 @@ void testTradingStatus() {
       expect(html, isNot(contains('assets/config/coins.json"')));
     },
   );
+
+  test('no Komodo or Gleec server in the bundled network config', () {
+    final banned = RegExp(
+      r'gleec|kmdefi|cipig|decker\.im|dragon-seed|komodoplatform',
+      caseSensitive: false,
+    );
+    const base = 'sdk/packages/komodo_defi_framework/assets/config';
+    for (final f in ['coins.json', 'coins_config.json', 'seed_nodes.json']) {
+      final text = File('$base/$f').readAsStringSync();
+      expect(banned.hasMatch(text), isFalse, reason: f);
+    }
+    final seeds =
+        jsonDecode(File('$base/seed_nodes.json').readAsStringSync()) as List;
+    for (final seed in seeds) {
+      expect((seed as Map)['host'], endsWith('.autrade.io'));
+    }
+    for (final f in [
+      'lib/shared/constants.dart',
+      'lib/3p_api/faucet/faucet.dart',
+      'lib/bloc/fiat/base_fiat_provider.dart',
+      'web/index.html',
+      'web/llms.txt',
+    ]) {
+      final text = File(f).readAsStringSync();
+      expect(
+        RegExp(r'https?://[a-z0-9.-]*(gleec|kmdefi|cipig)').hasMatch(text),
+        isFalse,
+        reason: f,
+      );
+    }
+  });
+
+  test('order book is not listed as working while AuTrade seeds are down', () {
+    final json =
+        jsonDecode(File('web/fees/fees.json').readAsStringSync())
+            as Map<String, dynamic>;
+    final status = json['trading_status'] as Map<String, dynamic>;
+    expect(status['works_now'], isNot(contains('order_book')));
+    expect(status['not_running_yet'], contains('order_book'));
+  });
 }

@@ -7,17 +7,21 @@
     "code": "trading_disabled",
     "trading_enabled": false,
     "reason": "fee_address_not_set",
-    "message": "Preview: trading is off in this build. The swap engine has no fee address yet, so it refuses every swap. Prices, the order book and fee estimates still work.",
+    "message": "Preview: trading is off in this build. The swap engine has no fee address yet, and AuTrade's own network for the order book is not running yet. Wallet and prices still work.",
     "works_now": [
       "wallet",
       "prices",
-      "order_book",
       "fee_estimates"
     ],
     "pairs": [
       "BTC/USDC",
       "ETH/USDC"
-    ]
+    ],
+    "not_running_yet": [
+      "order_book",
+      "btc_balances"
+    ],
+    "network": "AuTrade seed nodes (not running yet); no Komodo or Gleec servers"
   },
   "units": {
     "bps": "basis points; 1 bps = 0.01%, so 10 bps = 0.10%",

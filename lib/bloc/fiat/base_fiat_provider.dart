@@ -8,7 +8,8 @@ import 'package:web_dex/bloc/fiat/models/models.dart';
 import 'package:web_dex/model/coin_type.dart';
 import 'package:web_dex/shared/utils/window/window.dart';
 
-const String domain = 'https://fiat-ramps.gleec.com';
+// AuTrade: buying with a card is a later phase; no fiat service is contacted.
+const String domain = '';
 
 abstract class BaseFiatProvider {
   String getProviderId();

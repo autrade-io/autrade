@@ -54,8 +54,8 @@ Widget _buildDialogContent(BuildContext context) {
 }
 
 Future<void> _launchHelpUrl() async {
-  final url = Uri.parse(
-      'https://komodoplatform.com/en/blog/komodo-wallet-v0-9-0-is-now-live/#note-for-web-wallet-users-with-existing-wallets-before-the-latest-release');
+  // AuTrade's own help page, served next to the app.
+  final url = Uri.base.resolve('/help/');
   if (await canLaunchUrl(url)) {
     await launchUrl(url);
   }

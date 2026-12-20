@@ -219,12 +219,14 @@ class EtherscanTransactionStrategy extends TransactionHistoryStrategy {
 /// Helper class for managing Etherscan protocol endpoints and URL construction
 class EtherscanProtocolHelper {
   const EtherscanProtocolHelper({String? baseUrl})
-    : _baseUrl = baseUrl ?? 'https://etherscan.gleec.com/api';
+    // AuTrade: no default history proxy, so no request leaves for one.
+    : _baseUrl = baseUrl ?? '';
 
   final String _baseUrl;
 
   /// Returns true if the given protocol is supported by Etherscan
   bool supportsProtocol(Asset asset) {
+    if (_baseUrl.isEmpty) return false;
     return asset.protocol is Erc20Protocol && getApiUrlForAsset(asset) != null;
   }
 

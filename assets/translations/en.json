@@ -264,7 +264,7 @@
   "supportInfoTitle6": "Do you provide user support?",
   "supportInfoContent6": "Support and news are available on the AuTrade website, <a href='https://autrade.io'>autrade.io</a>.",
   "supportInfoTitle7": "Who is behind AuTrade?",
-  "supportInfoContent7": "AuTrade is an open-source project built on the open-source Komodo DeFi Framework and its atomic swap technology. Its code is public, and it has no admin keys.",
+  "supportInfoContent7": "AuTrade is an open-source project built on open-source atomic swap technology. Its code is public, and it has no admin keys. The licenses of the code it builds on are listed in Settings.",
   "supportInfoTitle8": "Can I build on AuTrade?",
   "supportInfoContent8": "Yes. AuTrade is open source. AI agents can start from the agents page and /llms.txt in this app.",
   "supportInfoTitle9": "Which devices can I use AuTrade on?",
@@ -1069,7 +1069,7 @@
   "auiFeesAddressTitle": "Fee address",
   "auiFeesAddressNotSet": "Not set yet. While it is missing, the swap engine refuses every swap.",
   "auiFeesAddressSet": "Set. The address is on the full fees page and in fees.json.",
-  "auiTradingOffBanner": "Preview: trading is off in this build. The swap engine has no fee address yet, so it refuses every swap. Prices, the order book and fee estimates still work.",
+  "auiTradingOffBanner": "Preview: trading is off in this build. The swap engine has no fee address yet, and AuTrade's own network for the order book is not running yet. Wallet and prices still work.",
   "auiTradingOffDetails": "Details",
   "auiConnectToSeeBalance": "Connect a wallet to see your balance",
   "auiBuyListNote": "AuTrade trades BTC and ETH against USDC. Only coins that someone offers for this pair right now are listed.",
@@ -1081,5 +1081,8 @@
   "auiPhaseLater": "Later: trading AU, once its network supports time-locks, and buying crypto with a card or bank transfer through an outside provider. AuTrade itself never holds your money.",
   "auiKeepOpenTaker": "Keep this app or browser tab open, and the device awake, until the swap finishes. Swaps that involve Bitcoin usually take about 20 minutes to an hour. If it closes partway, the swap can fail, and the refund of your locked funds waits until you open the app again.",
   "auiMakerConfirmNotice": "Makers pay no exchange fee, but network fees already paid are not refunded if a swap fails. Keep this app or browser tab open, and the device awake, while the order is open and until every swap from it finishes.",
-  "auiBeforeYouConfirm": "Before you confirm"
+  "auiBeforeYouConfirm": "Before you confirm",
+  "auiLicensesTitle": "Open-source licenses",
+  "auiLicensesOpen": "View licenses",
+  "auiTxHistoryOffEvm": "AuTrade doesn't show the history of this coin yet. You can see your transactions on the block explorer."
 }

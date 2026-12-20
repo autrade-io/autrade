@@ -126,7 +126,7 @@ Future<void> _showDiscordInfoDialog(BuildContext context) {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '• Make sure you\'re a member of the Komodo Discord server',
+                  '• Make sure you can be reached through the AuTrade website',
                   style: theme.textTheme.bodyMedium,
                 ),
                 const SizedBox(height: 8),
@@ -159,7 +159,7 @@ Future<void> _showDiscordInfoDialog(BuildContext context) {
               Navigator.of(context).pop();
               await _openDiscordSupport();
             },
-            child: Text('Join Komodo Discord'),
+            child: Text('Open autrade.io'),
           ),
         ),
       ],

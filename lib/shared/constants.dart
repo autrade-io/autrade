@@ -23,7 +23,9 @@ const String hdWalletModePreferenceKey = 'wallet_hd_mode_preference';
 const String defaultFiatPreferenceKey = 'default_fiat_preference_v1';
 
 // anchor: protocols support
-const String ercTxHistoryUrl = 'https://etherscan.gleec.com/api';
+// AuTrade: the Gleec-run history proxy is not used. ETH and ERC-20
+// history is off and links to the block explorer instead.
+const String ercTxHistoryUrl = '';
 
 const String txByHashUrl = '$ercTxHistoryUrl/v2/transactions_by_hash';
 
@@ -59,5 +61,6 @@ const bool analyticsDisabled = bool.fromEnvironment(
   defaultValue: false,
 );
 
-const String moralisProxyUrl = 'https://moralis.gleec.com';
-const String nftAntiSpamUrl = 'https://nft-antispam.gleec.com';
+// AuTrade: NFTs are not offered, and the Gleec-run NFT proxies are not used.
+const String moralisProxyUrl = '';
+const String nftAntiSpamUrl = '';

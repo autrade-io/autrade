@@ -1068,5 +1068,8 @@ abstract class  LocaleKeys {
   static const auiKeepOpenTaker = 'auiKeepOpenTaker';
   static const auiMakerConfirmNotice = 'auiMakerConfirmNotice';
   static const auiBeforeYouConfirm = 'auiBeforeYouConfirm';
+  static const auiLicensesTitle = 'auiLicensesTitle';
+  static const auiLicensesOpen = 'auiLicensesOpen';
+  static const auiTxHistoryOffEvm = 'auiTxHistoryOffEvm';
 
 }

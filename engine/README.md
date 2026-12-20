@@ -13,6 +13,9 @@ commit `d56a7bc5028f10b9c1bb8370bb2ee16444796a23` plus `autrade-kdf.patch`.
   build time with `AUTRADE_DEX_FEE_PUBKEY`. Each coin derives its own address
   from that key (BTC SegWit, ETH and ERC-20 tokens, UTXO forks).
 - **No burn.** The burn key equals the fee key, so no part of the fee is split.
+- **No built-in price services.** Upstream asked Gleec- and Komodo-run price
+  hosts during every swap and for the market maker bot. The list is empty, so
+  the engine contacts no such host; swaps do not need these prices.
 - **Placeholder guard.** Without `AUTRADE_DEX_FEE_PUBKEY` the build uses the
   BIP-341 "nothing up my sleeve" point, whose private key nobody knows, and
   refuses `buy`, `sell`, `setprice` and swap start. Quotes still work, so the
@@ -51,10 +54,16 @@ Copy the contents of `target/target-wasm-release` to
 ## Network
 
 Makers check that the taker paid their own fee rate to their own fee key, so
-AuTrade's engine cannot trade with makers on the shared Komodo/Gleec network
-(netid 6133). AuTrade needs its own netid and seed nodes. The netid is
-`kDefaultNetId` in `sdk/packages/komodo_defi_types/lib/src/constants.dart`,
-and seed nodes are in
-`sdk/packages/komodo_defi_framework/assets/config/seed_nodes.json`. Until an
-AuTrade seed node exists, the preview stays on netid 6133 so the order book
-can be viewed; trading is refused by the placeholder guard.
+AuTrade's engine cannot trade with makers on the Komodo/Gleec networks, and
+AuTrade does not connect to them at all. The seed nodes in
+`sdk/packages/komodo_defi_framework/assets/config/seed_nodes.json` are
+AuTrade's own (`seed1.autrade.io`, `seed2.autrade.io`), which are not running
+yet, so the order book is empty in the preview. The netid is `kDefaultNetId`
+in `sdk/packages/komodo_defi_types/lib/src/constants.dart`; choose AuTrade's
+own netid when its seed nodes go live.
+
+## License
+
+The engine's own license terms are in `LEGAL/` and are also shown on the
+app's licenses screen. They include conditions about the fee code and keys
+that should be reviewed before any public release.

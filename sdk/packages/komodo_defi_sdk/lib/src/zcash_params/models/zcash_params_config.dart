@@ -39,7 +39,7 @@ abstract class ZcashParamsConfig with _$ZcashParamsConfig {
     @Default('https://z.cash/downloads/') String primaryUrl,
 
     /// Backup download URL for ZCash parameters.
-    @Default('https://komodoplatform.com/downloads/') String backupUrl,
+    @Default('https://z.cash/downloads/') String backupUrl,
 
     /// Timeout duration for HTTP downloads in seconds.
     @Default(1800) int downloadTimeoutSeconds, // 30 minutes
