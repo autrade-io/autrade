@@ -277,6 +277,21 @@ class AuthBloc extends Bloc<AuthBlocEvent, AuthBlocState> with TrezorAuthMixin {
     AuthRegisterRequested event,
     Emitter<AuthBlocState> emit,
   ) async {
+    // AuTrade: a newly created wallet is always an HD (BIP44) wallet, so its
+    // seed phrase restores in standard wallets. Legacy (Iguana) wallets can
+    // still be imported, but are never created here.
+    if (event.wallet.config.type != WalletType.hdwallet) {
+      _log.warning(
+        'New wallet requested as ${event.wallet.config.type.name}; '
+        'creating it as an HD wallet',
+      );
+      event = AuthRegisterRequested(
+        wallet: event.wallet.copyWith(
+          config: event.wallet.config.copyWith(type: WalletType.hdwallet),
+        ),
+        password: event.password,
+      );
+    }
     try {
       await _pauseAuthUserWatcher();
       emit(AuthBlocState.loading());

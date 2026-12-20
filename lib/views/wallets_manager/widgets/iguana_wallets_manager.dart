@@ -286,7 +286,8 @@ class _IguanaWalletsManagerState extends State<IguanaWalletsManager> {
       }
       final Wallet newWallet = Wallet.fromName(
         name: name,
-        walletType: walletType ?? WalletType.iguana,
+        // AuTrade: new wallets are HD (BIP44) unless stated otherwise.
+        walletType: walletType ?? WalletType.hdwallet,
       );
 
       context.read<AuthBloc>().add(
