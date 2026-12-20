@@ -14,7 +14,7 @@ The code contains no administrator keys. Nobody, including us, can freeze your f
 
 ## 3. Eligibility
 
-You may use the Interface only if you are at least 18 (or the age of majority where you live), you are not a sanctioned person or acting for one, you are not located in a sanctioned country or region [TO DECIDE: list], and using it is lawful where you are. The Interface does not check identity or location; that does not make its use lawful everywhere.
+You may use the Interface only if you are at least 18 (or the age of majority where you live), you are not a sanctioned person or acting for one, you are not located in a sanctioned country or region, and using it is lawful where you are. The Interface does not check identity or location; that does not make its use lawful everywhere.
 
 ## 4. AI agents and independent verification
 
@@ -36,7 +36,7 @@ Current fee rules: /fees/.
 
 ## 7. Privacy
 
-We do not collect your name, email or identity documents. Your wallet, settings and swap history stay on your device. Third-party services the software must use, such as blockchain nodes, peer-to-peer nodes, relays, indexers and hosting providers, may see your IP address, public addresses and transactions. Public blockchains are public and permanent. See the Privacy Notice [TO DECIDE: link].
+We do not collect your name, email or identity documents. Your wallet, settings and swap history stay on your device. Third-party services the software must use, such as blockchain nodes, peer-to-peer nodes, relays, indexers and hosting providers, may see your IP address, public addresses and transactions. Public blockchains are public and permanent. See the Privacy Notice, which is in the app's settings.
 
 ## 8. Risks
 
@@ -60,7 +60,7 @@ The software, Interface, documentation and /llms.txt resources are provided "as 
 
 ## 13. Limitation of liability
 
-To the fullest extent permitted by law, the Project and the Contributors are not liable for any indirect, incidental, special, consequential or punitive damages, or for loss of digital assets, profits or data. Our total liability is limited to [TO DECIDE: amount]. Nothing here excludes liability that the law does not allow to be excluded.
+To the fullest extent permitted by law, the Project and the Contributors are not liable for any indirect, incidental, special, consequential or punitive damages, or for loss of digital assets, profits or data. Nothing here excludes liability that the law does not allow to be excluded.
 
 ## 14. Indemnification
 
@@ -70,10 +70,6 @@ To the extent permitted by law, you agree to indemnify and hold harmless the Pro
 
 We may update these Terms by publishing a new version with a new effective date. Continuing to use the Interface after that date means you accept it.
 
-## 16. Governing law and disputes
+## 16. General
 
-These Terms are governed by the laws of [TO DECIDE: jurisdiction]. Disputes go to [TO DECIDE: courts or arbitration].
-
-## 17. General
-
-If any provision is unenforceable, the rest remains in force. If a translation differs from the English version, the English version governs. Contact: [TO DECIDE: address].
+If any provision is unenforceable, the rest remains in force. If a translation differs from the English version, the English version governs. Contact: open an issue in the project's public source-code repository.

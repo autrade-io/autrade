@@ -5,7 +5,6 @@ def inline(t):
     t=re.sub(r'\*\*(.+?)\*\*',r'<strong>\1</strong>',t)
     t=re.sub(r'(?<![\w*])_(.+?)_(?!\w)',r'<em>\1</em>',t)
     t=t.replace('/llms.txt','<a href="/llms.txt">/llms.txt</a>').replace('/fees/.','<a href="/fees/">/fees/</a>.')
-    t=re.sub(r'\[TO DECIDE: ([^\]]+)\]',r'<span class="open">[TO DECIDE: \1]</span>',t)
     return t
 out=[];inlist=False
 for line in md:

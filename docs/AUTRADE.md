@@ -58,8 +58,7 @@ Fixes from 0.9.7 and later can be cherry-picked as needed.
   no burn, and trading disabled until the real fee key is set. See
   `engine/README.md`.
 - **Agents.** `web/llms.txt` and `web/agents/index.html`.
-- **Legal.** Drafts in `assets/legal/`. They must be reviewed by a lawyer
-  before launch. The Terms of Service show in the app at `/settings/terms`
+- **Legal.** The legal texts are in `assets/legal/`. The Terms of Service show in the app at `/settings/terms`
   and as a static page at `/terms/`. The static page is generated from
   `assets/legal/terms-of-service.md`; regenerate it with
   `python3 tools/md2terms.py assets/legal/terms-of-service.md web/help/index.html > web/terms/index.html`
@@ -70,13 +69,11 @@ Fixes from 0.9.7 and later can be cherry-picked as needed.
 The app is licensed under the GNU GPL v3.0 (see `LICENSE` and `NOTICE`).
 The swap engine is based on the Komodo DeFi Framework, originally developed
 by The SuperNET Developers and published under the GNU General Public License
-(GPL-2.0 until June 2022). AuTrade removes the additional restrictions of the
-accompanying license notice (engine/LEGAL/LICENSE-COPYRIGHT-NOTICE), as
-permitted by section 7 of the GNU General Public License v3.0. That notice and
-every other existing copyright notice are kept unchanged.
-
-Whether the section 7 removal holds has not been settled; have it reviewed
-by a lawyer before trading with real funds.
+(GPL-2.0 until June 2022). Its later versions came with an additional license
+notice that adds restrictions to the GNU General Public License. As permitted
+by section 7 of the GNU General Public License v3.0, AuTrade removes those
+additional restrictions and does not include that notice. Every copyright
+notice is kept, in the source files and in engine/LEGAL/COPYRIGHT.
 
 ## Known items before real-money use
 

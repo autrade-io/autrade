@@ -12,10 +12,7 @@ import 'package:web_dex/views/settings/widgets/common/settings_section.dart';
 const _legalNotices = <(String, String)>[
   ('AuTrade', 'assets/legal/AUTRADE-NOTICE.txt'),
   ('AuTrade (GPL-3.0)', 'assets/legal/GPL-3.0.txt'),
-  (
-    'Swap engine (copyright notice)',
-    'assets/legal/SWAP-ENGINE-LICENSE-COPYRIGHT-NOTICE.txt',
-  ),
+  ('Copyright notices', 'assets/legal/COPYRIGHT.txt'),
   (
     'Swap engine (third-party licenses)',
     'assets/legal/SWAP-ENGINE-THIRDPARTY-LICENSES.txt',

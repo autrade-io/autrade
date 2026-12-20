@@ -1,0 +1,22 @@
+Copyright notices of the projects AuTrade builds on
+
+AuTrade keeps every copyright notice of the code it builds on, in the source
+files and in this list. The swap engine's source, with its file headers, is
+at https://github.com/GLEECBTC/komodo-defi-framework (commit d56a7bc5);
+AuTrade's changes to it are in engine/autrade-kdf.patch.
+
+Swap engine (Komodo DeFi Framework, GNU General Public License v3.0):
+  Copyright © 2025 Gleec Holding OÜ, along with its contributors.
+  Originally developed by The SuperNET Developers and published under the
+  GNU General Public License v2.0 until June 2022.
+
+Wallet application (Gleec Wallet, GNU General Public License v3.0):
+  Copyright (c) 2025 GLEEC
+
+Komodo DeFi SDK (vendored in sdk/, MIT License):
+  Copyright (c) 2025 Komodo Platform
+  The full license and copyright text of each package is in its LICENSE
+  file in sdk/.
+
+Third-party libraries used by the swap engine are listed with their licenses
+in engine/LEGAL/THIRDPARTY-LICENSES.
