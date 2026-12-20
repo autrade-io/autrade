@@ -1065,5 +1065,8 @@ abstract class  LocaleKeys {
   static const auiPhaseNow = 'auiPhaseNow';
   static const auiPhaseNext = 'auiPhaseNext';
   static const auiPhaseLater = 'auiPhaseLater';
+  static const auiKeepOpenTaker = 'auiKeepOpenTaker';
+  static const auiMakerConfirmNotice = 'auiMakerConfirmNotice';
+  static const auiBeforeYouConfirm = 'auiBeforeYouConfirm';
 
 }

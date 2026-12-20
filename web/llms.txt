@@ -54,11 +54,13 @@ The same status is in /fees/fees.json under `trading_status`.
 - Standard exchange fee: 0.10% of the amount the taker sends, paid by the
   taker only, in the coin the taker sends. Same rate on every pair.
 - Rates in /fees/fees.json are in basis points: taker_fee_bps 10 (0.10%),
-  discount_fee_bps 5 (0.05%), maker_fee_bps 0. Amounts are decimal strings
+  discount_fee_bps 5 (0.05%, not active yet), maker_fee_bps 0. Amounts are decimal strings
   in whole coins.
 - Fee floor: on BTC the fee is never below 0.00001 BTC. ETH and USDC have
   no floor.
 - Discounted fee: 0.05% for a taker who proves they hold at least 0.001 AU.
+  Not active yet: it is planned for phase B (see below). Today every taker
+  pays 0.10%.
 - Makers pay no exchange fee.
 - Network fees (Bitcoin mining fees, Ethereum gas) are paid to the networks,
   not to AuTrade. Every trade has them, including the transaction that pays

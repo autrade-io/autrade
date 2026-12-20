@@ -29,6 +29,7 @@ import 'package:web_dex/shared/widgets/segwit_icon.dart';
 import 'package:web_dex/views/dex/dex_helpers.dart';
 import 'package:web_dex/views/dex/simple/form/taker/taker_form_exchange_rate.dart';
 import 'package:web_dex/views/dex/simple/confirm/taker_cost_breakdown.dart';
+import 'package:web_dex/views/dex/simple/confirm/swap_confirm_notice.dart';
 import 'package:web_dex/views/dex/simple/confirm/taker_dynamic_minimum.dart';
 
 class TakerOrderConfirmation extends StatefulWidget {
@@ -97,6 +98,7 @@ class _TakerOrderConfirmationState extends State<TakerOrderConfirmation> {
                   ),
                   const SizedBox(height: 24),
                   TakerDynamicMinimumNotice(result: minimum),
+                  const SwapConfirmNotice.taker(),
                   _buildError(),
                   Flexible(
                     child: _buildButtons(

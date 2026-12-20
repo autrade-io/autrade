@@ -30,7 +30,7 @@ class DesktopMenuDesktopItem extends StatelessWidget {
     return Opacity(
       opacity: enabled ? 1 : 0.4,
       child: Container(
-        margin: const EdgeInsets.fromLTRB(0, 0, 0, 14),
+        margin: const EdgeInsets.fromLTRB(0, 0, 0, 8),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(10),
           color: _getBackgroundColor(context),
@@ -50,7 +50,7 @@ class DesktopMenuDesktopItem extends StatelessWidget {
                 NeedAttentionMark(needAttention),
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 15),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
                     child: Row(
                       children: [
                         const SizedBox(width: 16),

@@ -42,7 +42,7 @@ th{font-weight:600}
 <table>
 <tr><th>Who</th><th>Exchange fee</th><th>Paid in</th></tr>
 <tr><td>Taker, standard</td><td>0.10% of the amount sent</td><td>The coin the taker sends</td></tr>
-<tr><td>Taker with AU proof (at least 0.001 AU)</td><td>0.05% of the amount sent</td><td>The coin the taker sends</td></tr>
+<tr><td>Taker with AU proof (at least 0.001 AU)</td><td>0.05% of the amount sent (not active yet, phase B)</td><td>The coin the taker sends</td></tr>
 <tr><td>Maker</td><td>0%</td><td>Nothing</td></tr>
 <tr><td>Everyone</td><td>Network fees, set by each network</td><td>Each network's own coin</td></tr>
 </table>
@@ -105,9 +105,10 @@ th{font-weight:600}
 <tr><td><code>live</code></td><td>boolean</td><td><code>false</code> while trading is disabled in this build.</td></tr>
 <tr><td><code>trading_status</code></td><td>object</td><td>Whether this build can trade: <code>code</code> (<code>trading_disabled</code> or <code>trading_enabled</code>), <code>trading_enabled</code>, <code>reason</code> (now <code>fee_address_not_set</code>), a short <code>message</code>, what <code>works_now</code>, and the <code>pairs</code>.</td></tr>
 <tr><td><code>taker_fee_bps</code></td><td>number</td><td>Standard taker fee: <code>10</code> (0.10%).</td></tr>
-<tr><td><code>discount_fee_bps</code></td><td>number</td><td>Taker fee with a valid AU attestation: <code>5</code> (0.05%).</td></tr>
+<tr><td><code>discount_fee_bps</code></td><td>number</td><td>Taker fee with a valid AU attestation: <code>5</code> (0.05%). Not active yet; see <code>discount.live</code>.</td></tr>
 <tr><td><code>maker_fee_bps</code></td><td>number</td><td><code>0</code>.</td></tr>
 <tr><td><code>discount.live</code></td><td>boolean</td><td><code>false</code> until the V4 message and the relay are ready.</td></tr>
+<tr><td><code>discount.status</code>, <code>discount.phase</code></td><td>string</td><td><code>not_active</code> and <code>B</code> until then.</td></tr>
 <tr><td><code>discount.fallback</code></td><td>string</td><td>When the taker pays <code>taker_fee_bps</code> instead.</td></tr>
 <tr><td><code>discount.relay_keys_url</code></td><td>string</td><td>Where the relay public keys are published.</td></tr>
 <tr><td><code>fee_floor_per_coin</code></td><td>object</td><td>Smallest fee per coin, in whole coins.</td></tr>

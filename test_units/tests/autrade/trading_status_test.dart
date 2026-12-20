@@ -6,7 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rational/rational.dart';
 import 'package:web_dex/mm2/mm2_api/rpc/best_orders/best_orders.dart';
 import 'package:web_dex/model/autrade/trading_status.dart';
+import 'package:web_dex/generated/codegen_loader.g.dart';
 import 'package:web_dex/views/autrade_info/trading_status_banner.dart';
+import 'package:web_dex/views/dex/simple/confirm/swap_confirm_notice.dart';
 import 'package:web_dex/views/dex/simple/form/common/dex_small_button.dart';
 import 'package:web_dex/views/dex/simple/form/tables/table_utils.dart';
 
@@ -86,5 +88,52 @@ void testTradingStatus() {
     );
     await tester.tap(find.text('Max'));
     expect(taps, 1);
+  });
+
+  test('the 0.05% tier says it is not active yet wherever it shows', () {
+    final json =
+        jsonDecode(File('web/fees/fees.json').readAsStringSync())
+            as Map<String, dynamic>;
+    final discount = json['discount'] as Map<String, dynamic>;
+    expect(discount['live'], isFalse);
+    expect(discount['status'], 'not_active');
+    expect(discount['phase'], 'B');
+
+    final en =
+        jsonDecode(File('assets/translations/en.json').readAsStringSync())
+            as Map<String, dynamic>;
+    expect(en['feeTiersAuProof'], contains('not active yet'));
+    expect(en['auiFeesNotActive'], contains('not active yet'));
+
+    for (final page in [
+      'web/llms.txt',
+      'web/fees/index.html',
+      'web/agents/index.html',
+    ]) {
+      final text = File(page).readAsStringSync();
+      expect(text, contains('not active yet'), reason: page);
+    }
+  });
+
+  test('the loading screen shows the full logo and no third-party script', () {
+    final html = File('web/index.html').readAsStringSync();
+    expect(html, contains('/icons/autrade_logo_full.jpg'));
+    expect(File('web/icons/autrade_logo_full.jpg').existsSync(), isTrue);
+    expect(html, isNot(contains('cloudflareinsights')));
+  });
+
+  testWidgets('the confirm notice covers refunds and keeping the app open', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: SwapConfirmNotice.taker())),
+    );
+    expect(find.text(LocaleKeys.costBreakdownFeeNotRefunded), findsOneWidget);
+    expect(find.text(LocaleKeys.auiKeepOpenTaker), findsOneWidget);
+
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: SwapConfirmNotice.maker())),
+    );
+    expect(find.text(LocaleKeys.auiMakerConfirmNotice), findsOneWidget);
   });
 }

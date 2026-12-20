@@ -998,7 +998,7 @@
   "costBreakdownSwapTime": "Ein Swap wartet auf Blockchain-Bestätigungen. Swaps mit Bitcoin dauern meist etwa 20 Minuten bis eine Stunde. Lass die App geöffnet, bis er abgeschlossen ist.",
   "feeTiersTitle": "AuTrade-Handelsgebühr",
   "feeTiersStandard": "• 0,10 % des gesendeten Betrags (Standard)",
-  "feeTiersAuProof": "• 0,05 % mit Nachweis über 0,001 AU (demnächst)",
+  "feeTiersAuProof": "• 0,05 % mit Nachweis über 0,001 AU (noch nicht aktiv, Phase B)",
   "feeTiersMaker": "• Maker zahlen keine Handelsgebühr. Netzwerkgebühren kommen hinzu.",
   "feeTiersDetails": "Alle Gebührenregeln",
   "infoLinksTitle": "Hilfe und Infos",
@@ -1057,7 +1057,7 @@
   "auiFeesPaidWhen": "Der Taker zahlt sie im gesendeten Coin, in einer eigenen Transaktion, bevor Guthaben gesperrt wird. Sie wird nicht erstattet, wenn der Swap scheitert.",
   "auiFeesTaker": "Taker",
   "auiFeesTakerDiscount": "Taker mit AU-Nachweis",
-  "auiFeesNotActive": "noch nicht aktiv",
+  "auiFeesNotActive": "noch nicht aktiv, Phase B",
   "auiFeesMaker": "Maker",
   "auiFeesNetworkTitle": "Netzwerkgebühren",
   "auiFeesNetwork1": "Jedes Netzwerk erhebt für jeden On-Chain-Schritt eine eigene Gebühr, auch für die Transaktion, mit der die Handelsgebühr bezahlt wird. Sie gehen an die Netzwerke, nicht an AuTrade, und werden bei einem gescheiterten Swap nicht erstattet.",
@@ -1078,5 +1078,8 @@
   "auiPhasesTitle": "Der Plan",
   "auiPhaseNow": "Jetzt (Phase A): das Wallet und Swaps BTC/USDC und ETH/USDC als Vorabversion.",
   "auiPhaseNext": "Als Nächstes (Phase B): die Gebühr von 0,05 % für AU-Halter und eine lokale Anbindung für KI-Agenten.",
-  "auiPhaseLater": "Später: Handel mit AU, sobald sein Netzwerk Zeitsperren unterstützt, und Kauf von Krypto per Karte oder Überweisung über einen externen Anbieter. AuTrade selbst verwahrt nie dein Geld."
+  "auiPhaseLater": "Später: Handel mit AU, sobald sein Netzwerk Zeitsperren unterstützt, und Kauf von Krypto per Karte oder Überweisung über einen externen Anbieter. AuTrade selbst verwahrt nie dein Geld.",
+  "auiKeepOpenTaker": "Lass diese App oder diesen Browser-Tab geöffnet und das Gerät wach, bis der Swap abgeschlossen ist. Swaps mit Bitcoin dauern meist 20 Minuten bis eine Stunde. Wird sie zwischendurch geschlossen, kann der Swap fehlschlagen, und die Rückerstattung deiner gesperrten Mittel wartet, bis du die App wieder öffnest.",
+  "auiMakerConfirmNotice": "Maker zahlen keine Handelsgebühr, aber bereits gezahlte Netzwerkgebühren werden nicht erstattet, wenn ein Swap fehlschlägt. Lass diese App oder diesen Browser-Tab geöffnet und das Gerät wach, solange die Order offen ist und bis alle ihre Swaps abgeschlossen sind.",
+  "auiBeforeYouConfirm": "Bevor du bestätigst"
 }

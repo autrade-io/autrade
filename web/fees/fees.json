@@ -32,6 +32,8 @@
   "discount_fee_bps": 5,
   "discount": {
     "live": false,
+    "status": "not_active",
+    "phase": "B",
     "requires": "a relay attestation that the taker holds at least min_au",
     "min_au": "0.001",
     "relay_keys_url": "/fees/relay-keys.json",

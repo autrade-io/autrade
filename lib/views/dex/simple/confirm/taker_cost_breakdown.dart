@@ -126,10 +126,6 @@ class TakerCostBreakdown extends StatelessWidget {
           ],
           const SizedBox(height: 10),
           const TakerFeeTiers(),
-          const SizedBox(height: 10),
-          Text(LocaleKeys.costBreakdownFeeNotRefunded.tr(), style: smallStyle),
-          const SizedBox(height: 4),
-          Text(LocaleKeys.costBreakdownSwapTime.tr(), style: smallStyle),
         ],
       ),
     );

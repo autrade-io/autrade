@@ -998,7 +998,7 @@
   "costBreakdownSwapTime": "兑换需要等待区块链确认。涉及比特币的兑换通常需要约 20 分钟到 1 小时。完成前请保持应用打开。",
   "feeTiersTitle": "AuTrade 交易所手续费",
   "feeTiersStandard": "• 发送数量的 0.10%（标准）",
-  "feeTiersAuProof": "• 证明持有 0.001 AU 可享 0.05%（即将推出）",
+  "feeTiersAuProof": "• 证明持有 0.001 AU 可享 0.05%（尚未生效，B 阶段）",
   "feeTiersMaker": "• 挂单方无需支付交易所手续费。网络手续费另计。",
   "feeTiersDetails": "全部手续费规则",
   "infoLinksTitle": "帮助与信息",
@@ -1057,7 +1057,7 @@
   "auiFeesPaidWhen": "由吃单方以发送的币种，在任何资金锁定之前通过单独交易支付。兑换失败时不予退还。",
   "auiFeesTaker": "吃单方",
   "auiFeesTakerDiscount": "持有 AU 证明的吃单方",
-  "auiFeesNotActive": "尚未生效",
+  "auiFeesNotActive": "尚未生效，B 阶段",
   "auiFeesMaker": "挂单方",
   "auiFeesNetworkTitle": "网络手续费",
   "auiFeesNetwork1": "每个网络都会为每个链上步骤收取自己的手续费，包括支付交易所手续费的那笔交易。这些费用归各网络所有，而非 AuTrade，兑换失败时也不予退还。",
@@ -1078,5 +1078,8 @@
   "auiPhasesTitle": "计划",
   "auiPhaseNow": "现在（A 阶段）：钱包以及 BTC/USDC 和 ETH/USDC 兑换，处于预览阶段。",
   "auiPhaseNext": "下一步（B 阶段）：AU 持有者享受 0.05% 手续费，并为 AI 代理提供本地连接。",
-  "auiPhaseLater": "之后：待 AU 网络支持时间锁后开放 AU 交易，并通过外部服务商用银行卡或转账购买加密货币。AuTrade 本身从不持有你的资金。"
+  "auiPhaseLater": "之后：待 AU 网络支持时间锁后开放 AU 交易，并通过外部服务商用银行卡或转账购买加密货币。AuTrade 本身从不持有你的资金。",
+  "auiKeepOpenTaker": "在兑换完成前，请保持此应用或浏览器标签页打开，并让设备保持唤醒。涉及比特币的兑换通常需要 20 分钟到 1 小时。如果中途关闭，兑换可能失败，锁定资金的退款要等你重新打开应用后才会进行。",
+  "auiMakerConfirmNotice": "挂单方无需支付交易手续费，但如果兑换失败，已支付的网络费不予退还。在订单开放期间以及其所有兑换完成之前，请保持此应用或浏览器标签页打开，并让设备保持唤醒。",
+  "auiBeforeYouConfirm": "确认前请注意"
 }

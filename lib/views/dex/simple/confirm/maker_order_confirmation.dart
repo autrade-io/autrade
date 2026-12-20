@@ -25,6 +25,7 @@ import 'package:web_dex/shared/widgets/coin_item/coin_item_size.dart';
 import 'package:web_dex/shared/widgets/segwit_icon.dart';
 import 'package:web_dex/views/dex/dex_helpers.dart';
 import 'package:web_dex/views/dex/simple/form/maker/maker_form_exchange_rate.dart';
+import 'package:web_dex/views/dex/simple/confirm/swap_confirm_notice.dart';
 import 'package:web_dex/views/dex/simple/form/maker/maker_form_total_fees.dart';
 
 class MakerOrderConfirmation extends StatefulWidget {
@@ -103,6 +104,7 @@ class _MakerOrderConfirmationState extends State<MakerOrderConfirmation> {
                     const SizedBox(height: 10),
                     const MakerFormTotalFees(),
                     const SizedBox(height: 24),
+                    const SwapConfirmNotice.maker(),
                     _buildError(),
                     Flexible(child: _buildButtons(sellCoin, buyCoin)),
                   ],
