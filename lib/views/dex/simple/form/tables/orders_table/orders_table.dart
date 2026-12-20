@@ -1,9 +1,12 @@
+import 'package:app_theme/app_theme.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:web_dex/bloc/coins_bloc/coins_repo.dart';
 import 'package:web_dex/bloc/taker_form/taker_bloc.dart';
 import 'package:web_dex/bloc/taker_form/taker_event.dart';
 import 'package:web_dex/bloc/taker_form/taker_state.dart';
+import 'package:web_dex/generated/codegen_loader.g.dart';
 import 'package:web_dex/mm2/mm2_api/rpc/best_orders/best_orders.dart';
 import 'package:web_dex/views/dex/common/front_plate.dart';
 import 'package:web_dex/views/dex/simple/form/tables/orders_table/orders_table_content.dart';
@@ -58,7 +61,9 @@ class _OrdersTableState extends State<OrdersTable> {
                       },
                     ),
                   ),
-                  const SizedBox(height: 5),
+                  const SizedBox(height: 6),
+                  const _PairsNote(),
+                  const SizedBox(height: 4),
                   OrdersTableContent(
                     onSelect: (BestOrder order) =>
                         context.read<TakerBloc>().add(TakerSelectOrder(order)),
@@ -69,5 +74,26 @@ class _OrdersTableState extends State<OrdersTable> {
             ),
           );
         });
+  }
+}
+
+/// Says which pairs AuTrade trades and why a coin may be missing.
+class _PairsNote extends StatelessWidget {
+  const _PairsNote();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      key: const Key('orders-table-pairs-note'),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Text(
+        LocaleKeys.auiBuyListNote.tr(),
+        style: TextStyle(
+          fontSize: 11.5,
+          height: 1.35,
+          color: dexPageColors.inactiveText,
+        ),
+      ),
+    );
   }
 }

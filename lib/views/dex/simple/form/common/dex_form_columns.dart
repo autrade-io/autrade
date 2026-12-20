@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:web_dex/generated/codegen_loader.g.dart';
 
 /// Width of the swap card on a wide screen.
 const double autradeSwapFormWidth = 600;
@@ -8,12 +10,22 @@ const double autradeSwapFormWidth = 600;
 /// Width of the order book next to the swap card.
 const double autradeOrderbookWidth = 360;
 
+/// Smallest card and order book widths that still sit side by side. A
+/// screen between the narrow and the full widths shrinks both, so the order
+/// book stays in view on common laptop screens.
+const double autradeSwapFormMinWidth = 460;
+const double autradeOrderbookMinWidth = 300;
+
 const double _gap = 24;
+
+const double _fullWidth = autradeSwapFormWidth + _gap + autradeOrderbookWidth;
+const double _minWidth =
+    autradeSwapFormMinWidth + _gap + autradeOrderbookMinWidth;
 
 /// Places the swap card and the order book as one centered group: side by
 /// side when the screen is wide enough, otherwise the order book goes below
 /// the card in one centered column.
-class DexFormColumns extends StatelessWidget {
+class DexFormColumns extends StatefulWidget {
   const DexFormColumns({
     super.key,
     required this.form,
@@ -34,15 +46,50 @@ class DexFormColumns extends StatelessWidget {
   /// Wraps the card's scroll view, for a custom scrollbar.
   final Widget Function(Widget child)? formScrollbar;
 
-  static bool isSideBySide(double width) =>
-      width >= autradeSwapFormWidth + _gap + autradeOrderbookWidth;
+  static bool isSideBySide(double width) => width >= _minWidth;
+
+  /// Card and order book widths for a side-by-side [width]: full size from
+  /// 984 px, then both shrink in step down to 460 and 300.
+  static (double form, double orderbook) sideBySideWidths(double width) {
+    if (width >= _fullWidth) {
+      return (autradeSwapFormWidth, autradeOrderbookWidth);
+    }
+    final t = ((width - _minWidth) / (_fullWidth - _minWidth)).clamp(0.0, 1.0);
+    final book =
+        autradeOrderbookMinWidth +
+        (autradeOrderbookWidth - autradeOrderbookMinWidth) * t;
+    return (width - _gap - book, book);
+  }
+
+  @override
+  State<DexFormColumns> createState() => _DexFormColumnsState();
+}
+
+class _DexFormColumnsState extends State<DexFormColumns> {
+  final GlobalKey _orderbookKey = GlobalKey();
+
+  void _showOrderbook() {
+    final target = _orderbookKey.currentContext;
+    if (target == null) return;
+    Scrollable.ensureVisible(
+      target,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOut,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final form = widget.form;
+    final orderbook = widget.orderbook;
+    final formScrollController = widget.formScrollController;
+    final orderbookScrollController = widget.orderbookScrollController;
+    final formScrollKey = widget.formScrollKey;
+    final formScrollbar = widget.formScrollbar;
     return LayoutBuilder(
       builder: (context, constraints) {
         final wrap = formScrollbar ?? (Widget child) => child;
-        if (!isSideBySide(constraints.maxWidth)) {
+        if (!DexFormColumns.isSideBySide(constraints.maxWidth)) {
           final width = math.min(autradeSwapFormWidth, constraints.maxWidth);
           return Align(
             alignment: Alignment.topCenter,
@@ -55,13 +102,29 @@ class DexFormColumns extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [form, const SizedBox(height: 22), orderbook],
+                    children: [
+                      Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: TextButton.icon(
+                          key: const Key('show-orderbook-link'),
+                          onPressed: _showOrderbook,
+                          icon: const Icon(Icons.south, size: 16),
+                          label: Text(LocaleKeys.auiShowOrderBook.tr()),
+                        ),
+                      ),
+                      form,
+                      const SizedBox(height: 22),
+                      KeyedSubtree(key: _orderbookKey, child: orderbook),
+                    ],
                   ),
                 ),
               ),
             ),
           );
         }
+        final (formWidth, bookWidth) = DexFormColumns.sideBySideWidths(
+          constraints.maxWidth,
+        );
         return Align(
           alignment: Alignment.topCenter,
           child: Row(
@@ -69,7 +132,7 @@ class DexFormColumns extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SizedBox(
-                width: autradeSwapFormWidth,
+                width: formWidth,
                 child: wrap(
                   SingleChildScrollView(
                     key: formScrollKey,
@@ -80,7 +143,7 @@ class DexFormColumns extends StatelessWidget {
               ),
               const SizedBox(width: _gap),
               SizedBox(
-                width: autradeOrderbookWidth,
+                width: bookWidth,
                 child: SingleChildScrollView(
                   controller: orderbookScrollController,
                   child: orderbook,

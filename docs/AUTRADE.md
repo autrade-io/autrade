@@ -110,6 +110,17 @@ Settings. Without them both show "unknown".
 The output in `build/web` is a static site. Serve it with any static file
 server that sends `application/wasm` for `.wasm` files. On Windows,
 `tools/serve-preview.ps1` serves `build/web` at http://localhost:8080.
+A folder address without its closing slash, such as `/help`, is redirected
+to `/help/`, so the static pages open instead of the app.
+
+## Trading status
+
+Trading stays off until the build is made with
+`--dart-define=AUTRADE_TRADING_ENABLED=true` and the engine has a real fee
+address. While it is off, a strip at the top of every screen says so, and
+`web/fees/fees.json` (`trading_status`) and `web/llms.txt` give the same
+status for agents (`status: trading_disabled`,
+`reason: fee_address_not_set`). A test checks that the three agree.
 
 ## Tests
 

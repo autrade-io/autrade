@@ -34,6 +34,14 @@ try {
       if ($path -eq '' -or $path.EndsWith('/')) { $path = $path + 'index.html' }
       $file = [IO.Path]::GetFullPath((Join-Path $root $path))
       if (-not $file.StartsWith([IO.Path]::GetFullPath($root))) { $res.StatusCode = 403; $res.Close(); continue }
+      # A folder asked for without its closing slash, such as /help, goes to
+      # /help/ so the folder's own index.html is served and its relative
+      # links work, instead of falling back to the app.
+      if ((Test-Path $file -PathType Container) -and (Test-Path (Join-Path $file 'index.html') -PathType Leaf)) {
+        $res.StatusCode = 301
+        $res.RedirectLocation = $ctx.Request.Url.AbsolutePath + '/' + $ctx.Request.Url.Query
+        continue
+      }
       if (-not (Test-Path $file -PathType Leaf)) {
         if ([IO.Path]::GetExtension($path) -eq '') { $file = Join-Path $root 'index.html' }
         else { $res.StatusCode = 404; $res.Close(); continue }

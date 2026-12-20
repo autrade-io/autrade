@@ -106,8 +106,17 @@ class _MainMenuDesktopState extends State<MainMenuDesktop> {
                                 ),
                               ),
                             ),
-                            // Buying with fiat is not part of phase A; the
-                            // route still leads to the coming-soon page.
+                            // Buying with a card or bank transfer is a later
+                            // phase; the entry opens the coming-soon page,
+                            // which explains the plan's phases.
+                            DesktopMenuDesktopItem(
+                              key: const Key('main-menu-fiat'),
+                              menu: MainMenuValue.fiat,
+                              onTap: onTapItem,
+                              isSelected: _checkSelectedItem(
+                                MainMenuValue.fiat,
+                              ),
+                            ),
                             if (isMMBotEnabled && isAuthenticated)
                               Tooltip(
                                 message: tradingTooltipMessage(),

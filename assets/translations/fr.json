@@ -1068,5 +1068,15 @@
   "auiFeesEngineMin": "Ordre minimal du moteur, {}",
   "auiFeesAddressTitle": "Adresse des frais",
   "auiFeesAddressNotSet": "Pas encore définie. Tant qu'elle manque, le moteur d'échange refuse tous les échanges.",
-  "auiFeesAddressSet": "Définie. L'adresse figure sur la page complète des frais et dans fees.json."
+  "auiFeesAddressSet": "Définie. L'adresse figure sur la page complète des frais et dans fees.json.",
+  "auiTradingOffBanner": "Version préliminaire : l'échange est désactivé dans cette version. Le moteur d'échange n'a pas encore d'adresse de frais et refuse donc tous les échanges. Les prix, le carnet d'ordres et les estimations de frais fonctionnent toujours.",
+  "auiTradingOffDetails": "Détails",
+  "auiConnectToSeeBalance": "Connectez un wallet pour voir votre solde",
+  "auiBuyListNote": "AuTrade échange BTC et ETH contre USDC. Seules les cryptos que quelqu'un propose en ce moment pour cette paire sont listées.",
+  "auiShowOrderBook": "Voir le carnet d'ordres",
+  "auiPricesSource": "Prix en direct de Binance, ou de CoinGecko en secours. Mis à jour toutes les 3 minutes.",
+  "auiPhasesTitle": "Le plan",
+  "auiPhaseNow": "Maintenant (phase A) : le wallet et les échanges BTC/USDC et ETH/USDC, en version préliminaire.",
+  "auiPhaseNext": "Ensuite (phase B) : les frais de 0,05 % pour les détenteurs d'AU et une connexion locale pour les agents d'IA.",
+  "auiPhaseLater": "Plus tard : l'échange d'AU, quand son réseau prendra en charge les verrouillages temporels, et l'achat de cryptos par carte ou virement via un prestataire externe. AuTrade ne détient jamais votre argent."
 }

@@ -1068,5 +1068,15 @@
   "auiFeesEngineMin": "Engine minimum order, {}",
   "auiFeesAddressTitle": "Fee address",
   "auiFeesAddressNotSet": "Not set yet. While it is missing, the swap engine refuses every swap.",
-  "auiFeesAddressSet": "Set. The address is on the full fees page and in fees.json."
+  "auiFeesAddressSet": "Set. The address is on the full fees page and in fees.json.",
+  "auiTradingOffBanner": "Preview: trading is off in this build. The swap engine has no fee address yet, so it refuses every swap. Prices, the order book and fee estimates still work.",
+  "auiTradingOffDetails": "Details",
+  "auiConnectToSeeBalance": "Connect a wallet to see your balance",
+  "auiBuyListNote": "AuTrade trades BTC and ETH against USDC. Only coins that someone offers for this pair right now are listed.",
+  "auiShowOrderBook": "Show the order book",
+  "auiPricesSource": "Live prices from Binance, or CoinGecko as a backup. Updated every 3 minutes.",
+  "auiPhasesTitle": "The plan",
+  "auiPhaseNow": "Now (phase A): the wallet and BTC/USDC and ETH/USDC swaps, as a preview.",
+  "auiPhaseNext": "Next (phase B): the 0.05% fee for AU holders, and a local connection for AI agents.",
+  "auiPhaseLater": "Later: trading AU, once its network supports time-locks, and buying crypto with a card or bank transfer through an outside provider. AuTrade itself never holds your money."
 }

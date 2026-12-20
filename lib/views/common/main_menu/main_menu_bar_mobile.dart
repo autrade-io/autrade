@@ -72,7 +72,14 @@ class MainMenuBarMobile extends StatelessWidget {
                       ),
                     ),
                   ),
-                  // Buying with fiat is not part of phase A.
+                  // Buying with a card is a later phase; this opens the
+                  // coming-soon page.
+                  Expanded(
+                    child: MainMenuBarMobileItem(
+                      value: MainMenuValue.fiat,
+                      isActive: selected == MainMenuValue.fiat,
+                    ),
+                  ),
                   if (isMMBotEnabled)
                     Expanded(
                       child: Tooltip(

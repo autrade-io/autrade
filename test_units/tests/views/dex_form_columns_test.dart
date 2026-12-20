@@ -3,13 +3,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:web_dex/views/dex/simple/form/common/dex_form_columns.dart';
 import 'package:web_dex/views/dex/simple/form/taker/coin_item/coin_group.dart';
 
-Widget _columns(double width) {
+Widget _columns(double width) => _columnsWithHeight(width, 800);
+
+Widget _columnsWithHeight(double width, double height) {
   return MaterialApp(
     home: Scaffold(
       body: Center(
         child: SizedBox(
           width: width,
-          height: 800,
+          height: height,
           child: DexFormColumns(
             form: const SizedBox(key: Key('form'), height: 300),
             orderbook: const SizedBox(key: Key('orderbook'), height: 200),
@@ -27,8 +29,19 @@ void testDexFormColumns() {
   test('the order book sits beside the card only on wide screens', () {
     expect(DexFormColumns.isSideBySide(1400), isTrue);
     expect(DexFormColumns.isSideBySide(984), isTrue);
-    expect(DexFormColumns.isSideBySide(983), isFalse);
+    expect(DexFormColumns.isSideBySide(900), isTrue);
+    expect(DexFormColumns.isSideBySide(784), isTrue);
+    expect(DexFormColumns.isSideBySide(783), isFalse);
     expect(DexFormColumns.isSideBySide(600), isFalse);
+  });
+
+  test('between 784 and 984 px both columns shrink in step', () {
+    expect(DexFormColumns.sideBySideWidths(1200), (600.0, 360.0));
+    expect(DexFormColumns.sideBySideWidths(984), (600.0, 360.0));
+    expect(DexFormColumns.sideBySideWidths(784), (460.0, 300.0));
+    final (form, book) = DexFormColumns.sideBySideWidths(884);
+    expect(form + 24 + book, 884);
+    expect(book, closeTo(330, 0.001));
   });
 
   testWidgets('wide screen: card and order book are one centered group', (
@@ -51,7 +64,9 @@ void testDexFormColumns() {
     expect(groupCenter, closeTo(1920 / 2, 1));
   });
 
-  testWidgets('narrow screen: order book goes below the card', (tester) async {
+  testWidgets('medium screen: the order book stays beside a smaller card', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(900, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -60,9 +75,33 @@ void testDexFormColumns() {
     final form = tester.getRect(find.byKey(const Key('form')));
     final book = tester.getRect(find.byKey(const Key('orderbook')));
 
+    expect(book.left, greaterThan(form.right));
+    expect(form.width + 24 + book.width, closeTo(900, 0.5));
+    expect(find.byKey(const Key('show-orderbook-link')), findsNothing);
+  });
+
+  testWidgets('narrow screen: order book goes below the card, with a link', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(700, 400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(_columnsWithHeight(700, 400));
+    final form = tester.getRect(find.byKey(const Key('form')));
+    final book = tester.getRect(find.byKey(const Key('orderbook')));
+
     expect(form.width, autradeSwapFormWidth);
     expect(book.top, greaterThan(form.bottom));
-    expect(form.center.dx, closeTo(900 / 2, 1));
+    expect(form.center.dx, closeTo(700 / 2, 1));
+
+    final link = find.byKey(const Key('show-orderbook-link'));
+    expect(link, findsOneWidget);
+    final before = tester.getRect(find.byKey(const Key('orderbook'))).top;
+    await tester.tap(link);
+    await tester.pumpAndSettle();
+    final after = tester.getRect(find.byKey(const Key('orderbook'))).top;
+    expect(after, lessThan(before));
   });
 
   testWidgets('an empty token shows a neutral placeholder', (tester) async {

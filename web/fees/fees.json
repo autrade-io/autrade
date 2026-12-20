@@ -3,6 +3,22 @@
   "schema": "/fees/#schema",
   "live": false,
   "status": "preview: trading disabled in this build (no fee address set); the 0.05% discount is not live",
+  "trading_status": {
+    "code": "trading_disabled",
+    "trading_enabled": false,
+    "reason": "fee_address_not_set",
+    "message": "Preview: trading is off in this build. The swap engine has no fee address yet, so it refuses every swap. Prices, the order book and fee estimates still work.",
+    "works_now": [
+      "wallet",
+      "prices",
+      "order_book",
+      "fee_estimates"
+    ],
+    "pairs": [
+      "BTC/USDC",
+      "ETH/USDC"
+    ]
+  },
   "units": {
     "bps": "basis points; 1 bps = 0.01%, so 10 bps = 0.10%",
     "amounts": "decimal strings in whole coins (BTC, ETH, USDC), not satoshi or wei",

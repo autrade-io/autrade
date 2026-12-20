@@ -1070,5 +1070,15 @@
   "auiFeesEngineMin": "פקודה מינימלית במנוע, {}",
   "auiFeesAddressTitle": "כתובת עמלה",
   "auiFeesAddressNotSet": "עוד לא נקבעה. כל עוד היא חסרה, מנוע ההחלפה מסרב לכל החלפה.",
-  "auiFeesAddressSet": "נקבעה. הכתובת מופיעה בעמוד העמלות המלא וב-fees.json."
+  "auiFeesAddressSet": "נקבעה. הכתובת מופיעה בעמוד העמלות המלא וב-fees.json.",
+  "auiTradingOffBanner": "גרסת תצוגה: המסחר כבוי בגרסה הזו. למנוע ההחלפה עדיין אין כתובת עמלות, ולכן הוא דוחה כל החלפה. המחירים, ספר הפקודות והערכות העמלות עדיין עובדים.",
+  "auiTradingOffDetails": "פרטים",
+  "auiConnectToSeeBalance": "חבר ארנק כדי לראות את היתרה",
+  "auiBuyListNote": "ב־AuTrade סוחרים ב־BTC וב־ETH מול USDC. מופיעים כאן רק מטבעות שמישהו מציע כרגע לזוג הזה.",
+  "auiShowOrderBook": "הצג את ספר הפקודות",
+  "auiPricesSource": "מחירים חיים מ־Binance, ומ־CoinGecko כגיבוי. מתעדכנים כל 3 דקות.",
+  "auiPhasesTitle": "התוכנית",
+  "auiPhaseNow": "עכשיו (שלב A): הארנק והחלפות BTC/USDC ו־ETH/USDC, כגרסת תצוגה.",
+  "auiPhaseNext": "הבא (שלב B): עמלה של 0.05% למחזיקי AU, וחיבור מקומי לסוכני AI.",
+  "auiPhaseLater": "בהמשך: מסחר ב־AU, כשהרשת שלו תתמוך בנעילות זמן, וקניית קריפטו בכרטיס או בהעברה בנקאית דרך ספק חיצוני. AuTrade עצמה אף פעם לא מחזיקה בכסף שלך."
 }

@@ -47,6 +47,7 @@ import 'package:web_dex/views/wallet/wallet_page/wallet_main/active_coins_list.d
 import 'package:web_dex/views/wallet/wallet_page/wallet_main/wallet_manage_section.dart';
 import 'package:web_dex/views/wallet/wallet_page/wallet_main/wallet_overview.dart';
 import 'package:web_dex/views/wallets_manager/wallets_manager_events_factory.dart';
+import 'package:web_dex/views/wallet/wallet_page/common/prices_source_note.dart';
 import 'package:web_dex/views/wallets_manager/wallets_manager_wrapper.dart';
 
 class WalletMain extends StatefulWidget {
@@ -332,6 +333,7 @@ class _WalletMainState extends State<WalletMain> with TickerProviderStateMixin {
               );
             },
           ),
+          const SliverToBoxAdapter(child: PricesSourceNote()),
         ];
       case 1:
         if (mode != AuthorizeMode.logIn) {

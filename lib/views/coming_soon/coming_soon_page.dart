@@ -17,42 +17,96 @@ class ComingSoonPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 480),
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (title != null)
+      child: SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (title != null)
+                  Text(
+                    title!,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.titleMedium,
+                  ),
+                const SizedBox(height: 8),
                 Text(
-                  title!,
+                  LocaleKeys.comingSoon.tr(),
                   textAlign: TextAlign.center,
-                  style: theme.textTheme.titleMedium,
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    color: const Color(0xFFC59B27),
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-              const SizedBox(height: 8),
-              Text(
-                LocaleKeys.comingSoon.tr(),
-                textAlign: TextAlign.center,
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  color: const Color(0xFFC59B27),
-                  fontWeight: FontWeight.w600,
+                const SizedBox(height: 12),
+                Text(
+                  LocaleKeys.comingSoonDescription.tr(),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium,
                 ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                LocaleKeys.comingSoonDescription.tr(),
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium,
-              ),
-              const SizedBox(height: 24),
-              FilledButton(
-                onPressed: () => launchURLString(comingSoonUrl.toString()),
-                child: Text(LocaleKeys.openAutradeWebsite.tr()),
-              ),
-            ],
+                const SizedBox(height: 20),
+                const _PlanPhases(),
+                const SizedBox(height: 24),
+                FilledButton(
+                  onPressed: () => launchURLString(comingSoonUrl.toString()),
+                  child: Text(LocaleKeys.openAutradeWebsite.tr()),
+                ),
+              ],
+            ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// What works now and what comes later, so a feature that is not here yet
+/// (buying with a card, for one) reads as a later phase, not a broken link.
+class _PlanPhases extends StatelessWidget {
+  const _PlanPhases();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final phases = [
+      LocaleKeys.auiPhaseNow.tr(),
+      LocaleKeys.auiPhaseNext.tr(),
+      LocaleKeys.auiPhaseLater.tr(),
+    ];
+    return Container(
+      key: const Key('coming-soon-phases'),
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: theme.dividerColor),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            LocaleKeys.auiPhasesTitle.tr(),
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          for (final phase in phases) ...[
+            const SizedBox(height: 10),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.only(top: 6),
+                  child: Icon(Icons.circle, size: 6, color: Color(0xFFC59B27)),
+                ),
+                const SizedBox(width: 10),
+                Expanded(child: Text(phase, style: theme.textTheme.bodyMedium)),
+              ],
+            ),
+          ],
+        ],
       ),
     );
   }

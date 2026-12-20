@@ -1068,5 +1068,15 @@
   "auiFeesEngineMin": "Orden mínima del motor, {}",
   "auiFeesAddressTitle": "Dirección de comisiones",
   "auiFeesAddressNotSet": "Aún no está fijada. Mientras falte, el motor de intercambio rechaza todos los intercambios.",
-  "auiFeesAddressSet": "Fijada. La dirección está en la página completa de comisiones y en fees.json."
+  "auiFeesAddressSet": "Fijada. La dirección está en la página completa de comisiones y en fees.json.",
+  "auiTradingOffBanner": "Versión preliminar: el intercambio está desactivado en esta versión. El motor de intercambio aún no tiene dirección de comisiones, así que rechaza todos los intercambios. Los precios, el libro de órdenes y las estimaciones de comisiones siguen funcionando.",
+  "auiTradingOffDetails": "Detalles",
+  "auiConnectToSeeBalance": "Conecta un monedero para ver tu saldo",
+  "auiBuyListNote": "AuTrade opera BTC y ETH contra USDC. Solo aparecen las monedas que alguien ofrece ahora mismo para este par.",
+  "auiShowOrderBook": "Ver el libro de órdenes",
+  "auiPricesSource": "Precios en vivo de Binance, o de CoinGecko como respaldo. Se actualizan cada 3 minutos.",
+  "auiPhasesTitle": "El plan",
+  "auiPhaseNow": "Ahora (fase A): el monedero y los intercambios BTC/USDC y ETH/USDC, como versión preliminar.",
+  "auiPhaseNext": "Después (fase B): la comisión del 0,05% para quienes tienen AU y una conexión local para agentes de IA.",
+  "auiPhaseLater": "Más adelante: operar con AU, cuando su red admita bloqueos temporales, y comprar cripto con tarjeta o transferencia a través de un proveedor externo. AuTrade nunca guarda tu dinero."
 }

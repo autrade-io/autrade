@@ -51,7 +51,9 @@ class OrdersTableContent extends StatelessWidget {
 
             final Map<String, List<BestOrder>> ordersMap = bestOrders.result!;
             final AuthorizeMode mode = context.watch<AuthBloc>().state.mode;
-            final List<BestOrder> orders = prepareOrdersForTable(
+            final List<BestOrder> orders = keepAutradePairOrders(
+              context.read<TakerBloc>().state.sellCoin?.abbr,
+              prepareOrdersForTable(
               context,
               ordersMap,
               searchString,
@@ -60,6 +62,7 @@ class OrdersTableContent extends StatelessWidget {
                   .read<SettingsBloc>()
                   .state
                   .testCoinsEnabled,
+              ),
             );
 
             if (orders.isEmpty) {

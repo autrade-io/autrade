@@ -11,6 +11,16 @@ Charter (linked from the website).
 
 ## Status
 
+```
+status: trading_disabled
+reason: fee_address_not_set
+trading_enabled: false
+works_now: wallet, prices, order_book, fee_estimates
+pairs: BTC/USDC, ETH/USDC
+```
+
+The same status is in /fees/fees.json under `trading_status`.
+
 - Early preview (phase A). The code is new and may contain bugs. Do not use
   it with funds you cannot afford to lose.
 - Trading is disabled in this preview build: the swap engine has no fee

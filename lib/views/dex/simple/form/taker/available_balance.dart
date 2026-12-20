@@ -6,6 +6,7 @@ import 'package:web_dex/common/screen.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
 import 'package:web_dex/model/available_balance_state.dart';
 import 'package:web_dex/shared/utils/formatters.dart';
+import 'package:web_dex/views/dex/simple/form/common/wallet_connected.dart';
 import 'package:komodo_ui_kit/komodo_ui_kit.dart';
 
 class AvailableBalance extends StatelessWidget {
@@ -30,6 +31,23 @@ class AvailableBalance extends StatelessWidget {
           color: theme.colorScheme.onSurfaceVariant,
         );
 
+    return WalletConnectedBuilder(
+      builder: (context, connected) {
+        if (!connected) {
+          return Text(
+            LocaleKeys.auiConnectToSeeBalance.tr(),
+            key: const Key('connect-to-see-balance'),
+            style: labelStyle,
+            overflow: TextOverflow.ellipsis,
+            maxLines: 2,
+          );
+        }
+        return _buildBalanceRow(labelStyle);
+      },
+    );
+  }
+
+  Widget _buildBalanceRow(TextStyle labelStyle) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [

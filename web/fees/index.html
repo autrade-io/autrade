@@ -103,6 +103,7 @@ th{font-weight:600}
 <table>
 <tr><th>Field</th><th>Type</th><th>Meaning</th></tr>
 <tr><td><code>live</code></td><td>boolean</td><td><code>false</code> while trading is disabled in this build.</td></tr>
+<tr><td><code>trading_status</code></td><td>object</td><td>Whether this build can trade: <code>code</code> (<code>trading_disabled</code> or <code>trading_enabled</code>), <code>trading_enabled</code>, <code>reason</code> (now <code>fee_address_not_set</code>), a short <code>message</code>, what <code>works_now</code>, and the <code>pairs</code>.</td></tr>
 <tr><td><code>taker_fee_bps</code></td><td>number</td><td>Standard taker fee: <code>10</code> (0.10%).</td></tr>
 <tr><td><code>discount_fee_bps</code></td><td>number</td><td>Taker fee with a valid AU attestation: <code>5</code> (0.05%).</td></tr>
 <tr><td><code>maker_fee_bps</code></td><td>number</td><td><code>0</code>.</td></tr>

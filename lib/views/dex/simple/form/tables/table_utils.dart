@@ -8,6 +8,7 @@ import 'package:web_dex/mm2/mm2_api/rpc/best_orders/best_orders.dart';
 import 'package:web_dex/model/authorize_mode.dart';
 import 'package:web_dex/model/coin.dart';
 import 'package:web_dex/model/coin_utils.dart';
+import 'package:web_dex/model/autrade/trading_status.dart';
 import 'package:web_dex/bloc/trading_status/trading_status_bloc.dart';
 
 List<Coin> prepareCoinsForTable(
@@ -275,4 +276,15 @@ void removeTestCoinOrders(
     }
     return shouldRemove;
   });
+}
+
+/// Keeps only the orders that make an AuTrade pair with [sellAbbr]
+/// (BTC/USDC or ETH/USDC). Selling ETH therefore lists USDC alone: ETH/BTC
+/// is not an AuTrade pair.
+List<BestOrder> keepAutradePairOrders(
+  String? sellAbbr,
+  List<BestOrder> orders,
+) {
+  if (sellAbbr == null) return orders;
+  return orders.where((o) => isAutradePair(sellAbbr, o.coin)).toList();
 }

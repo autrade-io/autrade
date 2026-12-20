@@ -68,8 +68,9 @@ enum MainMenuValue {
       case MainMenuValue.support:
       case MainMenuValue.none:
       case MainMenuValue.bridge:
-        return false;
+      // Opens a coming-soon page, so it carries no "New" label.
       case MainMenuValue.fiat:
+        return false;
       case MainMenuValue.marketMakerBot:
       case MainMenuValue.nft:
         return true;

@@ -1055,5 +1055,15 @@ abstract class  LocaleKeys {
   static const auiFeesAddressTitle = 'auiFeesAddressTitle';
   static const auiFeesAddressNotSet = 'auiFeesAddressNotSet';
   static const auiFeesAddressSet = 'auiFeesAddressSet';
+  static const auiTradingOffBanner = 'auiTradingOffBanner';
+  static const auiTradingOffDetails = 'auiTradingOffDetails';
+  static const auiConnectToSeeBalance = 'auiConnectToSeeBalance';
+  static const auiBuyListNote = 'auiBuyListNote';
+  static const auiShowOrderBook = 'auiShowOrderBook';
+  static const auiPricesSource = 'auiPricesSource';
+  static const auiPhasesTitle = 'auiPhasesTitle';
+  static const auiPhaseNow = 'auiPhaseNow';
+  static const auiPhaseNext = 'auiPhaseNext';
+  static const auiPhaseLater = 'auiPhaseLater';
 
 }

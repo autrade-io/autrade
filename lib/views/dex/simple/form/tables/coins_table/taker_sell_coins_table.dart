@@ -5,6 +5,7 @@ import 'package:web_dex/bloc/taker_form/taker_event.dart';
 import 'package:web_dex/bloc/taker_form/taker_state.dart';
 import 'package:web_dex/model/coin.dart';
 import 'package:web_dex/views/dex/simple/form/tables/coins_table/coins_table.dart';
+import 'package:web_dex/views/dex/simple/form/tables/picker_dismiss_region.dart';
 import 'package:web_dex/views/dex/simple/form/taker/coin_item/taker_form_sell_switcher.dart';
 import 'package:web_dex/views/dex/simple/form/taker/coin_item/trade_controller.dart';
 
@@ -21,7 +22,14 @@ class TakerSellCoinsTable extends StatelessWidget {
       builder: (context, state) {
         if (!state.showCoinSelector) return const SizedBox();
 
-        return CoinsTable(
+        return PickerDismissRegion(
+          onDismiss: () {
+            final bloc = context.read<TakerBloc>();
+            if (bloc.state.showCoinSelector) {
+              bloc.add(TakerCoinSelectorOpen(false));
+            }
+          },
+          child: CoinsTable(
           key: const Key('taker-sell-coins-table'),
           onSelect: (Coin coin) =>
               context.read<TakerBloc>().add(TakerSetSellCoin(coin)),
@@ -35,6 +43,7 @@ class TakerSellCoinsTable extends StatelessWidget {
               isOpened: true,
             ),
           ),
+        ),
         );
       },
     );
