@@ -7,6 +7,17 @@ import 'package:web_dex/app_config/app_config.dart';
 /// regular text on light backgrounds.
 const Color autradeGold = Color(0xFFC59B27);
 
+/// A deeper AuTrade gold for headings on light backgrounds, where the
+/// regular gold is too pale to read comfortably.
+const Color autradeGoldDeep = Color(0xFFA67F1C);
+
+/// Colour for the main title of a page: gold in the dark theme and the
+/// deeper gold in the light theme.
+Color autradeHeadingColor(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+    ? autradeGold
+    : autradeGoldDeep;
+
 /// AuTrade charcoal, used for regular text and primary buttons.
 const Color autradeCharcoal = Color(0xFF1A1D20);
 

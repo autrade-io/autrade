@@ -6,6 +6,7 @@ import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
+import 'package:web_dex/shared/widgets/autrade_logo.dart';
 import 'package:web_dex/services/legal_documents/legal_document.dart';
 import 'package:web_dex/services/legal_documents/legal_documents_repository.dart';
 import 'package:komodo_ui_kit/komodo_ui_kit.dart';
@@ -169,7 +170,10 @@ class _LegalDocumentViewState extends State<LegalDocumentView> {
       a: linkStyle,
       p: body,
       listBullet: body,
-      h1: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+      h1: textTheme.titleLarge?.copyWith(
+        fontWeight: FontWeight.w700,
+        color: autradeHeadingColor(context),
+      ),
       h2: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
       h3: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
       h2Padding: const EdgeInsets.only(top: 18),

@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:komodo_ui_kit/komodo_ui_kit.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
+import 'package:web_dex/shared/widgets/autrade_logo.dart';
 import 'package:web_dex/services/legal_documents/legal_document.dart';
 import 'package:web_dex/shared/widgets/legal_documents/legal_document_view.dart';
 
@@ -19,7 +20,10 @@ class Eula extends StatelessWidget {
             LocaleKeys.auiEulaTitle.tr(),
             style: Theme.of(
               context,
-            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+            ).textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: autradeHeadingColor(context),
+            ),
           ),
         ),
         const SizedBox(height: 12),

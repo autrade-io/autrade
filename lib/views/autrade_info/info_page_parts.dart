@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
+import 'package:web_dex/shared/widgets/autrade_logo.dart';
 import 'package:web_dex/views/common/main_menu/info_links.dart';
 
 /// Card that holds one AuTrade info screen inside the app, styled like the
@@ -30,7 +31,7 @@ class InfoPageCard extends StatelessWidget {
             title,
             style: theme.textTheme.titleLarge?.copyWith(
               fontWeight: FontWeight.w700,
-              color: theme.colorScheme.primary,
+              color: autradeHeadingColor(context),
             ),
           ),
           const SizedBox(height: 12),
