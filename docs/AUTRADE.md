@@ -112,13 +112,15 @@ notice is kept, in the source files and in engine/LEGAL/COPYRIGHT.
 ## Build the web app
 
 ```bash
+rm -rf build/web
 flutter build web --release --csp --no-web-resources-cdn \
   --dart-define=COMMIT_HASH=$(git rev-parse --short=8 HEAD) \
   --dart-define=BUILD_DATE=$(date -u +%Y-%m-%d)
 ```
 
-The two `--dart-define` values fill the build date and commit shown in
-Settings. Without them both show "unknown".
+Start from an empty `build/web`: Flutter does not remove files left there
+by earlier builds, such as assets that were deleted since. The two
+`--dart-define` values fill the build date and commit shown in Settings. Without them both show "unknown".
 
 The output in `build/web` is a static site. Serve it with any static file
 server that sends `application/wasm` for `.wasm` files. On Windows,
