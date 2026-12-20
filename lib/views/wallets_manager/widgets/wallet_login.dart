@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:collection/collection.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:komodo_defi_sdk/komodo_defi_sdk.dart';
 import 'package:komodo_defi_types/komodo_defi_types.dart';
@@ -253,8 +252,7 @@ class _PasswordTextFieldState extends State<PasswordTextField> {
       // Cancel any existing timer
       _autoSubmitTimer?.cancel();
 
-      // Capture values at the time of scheduling to compare later
-      final scheduledBeforeValue = previousValue;
+      // Capture the value at the time of scheduling to compare later
       final scheduledAfterValue = currentValue;
 
       // Set a short delay to allow for potential additional input
@@ -266,26 +264,9 @@ class _PasswordTextFieldState extends State<PasswordTextField> {
           return;
         }
 
-        // If user manually pasted, skip auto-submit. Heuristic: clipboard text
-        // matches the inserted chunk and field currently has focus.
-        try {
-          // Only attempt paste-detection if focused; autofill may occur without explicit paste
-          if (_focusNode.hasFocus) {
-            final clipboardData = await Clipboard.getData('text/plain');
-            final clipboardText = clipboardData?.text ?? '';
-            if (clipboardText.isNotEmpty) {
-              final insertedText = _deriveInsertedText(
-                before: scheduledBeforeValue,
-                after: scheduledAfterValue,
-              );
-              if (insertedText.isNotEmpty && insertedText == clipboardText) {
-                return; // Looks like a paste; do not auto-submit
-              }
-            }
-          }
-        } catch (_) {
-          // Ignore clipboard errors and proceed with normal checks
-        }
+        // AuTrade: the clipboard is never read here. Reading it made the
+        // browser ask for clipboard access right after sign-in; it is read
+        // only when the user presses a paste button.
 
         // Double-check that the field still has the same content we scheduled on
         // and still has content
@@ -297,32 +278,6 @@ class _PasswordTextFieldState extends State<PasswordTextField> {
     }
 
     _previousValue = currentValue;
-  }
-
-  // Compute the inserted substring between before and after values
-  String _deriveInsertedText({required String before, required String after}) {
-    // If text replaced entirely
-    if (before.isEmpty) return after;
-
-    // Find common prefix
-    int start = 0;
-    while (start < before.length &&
-        start < after.length &&
-        before[start] == after[start]) {
-      start++;
-    }
-
-    // Find common suffix
-    int endBefore = before.length - 1;
-    int endAfter = after.length - 1;
-    while (endBefore >= start &&
-        endAfter >= start &&
-        before[endBefore] == after[endAfter]) {
-      endBefore--;
-      endAfter--;
-    }
-
-    return after.substring(start, endAfter + 1);
   }
 
   @override
