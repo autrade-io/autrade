@@ -60,7 +60,7 @@ The software, Interface, documentation and /llms.txt resources are provided "as 
 
 ## 13. Limitation of liability
 
-To the fullest extent permitted by law, the Project and the Contributors are not liable for any indirect, incidental, special, consequential or punitive damages, or for loss of digital assets, profits or data. Nothing here excludes liability that the law does not allow to be excluded.
+To the fullest extent permitted by law, the Project and the Contributors are not liable for any indirect, incidental, special, consequential or punitive damages, or for loss of digital assets, profits or data. Our total liability for all claims together is limited to the greater of US$100 or the fees you paid through the Interface in the 12 months before the claim. Nothing here excludes liability that the law does not allow to be excluded.
 
 ## 14. Indemnification
 
