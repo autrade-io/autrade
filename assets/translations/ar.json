@@ -1085,5 +1085,6 @@
   "auiLicensesTitle": "تراخيص المصادر المفتوحة",
   "auiLicensesOpen": "عرض التراخيص",
   "auiTxHistoryOffEvm": "لا يعرض AuTrade سجل هذه العملة بعد. يمكنك رؤية معاملاتك في مستكشف الكتل.",
-  "auiComingPhaseB": "قادم في المرحلة B"
+  "auiComingPhaseB": "قادم في المرحلة B",
+  "auiLanguageLoadFailed": "تعذّر تحميل هذه اللغة. تأكد من أن AuTrade لا يزال يعمل ثم حاول مرة أخرى."
 }

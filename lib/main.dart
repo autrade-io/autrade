@@ -13,6 +13,7 @@ import 'package:komodo_defi_sdk/komodo_defi_sdk.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:web_dex/analytics/widgets/analytics_lifecycle_handler.dart';
+import 'package:web_dex/shared/utils/translation_loader.dart';
 import 'package:web_dex/app_config/app_config.dart';
 import 'package:web_dex/app_config/package_information.dart';
 import 'package:web_dex/bloc/analytics/analytics_repo.dart';
@@ -125,6 +126,7 @@ Future<void> main() async {
         useFallbackTranslations: true,
         useOnlyLangCode: true,
         path: '$assetsPath/translations',
+        assetLoader: const SafeTranslationLoader(),
         child: MultiRepositoryProvider(
           providers: [
             RepositoryProvider.value(value: komodoDefiSdk),

@@ -1072,5 +1072,6 @@ abstract class  LocaleKeys {
   static const auiLicensesOpen = 'auiLicensesOpen';
   static const auiTxHistoryOffEvm = 'auiTxHistoryOffEvm';
   static const auiComingPhaseB = 'auiComingPhaseB';
+  static const auiLanguageLoadFailed = 'auiLanguageLoadFailed';
 
 }

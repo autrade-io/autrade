@@ -1085,5 +1085,6 @@
   "auiLicensesTitle": "Open-source licenses",
   "auiLicensesOpen": "View licenses",
   "auiTxHistoryOffEvm": "AuTrade doesn't show the history of this coin yet. You can see your transactions on the block explorer.",
-  "auiComingPhaseB": "Coming in phase B"
+  "auiComingPhaseB": "Coming in phase B",
+  "auiLanguageLoadFailed": "Couldn't load this language. Check that AuTrade is still running and try again."
 }

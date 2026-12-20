@@ -1085,5 +1085,6 @@
   "auiLicensesTitle": "开源许可证",
   "auiLicensesOpen": "查看许可证",
   "auiTxHistoryOffEvm": "AuTrade 暂不显示此币的历史记录。你可以在区块浏览器中查看你的交易。",
-  "auiComingPhaseB": "将在 B 阶段推出"
+  "auiComingPhaseB": "将在 B 阶段推出",
+  "auiLanguageLoadFailed": "无法加载此语言。请确认 AuTrade 仍在运行，然后重试。"
 }

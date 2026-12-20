@@ -1085,5 +1085,6 @@
   "auiLicensesTitle": "Licences open source",
   "auiLicensesOpen": "Voir les licences",
   "auiTxHistoryOffEvm": "AuTrade n'affiche pas encore l'historique de cette crypto. Vous pouvez voir vos transactions sur l'explorateur de blocs.",
-  "auiComingPhaseB": "Prévu en phase B"
+  "auiComingPhaseB": "Prévu en phase B",
+  "auiLanguageLoadFailed": "Impossible de charger cette langue. Vérifiez qu'AuTrade fonctionne toujours et réessayez."
 }

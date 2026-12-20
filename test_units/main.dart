@@ -44,6 +44,7 @@ import 'tests/autrade/dynamic_minimum_test.dart';
 import 'tests/autrade/fee_schedule_test.dart';
 import 'tests/autrade/locale_order_test.dart';
 import 'tests/autrade/trading_status_test.dart';
+import 'tests/autrade/translation_loader_test.dart';
 import 'tests/wallet/coin_details/withdraw_form_bloc_test.dart';
 import 'tests/wallet/coin_details/withdraw_form_fill_section_test.dart';
 import 'tests/utils/convert_double_to_string_tests.dart';
@@ -62,6 +63,7 @@ void main() {
     testInfoLinks();
     testDexFormColumns();
     testLocaleOrder();
+    testTranslationLoader();
     testTradingStatus();
   });
 

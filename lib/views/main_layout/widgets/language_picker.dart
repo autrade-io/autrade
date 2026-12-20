@@ -1,6 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:web_dex/app_config/app_config.dart';
+import 'package:web_dex/generated/codegen_loader.g.dart';
+import 'package:web_dex/shared/utils/translation_loader.dart';
 
 /// Native names for every language AuTrade can show.
 ///
@@ -46,9 +48,22 @@ Future<void> showLanguageMenu(BuildContext context) async {
         ),
     ],
   );
-  if (selected != null && context.mounted) {
-    await context.setLocale(selected);
+  if (selected == null || !context.mounted) return;
+  if (selected.languageCode == current.languageCode) return;
+  // Check that the language file can be read before switching, so a failed
+  // download keeps the current language instead of breaking the app.
+  final translations = await SafeTranslationLoader.tryRead(
+    '$assetsPath/translations',
+    selected.languageCode,
+  );
+  if (!context.mounted) return;
+  if (translations == null) {
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(content: Text(LocaleKeys.auiLanguageLoadFailed.tr())),
+    );
+    return;
   }
+  await context.setLocale(selected);
 }
 
 /// A pill-shaped language button that matches the theme switcher below it.
