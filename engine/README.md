@@ -65,5 +65,14 @@ own netid when its seed nodes go live.
 ## License
 
 The engine's own license terms are in `LEGAL/` and are also shown on the
-app's licenses screen. They include conditions about the fee code and keys
-that should be reviewed before any public release.
+app's licenses screen.
+
+The swap engine is based on the Komodo DeFi Framework, originally developed
+by The SuperNET Developers and published under the GNU General Public License
+(GPL-2.0 until June 2022). AuTrade removes the additional restrictions of the
+accompanying license notice (engine/LEGAL/LICENSE-COPYRIGHT-NOTICE), as
+permitted by section 7 of the GNU General Public License v3.0. That notice and
+every other existing copyright notice are kept unchanged.
+
+Whether the section 7 removal holds has not been settled; have it reviewed by
+a lawyer before any public release or trading with real funds.

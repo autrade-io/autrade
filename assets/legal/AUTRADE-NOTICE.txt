@@ -12,6 +12,13 @@ engine/.
 
 The original copyright notices of these projects are kept in their files.
 
+The swap engine is based on the Komodo DeFi Framework, originally developed
+by The SuperNET Developers and published under the GNU General Public License
+(GPL-2.0 until June 2022). AuTrade removes the additional restrictions of the
+accompanying license notice (engine/LEGAL/LICENSE-COPYRIGHT-NOTICE), as
+permitted by section 7 of the GNU General Public License v3.0. That notice and
+every other existing copyright notice are kept unchanged.
+
 Main changes made by AuTrade contributors, starting December 2026:
 - Rebranded the app as AuTrade and limited it to BTC, ETH and USDC.
 - Removed analytics, geo-blocking, fiat purchase, NFT, bridge and other

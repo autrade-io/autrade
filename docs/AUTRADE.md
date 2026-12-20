@@ -65,6 +65,19 @@ Fixes from 0.9.7 and later can be cherry-picked as needed.
   `python3 tools/md2terms.py assets/legal/terms-of-service.md web/help/index.html > web/terms/index.html`
   whenever the terms change.
 
+## Licensing
+
+The app is licensed under the GNU GPL v3.0 (see `LICENSE` and `NOTICE`).
+The swap engine is based on the Komodo DeFi Framework, originally developed
+by The SuperNET Developers and published under the GNU General Public License
+(GPL-2.0 until June 2022). AuTrade removes the additional restrictions of the
+accompanying license notice (engine/LEGAL/LICENSE-COPYRIGHT-NOTICE), as
+permitted by section 7 of the GNU General Public License v3.0. That notice and
+every other existing copyright notice are kept unchanged.
+
+Whether the section 7 removal holds has not been settled; have it reviewed
+by a lawyer before trading with real funds.
+
 ## Known items before real-money use
 
 1. **Trading fee key.** The bundled engine is AuTrade's build (0.10%, no
