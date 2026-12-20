@@ -61,6 +61,7 @@ void testInfoLinks() {
       'info-link-help': SettingsMenuValue.help,
       'info-link-fees': SettingsMenuValue.fees,
       'info-link-agents': SettingsMenuValue.agents,
+      'info-link-terms': SettingsMenuValue.terms,
     };
     for (final entry in inApp.entries) {
       await tester.tap(find.byKey(Key(entry.key)));
@@ -82,6 +83,7 @@ void testInfoLinks() {
       'help': SettingsMenuValue.help,
       'fees': SettingsMenuValue.fees,
       'agents': SettingsMenuValue.agents,
+      'terms': SettingsMenuValue.terms,
     };
     for (final entry in screens.entries) {
       final path = settingsRouteParser.getRoutePath(

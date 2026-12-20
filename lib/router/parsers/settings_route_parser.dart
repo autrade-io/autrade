@@ -28,6 +28,10 @@ class _SettingsRouteParser implements BaseRouteParser {
 
     // AuTrade info screens inside the app. The static pages with the same
     // content stay at /help/, /fees/ and /agents/ for agents and crawlers.
+    if (uri.pathSegments[1] == 'terms') {
+      return SettingsRoutePath.terms();
+    }
+
     if (uri.pathSegments[1] == 'help') {
       return SettingsRoutePath.help();
     }

@@ -31,6 +31,7 @@ class SettingsMenu extends StatelessWidget {
           SettingsMenuValue.general,
           if (showSecurity) SettingsMenuValue.security,
           SettingsMenuValue.privacy,
+          SettingsMenuValue.terms,
           if (context.isFeedbackAvailable) SettingsMenuValue.feedback,
           SettingsMenuValue.help,
           SettingsMenuValue.fees,

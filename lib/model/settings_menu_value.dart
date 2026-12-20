@@ -5,6 +5,7 @@ enum SettingsMenuValue {
   general,
   security,
   privacy,
+  terms,
   kycPolicy,
   support,
   feedback,
@@ -21,6 +22,8 @@ enum SettingsMenuValue {
         return LocaleKeys.settingsMenuSecurity.tr();
       case SettingsMenuValue.privacy:
         return LocaleKeys.settingsMenuPrivacy.tr();
+      case SettingsMenuValue.terms:
+        return LocaleKeys.settingsMenuTerms.tr();
       case SettingsMenuValue.kycPolicy:
         return LocaleKeys.settingsMenuKycPolicy.tr();
       case SettingsMenuValue.support:
@@ -46,6 +49,8 @@ enum SettingsMenuValue {
         return 'security';
       case SettingsMenuValue.privacy:
         return 'privacy';
+      case SettingsMenuValue.terms:
+        return 'terms';
       case SettingsMenuValue.kycPolicy:
         return 'kyc';
       case SettingsMenuValue.support:

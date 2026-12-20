@@ -1,0 +1,27 @@
+import sys,html,re
+md=open(sys.argv[1],encoding='utf-8').read().splitlines()
+def inline(t):
+    t=html.escape(t,quote=False)
+    t=re.sub(r'\*\*(.+?)\*\*',r'<strong>\1</strong>',t)
+    t=re.sub(r'(?<![\w*])_(.+?)_(?!\w)',r'<em>\1</em>',t)
+    t=t.replace('/llms.txt','<a href="/llms.txt">/llms.txt</a>').replace('/fees/.','<a href="/fees/">/fees/</a>.')
+    t=re.sub(r'\[TO DECIDE: ([^\]]+)\]',r'<span class="open">[TO DECIDE: \1]</span>',t)
+    return t
+out=[];inlist=False
+for line in md:
+    if line.startswith('- '):
+        if not inlist: out.append('<ul>');inlist=True
+        out.append('<li>'+inline(line[2:])+'</li>');continue
+    if inlist: out.append('</ul>');inlist=False
+    if not line.strip(): continue
+    if line.startswith('## '): out.append('<h2>'+inline(line[3:])+'</h2>')
+    elif line.startswith('_Draft'): out.append('<p class="note">'+inline(line.strip('_'))+'</p>')
+    else: out.append('<p>'+inline(line)+'</p>')
+if inlist: out.append('</ul>')
+head=open(sys.argv[2],encoding='utf-8').read()
+head=head[:head.index('<main>')+len('<main>')]
+head=head.replace('<title>How AuTrade works</title>','<title>AuTrade Terms of Service</title>')
+head=re.sub(r'<meta name="description" content="[^"]*">','<meta name="description" content="Terms of Service for the AuTrade.io open-source, non-custodial swap software.">',head)
+head=head.replace('</style>','.open{background:#F9DCA4;padding:0 4px;border-radius:3px}\n</style>')
+foot='<p><a href="/">Open the app</a> · <a href="/help/">How it works</a> · <a href="/fees/">Fees</a> · <a href="/agents/">For AI agents</a> · <a href="/llms.txt">llms.txt</a></p>\n</main>\n</body>\n</html>\n'
+sys.stdout.write(head+'\n<h1>AuTrade Terms of Service</h1>\n'+'\n'.join(out)+'\n\n'+foot)

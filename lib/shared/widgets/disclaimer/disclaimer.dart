@@ -13,6 +13,16 @@ class Disclaimer extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: <Widget>[
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(
+            LocaleKeys.settingsMenuTerms.tr(),
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
         SizedBox(
           height: MediaQuery.of(context).size.height * 2 / 3,
           child: const LegalDocumentView(

@@ -253,6 +253,8 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
         return SettingsRoutePath.support();
       case SettingsMenuValue.feedback:
         return SettingsRoutePath.feedback();
+      case SettingsMenuValue.terms:
+        return SettingsRoutePath.terms();
       case SettingsMenuValue.help:
         return SettingsRoutePath.help();
       case SettingsMenuValue.fees:

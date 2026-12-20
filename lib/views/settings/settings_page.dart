@@ -8,6 +8,7 @@ import 'package:web_dex/views/common/page_header/page_header.dart';
 import 'package:web_dex/views/autrade_info/agents_info_page.dart';
 import 'package:web_dex/views/autrade_info/fees_info_page.dart';
 import 'package:web_dex/views/autrade_info/help_info_page.dart';
+import 'package:web_dex/views/autrade_info/terms_info_page.dart';
 import 'package:web_dex/views/common/pages/page_layout.dart';
 import 'package:web_dex/views/settings/widgets/common/settings_content_wrapper.dart';
 import 'package:web_dex/views/settings/widgets/general_settings/general_settings.dart';
@@ -53,6 +54,8 @@ class SettingsPage extends StatelessWidget {
         return const KycPolicyPage();
       case SettingsMenuValue.support:
         return SupportPage();
+      case SettingsMenuValue.terms:
+        return const TermsOfServicePage();
       case SettingsMenuValue.help:
         return const HelpInfoPage();
       case SettingsMenuValue.fees:
@@ -106,6 +109,7 @@ class _MobileContentLayout extends StatelessWidget {
       case SettingsMenuValue.kycPolicy:
       case SettingsMenuValue.support:
       case SettingsMenuValue.feedback:
+      case SettingsMenuValue.terms:
       case SettingsMenuValue.help:
       case SettingsMenuValue.fees:
       case SettingsMenuValue.agents:
@@ -135,6 +139,7 @@ class _DesktopLayout extends StatelessWidget {
         selectedMenu != SettingsMenuValue.security &&
         selectedMenu != SettingsMenuValue.support &&
         selectedMenu != SettingsMenuValue.privacy &&
+        selectedMenu != SettingsMenuValue.terms &&
         selectedMenu != SettingsMenuValue.kycPolicy;
 
     return PageLayout(

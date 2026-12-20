@@ -142,6 +142,9 @@ class SettingsRoutePath implements AppRoutePath {
   SettingsRoutePath.privacy()
     : location = '/${firstUriSegment.settings}/privacy',
       selectedMenu = SettingsMenuValue.privacy;
+  SettingsRoutePath.terms()
+    : location = '/${firstUriSegment.settings}/terms',
+      selectedMenu = SettingsMenuValue.terms;
   SettingsRoutePath.kyc()
     : location = '/${firstUriSegment.settings}/kyc',
       selectedMenu = SettingsMenuValue.kycPolicy;

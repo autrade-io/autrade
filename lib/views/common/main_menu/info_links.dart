@@ -79,6 +79,12 @@ class InfoLinks extends StatelessWidget {
       screen: SettingsMenuValue.agents,
     ),
     _InfoLink(
+      'info-link-terms',
+      LocaleKeys.settingsMenuTerms,
+      Icons.gavel_outlined,
+      screen: SettingsMenuValue.terms,
+    ),
+    _InfoLink(
       'info-link-llms',
       LocaleKeys.infoLinkLlms,
       Icons.description_outlined,

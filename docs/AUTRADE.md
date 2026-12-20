@@ -46,8 +46,12 @@ Fixes from 0.9.7 and later can be cherry-picked as needed.
   no burn, and trading disabled until the real fee key is set. See
   `engine/README.md`.
 - **Agents.** `web/llms.txt` and `web/agents/index.html`.
-- **Legal.** Generic drafts in `assets/legal/`. They must be reviewed by a
-  lawyer before launch.
+- **Legal.** Drafts in `assets/legal/`. They must be reviewed by a lawyer
+  before launch. The Terms of Service show in the app at `/settings/terms`
+  and as a static page at `/terms/`. The static page is generated from
+  `assets/legal/terms-of-service.md`; regenerate it with
+  `python3 tools/md2terms.py assets/legal/terms-of-service.md web/help/index.html > web/terms/index.html`
+  whenever the terms change.
 
 ## Known items before real-money use
 

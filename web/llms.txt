@@ -190,3 +190,4 @@ get_trade_status, recover_trade. Planned errors use the codes above.
 - Agents page: /agents/
 - How it works (wallet setup, order book, swaps): /help/
 - Fees: /fees/
+- Terms of Service: /terms/
