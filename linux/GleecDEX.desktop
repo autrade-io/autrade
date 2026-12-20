@@ -1,7 +1,7 @@
 [Desktop Entry]
 Version=1.0
 Type=Application
-Name=Gleec DEX
+Name=AuTrade
 Exec=./GleecDEX
 Icon=./GleecDEX.png
 Categories=Office;Finance;

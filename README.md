@@ -4,7 +4,12 @@ AuTrade is a zero-custody, agent-native exchange. Trades settle by atomic swap
 directly between two wallets. Keys stay on the user's or agent's own device,
 and there are no accounts.
 
-This repository holds the AuTrade web wallet and its swap-engine patch.
+This repository holds the AuTrade web wallet and its swap-engine patch. The
+project's principles are in [CHARTER.md](CHARTER.md).
+
+AuTrade trades three assets: BTC, ETH and USDC. Aurumcoin (AU) is not traded
+here; holding AU is used only as proof for a fee discount. The web app comes
+first and a desktop app follows. There are no mobile apps yet.
 
 > **Status: early preview (phase A).** Trading is disabled in this build: the
 > swap engine has no fee key set yet, so it refuses every swap. Do not use it
@@ -30,7 +35,7 @@ This repository holds the AuTrade web wallet and its swap-engine patch.
 
 The taker pays 0.10% of the amount they send, in that coin. Makers pay no
 exchange fee. A 0.05% tier for holders of at least 0.001 AU is planned and not
-active yet. Network fees are separate. Full rules: [`web/fees/`](web/fees/)
+active yet; AU itself is not traded on AuTrade. Network fees are separate. Full rules: [`web/fees/`](web/fees/)
 and [`web/llms.txt`](web/llms.txt).
 
 ## Build and run
@@ -39,10 +44,24 @@ See [docs/AUTRADE.md](docs/AUTRADE.md) for the base versions, what changed
 from upstream, known items, and how to build and run locally. The swap engine
 patch and its build steps are in [engine/](engine/).
 
+## Verifying a release
+
+- Every release names the git commit it was built from, and the app shows
+  that commit in Settings, next to the version number.
+- Each release publishes SHA-256 checksums of its files. The swap engine
+  package includes its own `SHA256SUMS`.
+- To check a release yourself, build it from that commit with the commands in
+  [docs/AUTRADE.md](docs/AUTRADE.md) and [engine/README.md](engine/README.md),
+  and compare what it does and what it contains with the published files.
+  Builds are not yet byte-for-byte reproducible, so checksums of your own
+  build can differ from the published ones.
+
 ## License and credits
 
 AuTrade is free software under the GNU General Public License v3.0, see
 [LICENSE](LICENSE). It is a modified fork of the Gleec Wallet, which builds on
 the Komodo Wallet, the Komodo DeFi SDK and the Komodo DeFi Framework. See
-[NOTICE](NOTICE) for credits and a summary of the changes. The upstream README
+[NOTICE](NOTICE) for credits and a summary of the changes, and
+[engine/LEGAL/COPYRIGHT](engine/LEGAL/COPYRIGHT) for the copyright notices
+of these projects. The upstream README
 and changelog are kept in [docs/upstream/](docs/upstream/).

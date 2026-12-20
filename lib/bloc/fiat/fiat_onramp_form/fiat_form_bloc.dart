@@ -260,7 +260,7 @@ class FiatFormBloc extends Bloc<FiatFormEvent, FiatFormState> {
     final bool isLinux = !kIsWeb && !kIsWasm && Platform.isLinux;
     const bool isWeb = kIsWeb || kIsWasm;
 
-    // Banxa "Return to Komodo" button attempts to navigate the top window to
+    // Banxa "Return to the app" button attempts to navigate the top window to
     // the return URL, which is not supported in a dialog. So we need to open
     // it in a new tab.
     if (isLinux || (isWeb && state.isBanxaSelected)) {

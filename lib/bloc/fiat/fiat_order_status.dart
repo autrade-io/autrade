@@ -29,7 +29,7 @@ enum FiatOrderStatus {
   failed,
 
   /// The user closed the payment window using the provider close button
-  /// or "return to Gleec Wallet" button
+  /// or the provider's "return to the app" button
   windowCloseRequested;
 
   bool get isTerminal =>
