@@ -41,6 +41,34 @@ void testRtlIsolates() {
 }
 
 void testComingSoonScroll() {
+  test('the Buy/Sell explanation names no provider and no date', () {
+    for (final locale in ['en', 'es', 'fr', 'de', 'ru', 'zh', 'ar', 'he']) {
+      final map =
+          jsonDecode(
+                File('assets/translations/$locale.json').readAsStringSync(),
+              )
+              as Map<String, dynamic>;
+      for (final key in [
+        'auiFiatWhat',
+        'auiFiatHow',
+        'auiFiatNotYet',
+        'auiFiatToday',
+        'auiFiatGoSwap',
+      ]) {
+        final text = map[key] as String?;
+        expect(text, isNotNull, reason: '$locale $key');
+        expect(
+          RegExp(
+            r'banxa|ramp|moonpay|transak|20[0-9][0-9]',
+            caseSensitive: false,
+          ).hasMatch(text!),
+          isFalse,
+          reason: '$locale $key',
+        );
+      }
+    }
+  });
+
   test('both themes always show the scrollbar', () {
     for (final path in [
       'app_theme/lib/src/light/theme_global_light.dart',
@@ -63,10 +91,14 @@ void testComingSoonScroll() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
         const MaterialApp(
-          home: Scaffold(body: ComingSoonPage(title: 'Buy / Sell')),
+          home: Scaffold(
+            body: ComingSoonPage(title: 'Buy / Sell', explainFiat: true),
+          ),
         ),
       );
       expect(tester.takeException(), isNull);
+      expect(find.byKey(const Key('fiat-explanation')), findsOneWidget);
+      expect(find.byKey(const Key('fiat-go-swap')), findsOneWidget);
       final button = find.byKey(const Key('coming-soon-website'));
       await tester.ensureVisible(button);
       await tester.pumpAndSettle();

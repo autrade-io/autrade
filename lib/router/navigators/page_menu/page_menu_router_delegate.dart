@@ -25,7 +25,10 @@ class PageMenuRouterDelegate extends RouterDelegate<AppRoutePath>
           action: routingState.walletState.coinsManagerAction,
         );
       case MainMenuValue.fiat:
-        return isMobile ? ComingSoonPage(title: MainMenuValue.fiat.title) : empty;
+        return isMobile ? ComingSoonPage(
+          title: MainMenuValue.fiat.title,
+          explainFiat: true,
+        ) : empty;
       case MainMenuValue.dex:
         return isMobile ? const DexPage() : empty;
       case MainMenuValue.bridge:

@@ -1157,5 +1157,10 @@
   "dynMinInlineBelow": "Unter dem aktuellen Mindestbetrag von {} (dieser Handel: {})",
   "mkPriceBelowMarket": "Ihr Preis liegt {} % unter dem Marktpreis, Sie würden also unter Wert verkaufen.",
   "mkPriceConfirmBox": "Ich verstehe, dass ich {} % unter dem Marktpreis verkaufe",
-  "orderbookNetworkOff": "Das Orderbuch öffnet, sobald das AuTrade-Netzwerk läuft."
+  "orderbookNetworkOff": "Das Orderbuch öffnet, sobald das AuTrade-Netzwerk läuft.",
+  "auiFiatWhat": "Auf dieser Seite können Sie Krypto mit normalem Geld kaufen oder verkaufen, per Karte oder Banküberweisung.",
+  "auiFiatHow": "Ein externer lizenzierter Anbieter nimmt Ihre Zahlung entgegen und sendet die Coins direkt in Ihr eigenes Wallet. Der Anbieter führt eigene Identitätsprüfungen durch. AuTrade verwahrt nie Ihr Geld.",
+  "auiFiatNotYet": "Das ist noch nicht verfügbar.",
+  "auiFiatToday": "Was Sie heute tun können: BTC, ETH oder USDC direkt aus Ihrem eigenen Wallet tauschen.",
+  "auiFiatGoSwap": "Zum Tausch"
 }

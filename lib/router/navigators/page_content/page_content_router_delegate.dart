@@ -18,7 +18,10 @@ class PageContentRouterDelegate extends RouterDelegate<AppRoutePath>
   Widget build(BuildContext context) {
     switch (routingState.selectedMenu) {
       case MainMenuValue.fiat:
-        return ComingSoonPage(title: MainMenuValue.fiat.title);
+        return ComingSoonPage(
+          title: MainMenuValue.fiat.title,
+          explainFiat: true,
+        );
       case MainMenuValue.dex:
         return const DexPage();
       case MainMenuValue.bridge:

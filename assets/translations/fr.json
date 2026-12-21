@@ -1157,5 +1157,10 @@
   "dynMinInlineBelow": "En dessous du minimum de {} en ce moment (cet échange : {})",
   "mkPriceBelowMarket": "Votre prix est {} % sous le prix du marché : vous vendriez pour moins que la valeur de la monnaie.",
   "mkPriceConfirmBox": "Je comprends que je vends {} % sous le prix du marché",
-  "orderbookNetworkOff": "Le carnet d'ordres s'ouvrira quand le réseau AuTrade sera en ligne."
+  "orderbookNetworkOff": "Le carnet d'ordres s'ouvrira quand le réseau AuTrade sera en ligne.",
+  "auiFiatWhat": "Cette page vous permettra d’acheter ou de vendre des cryptos avec de l’argent ordinaire, par carte ou par virement bancaire.",
+  "auiFiatHow": "Un prestataire externe agréé recevra votre paiement et enverra les monnaies directement dans votre propre portefeuille. Ce prestataire effectue ses propres vérifications d’identité. AuTrade ne détient jamais votre argent.",
+  "auiFiatNotYet": "Ce n’est pas encore disponible.",
+  "auiFiatToday": "Ce que vous pouvez faire aujourd’hui : échanger des BTC, des ETH ou des USDC directement depuis votre propre portefeuille.",
+  "auiFiatGoSwap": "Aller à l’échange"
 }

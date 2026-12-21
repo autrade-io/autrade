@@ -1157,5 +1157,10 @@
   "dynMinInlineBelow": "低于当前最低金额 {}（此交易：{}）",
   "mkPriceBelowMarket": "您的价格比市场价低 {}%，您将以低于币值的价格卖出。",
   "mkPriceConfirmBox": "我了解我正以低于市场价 {}% 的价格卖出",
-  "orderbookNetworkOff": "AuTrade 网络上线后，订单簿将会开放。"
+  "orderbookNetworkOff": "AuTrade 网络上线后，订单簿将会开放。",
+  "auiFiatWhat": "在此页面上，您将可以用普通货币通过银行卡或银行转账买卖加密货币。",
+  "auiFiatHow": "由外部持牌服务商接收您的付款，并将币直接发送到您自己的钱包。该服务商会自行进行身份验证。AuTrade 从不保管您的资金。",
+  "auiFiatNotYet": "此功能尚未开放。",
+  "auiFiatToday": "您今天可以：直接从自己的钱包兑换 BTC、ETH 或 USDC。",
+  "auiFiatGoSwap": "前往兑换"
 }

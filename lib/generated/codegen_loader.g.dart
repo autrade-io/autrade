@@ -1144,5 +1144,10 @@ abstract class  LocaleKeys {
   static const mkPriceBelowMarket = 'mkPriceBelowMarket';
   static const mkPriceConfirmBox = 'mkPriceConfirmBox';
   static const orderbookNetworkOff = 'orderbookNetworkOff';
+  static const auiFiatWhat = 'auiFiatWhat';
+  static const auiFiatHow = 'auiFiatHow';
+  static const auiFiatNotYet = 'auiFiatNotYet';
+  static const auiFiatToday = 'auiFiatToday';
+  static const auiFiatGoSwap = 'auiFiatGoSwap';
 
 }

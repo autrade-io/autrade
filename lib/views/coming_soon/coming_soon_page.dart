@@ -2,6 +2,8 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:web_dex/app_config/app_config.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
+import 'package:web_dex/model/main_menu_value.dart';
+import 'package:web_dex/router/state/routing_state.dart';
 import 'package:web_dex/shared/utils/utils.dart';
 
 /// Shown in place of any feature that AuTrade has not built yet.
@@ -9,9 +11,13 @@ import 'package:web_dex/shared/utils/utils.dart';
 /// It replaces third-party services from the original wallet (fiat on-ramp,
 /// bridge, NFTs) with a link to the coming-soon page on the AuTrade website.
 class ComingSoonPage extends StatefulWidget {
-  const ComingSoonPage({super.key, this.title});
+  const ComingSoonPage({super.key, this.title, this.explainFiat = false});
 
   final String? title;
+
+  /// Buy / Sell: say in plain words what the page will be, how an outside
+  /// provider would handle the money, and what works today.
+  final bool explainFiat;
 
   @override
   State<ComingSoonPage> createState() => _ComingSoonPageState();
@@ -64,11 +70,14 @@ class _ComingSoonPageState extends State<ComingSoonPage> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  Text(
-                    LocaleKeys.comingSoonDescription.tr(),
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodyMedium,
-                  ),
+                  if (widget.explainFiat)
+                    const _FiatExplanation()
+                  else
+                    Text(
+                      LocaleKeys.comingSoonDescription.tr(),
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyMedium,
+                    ),
                   const SizedBox(height: 20),
                   const _PlanPhases(),
                   const SizedBox(height: 24),
@@ -83,6 +92,44 @@ class _ComingSoonPageState extends State<ComingSoonPage> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Buy / Sell in plain words: what it will be, who handles the money, that it
+/// is not here yet, and a way to Swap today. Names no provider and no date.
+class _FiatExplanation extends StatelessWidget {
+  const _FiatExplanation();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final body = theme.textTheme.bodyMedium?.copyWith(height: 1.5);
+    return Column(
+      key: const Key('fiat-explanation'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(LocaleKeys.auiFiatWhat.tr(), style: body),
+        const SizedBox(height: 10),
+        Text(LocaleKeys.auiFiatHow.tr(), style: body),
+        const SizedBox(height: 10),
+        Text(
+          LocaleKeys.auiFiatNotYet.tr(),
+          style: body?.copyWith(fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 10),
+        Text(LocaleKeys.auiFiatToday.tr(), style: body),
+        const SizedBox(height: 12),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: OutlinedButton.icon(
+            key: const Key('fiat-go-swap'),
+            onPressed: () => routingState.selectedMenu = MainMenuValue.dex,
+            icon: const Icon(Icons.swap_horiz, size: 18),
+            label: Text(LocaleKeys.auiFiatGoSwap.tr()),
+          ),
+        ),
+      ],
     );
   }
 }
