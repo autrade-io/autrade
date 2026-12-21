@@ -8,6 +8,7 @@ import 'package:web_dex/mm2/mm2_api/rpc/market_maker_bot/trade_coin_pair_config.
 import 'package:web_dex/mm2/mm2_api/rpc/rpc_error.dart';
 import 'package:web_dex/mm2/mm2_api/rpc/rpc_error_type.dart';
 import 'package:web_dex/shared/utils/utils.dart';
+import 'package:web_dex/model/autrade/trading_status.dart';
 
 class MarketMakerBotRepository {
   MarketMakerBotRepository(this._mm2Api, this._settingsRepository);
@@ -172,6 +173,11 @@ class MarketMakerBotRepository {
     required Duration delay,
   }) async {
     final isStartRequest = request.method == MarketMakerBotMethod.start.value;
+    // AuTrade: the bot is hidden in phase A and never starts. Stopping it
+    // still works, to clear anything an older build left running.
+    if (isStartRequest && !autradeTradingBotAvailable) {
+      throw ArgumentError('The trading bot is not available in this build');
+    }
     final isTradePairsEmpty = request.params?.tradeCoinPairs?.isEmpty ?? true;
     if (isStartRequest && isTradePairsEmpty) {
       throw ArgumentError('No trade pairs configured');

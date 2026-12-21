@@ -16,6 +16,7 @@ import 'package:web_dex/router/state/market_maker_bot_state.dart';
 import 'package:web_dex/router/state/nfts_state.dart';
 import 'package:web_dex/router/state/routing_state.dart';
 import 'package:web_dex/views/main_layout/main_layout.dart';
+import 'package:web_dex/model/autrade/trading_status.dart';
 
 class AppRouterDelegate extends RouterDelegate<AppRoutePath>
     with ChangeNotifier, PopNavigatorRouterDelegateMixin<AppRoutePath> {
@@ -134,6 +135,11 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
   }
 
   void _setNewMarketMakerBotRoutePath(MarketMakerBotRoutePath path) {
+    // AuTrade: the trading bot is hidden in phase A; its address opens Swap.
+    if (!autradeTradingBotAvailable) {
+      routingState.selectedMenu = MainMenuValue.dex;
+      return;
+    }
     routingState.selectedMenu = MainMenuValue.marketMakerBot;
     routingState.marketMakerState.action = path.action;
     routingState.marketMakerState.uuid = path.uuid;

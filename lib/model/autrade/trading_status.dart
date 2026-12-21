@@ -10,6 +10,11 @@ const bool autradeTradingEnabled = bool.fromEnvironment(
   'AUTRADE_TRADING_ENABLED',
 );
 
+/// Whether the market-maker (trading) bot is offered. Phase A hides it: its
+/// offers go straight to the swap engine and skip the trade minimum, so it
+/// cannot be shown, routed to or started, even from an old saved setting.
+const bool autradeTradingBotAvailable = false;
+
 /// Machine-readable reason, the same value as `trading_status.reason` in
 /// fees.json.
 const String autradeTradingDisabledReason = 'fee_address_not_set';

@@ -1152,5 +1152,10 @@
   "auiAuSwapUnchecked": "Dein AU-Rabatt konnte gerade nicht geprüft werden: Standardtarif",
   "auiCopyFailed": "Kopieren in die Zwischenablage fehlgeschlagen",
   "auiAuCopyAddress": "Adresse kopieren",
-  "auiFeesYourCurrent": "Ihre aktuelle Gebühr: {}"
+  "auiFeesYourCurrent": "Ihre aktuelle Gebühr: {}",
+  "dynMinInlineMinimum": "Mindestbetrag für diesen Handel gerade: {}",
+  "dynMinInlineBelow": "Unter dem aktuellen Mindestbetrag von {} (dieser Handel: {})",
+  "mkPriceBelowMarket": "Ihr Preis liegt {} % unter dem Marktpreis, Sie würden also unter Wert verkaufen.",
+  "mkPriceConfirmBox": "Ich verstehe, dass ich {} % unter dem Marktpreis verkaufe",
+  "orderbookNetworkOff": "Das Orderbuch öffnet, sobald das AuTrade-Netzwerk läuft."
 }

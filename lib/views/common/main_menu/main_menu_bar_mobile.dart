@@ -11,6 +11,7 @@ import 'package:web_dex/model/main_menu_value.dart';
 import 'package:web_dex/model/wallet.dart';
 import 'package:web_dex/router/state/routing_state.dart';
 import 'package:web_dex/views/common/main_menu/main_menu_bar_mobile_item.dart';
+import 'package:web_dex/model/autrade/trading_status.dart';
 
 class MainMenuBarMobile extends StatelessWidget {
   @override
@@ -20,7 +21,8 @@ class MainMenuBarMobile extends StatelessWidget {
 
     return BlocBuilder<SettingsBloc, SettingsState>(
       builder: (context, state) {
-        final bool isMMBotEnabled = state.mmBotSettings.isMMBotEnabled;
+        final bool isMMBotEnabled =
+            autradeTradingBotAvailable && state.mmBotSettings.isMMBotEnabled;
         final bool tradingEnabled = context
             .watch<TradingStatusBloc>()
             .state

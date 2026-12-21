@@ -18,6 +18,7 @@ import 'package:web_dex/router/state/routing_state.dart';
 import 'package:web_dex/shared/widgets/autrade_logo.dart';
 import 'package:web_dex/views/common/main_menu/info_links.dart';
 import 'package:web_dex/views/common/main_menu/main_menu_desktop_item.dart';
+import 'package:web_dex/model/autrade/trading_status.dart';
 
 class MainMenuDesktop extends StatefulWidget {
   @override
@@ -45,6 +46,7 @@ class _MainMenuDesktopState extends State<MainMenuDesktop> {
           builder: (context, settingsState) {
             final bool isDarkTheme = settingsState.themeMode == ThemeMode.dark;
             final bool isMMBotEnabled =
+                autradeTradingBotAvailable &&
                 settingsState.mmBotSettings.isMMBotEnabled;
             final bool tradingEnabled = context
                 .watch<TradingStatusBloc>()

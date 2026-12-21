@@ -1152,5 +1152,10 @@
   "auiAuSwapUnchecked": "Impossible de vérifier votre remise AU pour l'instant : tarif standard",
   "auiCopyFailed": "Impossible de copier dans le presse-papiers",
   "auiAuCopyAddress": "Copier l'adresse",
-  "auiFeesYourCurrent": "Vos frais actuels : {}"
+  "auiFeesYourCurrent": "Vos frais actuels : {}",
+  "dynMinInlineMinimum": "Minimum pour cet échange en ce moment : {}",
+  "dynMinInlineBelow": "En dessous du minimum de {} en ce moment (cet échange : {})",
+  "mkPriceBelowMarket": "Votre prix est {} % sous le prix du marché : vous vendriez pour moins que la valeur de la monnaie.",
+  "mkPriceConfirmBox": "Je comprends que je vends {} % sous le prix du marché",
+  "orderbookNetworkOff": "Le carnet d'ordres s'ouvrira quand le réseau AuTrade sera en ligne."
 }

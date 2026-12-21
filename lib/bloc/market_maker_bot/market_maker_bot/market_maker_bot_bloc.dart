@@ -16,6 +16,7 @@ import 'package:web_dex/mm2/mm2_api/rpc/rpc_error_type.dart';
 import 'package:web_dex/bloc/analytics/analytics_repo.dart';
 import 'package:web_dex/analytics/events/market_bot_events.dart';
 import 'package:get_it/get_it.dart';
+import 'package:web_dex/model/autrade/trading_status.dart';
 
 part 'market_maker_bot_event.dart';
 part 'market_maker_bot_state.dart';
@@ -113,6 +114,8 @@ class MarketMakerBotBloc
     if (state.isRunning || state.isUpdating) {
       return;
     }
+    // AuTrade: the bot is hidden in phase A and never starts.
+    if (!autradeTradingBotAvailable) return;
 
     emit(const MarketMakerBotState.starting());
     try {

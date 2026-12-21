@@ -1152,5 +1152,10 @@
   "auiAuSwapUnchecked": "تعذر التحقق من خصم AU الآن: السعر العادي",
   "auiCopyFailed": "تعذر النسخ إلى الحافظة",
   "auiAuCopyAddress": "نسخ العنوان",
-  "auiFeesYourCurrent": "رسومك الحالية: {}"
+  "auiFeesYourCurrent": "رسومك الحالية: {}",
+  "dynMinInlineMinimum": "الحد الأدنى لهذه الصفقة الآن: {}",
+  "dynMinInlineBelow": "أقل من الحد الأدنى الحالي {} (هذه الصفقة: {})",
+  "mkPriceBelowMarket": "سعرك أقل من سعر السوق بنسبة {}%، أي أنك ستبيع بأقل من قيمة العملة.",
+  "mkPriceConfirmBox": "أفهم أنني أبيع بأقل من سعر السوق بنسبة {}%",
+  "orderbookNetworkOff": "سيفتح دفتر الأوامر عند تشغيل شبكة AuTrade."
 }

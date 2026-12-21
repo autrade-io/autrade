@@ -20,6 +20,8 @@ import 'package:web_dex/views/dex/simple/form/maker/maker_form_sell_item.dart';
 import 'package:web_dex/views/dex/simple/form/maker/maker_form_total_fees.dart';
 import 'package:web_dex/views/dex/simple/form/maker/maker_form_trade_button.dart';
 import 'package:web_dex/views/wallets_manager/wallets_manager_events_factory.dart';
+import 'package:web_dex/views/dex/simple/form/common/dex_inline_minimum.dart';
+import 'package:web_dex/views/dex/simple/form/maker/maker_price_guard.dart';
 
 class MakerFormContent extends StatelessWidget {
   const MakerFormContent({Key? key}) : super(key: key);
@@ -68,6 +70,9 @@ class _FormControls extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Column(children: [
       MakerFormErrorList(),
+      // AuTrade: the trade minimum while typing, and a guard for a price
+      // well below the market.
+      MakerInlineMinimum(),
       SizedBox(height: 24),
       DexInfoContainer(children: [
         MakerFormExchangeRate(),
@@ -76,6 +81,7 @@ class _FormControls extends StatelessWidget {
         SizedBox(height: 8),
         MakerFormTotalFees(),
       ]),
+      MakerPriceGuard(),
       SizedBox(height: 24),
       Row(
         mainAxisSize: MainAxisSize.max,

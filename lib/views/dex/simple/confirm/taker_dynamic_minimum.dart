@@ -12,22 +12,28 @@ DynamicMinimumResult evaluateTradePreimage(
   TradePreimage preimage,
   CoinsRepo coinsRepo,
 ) {
-  NetworkFeeItem item(TradePreimageExtendedFeeInfo fee) =>
-      NetworkFeeItem(coin: fee.coin, amount: fee.amountRational.toDouble());
-
   return evaluateDynamicMinimum(
     sellCoin: preimage.request.base,
     buyCoin: preimage.request.rel,
     sellAmount: preimage.request.volume?.toDouble() ?? 0,
-    networkFees: [
-      item(preimage.baseCoinFee),
-      item(preimage.relCoinFee),
-      if (preimage.feeToSendTakerFee != null) item(preimage.feeToSendTakerFee!),
-    ],
-    exchangeFee: preimage.takerFee == null ? null : item(preimage.takerFee!),
+    networkFees: preimageNetworkFees(preimage),
+    exchangeFee: preimage.takerFee == null
+        ? null
+        : _feeItem(preimage.takerFee!),
     usdPrice: (coin) => coinsRepo.getCoin(coin)?.usdPrice?.price?.toDouble(),
   );
 }
+
+NetworkFeeItem _feeItem(TradePreimageExtendedFeeInfo fee) =>
+    NetworkFeeItem(coin: fee.coin, amount: fee.amountRational.toDouble());
+
+/// Every network fee in a swap engine quote: sending, receiving and the
+/// transaction that pays the exchange fee.
+List<NetworkFeeItem> preimageNetworkFees(TradePreimage preimage) => [
+  _feeItem(preimage.baseCoinFee),
+  _feeItem(preimage.relCoinFee),
+  if (preimage.feeToSendTakerFee != null) _feeItem(preimage.feeToSendTakerFee!),
+];
 
 String formatUsd(double value) => '\$${value.toStringAsFixed(2)}';
 

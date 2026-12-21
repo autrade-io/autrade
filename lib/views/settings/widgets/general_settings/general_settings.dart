@@ -16,6 +16,7 @@ import 'package:web_dex/views/settings/widgets/general_settings/settings_manage_
 import 'package:web_dex/views/settings/widgets/general_settings/settings_reset_activated_coins.dart';
 import 'package:web_dex/views/settings/widgets/general_settings/settings_theme_switcher.dart';
 import 'package:web_dex/views/settings/widgets/general_settings/show_swap_data.dart';
+import 'package:web_dex/model/autrade/trading_status.dart';
 
 class GeneralSettings extends StatelessWidget {
   const GeneralSettings({super.key});
@@ -38,7 +39,9 @@ class GeneralSettings extends StatelessWidget {
         const SettingsManageTestCoins(),
         const SizedBox(height: 25),
         // AuTrade: no option to allow weak wallet passwords.
-        if (context.watch<TradingStatusBloc>().state.isEnabled)
+        // AuTrade: the trading bot is hidden in phase A.
+        if (autradeTradingBotAvailable &&
+            context.watch<TradingStatusBloc>().state.isEnabled)
           const HiddenWithoutWallet(
             isHiddenForHw: true,
             child: SettingsManageTradingBot(),

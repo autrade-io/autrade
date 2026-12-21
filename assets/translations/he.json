@@ -1154,5 +1154,10 @@
   "auiAuSwapUnchecked": "לא הצלחנו לבדוק עכשיו את הנחת ה־AU: עמלה רגילה",
   "auiCopyFailed": "ההעתקה ללוח נכשלה",
   "auiAuCopyAddress": "העתק כתובת",
-  "auiFeesYourCurrent": "העמלה שלך כרגע: {}"
+  "auiFeesYourCurrent": "העמלה שלך כרגע: {}",
+  "dynMinInlineMinimum": "המינימום לעסקה הזו כרגע: {}",
+  "dynMinInlineBelow": "מתחת למינימום של {} כרגע (העסקה הזו: {})",
+  "mkPriceBelowMarket": "המחיר שלך נמוך ב-{}% ממחיר השוק, כלומר תמכור בפחות ממה שהמטבע שווה.",
+  "mkPriceConfirmBox": "אני מבין שאני מוכר ב-{}% מתחת למחיר השוק",
+  "orderbookNetworkOff": "ספר ההזמנות ייפתח כשהרשת של AuTrade תעלה."
 }

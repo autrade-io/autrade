@@ -1152,5 +1152,10 @@
   "auiAuSwapUnchecked": "Could not check your AU discount now: standard rate",
   "auiCopyFailed": "Could not copy to the clipboard",
   "auiAuCopyAddress": "Copy address",
-  "auiFeesYourCurrent": "Your current fee: {}"
+  "auiFeesYourCurrent": "Your current fee: {}",
+  "dynMinInlineMinimum": "Minimum for this trade right now: {}",
+  "dynMinInlineBelow": "Below the minimum of {} right now (this trade: {})",
+  "mkPriceBelowMarket": "Your price is {}% below the market price, so you would sell for less than the coin is worth.",
+  "mkPriceConfirmBox": "I understand I am selling {}% below the market price",
+  "orderbookNetworkOff": "The order book will open when the AuTrade network is up."
 }

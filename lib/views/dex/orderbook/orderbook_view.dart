@@ -13,6 +13,7 @@ import 'package:web_dex/shared/ui/gradient_border.dart';
 import 'package:web_dex/views/dex/orderbook/orderbook_error_message.dart';
 import 'package:web_dex/views/dex/orderbook/orderbook_table.dart';
 import 'package:web_dex/views/dex/orderbook/orderbook_table_title.dart';
+import 'package:web_dex/model/autrade/trading_status.dart';
 
 class OrderbookView extends StatefulWidget {
   const OrderbookView({
@@ -78,6 +79,9 @@ class _OrderbookViewState extends State<OrderbookView> {
         }
 
         if (result.hasError) {
+          // AuTrade: while trading is off the network is not up yet, so
+          // this is expected; say so calmly instead of showing an error.
+          if (!autradeTradingEnabled) return const OrderbookNetworkOff();
           return OrderbookErrorMessage(
             result.error ?? LocaleKeys.orderBookFailedLoadError.tr(),
             onReloadClick: _model.reload,
@@ -168,6 +172,39 @@ class _OrderbookPairHint extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Shown in place of the order book while trading is off and AuTrade's own
+/// network is not up yet.
+class OrderbookNetworkOff extends StatelessWidget {
+  const OrderbookNetworkOff({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    EasyLocalization.of(context);
+    final theme = Theme.of(context);
+    return Padding(
+      key: const Key('orderbook-network-off'),
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            Icons.schedule,
+            size: 18,
+            color: theme.textTheme.bodyMedium?.color,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              LocaleKeys.orderbookNetworkOff.tr(),
+              style: theme.textTheme.bodyMedium,
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -1152,5 +1152,10 @@
   "auiAuSwapUnchecked": "No se pudo comprobar tu descuento AU ahora: tarifa estándar",
   "auiCopyFailed": "No se pudo copiar al portapapeles",
   "auiAuCopyAddress": "Copiar dirección",
-  "auiFeesYourCurrent": "Tu comisión actual: {}"
+  "auiFeesYourCurrent": "Tu comisión actual: {}",
+  "dynMinInlineMinimum": "Mínimo para esta operación ahora: {}",
+  "dynMinInlineBelow": "Por debajo del mínimo de {} ahora (esta operación: {})",
+  "mkPriceBelowMarket": "Tu precio está un {}% por debajo del precio de mercado, así que venderías por menos de lo que vale la moneda.",
+  "mkPriceConfirmBox": "Entiendo que vendo un {}% por debajo del precio de mercado",
+  "orderbookNetworkOff": "El libro de órdenes se abrirá cuando la red de AuTrade esté en marcha."
 }

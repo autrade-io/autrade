@@ -1152,5 +1152,10 @@
   "auiAuSwapUnchecked": "暂时无法检查你的 AU 折扣：标准费率",
   "auiCopyFailed": "无法复制到剪贴板",
   "auiAuCopyAddress": "复制地址",
-  "auiFeesYourCurrent": "您当前的费率：{}"
+  "auiFeesYourCurrent": "您当前的费率：{}",
+  "dynMinInlineMinimum": "当前此交易的最低金额：{}",
+  "dynMinInlineBelow": "低于当前最低金额 {}（此交易：{}）",
+  "mkPriceBelowMarket": "您的价格比市场价低 {}%，您将以低于币值的价格卖出。",
+  "mkPriceConfirmBox": "我了解我正以低于市场价 {}% 的价格卖出",
+  "orderbookNetworkOff": "AuTrade 网络上线后，订单簿将会开放。"
 }

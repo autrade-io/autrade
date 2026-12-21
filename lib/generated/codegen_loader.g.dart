@@ -1139,5 +1139,10 @@ abstract class  LocaleKeys {
   static const auiCopyFailed = 'auiCopyFailed';
   static const auiAuCopyAddress = 'auiAuCopyAddress';
   static const auiFeesYourCurrent = 'auiFeesYourCurrent';
+  static const dynMinInlineMinimum = 'dynMinInlineMinimum';
+  static const dynMinInlineBelow = 'dynMinInlineBelow';
+  static const mkPriceBelowMarket = 'mkPriceBelowMarket';
+  static const mkPriceConfirmBox = 'mkPriceConfirmBox';
+  static const orderbookNetworkOff = 'orderbookNetworkOff';
 
 }

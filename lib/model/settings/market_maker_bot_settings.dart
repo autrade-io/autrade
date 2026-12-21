@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:logging/logging.dart';
 import 'package:web_dex/mm2/mm2_api/rpc/market_maker_bot/message_service_config/message_service_config.dart';
 import 'package:web_dex/mm2/mm2_api/rpc/market_maker_bot/trade_coin_pair_config.dart';
+import 'package:web_dex/model/autrade/trading_status.dart';
 
 /// Settings for the KDF Simple Market Maker Bot.
 class MarketMakerBotSettings extends Equatable {
@@ -81,7 +82,8 @@ class MarketMakerBotSettings extends Equatable {
         : null;
 
     return MarketMakerBotSettings(
-      isMMBotEnabled: enabled ?? false,
+      // AuTrade: an old saved "on" never turns the hidden bot back on.
+      isMMBotEnabled: autradeTradingBotAvailable && (enabled ?? false),
       saveOrdersBetweenLaunches:
           json['save_orders_between_launches'] as bool? ?? true,
       botRefreshRate: refresh,

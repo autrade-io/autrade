@@ -22,6 +22,7 @@ import 'package:web_dex/views/dex/simple/form/taker/coin_item/taker_form_sell_it
 import 'package:web_dex/views/dex/simple/form/taker/taker_form_error_list.dart';
 import 'package:web_dex/views/dex/simple/form/taker/taker_form_exchange_info.dart';
 import 'package:web_dex/views/wallets_manager/wallets_manager_events_factory.dart';
+import 'package:web_dex/views/dex/simple/form/common/dex_inline_minimum.dart';
 
 class TakerFormContent extends StatelessWidget {
   const TakerFormContent({super.key});
@@ -61,6 +62,8 @@ class TakerFormContent extends StatelessWidget {
             bottomWidget: const TakerFormBuyItem(),
           ),
           const TakerFormErrorList(),
+          // AuTrade: the trade minimum while typing.
+          const TakerInlineMinimum(),
           const SizedBox(height: 24),
           const TakerFormExchangeInfo(),
           const SizedBox(height: 24),

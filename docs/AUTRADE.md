@@ -83,11 +83,12 @@ notice is kept, in the source files and in engine/LEGAL/COPYRIGHT.
 2. **Network ID.** KDF uses netid 6133, the order book shared with other
    Komodo-based wallets, whose makers expect their own fee. AuTrade needs its
    own netid and seed nodes, and its own makers to fill the order book.
-3. **ETH and USDC transaction history** still uses the vendor's Etherscan
-   proxy (`EtherscanProtocolHelper`). Replace it with an AuTrade or public
-   indexer.
-4. **Market-maker bot prices** still point to the vendor's price feed
-   (`lib/model/settings/market_maker_bot_settings.dart`).
+3. **ETH and USDC transaction history** is not shown in phase A: no
+   history service is called, and each coin links to the block explorer.
+   An AuTrade-run indexer can be added later.
+4. **The market-maker bot** is hidden in phase A
+   (`autradeTradingBotAvailable`): no menu, setting or route, and it cannot
+   start, even from an old saved setting.
 5. NFT-related endpoints remain in code but are unreachable from the UI.
 
 ## Run locally on Windows

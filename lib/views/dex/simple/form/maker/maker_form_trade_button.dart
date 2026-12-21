@@ -8,7 +8,9 @@ import 'package:web_dex/bloc/system_health/system_health_bloc.dart';
 import 'package:web_dex/bloc/trading_status/trading_status_bloc.dart';
 import 'package:web_dex/blocs/maker_form_bloc.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
+import 'package:rational/rational.dart';
 import 'package:web_dex/model/coin.dart';
+import 'package:web_dex/views/dex/simple/form/maker/maker_price_guard.dart';
 
 class MakerFormTradeButton extends StatelessWidget {
   const MakerFormTradeButton({Key? key}) : super(key: key);
@@ -39,69 +41,84 @@ class MakerFormTradeButton extends StatelessWidget {
                   buySnapshot.data?.id,
                 ]);
 
-                return StreamBuilder<bool>(
-                  initialData: makerFormBloc.inProgress,
-                  stream: makerFormBloc.outInProgress,
-                  builder: (context, snapshot) {
-                    final bool inProgress = snapshot.data ?? false;
-                    final bool disabled = inProgress || !isSystemClockValid;
+                return StreamBuilder<Rational?>(
+                  initialData: makerFormBloc.price,
+                  stream: makerFormBloc.outPrice,
+                  builder: (context, _) => ValueListenableBuilder<Rational?>(
+                    valueListenable: makerPriceAcceptedAt,
+                    builder: (context, _, __) => StreamBuilder<bool>(
+                      initialData: makerFormBloc.inProgress,
+                      stream: makerFormBloc.outInProgress,
+                      builder: (context, snapshot) {
+                        final bool inProgress = snapshot.data ?? false;
+                        // AuTrade: a price far below the market needs a tick.
+                        final bool disabled =
+                            inProgress ||
+                            !isSystemClockValid ||
+                            !makerPriceAllowed(makerFormBloc);
 
-                    return Opacity(
-                      opacity: disabled ? 0.8 : 1,
-                      child: UiPrimaryButton(
-                        key: const Key('make-order-button'),
-                        text: isTradingEnabled
-                            ? LocaleKeys.makeOrder.tr()
-                            : LocaleKeys.tradingDisabled.tr(),
-                        prefix: inProgress
-                            ? Padding(
-                                padding: const EdgeInsetsDirectional.only(end: 4),
-                                child: UiSpinner(
-                                  width: 10,
-                                  height: 10,
-                                  strokeWidth: 1,
-                                  color: theme
-                                      .custom
-                                      .defaultGradientButtonTextColor,
-                                ),
-                              )
-                            : null,
-                        child: _DexTradeButtonContent(
-                          text: isTradingEnabled
-                              ? LocaleKeys.makeOrder.tr()
-                              : LocaleKeys.tradingDisabled.tr(),
-                          prefix: inProgress
-                              ? Padding(
-                                  padding: const EdgeInsetsDirectional.only(end: 4),
-                                  child: UiSpinner(
-                                    width: 10,
-                                    height: 10,
-                                    strokeWidth: 1,
-                                    color: theme
-                                        .custom
-                                        .defaultGradientButtonTextColor,
-                                  ),
-                                )
-                              : null,
-                        ),
-                        onPressed: disabled || !isTradingEnabled
-                            ? null
-                            : () async {
-                                while (!authBloc.state.isSignedIn) {
-                                  await Future<dynamic>.delayed(
-                                    const Duration(milliseconds: 300),
-                                  );
-                                }
-                                final bool isValid = await makerFormBloc
-                                    .validate();
-                                if (!isValid) return;
+                        return Opacity(
+                          opacity: disabled ? 0.8 : 1,
+                          child: UiPrimaryButton(
+                            key: const Key('make-order-button'),
+                            text: isTradingEnabled
+                                ? LocaleKeys.makeOrder.tr()
+                                : LocaleKeys.tradingDisabled.tr(),
+                            prefix: inProgress
+                                ? Padding(
+                                    padding: const EdgeInsetsDirectional.only(
+                                      end: 4,
+                                    ),
+                                    child: UiSpinner(
+                                      width: 10,
+                                      height: 10,
+                                      strokeWidth: 1,
+                                      color: theme
+                                          .custom
+                                          .defaultGradientButtonTextColor,
+                                    ),
+                                  )
+                                : null,
+                            child: _DexTradeButtonContent(
+                              text: isTradingEnabled
+                                  ? LocaleKeys.makeOrder.tr()
+                                  : LocaleKeys.tradingDisabled.tr(),
+                              prefix: inProgress
+                                  ? Padding(
+                                      padding: const EdgeInsetsDirectional.only(
+                                        end: 4,
+                                      ),
+                                      child: UiSpinner(
+                                        width: 10,
+                                        height: 10,
+                                        strokeWidth: 1,
+                                        color: theme
+                                            .custom
+                                            .defaultGradientButtonTextColor,
+                                      ),
+                                    )
+                                  : null,
+                            ),
+                            onPressed: disabled || !isTradingEnabled
+                                ? null
+                                : () async {
+                                    while (!authBloc.state.isSignedIn) {
+                                      await Future<dynamic>.delayed(
+                                        const Duration(milliseconds: 300),
+                                      );
+                                    }
+                                    final bool isValid = await makerFormBloc
+                                        .validate();
+                                    if (!isValid) return;
 
-                                makerFormBloc.showConfirmation = true;
-                              },
-                        height: 40,
-                      ),
-                    );
-                  },
+                                    makerFormBloc.showConfirmation = true;
+                                  },
+                            height: 40,
+                          ),
+                        );
+                      },
+                    ),
+                  ),
                 );
               },
             );
