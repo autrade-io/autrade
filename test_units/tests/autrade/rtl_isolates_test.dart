@@ -41,6 +41,19 @@ void testRtlIsolates() {
 }
 
 void testComingSoonScroll() {
+  test('both themes always show the scrollbar', () {
+    for (final path in [
+      'app_theme/lib/src/light/theme_global_light.dart',
+      'app_theme/lib/src/dark/theme_global_dark.dart',
+    ]) {
+      expect(
+        File(path).readAsStringSync(),
+        contains('thumbVisibility: WidgetStateProperty.all<bool>(true)'),
+        reason: path,
+      );
+    }
+  });
+
   // The content area under the top bar and banner, at common screen sizes.
   for (final size in const [Size(1086, 580), Size(1640, 890), Size(390, 640)]) {
     testWidgets('coming-soon page reaches its last button at '

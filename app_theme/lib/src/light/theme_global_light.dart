@@ -160,10 +160,13 @@ ThemeData get themeGlobalLight {
       backgroundColor: colorScheme.primary,
     ),
     textTheme: textTheme,
+    // AuTrade: scrollbars are always shown, thin and in AuTrade gold, so it
+    // is clear when a page or panel has more below.
     scrollbarTheme: ScrollbarThemeData(
-      thumbColor: WidgetStateProperty.all<Color?>(
-        colorScheme.primary.withAlpha(204),
-      ), // 0.8 * 255
+      thumbVisibility: WidgetStateProperty.all<bool>(true),
+      thickness: WidgetStateProperty.all<double>(6),
+      radius: const Radius.circular(3),
+      thumbColor: WidgetStateProperty.all<Color?>(const Color(0xCCC59B27)),
     ),
     bottomNavigationBarTheme: BottomNavigationBarThemeData(
       // remove icons shift
