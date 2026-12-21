@@ -13,6 +13,7 @@ import 'package:web_dex/shared/constants.dart';
 import 'package:web_dex/shared/screenshot/screenshot_sensitivity.dart';
 import 'package:web_dex/shared/ui/ui_gradient_icon.dart';
 import 'package:web_dex/shared/utils/encryption_tool.dart';
+import 'package:web_dex/shared/utils/terms_consent.dart';
 import 'package:web_dex/shared/widgets/disclaimer/eula_tos_checkboxes.dart';
 import 'package:web_dex/shared/widgets/password_visibility_control.dart';
 import 'package:web_dex/shared/widgets/quick_login_switch.dart';
@@ -220,6 +221,8 @@ class _WalletImportByFileState extends State<WalletImportByFile> {
   late final KomodoDefiSdk _sdk = context.read<KomodoDefiSdk>();
 
   Future<void> _onImport() async {
+    // AuTrade: nothing goes ahead without an active tick of the terms box.
+    if (!_eulaAndTosChecked) return;
     // Clear any previous common error before starting a new import attempt
     if (_commonError != null) {
       setState(() {
@@ -317,6 +320,7 @@ class _WalletImportByFileState extends State<WalletImportByFile> {
       }
       // Close autofill context after successfully validating password & before import
       TextInput.finishAutofillContext(shouldSave: false);
+      await TermsConsent().record(name);
       widget.onImport(
         name: name,
         password: _filePasswordController.text,

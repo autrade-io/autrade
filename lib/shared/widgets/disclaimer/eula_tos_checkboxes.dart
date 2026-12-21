@@ -25,8 +25,8 @@ class EulaTosCheckboxes extends StatefulWidget {
 }
 
 class _EulaTosCheckboxesState extends State<EulaTosCheckboxes> {
-  bool _checkBox = false;
-
+  // AuTrade: the box shows exactly the parent's value and starts unticked;
+  // only a tap changes it, so it can never appear ticked by itself.
   @override
   Widget build(BuildContext context) {
     final linkStyle = TextStyle(
@@ -36,13 +36,8 @@ class _EulaTosCheckboxesState extends State<EulaTosCheckboxes> {
 
     return UiCheckbox(
       checkboxKey: const Key('checkbox-eula-tos'),
-      value: _checkBox,
-      onChanged: (bool? value) {
-        setState(() {
-          _checkBox = value ?? false;
-        });
-        _onCheck();
-      },
+      value: widget.isChecked,
+      onChanged: (bool? value) => widget.onCheck(value ?? false),
       textWidget: Text.rich(
         maxLines: 99,
         TextSpan(
@@ -65,16 +60,6 @@ class _EulaTosCheckboxesState extends State<EulaTosCheckboxes> {
         style: const TextStyle(fontSize: 14),
       ),
     );
-  }
-
-  @override
-  void initState() {
-    _checkBox = widget.isChecked;
-    super.initState();
-  }
-
-  void _onCheck() {
-    widget.onCheck(_checkBox);
   }
 
   void _showDisclaimer() {

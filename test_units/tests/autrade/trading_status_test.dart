@@ -276,9 +276,20 @@ void testTradingStatus() {
     tester,
   ) async {
     final changes = <bool>[];
+    var ticked = false;
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(body: EulaTosCheckboxes(onCheck: changes.add)),
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => EulaTosCheckboxes(
+              isChecked: ticked,
+              onCheck: (v) {
+                changes.add(v);
+                setState(() => ticked = v);
+              },
+            ),
+          ),
+        ),
       ),
     );
     expect(find.byIcon(Icons.check), findsNothing);

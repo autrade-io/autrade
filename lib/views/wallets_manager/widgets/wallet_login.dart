@@ -14,6 +14,8 @@ import 'package:web_dex/model/wallet.dart';
 import 'package:web_dex/shared/widgets/password_visibility_control.dart';
 import 'package:web_dex/shared/constants.dart';
 import 'package:web_dex/shared/utils/hd_wallet_mode_preference.dart';
+import 'package:web_dex/shared/utils/terms_consent.dart';
+import 'package:web_dex/shared/widgets/disclaimer/eula_tos_checkboxes.dart';
 import 'package:web_dex/shared/widgets/quick_login_switch.dart';
 import 'package:web_dex/views/wallets_manager/widgets/hdwallet_mode_switch.dart';
 import 'package:web_dex/shared/screenshot/screenshot_sensitivity.dart';
@@ -45,6 +47,10 @@ class _WalletLogInState extends State<WalletLogIn> {
   bool _isQuickLoginEnabled = false;
   KdfUser? _user;
   bool? _storedHdPreference;
+  // AuTrade: null while loading; true when this wallet has not agreed to the
+  // current terms on this device, so the box shows and must be ticked.
+  bool? _consentNeeded;
+  bool _consentTicked = false;
 
   @override
   void initState() {
@@ -55,6 +61,12 @@ class _WalletLogInState extends State<WalletLogIn> {
     _isQuickLoginEnabled = widget.initialQuickLogin;
     _loadHdModePreference();
     unawaited(_fetchKdfUser());
+    unawaited(_loadConsent());
+  }
+
+  Future<void> _loadConsent() async {
+    final has = await TermsConsent().hasConsent(widget.wallet.name);
+    if (mounted) setState(() => _consentNeeded = !has);
   }
 
   Future<void> _fetchKdfUser() async {
@@ -92,8 +104,17 @@ class _WalletLogInState extends State<WalletLogIn> {
 
   void _submitLogin() {
     final authState = context.read<AuthBloc>().state;
-    if (authState.isLoading) {
+    // Enter, a password manager's autofill and the button all come here, so
+    // none of them can sign in without an active tick when one is needed.
+    if (!canSubmitLogin(
+      isLoading: authState.isLoading,
+      consentNeeded: _consentNeeded,
+      consentTicked: _consentTicked,
+    )) {
       return;
+    }
+    if (_consentNeeded == true) {
+      unawaited(TermsConsent().record(widget.wallet.name));
     }
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -170,9 +191,19 @@ class _WalletLogInState extends State<WalletLogIn> {
                   ),
                   const SizedBox(height: 24),
                 ],
+                if (_consentNeeded == true) ...[
+                  EulaTosCheckboxes(
+                    key: const Key('login-eula-checks'),
+                    isChecked: _consentTicked,
+                    onCheck: (ticked) =>
+                        setState(() => _consentTicked = ticked),
+                  ),
+                  const SizedBox(height: 24),
+                ],
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 2.0),
                   child: UiPrimaryButton(
+                    key: const Key('wallet-login-button'),
                     height: 50,
                     text: state.isLoading
                         ? '${LocaleKeys.pleaseWait.tr()}...'
@@ -181,7 +212,14 @@ class _WalletLogInState extends State<WalletLogIn> {
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                     ),
-                    onPressed: state.isLoading ? null : _submitLogin,
+                    onPressed:
+                        canSubmitLogin(
+                          isLoading: state.isLoading,
+                          consentNeeded: _consentNeeded,
+                          consentTicked: _consentTicked,
+                        )
+                        ? _submitLogin
+                        : null,
                   ),
                 ),
                 const SizedBox(height: 8),

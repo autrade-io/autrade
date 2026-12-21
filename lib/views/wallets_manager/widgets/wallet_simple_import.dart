@@ -15,6 +15,7 @@ import 'package:web_dex/generated/codegen_loader.g.dart';
 import 'package:web_dex/model/wallet.dart';
 import 'package:web_dex/services/file_loader/file_loader.dart';
 import 'package:web_dex/shared/utils/utils.dart';
+import 'package:web_dex/shared/utils/terms_consent.dart';
 import 'package:web_dex/shared/widgets/disclaimer/eula_tos_checkboxes.dart';
 import 'package:web_dex/shared/widgets/password_visibility_control.dart';
 import 'package:web_dex/shared/widgets/quick_login_switch.dart';
@@ -473,6 +474,9 @@ class _WalletImportWrapperState extends State<WalletSimpleImport> {
       return;
     }
 
+    // AuTrade: nothing goes ahead without an active tick of the terms box.
+    if (!_eulaAndTosChecked) return;
+
     final WalletConfig config = WalletConfig(
       type: _isHdMode ? WalletType.hdwallet : WalletType.iguana,
       activatedCoins: enabledByDefaultCoins,
@@ -506,6 +510,7 @@ class _WalletImportWrapperState extends State<WalletSimpleImport> {
       return;
     }
 
+    await TermsConsent().record(_nameController.text.trim());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       widget.onImport(
         name: _nameController.text.trim(),

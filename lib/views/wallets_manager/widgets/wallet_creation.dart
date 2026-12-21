@@ -9,6 +9,7 @@ import 'package:web_dex/model/wallet.dart';
 import 'package:web_dex/model/wallets_manager_models.dart';
 import 'package:komodo_ui_kit/komodo_ui_kit.dart';
 
+import 'package:web_dex/shared/utils/terms_consent.dart';
 import 'package:web_dex/shared/widgets/disclaimer/eula_tos_checkboxes.dart';
 import 'package:web_dex/shared/widgets/quick_login_switch.dart';
 import 'package:web_dex/views/wallets_manager/widgets/creation_password_fields.dart';
@@ -222,6 +223,8 @@ class _WalletCreationState extends State<WalletCreation> {
       return;
     }
 
+    // The user ticked the terms box for this wallet.
+    await TermsConsent().record(_nameController.text.trim());
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
       // Complete autofill session so password managers can save new credentials
       TextInput.finishAutofillContext(shouldSave: true);
