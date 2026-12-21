@@ -86,11 +86,13 @@ class _MakerFormLayoutState extends State<MakerFormLayout> {
         stream: makerFormBloc.outShowConfirmation,
         builder: (context, snapshot) {
           if (snapshot.data == true) {
-            return MakerOrderConfirmation(
-              onCreateOrder: () => bloc.add(const TabChanged(2)),
-              onCancel: () {
-                makerFormBloc.showConfirmation = false;
-              },
+            return BoundedConfirmation(
+              child: MakerOrderConfirmation(
+                onCreateOrder: () => bloc.add(const TabChanged(2)),
+                onCancel: () {
+                  makerFormBloc.showConfirmation = false;
+                },
+              ),
             );
           }
 
@@ -193,9 +195,9 @@ class _MakerFormMobileLayoutState extends State<_MakerFormMobileLayout> {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
+    // AuTrade: the page scrolls; the form keeps its natural height.
+    return KeyedSubtree(
       key: const Key('maker-form-layout-scroll'),
-      controller: _scrollController,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: autradeSwapFormWidth),
         child: const Stack(

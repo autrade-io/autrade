@@ -9,6 +9,7 @@ class PageLayout extends StatelessWidget {
     this.header,
     this.noBackground = true,
     this.padding,
+    this.scrollsAsPage = false,
   });
 
   final Widget content;
@@ -16,8 +17,33 @@ class PageLayout extends StatelessWidget {
   final bool noBackground;
   final EdgeInsetsGeometry? padding;
 
+  /// AuTrade: the whole page scrolls as one, with a slim backup banner, so a
+  /// tall form (Swap) is not squeezed into a small inner frame. The content
+  /// then gets its natural height and must not use Flexible or Expanded.
+  final bool scrollsAsPage;
+
   @override
   Widget build(BuildContext context) {
+    if (scrollsAsPage) {
+      return SingleChildScrollView(
+        key: const Key('page-layout-scroll'),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const BackupSeedNotification(hideOnMobile: false, compact: true),
+            if (header != null) header!,
+            PagePlate(
+              noBackground: noBackground,
+              padding:
+                  padding ??
+                  (isMobile ? EdgeInsets.zero : PagePlate.standardPadding),
+              child: content,
+            ),
+            const SizedBox(height: 24),
+          ],
+        ),
+      );
+    }
     if (isMobile) {
       return _MobileLayout(
         header: header,

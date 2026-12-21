@@ -173,15 +173,11 @@ class _MobileWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (type == DexListType.swap) {
+      // AuTrade: the Swap tab scrolls with the page, at its natural height.
       return Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          const SizedBox(height: 16),
-          Flexible(
-            child: child,
-          ),
-        ],
+        children: [const SizedBox(height: 16), child],
       );
     } else {
       return Column(
@@ -227,13 +223,11 @@ class _DesktopWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (type == DexListType.swap) {
+      // AuTrade: the Swap tab scrolls with the page, at its natural height.
       return Column(
-        mainAxisSize: MainAxisSize.max,
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          const SizedBox(height: 16),
-          Flexible(child: child),
-        ],
+        children: [const SizedBox(height: 16), child],
       );
     } else {
       return Column(

@@ -103,6 +103,39 @@ class _DexContentState extends State<_DexContent> {
   Widget build(BuildContext context) {
     return BlocBuilder<DexTabBarBloc, DexTabBarState>(
       builder: (BuildContext context, DexTabBarState state) {
+        // AuTrade: the Swap tab scrolls as one page, with its natural height.
+        final bool swapTab =
+            shouldShowTabContent(state.tabIndex) &&
+            DexListType.values[state.tabIndex] == DexListType.swap;
+        if (swapTab) {
+          return PageLayout(
+            scrollsAsPage: true,
+            content: Container(
+              margin: isMobile ? const EdgeInsets.only(top: 14) : null,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: BoxDecoration(
+                color: _backgroundColor(context),
+                borderRadius: BorderRadius.circular(18.0),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const HiddenWithoutWallet(
+                    child: Padding(
+                      padding: EdgeInsets.only(bottom: 12.0),
+                      child: DexTabBar(),
+                    ),
+                  ),
+                  const ClockWarningBanner(),
+                  DexListWrapper(
+                    key: Key('dex-list-wrapper-${state.tabIndex}'),
+                    DexListType.swap,
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
         return PageLayout(
           content: Flexible(
             child: Container(

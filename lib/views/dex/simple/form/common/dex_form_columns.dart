@@ -22,6 +22,23 @@ const double _fullWidth = autradeSwapFormWidth + _gap + autradeOrderbookWidth;
 const double _minWidth =
     autradeSwapFormMinWidth + _gap + autradeOrderbookMinWidth;
 
+/// Gives a swap confirmation a bounded height inside the page scroll, since
+/// it scrolls on its own.
+class BoundedConfirmation extends StatelessWidget {
+  const BoundedConfirmation({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final height = MediaQuery.sizeOf(context).height;
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: math.max(420, height * 0.85)),
+      child: child,
+    );
+  }
+}
+
 /// Places the swap card and the order book as one centered group: side by
 /// side when the screen is wide enough, otherwise the order book goes below
 /// the card in one centered column.
@@ -43,7 +60,7 @@ class DexFormColumns extends StatefulWidget {
   final ScrollController orderbookScrollController;
   final Key formScrollKey;
 
-  /// Wraps the card's scroll view, for a custom scrollbar.
+  /// Kept for callers; the page now scrolls as one, so it is not used.
   final Widget Function(Widget child)? formScrollbar;
 
   static bool isSideBySide(double width) => width >= _minWidth;
@@ -85,41 +102,34 @@ class _DexFormColumnsState extends State<DexFormColumns> {
     EasyLocalization.of(context);
     final form = widget.form;
     final orderbook = widget.orderbook;
-    final formScrollController = widget.formScrollController;
-    final orderbookScrollController = widget.orderbookScrollController;
     final formScrollKey = widget.formScrollKey;
-    final formScrollbar = widget.formScrollbar;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final wrap = formScrollbar ?? (Widget child) => child;
         if (!DexFormColumns.isSideBySide(constraints.maxWidth)) {
           final width = math.min(autradeSwapFormWidth, constraints.maxWidth);
           return Align(
             alignment: Alignment.topCenter,
             child: SizedBox(
               width: width,
-              child: wrap(
-                SingleChildScrollView(
-                  key: formScrollKey,
-                  controller: formScrollController,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Align(
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: TextButton.icon(
-                          key: const Key('show-orderbook-link'),
-                          onPressed: _showOrderbook,
-                          icon: const Icon(Icons.south, size: 16),
-                          label: Text(LocaleKeys.auiShowOrderBook.tr()),
-                        ),
+              child: KeyedSubtree(
+                key: formScrollKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: TextButton.icon(
+                        key: const Key('show-orderbook-link'),
+                        onPressed: _showOrderbook,
+                        icon: const Icon(Icons.south, size: 16),
+                        label: Text(LocaleKeys.auiShowOrderBook.tr()),
                       ),
-                      form,
-                      const SizedBox(height: 22),
-                      KeyedSubtree(key: _orderbookKey, child: orderbook),
-                    ],
-                  ),
+                    ),
+                    form,
+                    const SizedBox(height: 22),
+                    KeyedSubtree(key: _orderbookKey, child: orderbook),
+                  ],
                 ),
               ),
             ),
@@ -136,22 +146,10 @@ class _DexFormColumnsState extends State<DexFormColumns> {
             children: [
               SizedBox(
                 width: formWidth,
-                child: wrap(
-                  SingleChildScrollView(
-                    key: formScrollKey,
-                    controller: formScrollController,
-                    child: form,
-                  ),
-                ),
+                child: KeyedSubtree(key: formScrollKey, child: form),
               ),
               const SizedBox(width: _gap),
-              SizedBox(
-                width: bookWidth,
-                child: SingleChildScrollView(
-                  controller: orderbookScrollController,
-                  child: orderbook,
-                ),
-              ),
+              SizedBox(width: bookWidth, child: orderbook),
             ],
           ),
         );

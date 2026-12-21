@@ -20,7 +20,7 @@ class TakerFormLayout extends StatelessWidget {
       selector: (state) => state.step,
       builder: (context, step) {
         return step == TakerStep.confirm
-            ? const TakerOrderConfirmation()
+            ? const BoundedConfirmation(child: TakerOrderConfirmation())
             : isMobile
             ? const _TakerFormMobileLayout()
             : _TakerFormDesktopLayout();
@@ -123,8 +123,9 @@ class _TakerFormMobileLayoutState extends State<_TakerFormMobileLayout> {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      controller: _scrollController,
+    // AuTrade: the page scrolls; the form keeps its natural height.
+    return KeyedSubtree(
+      key: const Key('taker-form-layout-scroll'),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: autradeSwapFormWidth),
         child: Stack(

@@ -12,12 +12,15 @@ Widget _columnsWithHeight(double width, double height) {
         child: SizedBox(
           width: width,
           height: height,
-          child: DexFormColumns(
-            form: const SizedBox(key: Key('form'), height: 300),
-            orderbook: const SizedBox(key: Key('orderbook'), height: 200),
-            formScrollController: ScrollController(),
-            orderbookScrollController: ScrollController(),
-            formScrollKey: const Key('form-scroll'),
+          // The Swap page scrolls as one, so the columns sit in one scroll.
+          child: SingleChildScrollView(
+            child: DexFormColumns(
+              form: const SizedBox(key: Key('form'), height: 300),
+              orderbook: const SizedBox(key: Key('orderbook'), height: 200),
+              formScrollController: ScrollController(),
+              orderbookScrollController: ScrollController(),
+              formScrollKey: const Key('form-scroll'),
+            ),
           ),
         ),
       ),
@@ -102,6 +105,83 @@ void testDexFormColumns() {
     await tester.pumpAndSettle();
     final after = tester.getRect(find.byKey(const Key('orderbook'))).top;
     expect(after, lessThan(before));
+  });
+
+  for (final size in const [
+    Size(1366, 768),
+    Size(1920, 1080),
+    Size(390, 844),
+  ]) {
+    testWidgets('the whole swap page scrolls as one at '
+        '${size.width.toInt()}x${size.height.toInt()}', (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              key: const Key('page'),
+              child: Column(
+                children: [
+                  const SizedBox(key: Key('tabs'), height: 80),
+                  DexFormColumns(
+                    form: const SizedBox(key: Key('form'), height: 1200),
+                    orderbook: const SizedBox(
+                      key: Key('orderbook'),
+                      height: 600,
+                    ),
+                    formScrollController: ScrollController(),
+                    orderbookScrollController: ScrollController(),
+                    formScrollKey: const Key('form-scroll'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      // One scroll area for the page, none inside the form or order book.
+      expect(find.byType(Scrollable), findsOneWidget);
+      expect(tester.getSize(find.byKey(const Key('form'))).height, 1200);
+
+      final tabsTop = tester.getRect(find.byKey(const Key('tabs'))).top;
+      await tester.drag(find.byKey(const Key('page')), const Offset(0, -400));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getRect(find.byKey(const Key('tabs'))).top,
+        lessThan(tabsTop),
+      );
+    });
+  }
+
+  testWidgets('a confirmation keeps a bounded height inside the page', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1366, 768);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: BoundedConfirmation(
+              child: SingleChildScrollView(
+                child: SizedBox(key: Key('confirm'), height: 2000),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getSize(find.byType(BoundedConfirmation)).height,
+      lessThanOrEqualTo(768 * 0.85 + 0.5),
+    );
   });
 
   testWidgets('an empty token shows a neutral placeholder', (tester) async {

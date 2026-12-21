@@ -17,7 +17,12 @@ class BackupSeedNotification extends StatefulWidget {
     this.description,
     this.customizationNotification,
     this.hideOnMobile = true,
+    this.compact = false,
   }) : super(key: key);
+
+  /// AuTrade: one slim line (title, description cut to fit, button), for
+  /// pages such as Swap where the space is needed for the form.
+  final bool compact;
 
   final String? title;
   final String? description;
@@ -48,6 +53,13 @@ class _BackupSeedNotificationState extends State<BackupSeedNotification> {
           return const SizedBox();
         }
 
+        if (widget.compact) {
+          return _CompactBanner(
+            title: title,
+            description: description,
+            customization: customization,
+          );
+        }
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -137,6 +149,69 @@ class _BackupSeedNotificationState extends State<BackupSeedNotification> {
           ),
       line: BackupNotificationLineStyle(
           width: 8, height: 45, color: autradeGold),
+    );
+  }
+}
+
+class _CompactBanner extends StatelessWidget {
+  const _CompactBanner({
+    required this.title,
+    required this.description,
+    required this.customization,
+  });
+
+  final String title;
+  final String description;
+  final CustomizationBackupNotificationData customization;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      key: const Key('backup-seed-banner-compact'),
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          borderRadius: const BorderRadius.all(Radius.circular(14)),
+          color: customization.backgroundColor ??
+              Theme.of(context).colorScheme.surface,
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 6,
+              height: 22,
+              decoration: BoxDecoration(
+                color: customization.line.color,
+                borderRadius: BorderRadius.circular(3),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Tooltip(
+                message: description,
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(text: title, style: customization.titleStyle),
+                      const TextSpan(text: '  '),
+                      TextSpan(
+                        text: description,
+                        style: customization.descriptionStyle,
+                      ),
+                    ],
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            _BackupButton(customization),
+          ],
+        ),
+      ),
     );
   }
 }
