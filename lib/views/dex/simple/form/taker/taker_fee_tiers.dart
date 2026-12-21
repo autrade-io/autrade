@@ -7,6 +7,7 @@ import 'package:web_dex/bloc/auth_bloc/auth_bloc.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
 import 'package:web_dex/services/au_discount/au_discount_keeper.dart';
 import 'package:web_dex/services/au_discount/au_discount_service.dart';
+import 'package:web_dex/shared/widgets/autrade_logo.dart';
 import 'package:web_dex/views/autrade_info/au_discount_link.dart';
 import 'package:web_dex/views/common/main_menu/info_links.dart';
 
@@ -138,10 +139,53 @@ class _AuDiscountSwapStatusState extends State<AuDiscountSwapStatus> {
                   text = null;
                 }
                 if (text == null) return const SizedBox.shrink();
-                return Text(
-                  text,
+                final verified =
+                    proof != null &&
+                    proof.eligible &&
+                    proof.isValidAt(DateTime.now());
+                if (!verified) {
+                  return Text(
+                    text,
+                    key: const Key('au-discount-swap-status'),
+                    style: widget.style?.copyWith(fontWeight: FontWeight.w600),
+                  );
+                }
+                // A verified discount shows in AuTrade gold with an AU label.
+                final gold = autradeHeadingColor(context);
+                return Row(
                   key: const Key('au-discount-swap-status'),
-                  style: widget.style?.copyWith(fontWeight: FontWeight.w600),
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      key: const Key('au-discount-swap-badge'),
+                      margin: const EdgeInsetsDirectional.only(end: 6, top: 1),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 1,
+                      ),
+                      decoration: BoxDecoration(
+                        color: gold,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        'AU',
+                        style: widget.style?.copyWith(
+                          color: autradeCharcoal,
+                          fontWeight: FontWeight.w700,
+                          height: 1.2,
+                        ),
+                      ),
+                    ),
+                    Flexible(
+                      child: Text(
+                        text,
+                        style: widget.style?.copyWith(
+                          color: gold,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
                 );
               },
             ),

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -244,6 +245,39 @@ void testAuDiscountService() {
         await _codeOf(notLinked.renew(address: _address, takerKey: _takerKey)),
         'NOT_LINKED',
       );
+    });
+    testWidgets('a verified discount shows in gold, nothing gold otherwise', (
+      tester,
+    ) async {
+      Future<void> pump() => tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(child: AuDiscountStatus()),
+          ),
+        ),
+      );
+      auDiscountProof.value = null;
+      await pump();
+      expect(find.byKey(const Key('au-discount-holding-gold')), findsNothing);
+      expect(find.byKey(const Key('au-discount-rate-gold')), findsNothing);
+
+      auDiscountProof.value = AuDiscountProof(
+        address: _address,
+        eligible: true,
+        expiresAt: DateTime.now().add(const Duration(minutes: 10)),
+      );
+      await pump();
+      expect(find.byKey(const Key('au-discount-holding-gold')), findsOneWidget);
+      expect(find.byKey(const Key('au-discount-rate-gold')), findsOneWidget);
+
+      auDiscountProof.value = AuDiscountProof(
+        address: _address,
+        eligible: false,
+        expiresAt: DateTime.now().add(const Duration(minutes: 10)),
+      );
+      await pump();
+      expect(find.byKey(const Key('au-discount-rate-gold')), findsNothing);
+      auDiscountProof.value = null;
     });
   });
 }

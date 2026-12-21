@@ -498,6 +498,9 @@ class AuDiscountStatus extends StatelessWidget {
               }
               final discounted = valid && proof.eligible;
               final rate = discounted ? '0.05%' : '0.10%';
+              final yourRate = discounted
+                  ? LocaleKeys.auiAuYourRateNotActive.tr(args: [rate])
+                  : rate;
               return InfoSection(
                 title: LocaleKeys.auiAuStatusTitle.tr(),
                 paragraphs: [
@@ -510,6 +513,19 @@ class AuDiscountStatus extends StatelessWidget {
                       LocaleKeys.auiAuLinked.tr(): AuAddressValue(
                         address: shownAddress,
                       ),
+                    // A verified discount shows in AuTrade gold; nothing is
+                    // gold otherwise.
+                    if (discounted) ...{
+                      LocaleKeys.auiAuStatus.tr(): AuGoldValue(
+                        text: holding,
+                        withCheck: true,
+                        key: const Key('au-discount-holding-gold'),
+                      ),
+                      LocaleKeys.auiAuYourRate.tr(): AuGoldValue(
+                        text: yourRate,
+                        key: const Key('au-discount-rate-gold'),
+                      ),
+                    },
                   },
                   rows: [
                     (
@@ -519,12 +535,7 @@ class AuDiscountStatus extends StatelessWidget {
                     (LocaleKeys.auiAuStatus.tr(), holding),
                     (LocaleKeys.auiAuRateStandard.tr(), '0.10%'),
                     (LocaleKeys.auiAuRateDiscount.tr(), '0.05%'),
-                    (
-                      LocaleKeys.auiAuYourRate.tr(),
-                      discounted
-                          ? LocaleKeys.auiAuYourRateNotActive.tr(args: [rate])
-                          : rate,
-                    ),
+                    (LocaleKeys.auiAuYourRate.tr(), yourRate),
                     if (valid)
                       (
                         LocaleKeys.auiAuValidUntil.tr(),
@@ -535,6 +546,33 @@ class AuDiscountStatus extends StatelessWidget {
               );
             },
           ),
+    );
+  }
+}
+
+/// A value in AuTrade gold (deeper gold in the light theme, as headings),
+/// optionally with a gold check, for a verified AU discount.
+class AuGoldValue extends StatelessWidget {
+  const AuGoldValue({super.key, required this.text, this.withCheck = false});
+
+  final String text;
+  final bool withCheck;
+
+  @override
+  Widget build(BuildContext context) {
+    final gold = autradeHeadingColor(context);
+    final style = Theme.of(
+      context,
+    ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700, color: gold);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (withCheck) ...[
+          Icon(Icons.verified, size: 18, color: gold),
+          const SizedBox(width: 6),
+        ],
+        Flexible(child: SelectableText(text, style: style)),
+      ],
     );
   }
 }
