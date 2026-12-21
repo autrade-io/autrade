@@ -2,7 +2,9 @@
 // HTTP front end for the AU balance relay.
 //
 //   POST /v1/challenge  {address, takerKey}                 -> {challengeId, message, expiresAt}
-//   POST /v1/attest     {challengeId, signature, outpoints?} -> {attestation, waitForConfirmations?}
+//   POST /v1/attest     {challengeId, signature, outpoints?} -> {attestation, waitForConfirmations?, linked}
+//   POST /v1/renew      {address, takerKey, outpoints?}        -> {attestation, waitForConfirmations?, linked}
+//   POST /v1/unlink     {address, takerKey}                    -> {unlinked}
 //   GET  /v1/keys       relay-keys.json format
 //   GET  /health
 //
@@ -67,15 +69,18 @@ export function createRelayServer(relay, { allowedOrigins = [], perMinute = 30, 
       const url = new URL(req.url, "http://relay.local");
       if (req.method === "GET" && url.pathname === "/health") return send(200, { ok: true, ...(healthInfo ? healthInfo() : {}) });
       if (req.method === "GET" && url.pathname === "/v1/keys") return send(200, relay.keysDocument());
-      if (req.method !== "POST" || !["/v1/challenge", "/v1/attest"].includes(url.pathname)) return send(404, { error: "NOT_FOUND" });
+      if (req.method !== "POST" || !["/v1/challenge", "/v1/attest", "/v1/renew", "/v1/unlink"].includes(url.pathname)) return send(404, { error: "NOT_FOUND" });
       if (!limiter.allow(req.socket.remoteAddress || "?", Date.now())) return send(429, { error: "RATE_LIMITED" });
       if (!String(req.headers["content-type"] || "").startsWith("application/json")) return send(415, { error: "JSON_ONLY" });
       let body;
       try { body = JSON.parse(await readBody(req)); } catch (e) { if (e instanceof RelayError) throw e; return send(400, { error: "BAD_JSON" }); }
       if (!body || typeof body !== "object" || Array.isArray(body)) return send(400, { error: "BAD_JSON" });
       if (url.pathname === "/v1/challenge") return send(200, relay.createChallenge({ address: body.address, takerKey: body.takerKey }));
-      const out = await relay.attest({ challengeId: body.challengeId, signature: body.signature, outpoints: body.outpoints ?? null });
-      return send(200, { attestation: out.attestation, ...(out.waitForConfirmations ? { waitForConfirmations: true } : {}) });
+      if (url.pathname === "/v1/unlink") return send(200, relay.unlink({ address: body.address, takerKey: body.takerKey }));
+      const out = url.pathname === "/v1/renew"
+        ? await relay.renew({ address: body.address, takerKey: body.takerKey, outpoints: body.outpoints ?? null })
+        : await relay.attest({ challengeId: body.challengeId, signature: body.signature, outpoints: body.outpoints ?? null });
+      return send(200, { attestation: out.attestation, linked: Boolean(out.linked), ...(out.waitForConfirmations ? { waitForConfirmations: true } : {}) });
     } catch (err) {
       if (err instanceof RelayError) {
         if (err.status === 413) headers.Connection = "close";

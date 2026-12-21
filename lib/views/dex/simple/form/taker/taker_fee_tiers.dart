@@ -1,7 +1,12 @@
 import 'package:app_theme/app_theme.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:komodo_defi_sdk/komodo_defi_sdk.dart';
+import 'package:web_dex/bloc/auth_bloc/auth_bloc.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
+import 'package:web_dex/services/au_discount/au_discount_keeper.dart';
+import 'package:web_dex/services/au_discount/au_discount_service.dart';
 import 'package:web_dex/views/autrade_info/au_discount_link.dart';
 import 'package:web_dex/views/common/main_menu/info_links.dart';
 
@@ -46,6 +51,10 @@ class TakerFeeTiers extends StatelessWidget {
             child: AuDiscountLink(style: lineStyle),
           ),
         ),
+        Padding(
+          padding: const EdgeInsetsDirectional.only(start: 10, top: 2),
+          child: AuDiscountSwapStatus(style: lineStyle),
+        ),
         line(LocaleKeys.feeTiersMaker.tr()),
         const SizedBox(height: 8),
         Align(
@@ -76,6 +85,67 @@ class TakerFeeTiers extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// One line on the AU discount for the signed-in trading wallet. Opening the
+/// swap form renews a linked address's proof with no new signature; if the
+/// relay cannot be reached, the line says the standard rate applies.
+/// Trading is never blocked by it.
+class AuDiscountSwapStatus extends StatefulWidget {
+  const AuDiscountSwapStatus({super.key, this.style});
+
+  final TextStyle? style;
+
+  @override
+  State<AuDiscountSwapStatus> createState() => _AuDiscountSwapStatusState();
+}
+
+class _AuDiscountSwapStatusState extends State<AuDiscountSwapStatus> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (context.read<AuthBloc>().state.currentUser == null) return;
+      AuDiscountKeeper.instance.refresh(context.read<KomodoDefiSdk>());
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    EasyLocalization.of(context);
+    final keeper = AuDiscountKeeper.instance;
+    return ValueListenableBuilder<String?>(
+      valueListenable: keeper.linkedAddress,
+      builder: (context, linked, _) => ValueListenableBuilder<String?>(
+        valueListenable: keeper.lastIssue,
+        builder: (context, issue, _) =>
+            ValueListenableBuilder<AuDiscountProof?>(
+              valueListenable: auDiscountProof,
+              builder: (context, proof, _) {
+                final String? text;
+                if (proof != null && proof.isValidAt(DateTime.now())) {
+                  text = proof.eligible
+                      ? LocaleKeys.auiAuSwapVerified.tr()
+                      : proof.waitForConfirmations
+                      ? LocaleKeys.auiAuSwapRecent.tr()
+                      : LocaleKeys.auiAuSwapBelow.tr();
+                } else if (linked != null && issue != null) {
+                  text = LocaleKeys.auiAuSwapUnchecked.tr();
+                } else {
+                  text = null;
+                }
+                if (text == null) return const SizedBox.shrink();
+                return Text(
+                  text,
+                  key: const Key('au-discount-swap-status'),
+                  style: widget.style?.copyWith(fontWeight: FontWeight.w600),
+                );
+              },
+            ),
+      ),
     );
   }
 }

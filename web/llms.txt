@@ -118,8 +118,13 @@ The same status is in /fees/fees.json under `trading_status`.
   message") that names AuTrade, AU mainnet, the address, the takerKey and
   an expiry. The text can be used once, within 5 minutes. Only coins with
   6+ confirmations count (mined coins 100+); mempool coins never count.
-- One AU address can vouch for at most 3 taker keys in any 24 hours (a
-  taker key it already vouched for can renew).
+- Sign once. After a valid signature the relay links the AU address to the
+  taker key. POST /v1/renew {address, takerKey} then returns a fresh
+  10-minute attestation with no new signature, checking the balance again
+  each time with the same rules. The discount stays while the address
+  holds 0.001 AU. POST /v1/unlink {address, takerKey} removes the link.
+- One AU address can link at most 3 new taker keys in any 24 hours; a pair
+  that is already linked does not count again.
 - Relay public keys (by kid): /fees/relay-keys.json. Empty for now, because
   the relay does not run yet.
 - A maker can check the AU balance against their own AU node instead of

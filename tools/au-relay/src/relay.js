@@ -87,7 +87,10 @@ export class AuRelay {
     if (!sigOk) throw new RelayError("INVALID_SIGNATURE");
 
     const limit = this.opt.maxTakerKeysPerAddressPerDay;
-    if (!this.vouchStore.wouldAllow({ address, takerKey, limit, nowSec })) throw new RelayError("ADDRESS_VOUCH_LIMIT", 429);
+    // The daily limit counts new links only; a pair that is already linked
+    // signs again freely.
+    const alreadyLinked = this.vouchStore.hasLink({ address, takerKey });
+    if (!alreadyLinked && !this.vouchStore.wouldAllow({ address, takerKey, limit, nowSec })) throw new RelayError("ADDRESS_VOUCH_LIMIT", 429);
 
     const bal = await checkAuBalance({
       rpc: this.rpc,
@@ -103,10 +106,56 @@ export class AuRelay {
       throw new RelayError(bal.reason, bal.reason === "CHAIN_TIP_CHANGED_TRY_AGAIN" ? 503 : 400);
     }
 
+    const out = this.#issue({ address, takerKey, bal, nowSec });
+    // Link the pair when the address holds enough AU (or will, once its
+    // newest coins have enough confirmations). Check and record in one
+    // step: another request for the same address may have finished while
+    // this one waited for the node.
+    if (!alreadyLinked && (out.attestation.eligible || out.waitForConfirmations)) {
+      if (!this.vouchStore.tryRecord({ address, takerKey, limit, nowSec })) throw new RelayError("ADDRESS_VOUCH_LIMIT", 429);
+      this.vouchStore.addLink({ address, takerKey, nowSec });
+    }
+    return { ...out, linked: alreadyLinked || out.attestation.eligible || out.waitForConfirmations };
+  }
+
+  /**
+   * A fresh attestation for a pair that signed before, with no new
+   * signature. The balance is checked again each time. The attestation is
+   * bound to takerKey, so it helps nobody but that taker.
+   */
+  async renew({ address, takerKey, outpoints = null }) {
+    const nowSec = this.now();
+    let tk;
+    try { tk = normalizeTakerKey(takerKey); } catch { throw new RelayError("BAD_TAKER_KEY"); }
+    if (typeof address !== "string" || !/^[1-9A-HJ-NP-Za-km-z]{25,40}$/.test(address)) throw new RelayError("BAD_ADDRESS");
+    if (!this.vouchStore.hasLink({ address, takerKey: tk })) throw new RelayError("NOT_LINKED", 404);
+    const bal = await checkAuBalance({
+      rpc: this.rpc,
+      address,
+      outpoints,
+      minConfirmations: this.opt.minConfirmations,
+      coinbaseMaturity: this.opt.coinbaseMaturity,
+      expectedChain: this.opt.expectedChain
+    });
+    if (!bal.ok) throw new RelayError(bal.reason, bal.reason === "CHAIN_TIP_CHANGED_TRY_AGAIN" ? 503 : 400);
+    return { ...this.#issue({ address, takerKey: tk, bal, nowSec }), linked: true };
+  }
+
+  /**
+   * Removes a link. It takes the AU address and the taker key: only someone
+   * who knows which AU address belongs to which wallet can do it, and the
+   * worst they can do is make the owner sign once more. It does not free a
+   * slot in the daily limit.
+   */
+  unlink({ address, takerKey }) {
+    let tk;
+    try { tk = normalizeTakerKey(takerKey); } catch { throw new RelayError("BAD_TAKER_KEY"); }
+    if (typeof address !== "string" || !/^[1-9A-HJ-NP-Za-km-z]{25,40}$/.test(address)) throw new RelayError("BAD_ADDRESS");
+    return { unlinked: this.vouchStore.removeLink({ address, takerKey: tk }) };
+  }
+
+  #issue({ address, takerKey, bal, nowSec }) {
     const eligible = bal.matureBaseUnits >= this.minBaseUnits;
-    // Check and record again in one step: another request for the same
-    // address may have finished while this one waited for the node.
-    if (eligible && !this.vouchStore.tryRecord({ address, takerKey, limit, nowSec })) throw new RelayError("ADDRESS_VOUCH_LIMIT", 429);
     const attestation = signAttestation(
       { takerKey, auRef: auRefFor(address), eligible, issuedAt: nowSec, expiresAt: nowSec + this.opt.attestationTtlSec },
       { kid: this.key.kid, secretKeyHex: this.key.secretKeyHex }

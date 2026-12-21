@@ -21,8 +21,8 @@ tier is not active yet (it also needs the planned `NegotiationDataMsg::V4`).
    - checks the node is on AU mainnet;
    - counts only UTXOs of that address with at least 6 confirmations
      (mined coins at least 100), never the mempool, all from one chain tip;
-   - lets one AU address vouch for at most 3 taker keys in any 24 hours
-     (a taker key it already vouched for can renew). The count is kept in a
+   - lets one AU address link at most 3 new taker keys in any 24 hours
+     (a pair that is already linked does not count again). The count is kept in a
      small SQLite file (`AUTRADE_RELAY_DB`, default `./autrade-relay.db`,
      mode 600) so it survives restarts. It holds only sha256 hashes of the
      address and the taker key, with a time, and rows older than 24 hours
@@ -30,11 +30,26 @@ tier is not active yet (it also needs the planned `NegotiationDataMsg::V4`).
      the 24-hour deletion is what limits what the file can tell). It uses
      Node's built-in `node:sqlite`, so no extra package;
    - signs `{v, kid, takerKey, auRef, eligible, issuedAt, expiresAt, sig}`,
-     valid for 10 minutes. `eligible` is true at 0.001 AU or more.
+     valid for 10 minutes. `eligible` is true at 0.001 AU or more;
+   - links the address and the taker key when the address holds 0.001 AU
+     (or will, once its newest coins have enough confirmations). The link
+     is kept with no expiry, as two sha256 hashes in the same SQLite file,
+     until it is unlinked.
    `outpoints` (`[{txid, vout}]` from the holder's own `listunspent`) is
    needed only if the node has no `scantxoutset`; the relay answers
    `NEED_OUTPOINTS`, and the same signature can be sent again with them.
-4. `GET /v1/keys` serves the public key in the `/fees/relay-keys.json` format.
+4. `POST /v1/renew` `{address, takerKey, outpoints?}` returns a fresh
+   10-minute attestation for a linked pair with no new signature. The
+   balance is checked again each time with the same rules, so the discount
+   stays while the address holds 0.001 AU and stops when it does not (the
+   link stays, so it works again when the AU is back). An unknown pair gets
+   `NOT_LINKED`. The attestation is bound to the taker key, so it helps
+   nobody else.
+5. `POST /v1/unlink` `{address, takerKey}` removes the link. Only someone
+   who knows which AU address belongs to which taker key can call it; the
+   worst a stranger who knew both could do is make the owner sign once
+   more. It does not free a slot in the 24-hour limit.
+6. `GET /v1/keys` serves the public key in the `/fees/relay-keys.json` format.
 
 ## Signature
 

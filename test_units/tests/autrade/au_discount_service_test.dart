@@ -211,7 +211,8 @@ void testAuDiscountService() {
         expect(t, contains('0.001 AU'));
         expect(t, contains('6'));
         expect(t, contains('100'));
-        expect(t, contains('3 taker keys'));
+        expect(t, contains('3 new taker keys'));
+        expect(t, contains('no new signature'));
       }
       final en =
           jsonDecode(File('assets/translations/en.json').readAsStringSync())
@@ -221,6 +222,28 @@ void testAuDiscountService() {
       expect(en['auiAuMessageExpires'], contains('5 minutes'));
       expect(en['auiAuRecent'], contains('6 confirmations'));
       expect(en['auiAuRecent'], contains('100'));
+    });
+    test('renews and unlinks a linked pair', () async {
+      final calls = <String>[];
+      final service = _service((request) async {
+        calls.add(request.url.path);
+        if (request.url.path == '/v1/unlink') return _json({'unlinked': true});
+        return _json({
+          'attestation': {'v': 1, 'eligible': true, 'expiresAt': 1800000600},
+          'linked': true,
+        });
+      });
+      final proof = await service.renew(address: _address, takerKey: _takerKey);
+      expect(proof.eligible, isTrue);
+      await service.unlink(address: _address, takerKey: _takerKey);
+      expect(calls, ['/v1/renew', '/v1/unlink']);
+      final notLinked = _service(
+        (request) async => _json({'error': 'NOT_LINKED'}, 404),
+      );
+      expect(
+        await _codeOf(notLinked.renew(address: _address, takerKey: _takerKey)),
+        'NOT_LINKED',
+      );
     });
   });
 }

@@ -6,6 +6,7 @@ import 'package:komodo_ui_kit/komodo_ui_kit.dart';
 import 'package:web_dex/app_config/app_config.dart';
 import 'package:web_dex/bloc/auth_bloc/auth_bloc.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
+import 'package:web_dex/services/au_discount/au_discount_keeper.dart';
 import 'package:web_dex/services/au_discount/au_discount_service.dart';
 import 'package:web_dex/shared/utils/utils.dart';
 import 'package:web_dex/shared/widgets/autrade_logo.dart';
@@ -29,6 +30,8 @@ String auDiscountErrorText(String code) {
       return LocaleKeys.auiAuErrLimit.tr(args: ['$auVouchLimitPerDay']);
     case 'NEED_OUTPOINTS':
       return LocaleKeys.auiAuErrOutpoints.tr();
+    case 'NOT_LINKED':
+      return LocaleKeys.auiAuErrNotLinked.tr();
     case 'NODE_AUTH_FAILED':
       return LocaleKeys.auiAuErrNodeAuth.tr();
     case 'NODE_UNAVAILABLE':
@@ -79,6 +82,37 @@ class _AuDiscountPageState extends State<AuDiscountPage> {
   void initState() {
     super.initState();
     _checkService();
+    // Renew a linked address's proof with no new signature.
+    if (context.read<AuthBloc>().state.currentUser != null) {
+      AuDiscountKeeper.instance.refresh(
+        context.read<KomodoDefiSdk>(),
+        force: true,
+      );
+    }
+  }
+
+  Future<void> _unlink() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+      _notice = null;
+    });
+    try {
+      await AuDiscountKeeper.instance.unlink(context.read<KomodoDefiSdk>());
+      if (mounted) {
+        setState(() => _notice = LocaleKeys.auiAuUnlinkDone.tr());
+      }
+    } on AuDiscountError catch (e) {
+      if (mounted) setState(() => _error = auDiscountErrorText(e.code));
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => _error = auDiscountErrorText(AuDiscountError.noTakerKey),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   Future<void> _checkService() async {
@@ -141,7 +175,12 @@ class _AuDiscountPageState extends State<AuDiscountPage> {
         challengeId: challenge.id,
         signature: _signature.text,
       );
-      auDiscountProof.value = proof;
+      if (!mounted) return;
+      await AuDiscountKeeper.instance.remember(
+        context.read<KomodoDefiSdk>(),
+        address,
+        proof,
+      );
       if (!mounted) return;
       setState(() {
         _notice = proof.eligible
@@ -176,6 +215,21 @@ class _AuDiscountPageState extends State<AuDiscountPage> {
         InfoNote(text: LocaleKeys.auiAuTradingOff.tr()),
         _ServiceStatus(health: _health, onCheck: _checkService),
         const AuDiscountStatus(),
+        if (signedIn)
+          ValueListenableBuilder<String?>(
+            valueListenable: AuDiscountKeeper.instance.linkedAddress,
+            builder: (context, linked, _) => linked == null
+                ? const SizedBox.shrink()
+                : Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton.icon(
+                      key: const Key('au-discount-unlink'),
+                      onPressed: _busy ? null : _unlink,
+                      icon: const Icon(Icons.link_off, size: 18),
+                      label: Text(LocaleKeys.auiAuUnlink.tr()),
+                    ),
+                  ),
+          ),
         if (!signedIn)
           Padding(
             padding: const EdgeInsets.only(top: 18),
@@ -421,61 +475,66 @@ class AuDiscountStatus extends StatelessWidget {
     // Depend on the locale so this rebuilds when the language changes,
     // even where the widget is const.
     EasyLocalization.of(context);
-    return ValueListenableBuilder<AuDiscountProof?>(
-      valueListenable: auDiscountProof,
-      builder: (context, proof, _) {
-        final now = DateTime.now();
-        final valid = proof != null && proof.isValidAt(now);
-        final String holding;
-        if (proof == null) {
-          holding = LocaleKeys.auiAuStatusNone.tr();
-        } else if (!valid) {
-          holding = LocaleKeys.auiAuStatusExpired.tr();
-        } else if (proof.eligible) {
-          holding = LocaleKeys.auiAuStatusVerified.tr();
-        } else if (proof.waitForConfirmations) {
-          holding = LocaleKeys.auiAuStatusRecent.tr();
-        } else {
-          holding = LocaleKeys.auiAuStatusBelow.tr();
-        }
-        final discounted = valid && proof.eligible;
-        final rate = discounted ? '0.05%' : '0.10%';
-        return InfoSection(
-          title: LocaleKeys.auiAuStatusTitle.tr(),
-          paragraphs: [
-            LocaleKeys.auiAuLimit.tr(args: ['$auVouchLimitPerDay']),
-          ],
-          child: InfoTable(
-            key: const Key('au-discount-status'),
-            valueWidgets: {
-              if (proof != null)
-                LocaleKeys.auiAuLinked.tr(): AuAddressValue(
-                  address: proof.address,
+    return ValueListenableBuilder<String?>(
+      valueListenable: AuDiscountKeeper.instance.linkedAddress,
+      builder: (context, linkedAddress, _) =>
+          ValueListenableBuilder<AuDiscountProof?>(
+            valueListenable: auDiscountProof,
+            builder: (context, proof, _) {
+              final shownAddress = proof?.address ?? linkedAddress;
+              final now = DateTime.now();
+              final valid = proof != null && proof.isValidAt(now);
+              final String holding;
+              if (proof == null) {
+                holding = LocaleKeys.auiAuStatusNone.tr();
+              } else if (!valid) {
+                holding = LocaleKeys.auiAuStatusExpired.tr();
+              } else if (proof.eligible) {
+                holding = LocaleKeys.auiAuStatusVerified.tr();
+              } else if (proof.waitForConfirmations) {
+                holding = LocaleKeys.auiAuStatusRecent.tr();
+              } else {
+                holding = LocaleKeys.auiAuStatusBelow.tr();
+              }
+              final discounted = valid && proof.eligible;
+              final rate = discounted ? '0.05%' : '0.10%';
+              return InfoSection(
+                title: LocaleKeys.auiAuStatusTitle.tr(),
+                paragraphs: [
+                  LocaleKeys.auiAuLimit.tr(args: ['$auVouchLimitPerDay']),
+                ],
+                child: InfoTable(
+                  key: const Key('au-discount-status'),
+                  valueWidgets: {
+                    if (shownAddress != null)
+                      LocaleKeys.auiAuLinked.tr(): AuAddressValue(
+                        address: shownAddress,
+                      ),
+                  },
+                  rows: [
+                    (
+                      LocaleKeys.auiAuLinked.tr(),
+                      shownAddress ?? LocaleKeys.auiAuNotLinked.tr(),
+                    ),
+                    (LocaleKeys.auiAuStatus.tr(), holding),
+                    (LocaleKeys.auiAuRateStandard.tr(), '0.10%'),
+                    (LocaleKeys.auiAuRateDiscount.tr(), '0.05%'),
+                    (
+                      LocaleKeys.auiAuYourRate.tr(),
+                      discounted
+                          ? LocaleKeys.auiAuYourRateNotActive.tr(args: [rate])
+                          : rate,
+                    ),
+                    if (valid)
+                      (
+                        LocaleKeys.auiAuValidUntil.tr(),
+                        DateFormat.Hm().format(proof.expiresAt),
+                      ),
+                  ],
                 ),
+              );
             },
-            rows: [
-              (
-                LocaleKeys.auiAuLinked.tr(),
-                proof?.address ?? LocaleKeys.auiAuNotLinked.tr(),
-              ),
-              (LocaleKeys.auiAuStatus.tr(), holding),
-              (LocaleKeys.auiAuRateStandard.tr(), '0.10%'),
-              (LocaleKeys.auiAuRateDiscount.tr(), '0.05%'),
-              (
-                LocaleKeys.auiAuYourRate.tr(),
-                discounted
-                    ? LocaleKeys.auiAuYourRateNotActive.tr(args: [rate])
-                    : rate,
-              ),
-              if (valid)
-                (
-                  LocaleKeys.auiAuValidUntil.tr(),
-                  DateFormat.Hm().format(proof.expiresAt),
-                ),
-            ],
           ),
-        );
-      },
     );
   }
 }

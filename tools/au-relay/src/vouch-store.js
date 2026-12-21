@@ -1,5 +1,8 @@
 // Remembers which taker keys each AU address vouched for in the last 24 hours,
 // so one AU address cannot give the discount to more than N wallets a day.
+// It also keeps the lasting links: an AU address and a taker key whose owner
+// signed once. A linked pair is renewed without a new signature, with the
+// balance checked each time, until the owner unlinks it.
 //
 // Privacy: only hashes are stored (sha256 of the AU address and of the taker
 // key) with a time, and rows older than the window are deleted. Nothing else
@@ -19,6 +22,16 @@ export class MemoryVouchStore {
   constructor({ windowSec = 86400 } = {}) {
     this.windowSec = windowSec;
     this.rows = new Map(); // addrHash -> Map(takerHash -> lastSec)
+    this.links = new Set(); // `${addrHash}:${takerHash}`
+  }
+  hasLink({ address, takerKey }) {
+    return this.links.has(`${hash(address)}:${hash(takerKey)}`);
+  }
+  addLink({ address, takerKey }) {
+    this.links.add(`${hash(address)}:${hash(takerKey)}`);
+  }
+  removeLink({ address, takerKey }) {
+    return this.links.delete(`${hash(address)}:${hash(takerKey)}`);
   }
   #takers(addrHash, nowSec) {
     const m = this.rows.get(addrHash) || new Map();
@@ -61,13 +74,31 @@ export class SqliteVouchStore {
         PRIMARY KEY (addr_hash, taker_hash)
       ) WITHOUT ROWID;
       CREATE INDEX IF NOT EXISTS vouches_last_at ON vouches (last_at);
+      CREATE TABLE IF NOT EXISTS links (
+        addr_hash  TEXT NOT NULL,
+        taker_hash TEXT NOT NULL,
+        linked_at  INTEGER NOT NULL,
+        PRIMARY KEY (addr_hash, taker_hash)
+      ) WITHOUT ROWID;
     `);
     this.q = {
       prune: this.db.prepare("DELETE FROM vouches WHERE last_at <= ?"),
       takers: this.db.prepare("SELECT taker_hash FROM vouches WHERE addr_hash = ? AND last_at > ?"),
       upsert: this.db.prepare("INSERT INTO vouches (addr_hash, taker_hash, last_at) VALUES (?, ?, ?) ON CONFLICT (addr_hash, taker_hash) DO UPDATE SET last_at = excluded.last_at"),
-      count: this.db.prepare("SELECT COUNT(*) AS n FROM vouches")
+      count: this.db.prepare("SELECT COUNT(*) AS n FROM vouches"),
+      hasLink: this.db.prepare("SELECT 1 AS x FROM links WHERE addr_hash = ? AND taker_hash = ?"),
+      addLink: this.db.prepare("INSERT INTO links (addr_hash, taker_hash, linked_at) VALUES (?, ?, ?) ON CONFLICT (addr_hash, taker_hash) DO NOTHING"),
+      removeLink: this.db.prepare("DELETE FROM links WHERE addr_hash = ? AND taker_hash = ?")
     };
+  }
+  hasLink({ address, takerKey }) {
+    return this.q.hasLink.get(hash(address), hash(takerKey)) !== undefined;
+  }
+  addLink({ address, takerKey, nowSec = Math.floor(Date.now() / 1000) }) {
+    this.q.addLink.run(hash(address), hash(takerKey), nowSec);
+  }
+  removeLink({ address, takerKey }) {
+    return Number(this.q.removeLink.run(hash(address), hash(takerKey)).changes) > 0;
   }
   #takers(addrHash, nowSec) {
     const cutoff = nowSec - this.windowSec;

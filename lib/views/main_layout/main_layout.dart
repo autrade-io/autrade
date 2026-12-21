@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 
+import 'package:komodo_defi_sdk/komodo_defi_sdk.dart';
 import 'package:komodo_ui_kit/komodo_ui_kit.dart';
 import 'package:web_dex/app_config/app_config.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
@@ -17,6 +18,7 @@ import 'package:web_dex/model/authorize_mode.dart';
 import 'package:web_dex/router/navigators/main_layout/main_layout_router.dart';
 import 'package:web_dex/router/state/routing_state.dart';
 import 'package:web_dex/services/alpha_version_alert_service/alpha_version_alert_service.dart';
+import 'package:web_dex/services/au_discount/au_discount_keeper.dart';
 import 'package:web_dex/services/feedback/feedback_service.dart';
 import 'package:web_dex/shared/utils/window/window.dart';
 import 'package:web_dex/views/autrade_info/trading_status_banner.dart';
@@ -81,8 +83,17 @@ class _MainLayoutState extends State<MainLayout> {
         // Route after login completes (works for both software and hardware wallets)
         if (state.mode == AuthorizeMode.logIn) {
           QuickLoginSwitch.trackUserLoggedIn();
+          // Renew the AU discount for this wallet, with no new signature.
+          AuDiscountKeeper.instance.refresh(
+            context.read<KomodoDefiSdk>(),
+            force: true,
+          );
           routingState.selectedMenu = MainMenuValue.wallet;
           return;
+        }
+
+        if (state.mode == AuthorizeMode.noLogin) {
+          AuDiscountKeeper.instance.clear();
         }
 
         // Route after logout completes

@@ -51,6 +51,7 @@ th{font-weight:600}
 <div class="au-box">
 <p><strong>AU Member Club Partner:</strong> prove ownership of an external <a href="https://www.aurumcoin.com/resources/" target="_blank" rel="noopener noreferrer">AurumCoin wallet</a> holding &ge; 0.001 AU (1 mAU) to unlock the 0.05% trading fee across all pairs (instead of 0.10%). No coins are deposited or held by AuTrade.io.</p>
 <p><a href="/settings/au-discount"><strong>Open the AU discount screen</strong></a>. Sign in to your wallet in the app, paste your AU address, sign the message with your AurumCoin wallet and paste the signature.</p>
+<p>You sign once. After that, each time you sign in to the same trading wallet or open a trade, the app checks your AU balance again with no new signature, and the discount stays while the address holds 0.001 AU. You can unlink the address at any time.</p>
 <p style="margin-bottom:0">Trading is off in this build, so a verified address shows as verified, but the lower fee is not applied to any trade yet.</p>
 </div>
 
@@ -149,7 +150,7 @@ th{font-weight:600}
 </table>
 <p><strong>How the relay checks AU.</strong> The relay gives the AU holder a one-time text to sign with their AU wallet's "Sign message". The text names AuTrade, AU mainnet, the AU address, the taker's swap key and an expiry, for example:</p>
 <pre>AuTrade.io fee discount proof v1 | network=AU mainnet | address=&lt;AU address&gt; | takerKey=&lt;taker swap public key&gt; | nonce=&lt;32 hex&gt; | issuedAt=&lt;unix seconds&gt; | expiresAt=&lt;unix seconds&gt;</pre>
-<p>Each text can be used once, within 5 minutes. The relay's own AU node checks the signature, then counts only coins with at least 6 confirmations (mined coins: at least 100). Coins still waiting in the mempool do not count. One AU address can vouch for at most 3 taker keys (trading wallets) in any 24 hours; a taker key it already vouched for can renew.</p>
+<p>Each text can be used once, within 5 minutes. The relay's own AU node checks the signature, then counts only coins with at least 6 confirmations (mined coins: at least 100). Coins still waiting in the mempool do not count. After a valid signature the relay links the AU address to the taker key, keeping only hashes. A linked pair gets a fresh attestation with no new signature, and the balance is checked again each time with the same rules. One AU address can link at most 3 new taker keys (trading wallets) in any 24 hours; a pair that is already linked does not count again. Unlinking removes the pair.</p>
 <p><strong>How the attestation is signed.</strong> ES256K: secp256k1 ECDSA over SHA-256 of the text <code>AUTRADE_ATTESTATION_V1</code>, a newline, and the JSON of <code>v, kid, takerKey, auRef, eligible, issuedAt, expiresAt</code> in that order with no spaces. <code>sig</code> is the 64-byte r||s with low S, in hex. A verifier accepts it only for its own <code>takerKey</code>, only before <code>expiresAt</code>, and only with a key listed for that <code>kid</code>.</p>
 
 <p><a href="/">Open the app</a> · <a href="/help/">How it works</a> · <a href="/agents/">For AI agents</a> · <a href="/llms.txt">llms.txt</a> · <a href="/terms/">Terms of Service</a></p>

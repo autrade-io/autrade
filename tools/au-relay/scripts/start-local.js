@@ -131,7 +131,7 @@ export function withLocalWalletCoins(relay, rpc, { log = () => {}, onNodeError =
         out = await attest({ ...args, outpoints });
       }
       log(out.attestation.eligible
-        ? "Verified: the address holds 0.001 AU or more."
+        ? "Verified and linked: the address holds 0.001 AU or more. No new signature needed next time."
         : out.waitForConfirmations
           ? "Signature good. The address has enough AU, but some of it is too new: it counts after 6 confirmations."
           : "Signature good, but the address holds less than 0.001 AU, so no discount.");
@@ -141,6 +141,35 @@ export function withLocalWalletCoins(relay, rpc, { log = () => {}, onNodeError =
       log(`Verify failed: ${e.code}`);
       throw e;
     }
+  };
+  const renew = relay.renew.bind(relay);
+  relay.renew = async (args) => {
+    try {
+      let out;
+      try {
+        out = await renew(args);
+      } catch (err) {
+        if (!(err instanceof RelayError) || err.code !== "NEED_OUTPOINTS" || args.outpoints) throw err;
+        const list = await rpc.call("listunspent", [0, 9999999, [String(args.address)]]);
+        out = await renew({ ...args, outpoints: (list || []).map((u) => ({ txid: String(u.txid), vout: Number(u.vout) })) });
+      }
+      log(out.attestation.eligible
+        ? "Renewed without a new signature: still 0.001 AU or more."
+        : out.waitForConfirmations
+          ? "Renewed: enough AU, but some is too new (counts after 6 confirmations)."
+          : "Renewed: the address now holds less than 0.001 AU, so no discount for now.");
+      return out;
+    } catch (err) {
+      const e = err instanceof RelayError ? err : nodeError(err);
+      log(`Renew failed: ${e.code}`);
+      throw e;
+    }
+  };
+  const unlink = relay.unlink.bind(relay);
+  relay.unlink = (args) => {
+    const out = unlink(args);
+    log(out.unlinked ? "Unlinked an AU address from a trading wallet." : "Unlink asked for a pair that was not linked.");
+    return out;
   };
   return relay;
 }

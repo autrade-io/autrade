@@ -211,6 +211,35 @@ class AuDiscountService {
       'challengeId': challengeId,
       'signature': signature.trim(),
     });
+    return _proof(address, json);
+  }
+
+  /// A fresh proof for an AU address this trading wallet signed for before,
+  /// with no new signature. The relay checks the balance again each time.
+  /// Throws [AuDiscountError] with code NOT_LINKED if the pair is unknown.
+  Future<AuDiscountProof> renew({
+    required String address,
+    required String takerKey,
+  }) async {
+    final json = await _post('/v1/renew', {
+      'address': address.trim(),
+      'takerKey': takerKey,
+    });
+    return _proof(address, json);
+  }
+
+  /// Removes the link between the AU address and this trading wallet.
+  Future<void> unlink({
+    required String address,
+    required String takerKey,
+  }) async {
+    await _post('/v1/unlink', {
+      'address': address.trim(),
+      'takerKey': takerKey,
+    });
+  }
+
+  AuDiscountProof _proof(String address, Map<String, dynamic> json) {
     final attestation = json['attestation'];
     if (attestation is! Map) throw const AuDiscountError('BAD_RESPONSE');
     final eligible = attestation['eligible'];

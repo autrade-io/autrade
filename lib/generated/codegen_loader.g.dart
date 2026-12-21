@@ -1130,6 +1130,13 @@ abstract class  LocaleKeys {
   static const auiAuErrTakerKey = 'auiAuErrTakerKey';
   static const auiAuErrOther = 'auiAuErrOther';
   static const auiAuLink = 'auiAuLink';
+  static const auiAuUnlink = 'auiAuUnlink';
+  static const auiAuUnlinkDone = 'auiAuUnlinkDone';
+  static const auiAuErrNotLinked = 'auiAuErrNotLinked';
+  static const auiAuSwapVerified = 'auiAuSwapVerified';
+  static const auiAuSwapBelow = 'auiAuSwapBelow';
+  static const auiAuSwapRecent = 'auiAuSwapRecent';
+  static const auiAuSwapUnchecked = 'auiAuSwapUnchecked';
   static const auiCopyFailed = 'auiCopyFailed';
   static const auiAuCopyAddress = 'auiAuCopyAddress';
 

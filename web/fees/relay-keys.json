@@ -12,7 +12,7 @@
     "signed_bytes": "\"AUTRADE_ATTESTATION_V1\\n\" + JSON of v, kid, takerKey, auRef, eligible, issuedAt, expiresAt in that order, no spaces",
     "sig": "64-byte compact r||s, low S, hex",
     "lifetime_seconds": 600,
-    "au_checks": "signed one-time text naming AuTrade, AU mainnet, the address, takerKey and an expiry; coins with at least 6 confirmations (mined coins at least 100); at least 0.001 AU; one AU address vouches for at most 3 taker keys in any 24 hours"
+    "au_checks": "signed one-time text naming AuTrade, AU mainnet, the address, takerKey and an expiry; coins with at least 6 confirmations (mined coins at least 100); at least 0.001 AU; one AU address links at most 3 new taker keys in any 24 hours; a linked pair is renewed with no new signature and the balance checked each time"
   },
   "keys": [],
   "demo_key_not_real": {
