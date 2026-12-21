@@ -46,6 +46,7 @@ import 'tests/autrade/fee_schedule_test.dart';
 import 'tests/autrade/legal_and_chart_test.dart';
 import 'tests/autrade/locale_order_test.dart';
 import 'tests/autrade/maker_guards_test.dart';
+import 'tests/autrade/rtl_isolates_test.dart';
 import 'tests/autrade/terms_consent_test.dart';
 import 'tests/autrade/trading_status_test.dart';
 import 'tests/autrade/unmirrored_icons_test.dart';
@@ -74,6 +75,8 @@ void main() {
     testUnmirroredIcons();
     testTermsConsent();
     testMakerGuards();
+    testRtlIsolates();
+    testComingSoonScroll();
     testTradingStatus();
   });
 

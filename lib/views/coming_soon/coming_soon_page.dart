@@ -8,10 +8,24 @@ import 'package:web_dex/shared/utils/utils.dart';
 ///
 /// It replaces third-party services from the original wallet (fiat on-ramp,
 /// bridge, NFTs) with a link to the coming-soon page on the AuTrade website.
-class ComingSoonPage extends StatelessWidget {
+class ComingSoonPage extends StatefulWidget {
   const ComingSoonPage({super.key, this.title});
 
   final String? title;
+
+  @override
+  State<ComingSoonPage> createState() => _ComingSoonPageState();
+}
+
+class _ComingSoonPageState extends State<ComingSoonPage> {
+  // A visible scrollbar, so it is clear that the page goes on below.
+  final ScrollController _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -19,44 +33,52 @@ class ComingSoonPage extends StatelessWidget {
     // even where the widget is const.
     EasyLocalization.of(context);
     final theme = Theme.of(context);
-    return Center(
+    final title = widget.title;
+    return Scrollbar(
+      controller: _scroll,
+      thumbVisibility: true,
       child: SingleChildScrollView(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 480),
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (title != null)
+        key: const Key('coming-soon-scroll'),
+        controller: _scroll,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (title != null)
+                    Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.titleMedium,
+                    ),
+                  const SizedBox(height: 8),
                   Text(
-                    title!,
+                    LocaleKeys.comingSoon.tr(),
                     textAlign: TextAlign.center,
-                    style: theme.textTheme.titleMedium,
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      color: const Color(0xFFC59B27),
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
-                const SizedBox(height: 8),
-                Text(
-                  LocaleKeys.comingSoon.tr(),
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    color: const Color(0xFFC59B27),
-                    fontWeight: FontWeight.w600,
+                  const SizedBox(height: 12),
+                  Text(
+                    LocaleKeys.comingSoonDescription.tr(),
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyMedium,
                   ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  LocaleKeys.comingSoonDescription.tr(),
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium,
-                ),
-                const SizedBox(height: 20),
-                const _PlanPhases(),
-                const SizedBox(height: 24),
-                FilledButton(
-                  onPressed: () => launchURLString(comingSoonUrl.toString()),
-                  child: Text(LocaleKeys.openAutradeWebsite.tr()),
-                ),
-              ],
+                  const SizedBox(height: 20),
+                  const _PlanPhases(),
+                  const SizedBox(height: 24),
+                  FilledButton(
+                    key: const Key('coming-soon-website'),
+                    onPressed: () => launchURLString(comingSoonUrl.toString()),
+                    child: Text(LocaleKeys.openAutradeWebsite.tr()),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
