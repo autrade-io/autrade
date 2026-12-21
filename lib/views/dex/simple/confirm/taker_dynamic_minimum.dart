@@ -6,8 +6,9 @@ import 'package:web_dex/model/autrade/dynamic_minimum.dart';
 import 'package:web_dex/model/trade_preimage.dart';
 import 'package:web_dex/model/trade_preimage_extended_fee_info.dart';
 
-/// Runs the dynamic minimum check on a taker quote from the swap engine.
-DynamicMinimumResult evaluateTakerPreimage(
+/// Runs the dynamic minimum check on a quote from the swap engine, for a
+/// taker trade or a maker offer alike. A maker quote has no exchange fee.
+DynamicMinimumResult evaluateTradePreimage(
   TradePreimage preimage,
   CoinsRepo coinsRepo,
 ) {

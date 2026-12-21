@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:web_dex/model/autrade/dynamic_minimum.dart';
 
@@ -24,6 +26,32 @@ DynamicMinimumResult _btc(double sellBtc, {double spike = 1}) =>
     );
 
 void testDynamicMinimum() {
+  group('Maker offers', () {
+    DynamicMinimumResult maker(double sellBtc) => evaluateDynamicMinimum(
+      sellCoin: 'BTC-segwit',
+      buyCoin: 'USDC-ERC20',
+      sellAmount: sellBtc,
+      networkFees: _btcUsdcFees(1),
+      usdPrice: _price,
+    );
+
+    test('an offer below the minimum is refused like a taker trade', () {
+      final small = maker(0.0001);
+      expect(small.allowsTrade, isFalse);
+      expect(small.minimumUsd, greaterThanOrEqualTo(50));
+      expect(maker(0.01).allowsTrade, isTrue);
+    });
+
+    test('the maker confirmation shows the minimum and locks Confirm', () {
+      final source = File(
+        'lib/views/dex/simple/confirm/maker_order_confirmation.dart',
+      ).readAsStringSync();
+      expect(source, contains('evaluateTradePreimage(preimage'));
+      expect(source, contains('TakerDynamicMinimumNotice(result: minimum)'));
+      expect(source, contains('!minimumAllowsTrade'));
+    });
+  });
+
   test('pair names and tickers', () {
     expect(baseTicker('BTC-segwit'), 'BTC');
     expect(baseTicker('USDC-ERC20'), 'USDC');

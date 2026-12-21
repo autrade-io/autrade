@@ -65,7 +65,7 @@ class _TakerOrderConfirmationState extends State<TakerOrderConfirmation> {
           if (sellCoin == null || buyCoin == null) {
             return Center(child: Text(LocaleKeys.dexErrorMessage.tr()));
           }
-          final minimum = evaluateTakerPreimage(preimage, coinsBloc);
+          final minimum = evaluateTradePreimage(preimage, coinsBloc);
           final scrollController = ScrollController();
           return DexScrollbar(
             scrollController: scrollController,

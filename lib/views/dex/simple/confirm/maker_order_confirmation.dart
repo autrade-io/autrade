@@ -16,6 +16,7 @@ import 'package:web_dex/generated/codegen_loader.g.dart';
 import 'package:web_dex/model/coin.dart';
 import 'package:web_dex/model/text_error.dart';
 import 'package:web_dex/model/trade_preimage.dart';
+import 'package:web_dex/views/dex/simple/confirm/taker_dynamic_minimum.dart';
 import 'package:web_dex/shared/utils/extensions/kdf_user_extensions.dart';
 import 'package:web_dex/shared/ui/ui_light_button.dart';
 import 'package:web_dex/shared/utils/balances_formatter.dart';
@@ -80,6 +81,9 @@ class _MakerOrderConfirmationState extends State<MakerOrderConfirmation> {
               if (sellCoin == null || buyCoin == null) {
                 return Center(child: Text(LocaleKeys.dexErrorMessage.tr()));
               }
+              // AuTrade: the same dynamic minimum as a taker trade, so an
+              // offer below it cannot be posted.
+              final minimum = evaluateTradePreimage(preimage, coinsRepository);
 
               return SingleChildScrollView(
                 key: const Key('maker-order-conformation-scroll'),
@@ -104,9 +108,16 @@ class _MakerOrderConfirmationState extends State<MakerOrderConfirmation> {
                     const SizedBox(height: 10),
                     const MakerFormTotalFees(),
                     const SizedBox(height: 24),
+                    TakerDynamicMinimumNotice(result: minimum),
                     const SwapConfirmNotice.maker(),
                     _buildError(),
-                    Flexible(child: _buildButtons(sellCoin, buyCoin)),
+                    Flexible(
+                      child: _buildButtons(
+                        sellCoin,
+                        buyCoin,
+                        minimumAllowsTrade: minimum.allowsTrade,
+                      ),
+                    ),
                   ],
                 ),
               );
@@ -122,17 +133,31 @@ class _MakerOrderConfirmationState extends State<MakerOrderConfirmation> {
     );
   }
 
-  Widget _buildButtons(Coin sellCoin, Coin buyCoin) {
+  Widget _buildButtons(
+    Coin sellCoin,
+    Coin buyCoin, {
+    required bool minimumAllowsTrade,
+  }) {
     return Row(
       children: [
         Flexible(child: _buildBackButton()),
         const SizedBox(width: 23),
-        Flexible(child: _buildConfirmButton(sellCoin, buyCoin)),
+        Flexible(
+          child: _buildConfirmButton(
+            sellCoin,
+            buyCoin,
+            minimumAllowsTrade: minimumAllowsTrade,
+          ),
+        ),
       ],
     );
   }
 
-  Widget _buildConfirmButton(Coin sellCoin, Coin buyCoin) {
+  Widget _buildConfirmButton(
+    Coin sellCoin,
+    Coin buyCoin, {
+    required bool minimumAllowsTrade,
+  }) {
     final tradingState = context.watch<TradingStatusBloc>().state;
     final bool tradingEnabled = tradingState.canTradeAssets([
       sellCoin.id,
@@ -154,7 +179,9 @@ class _MakerOrderConfirmationState extends State<MakerOrderConfirmation> {
                 ),
               )
             : null,
-        onPressed: _inProgress || !tradingEnabled ? null : _startSwap,
+        onPressed: _inProgress || !tradingEnabled || !minimumAllowsTrade
+            ? null
+            : _startSwap,
         text: tradingEnabled
             ? LocaleKeys.confirm.tr()
             : LocaleKeys.tradingDisabled.tr(),
