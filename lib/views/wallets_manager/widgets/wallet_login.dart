@@ -13,11 +13,10 @@ import 'package:web_dex/generated/codegen_loader.g.dart';
 import 'package:web_dex/model/wallet.dart';
 import 'package:web_dex/shared/widgets/password_visibility_control.dart';
 import 'package:web_dex/shared/constants.dart';
-import 'package:web_dex/shared/utils/hd_wallet_mode_preference.dart';
+import 'package:web_dex/shared/utils/login_mode.dart';
 import 'package:web_dex/shared/utils/terms_consent.dart';
 import 'package:web_dex/shared/widgets/disclaimer/eula_tos_checkboxes.dart';
 import 'package:web_dex/shared/widgets/quick_login_switch.dart';
-import 'package:web_dex/views/wallets_manager/widgets/hdwallet_mode_switch.dart';
 import 'package:web_dex/shared/screenshot/screenshot_sensitivity.dart';
 
 class WalletLogIn extends StatefulWidget {
@@ -43,10 +42,9 @@ class WalletLogIn extends StatefulWidget {
 class _WalletLogInState extends State<WalletLogIn> {
   final _backKeyButton = GlobalKey();
   final TextEditingController _passwordController = TextEditingController();
-  late bool _isHdMode;
   bool _isQuickLoginEnabled = false;
+  bool _quickLoginTouched = false;
   KdfUser? _user;
-  bool? _storedHdPreference;
   // AuTrade: null while loading; true when this wallet has not agreed to the
   // current terms on this device, so the box shows and must be ticked.
   bool? _consentNeeded;
@@ -55,11 +53,8 @@ class _WalletLogInState extends State<WalletLogIn> {
   @override
   void initState() {
     super.initState();
-    _isHdMode =
-        widget.initialHdMode ||
-        widget.wallet.config.type == WalletType.hdwallet;
     _isQuickLoginEnabled = widget.initialQuickLogin;
-    _loadHdModePreference();
+    unawaited(_loadQuickLogin());
     unawaited(_fetchKdfUser());
     unawaited(_loadConsent());
   }
@@ -69,6 +64,15 @@ class _WalletLogInState extends State<WalletLogIn> {
     if (mounted) setState(() => _consentNeeded = !has);
   }
 
+  // AuTrade: Quick Login starts on when it already remembers this wallet,
+  // so logging in from the wallet list does not forget it by accident.
+  Future<void> _loadQuickLogin() async {
+    if (widget.initialQuickLogin) return;
+    final remembered = await isRememberedWallet(widget.wallet.name);
+    if (!mounted || !remembered || _quickLoginTouched) return;
+    setState(() => _isQuickLoginEnabled = true);
+  }
+
   Future<void> _fetchKdfUser() async {
     final kdfSdk = RepositoryProvider.of<KomodoDefiSdk>(context);
     final users = await kdfSdk.auth.getUsers();
@@ -76,24 +80,9 @@ class _WalletLogInState extends State<WalletLogIn> {
       (user) => user.walletId.name == widget.wallet.name,
     );
 
-    if (user != null) {
-      final fallbackHdMode =
-          widget.initialHdMode ||
-          user.wallet.config.type == WalletType.hdwallet;
-      setState(() {
-        _user = user;
-        _isHdMode = _storedHdPreference ?? fallbackHdMode;
-      });
+    if (user != null && mounted) {
+      setState(() => _user = user);
     }
-  }
-
-  Future<void> _loadHdModePreference() async {
-    final storedPreference = await readHdWalletModePreference(widget.wallet.id);
-    if (!mounted || storedPreference == null) return;
-    setState(() {
-      _storedHdPreference = storedPreference;
-      _isHdMode = storedPreference;
-    });
   }
 
   @override
@@ -117,11 +106,16 @@ class _WalletLogInState extends State<WalletLogIn> {
       unawaited(TermsConsent().record(widget.wallet.name));
     }
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final WalletType derivedType =
-          _isHdMode && _user != null && _user!.isBip39Seed == true
-          ? WalletType.hdwallet
-          : WalletType.iguana;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      // AuTrade: wallets are always multi-address (HD), with no switch, so a
+      // wallet never opens with other addresses. Wait for the seed type if a
+      // fast Enter or autofill came before it loaded.
+      if (_user == null) await _fetchKdfUser();
+      if (!mounted) return;
+      final WalletType derivedType = loginWalletType(
+        isBip39Seed: _user?.isBip39Seed,
+        savedType: widget.wallet.config.type,
+      );
 
       final Wallet walletToUse = widget.wallet.copyWith(
         config: widget.wallet.config.copyWith(type: derivedType),
@@ -175,22 +169,13 @@ class _WalletLogInState extends State<WalletLogIn> {
                 QuickLoginSwitch(
                   value: _isQuickLoginEnabled,
                   onChanged: (value) {
-                    setState(() => _isQuickLoginEnabled = value);
+                    setState(() {
+                      _isQuickLoginEnabled = value;
+                      _quickLoginTouched = true;
+                    });
                   },
                 ),
                 const SizedBox(height: 16),
-                if (_user != null && _user!.isBip39Seed == true) ...[
-                  HDWalletModeSwitch(
-                    value: _isHdMode,
-                    onChanged: (value) {
-                      setState(() => _isHdMode = value);
-                      unawaited(
-                        storeHdWalletModePreference(widget.wallet.id, value),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 24),
-                ],
                 if (_consentNeeded == true) ...[
                   EulaTosCheckboxes(
                     key: const Key('login-eula-checks'),

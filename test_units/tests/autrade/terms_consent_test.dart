@@ -1,7 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:web_dex/model/wallet.dart';
 import 'package:web_dex/services/storage/base_storage.dart';
+import 'package:web_dex/shared/utils/login_mode.dart';
 import 'package:web_dex/shared/utils/terms_consent.dart';
 import 'package:web_dex/shared/widgets/disclaimer/eula_tos_checkboxes.dart';
 import 'package:web_dex/views/wallets_manager/widgets/wallet_login.dart';
@@ -64,6 +68,39 @@ class _LoginHarnessState extends State<_LoginHarness> {
 }
 
 void testTermsConsent() {
+  group('Login wallet type', () {
+    test('a BIP39 wallet always logs in as multi-address (HD)', () {
+      for (final saved in WalletType.values) {
+        expect(
+          loginWalletType(isBip39Seed: true, savedType: saved),
+          WalletType.hdwallet,
+        );
+      }
+    });
+
+    test('a seed that is not BIP39 logs in as single-address', () {
+      expect(
+        loginWalletType(isBip39Seed: false, savedType: WalletType.hdwallet),
+        WalletType.iguana,
+      );
+    });
+
+    test('before the seed type is known the saved type is kept', () {
+      expect(
+        loginWalletType(isBip39Seed: null, savedType: WalletType.hdwallet),
+        WalletType.hdwallet,
+      );
+    });
+
+    test('the login dialog has no multi-address switch', () {
+      final source = File(
+        'lib/views/wallets_manager/widgets/wallet_login.dart',
+      ).readAsStringSync();
+      expect(source, isNot(contains('HDWalletModeSwitch')));
+      expect(source, contains('loginWalletType('));
+    });
+  });
+
   group('Terms consent', () {
     test('is remembered per wallet and per terms version', () async {
       final storage = _MemoryStorage();
