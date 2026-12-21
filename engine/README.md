@@ -16,6 +16,10 @@ commit `d56a7bc5028f10b9c1bb8370bb2ee16444796a23` plus `autrade-kdf.patch`.
 - **No built-in price services.** Upstream asked Gleec- and Komodo-run price
   hosts during every swap and for the market maker bot. The list is empty, so
   the engine contacts no such host; swaps do not need these prices.
+- **Calm Electrum retries.** When no Electrum server for a coin can be
+  reached, the engine waits until the first server's suspension ends (at most
+  a minute, doubling per failure) instead of retrying every second. A missing
+  server no longer floods the log.
 - **Placeholder guard.** Without `AUTRADE_DEX_FEE_PUBKEY` the build uses the
   BIP-341 "nothing up my sleeve" point, whose private key nobody knows, and
   refuses `buy`, `sell`, `setprice` and swap start. Quotes still work, so the
@@ -36,6 +40,16 @@ AUTRADE_DEX_FEE_PUBKEY=<compressed public key, 66 hex characters> \
 RUSTUP_TOOLCHAIN=1.94.0 \
 wasm-pack build --release mm2src/mm2_bin_lib --target web \
   --out-dir ../../target/target-wasm-release
+```
+
+If wasm-pack's own `wasm-opt` step stops on the sign-extension feature, run
+it by hand:
+
+```sh
+wasm-opt target/target-wasm-release/kdflib_bg.wasm \
+  -o target/target-wasm-release/kdflib_bg.wasm -O \
+  --enable-bulk-memory --enable-nontrapping-float-to-int \
+  --enable-sign-ext --enable-mutable-globals
 ```
 
 If wasm-pack cannot download its own `wasm-opt`, build with `--no-opt` and run

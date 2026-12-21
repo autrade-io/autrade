@@ -24,6 +24,11 @@ class TradingStatusBanner extends StatelessWidget {
     EasyLocalization.of(context);
     if (enabled) return const SizedBox.shrink();
     final textColor = dexPageColors.activeText;
+    // On a phone the banner is one short line; Details opens the full story.
+    final narrow = MediaQuery.sizeOf(context).width < 600;
+    final message = narrow
+        ? LocaleKeys.auiTradingOffShort.tr()
+        : LocaleKeys.auiTradingOffBanner.tr();
     return Semantics(
       container: true,
       label: LocaleKeys.auiTradingOffBanner.tr(),
@@ -44,7 +49,9 @@ class TradingStatusBanner extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                LocaleKeys.auiTradingOffBanner.tr(),
+                message,
+                maxLines: narrow ? 1 : null,
+                overflow: narrow ? TextOverflow.ellipsis : null,
                 style: TextStyle(
                   fontSize: 12.5,
                   height: 1.35,

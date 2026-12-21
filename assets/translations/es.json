@@ -1162,5 +1162,6 @@
   "auiFiatHow": "Un proveedor externo con licencia recibirá tu pago y enviará las monedas directamente a tu propia billetera. El proveedor hace sus propias verificaciones de identidad. AuTrade nunca guarda tu dinero.",
   "auiFiatNotYet": "Todavía no está disponible.",
   "auiFiatToday": "Lo que puedes hacer hoy: intercambiar BTC, ETH o USDC directamente desde tu propia billetera.",
-  "auiFiatGoSwap": "Ir a Intercambio"
+  "auiFiatGoSwap": "Ir a Intercambio",
+  "auiTradingOffShort": "Vista previa: el trading está desactivado."
 }

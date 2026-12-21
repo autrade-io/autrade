@@ -1162,5 +1162,6 @@
   "auiFiatHow": "An outside licensed provider will receive your payment and send the coins straight to your own wallet. The provider runs its own identity checks. AuTrade never holds your money.",
   "auiFiatNotYet": "This is not available yet.",
   "auiFiatToday": "What you can do today: swap BTC, ETH or USDC straight from your own wallet.",
-  "auiFiatGoSwap": "Go to Swap"
+  "auiFiatGoSwap": "Go to Swap",
+  "auiTradingOffShort": "Preview: trading is off."
 }

@@ -1162,5 +1162,6 @@
   "auiFiatHow": "由外部持牌服务商接收您的付款，并将币直接发送到您自己的钱包。该服务商会自行进行身份验证。AuTrade 从不保管您的资金。",
   "auiFiatNotYet": "此功能尚未开放。",
   "auiFiatToday": "您今天可以：直接从自己的钱包兑换 BTC、ETH 或 USDC。",
-  "auiFiatGoSwap": "前往兑换"
+  "auiFiatGoSwap": "前往兑换",
+  "auiTradingOffShort": "预览版：交易已关闭。"
 }

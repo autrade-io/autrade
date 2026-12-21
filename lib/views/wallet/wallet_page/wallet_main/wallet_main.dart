@@ -188,6 +188,12 @@ class _WalletMainState extends State<WalletMain> with TickerProviderStateMixin {
                         delegate: _SliverTabBarDelegate(
                           TabBar(
                             controller: _tabController,
+                            // AuTrade: on a phone the tabs scroll sideways
+                            // instead of cutting long labels.
+                            isScrollable: MediaQuery.sizeOf(context).width < 600,
+                            tabAlignment: MediaQuery.sizeOf(context).width < 600
+                                ? TabAlignment.start
+                                : null,
                             tabs: [
                               Tab(text: LocaleKeys.assets.tr()),
                               if (isLoggedIn)

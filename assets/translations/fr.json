@@ -1162,5 +1162,6 @@
   "auiFiatHow": "Un prestataire externe agréé recevra votre paiement et enverra les monnaies directement dans votre propre portefeuille. Ce prestataire effectue ses propres vérifications d’identité. AuTrade ne détient jamais votre argent.",
   "auiFiatNotYet": "Ce n’est pas encore disponible.",
   "auiFiatToday": "Ce que vous pouvez faire aujourd’hui : échanger des BTC, des ETH ou des USDC directement depuis votre propre portefeuille.",
-  "auiFiatGoSwap": "Aller à l’échange"
+  "auiFiatGoSwap": "Aller à l’échange",
+  "auiTradingOffShort": "Aperçu : le trading est désactivé."
 }

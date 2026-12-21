@@ -96,6 +96,12 @@ class _AnimatedPortfolioChartsState extends State<AnimatedPortfolioCharts> {
             Card(
               child: TabBar(
                 controller: widget.tabController,
+                // AuTrade: on a phone the tabs scroll sideways instead of
+                // cutting long labels.
+                isScrollable: MediaQuery.sizeOf(context).width < 600,
+                tabAlignment: MediaQuery.sizeOf(context).width < 600
+                    ? TabAlignment.start
+                    : null,
                 tabs: [
                   Tab(text: LocaleKeys.portfolioGrowth.tr()),
                   Tab(text: LocaleKeys.profitAndLoss.tr()),

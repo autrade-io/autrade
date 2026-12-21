@@ -76,6 +76,7 @@ void main() {
     testTermsConsent();
     testMakerGuards();
     testFitLabelWidth();
+    testPhoneBanner();
     testRtlIsolates();
     testComingSoonScroll();
     testTradingStatus();

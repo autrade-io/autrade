@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:web_dex/model/autrade/trading_status.dart';
 import 'package:web_dex/model/settings/market_maker_bot_settings.dart';
 import 'package:web_dex/shared/ui/fit_label_width.dart';
+import 'package:web_dex/views/autrade_info/trading_status_banner.dart';
 import 'package:web_dex/views/dex/orderbook/orderbook_view.dart';
 import 'package:web_dex/views/dex/simple/form/common/dex_inline_minimum.dart';
 import 'package:web_dex/views/dex/simple/form/maker/maker_price_guard.dart';
@@ -182,5 +183,43 @@ void testFitLabelWidth() {
       ).readAsStringSync(),
       contains('BoxConstraints(minWidth: 46)'),
     );
+  });
+}
+
+void testPhoneBanner() {
+  testWidgets('on a phone the preview banner is one short line', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(body: TradingStatusBanner(enabled: false)),
+      ),
+    );
+    final text = tester.widget<Text>(
+      find
+          .descendant(
+            of: find.byKey(const Key('trading-status-banner')),
+            matching: find.byType(Text),
+          )
+          .first,
+    );
+    expect(text.maxLines, 1);
+    expect(find.byKey(const Key('trading-status-details')), findsOneWidget);
+  });
+
+  test('wallet tabs scroll sideways on a phone', () {
+    for (final path in [
+      'lib/views/wallet/wallet_page/wallet_main/wallet_main.dart',
+      'lib/views/wallet/coin_details/coin_details_info/charts/animated_portfolio_charts.dart',
+    ]) {
+      expect(
+        File(path).readAsStringSync(),
+        contains('isScrollable: MediaQuery.sizeOf(context).width < 600'),
+        reason: path,
+      );
+    }
   });
 }

@@ -277,6 +277,44 @@ index 0ccb939e..015ecadc 100644
  
  #[derive(Debug)]
  pub enum PriceServiceRequestError {
+diff --git a/mm2src/coins/utxo/rpc_clients/electrum_rpc/connection_manager/manager.rs b/mm2src/coins/utxo/rpc_clients/electrum_rpc/connection_manager/manager.rs
+index 6e035fe1..8e781046 100644
+--- a/mm2src/coins/utxo/rpc_clients/electrum_rpc/connection_manager/manager.rs
++++ b/mm2src/coins/utxo/rpc_clients/electrum_rpc/connection_manager/manager.rs
+@@ -357,16 +357,28 @@ impl ConnectionManager {
+                 }
+                 log_errors = true;
+             } else {
+-                // Never sleeping can result in busy waiting, which is problematic as it might not
+-                // give a chance to other tasks to make progress, especially in single threaded environments.
+-                // Yield the execution to the executor to give a chance to other tasks to run.
+-                // TODO: `yield` keyword is not supported in the current rust version, using a short sleep for now.
+-                Timer::sleep(1.).await;
++                // AuTrade: when every server is suspended (for example none of them can be reached),
++                // wait until the first suspension ends, at most a minute, instead of retrying every
++                // second. Each failure doubles a server's suspension, so a missing server is retried
++                // about once a minute rather than flooding the log.
++                Timer::sleep(self.secs_until_first_unsuspended().clamp(1., 60.)).await;
+                 log_errors = false;
+             }
+         }
+     }
+ 
++    /// Seconds until the first connection's suspension ends (0 when one is not suspended).
++    fn secs_until_first_unsuspended(&self) -> f64 {
++        let now = now_ms();
++        let first = self
++            .read_connections()
++            .values()
++            .map(|conn_ctx| conn_ctx.suspended_till())
++            .min()
++            .unwrap_or(now);
++        first.saturating_sub(now) as f64 / 1000.
++    }
++
+     /// Returns a list of candidate connections that aren't maintained and could be considered for maintaining.
+     ///
+     /// Also returns a flag indicating whether covering `min_connected` connections is even possible: not possible when
 diff --git a/mm2src/common/common.rs b/mm2src/common/common.rs
 index 40ec76b3..d7f3b00f 100644
 --- a/mm2src/common/common.rs
