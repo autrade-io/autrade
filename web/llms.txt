@@ -65,8 +65,9 @@ The same status is in /fees/fees.json under `trading_status`.
 - Fee floor: on BTC the fee is never below 0.00001 BTC. ETH and USDC have
   no floor.
 - Discounted fee: 0.05% for a taker who proves they hold at least 0.001 AU.
-  Not active yet: it is planned for phase B (see below). Today every taker
-  pays 0.10%.
+  The proof works now (app: Settings > AU fee discount; sign once). The
+  rate is not applied to trades yet: trading is off, and applying it needs
+  the swap-protocol update below. Today every taker pays 0.10%.
 - Makers pay no exchange fee.
 - Network fees (Bitcoin mining fees, Ethereum gas) are paid to the networks,
   not to AuTrade. Every trade has them, including the transaction that pays

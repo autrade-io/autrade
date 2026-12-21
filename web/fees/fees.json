@@ -37,7 +37,9 @@
   "discount": {
     "live": false,
     "status": "not_active",
-    "phase": "B",
+    "proof_works": true,
+    "applied_to_trades": false,
+    "screen": "/settings/au-discount",
     "requires": "a relay attestation that the taker holds at least min_au",
     "min_au": "0.001",
     "min_confirmations": 6,

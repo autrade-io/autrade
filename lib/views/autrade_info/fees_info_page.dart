@@ -100,6 +100,10 @@ class FeeScheduleView extends StatelessWidget {
             ],
           ),
         ),
+        const Padding(
+          padding: EdgeInsets.only(top: 8),
+          child: AuDiscountLink(),
+        ),
         InfoSection(
           title: LocaleKeys.auiFeesNetworkTitle.tr(),
           paragraphs: [LocaleKeys.auiFeesNetwork1.tr()],

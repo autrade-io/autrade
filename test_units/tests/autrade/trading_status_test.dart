@@ -99,20 +99,25 @@ void testTradingStatus() {
     expect(taps, 1);
   });
 
-  test('the 0.05% tier says it is not active yet wherever it shows', () {
+  test('the 0.05% tier says it is not applied yet wherever it shows', () {
     final json =
         jsonDecode(File('web/fees/fees.json').readAsStringSync())
             as Map<String, dynamic>;
     final discount = json['discount'] as Map<String, dynamic>;
     expect(discount['live'], isFalse);
     expect(discount['status'], 'not_active');
-    expect(discount['phase'], 'B');
+    expect(discount.containsKey('phase'), isFalse);
+    expect(discount['proof_works'], isTrue);
+    expect(discount['applied_to_trades'], isFalse);
 
     final en =
         jsonDecode(File('assets/translations/en.json').readAsStringSync())
             as Map<String, dynamic>;
-    expect(en['feeTiersAuProof'], contains('not active yet'));
-    expect(en['auiFeesNotActive'], contains('not active yet'));
+    expect(en['feeTiersAuProof'], contains('not applied while trading is off'));
+    expect(
+      en['auiFeesNotActive'],
+      contains('not applied while trading is off'),
+    );
 
     for (final page in [
       'web/llms.txt',
@@ -120,7 +125,36 @@ void testTradingStatus() {
       'web/agents/index.html',
     ]) {
       final text = File(page).readAsStringSync();
-      expect(text, contains('not active yet'), reason: page);
+      expect(text, contains('not applied'), reason: page);
+    }
+
+    // The AU proof works now, so no text about the 0.05% rate may call it
+    // phase B, in any language.
+    final phaseB = RegExp(
+      '(phase|fase|Phase|\u044d\u0442\u0430\u043f|\u0627\u0644\u0645\u0631\u062d\u0644\u0629|\u05e9\u05dc\u05d1)\\s*B|B\\s*\u9636\u6bb5',
+    );
+    for (final lang in ['en', 'es', 'fr', 'de', 'ru', 'zh', 'ar', 'he']) {
+      final texts =
+          jsonDecode(File('assets/translations/$lang.json').readAsStringSync())
+              as Map<String, dynamic>;
+      for (final entry in texts.entries) {
+        final v = entry.value;
+        if (v is String && (v.contains('0.05') || v.contains('0,05'))) {
+          expect(phaseB.hasMatch(v), isFalse, reason: '$lang ${entry.key}');
+        }
+      }
+    }
+    for (final page in [
+      'web/llms.txt',
+      'web/fees/index.html',
+      'web/agents/index.html',
+      'web/help/index.html',
+    ]) {
+      for (final line in File(page).readAsLinesSync()) {
+        if (line.contains('0.05%')) {
+          expect(phaseB.hasMatch(line), isFalse, reason: '$page: $line');
+        }
+      }
     }
   });
 
