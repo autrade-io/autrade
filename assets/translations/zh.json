@@ -1151,5 +1151,6 @@
   "auiAuSwapRecent": "你绑定的 AU 地址：部分 AU 太新，暂按标准费率",
   "auiAuSwapUnchecked": "暂时无法检查你的 AU 折扣：标准费率",
   "auiCopyFailed": "无法复制到剪贴板",
-  "auiAuCopyAddress": "复制地址"
+  "auiAuCopyAddress": "复制地址",
+  "auiFeesYourCurrent": "您当前的费率：{}"
 }

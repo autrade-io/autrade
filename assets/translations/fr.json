@@ -1151,5 +1151,6 @@
   "auiAuSwapRecent": "Votre adresse AU liée : une partie des AU est trop récente, tarif standard pour l'instant",
   "auiAuSwapUnchecked": "Impossible de vérifier votre remise AU pour l'instant : tarif standard",
   "auiCopyFailed": "Impossible de copier dans le presse-papiers",
-  "auiAuCopyAddress": "Copier l'adresse"
+  "auiAuCopyAddress": "Copier l'adresse",
+  "auiFeesYourCurrent": "Vos frais actuels : {}"
 }

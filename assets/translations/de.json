@@ -1151,5 +1151,6 @@
   "auiAuSwapRecent": "Deine verbundene AU-Adresse: ein Teil der AU ist zu neu, vorerst Standardtarif",
   "auiAuSwapUnchecked": "Dein AU-Rabatt konnte gerade nicht geprüft werden: Standardtarif",
   "auiCopyFailed": "Kopieren in die Zwischenablage fehlgeschlagen",
-  "auiAuCopyAddress": "Adresse kopieren"
+  "auiAuCopyAddress": "Adresse kopieren",
+  "auiFeesYourCurrent": "Ihre aktuelle Gebühr: {}"
 }

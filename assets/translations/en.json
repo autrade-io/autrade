@@ -1151,5 +1151,6 @@
   "auiAuSwapRecent": "Your linked AU address: some AU is too new, standard rate for now",
   "auiAuSwapUnchecked": "Could not check your AU discount now: standard rate",
   "auiCopyFailed": "Could not copy to the clipboard",
-  "auiAuCopyAddress": "Copy address"
+  "auiAuCopyAddress": "Copy address",
+  "auiFeesYourCurrent": "Your current fee: {}"
 }

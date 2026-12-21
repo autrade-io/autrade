@@ -30,6 +30,7 @@ class _FeesInfoPageState extends State<FeesInfoPage> {
     EasyLocalization.of(context);
     return InfoPageCard(
       title: LocaleKeys.infoLinkFees.tr(),
+      titleTrailing: const AuCurrentFeeLine(),
       children: [
         const AuDiscountBox(),
         FutureBuilder<FeeSchedule>(

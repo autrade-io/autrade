@@ -1138,5 +1138,6 @@ abstract class  LocaleKeys {
   static const auiAuSwapUnchecked = 'auiAuSwapUnchecked';
   static const auiCopyFailed = 'auiCopyFailed';
   static const auiAuCopyAddress = 'auiAuCopyAddress';
+  static const auiFeesYourCurrent = 'auiFeesYourCurrent';
 
 }

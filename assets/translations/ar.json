@@ -1151,5 +1151,6 @@
   "auiAuSwapRecent": "عنوان AU المرتبط: جزء من AU حديث جدًا، السعر العادي حاليًا",
   "auiAuSwapUnchecked": "تعذر التحقق من خصم AU الآن: السعر العادي",
   "auiCopyFailed": "تعذر النسخ إلى الحافظة",
-  "auiAuCopyAddress": "نسخ العنوان"
+  "auiAuCopyAddress": "نسخ العنوان",
+  "auiFeesYourCurrent": "رسومك الحالية: {}"
 }

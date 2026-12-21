@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dragon_charts_flutter/dragon_charts_flutter.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,6 +23,35 @@ void testLegalAndChart() {
       expect(withoutLeadingTitle('# Title\n\nBody'), 'Body');
       expect(withoutLeadingTitle('## Part\nBody'), '## Part\nBody');
       expect(withoutLeadingTitle('Body'), 'Body');
+    });
+  });
+
+  group('Legal wording', () {
+    const repo = 'https://github.com/autrade-io/autrade';
+    final eula = File('assets/legal/eula.md').readAsStringSync();
+    final terms = File('assets/legal/terms-of-service.md').readAsStringSync();
+    final termsPage = File('web/terms/index.html').readAsStringSync();
+    final shouting = RegExp(r'[A-Z]{3,}( [A-Z]{2,}){3,}');
+
+    test('the license and terms open with the open-source paragraph', () {
+      for (final doc in [eula, terms]) {
+        expect(doc, contains('AuTrade is open source'));
+        expect(doc, contains('[github.com/autrade-io/autrade]($repo)'));
+        expect(doc, contains('AuTrade never holds them.'));
+        expect(
+          doc.indexOf('AuTrade is open source'),
+          lessThan(doc.indexOf('## ') < 0 ? doc.length : doc.indexOf('## ')),
+        );
+      }
+      expect(termsPage, contains('<a href="$repo">'));
+    });
+
+    test('disclaimers are in sentence case inside a framed box', () {
+      expect(shouting.hasMatch(eula), isFalse);
+      expect(shouting.hasMatch(terms), isFalse);
+      expect(eula, contains('> **The software is provided "as is"'));
+      expect('> **'.allMatches(terms).length, 2);
+      expect('class="legal-box"'.allMatches(termsPage).length, 2);
     });
   });
 

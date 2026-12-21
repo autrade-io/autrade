@@ -1,5 +1,7 @@
 **Effective date:** December 20, 2026
 
+AuTrade is open source: anyone can read and check its code at [github.com/autrade-io/autrade](https://github.com/autrade-io/autrade). Your keys and funds always stay with you. AuTrade never holds them.
+
 ## 1. Acceptance and who we are
 
 These Terms govern your use of the AuTrade.io website, apps, documentation (including /llms.txt) and the services we run (together, the "Interface"). AuTrade is published by its open-source contributors. There is no company or other legal entity behind it. "We", "the Project" and "Contributors" mean the people who have written, reviewed or published code or documentation for AuTrade.
@@ -56,11 +58,11 @@ The code is licensed under GPL-3.0 and the documents under CC BY 4.0. Nothing in
 
 ## 12. No warranties
 
-The software, Interface, documentation and /llms.txt resources are provided "as is" and "as available", without warranties of any kind, express or implied. Nothing here is tax, legal, financial or investment advice.
+> **The software, Interface, documentation and /llms.txt resources are provided "as is" and "as available", without warranties of any kind, express or implied. Nothing here is tax, legal, financial or investment advice.**
 
 ## 13. Limitation of liability
 
-To the fullest extent permitted by law, the Project and the Contributors are not liable for any indirect, incidental, special, consequential or punitive damages, or for loss of digital assets, profits or data. Our total liability for all claims together is limited to the greater of US$100 or the fees you paid through the Interface in the 12 months before the claim. Nothing here excludes liability that the law does not allow to be excluded.
+> **To the fullest extent permitted by law, the Project and the Contributors are not liable for any indirect, incidental, special, consequential or punitive damages, or for loss of digital assets, profits or data. Our total liability for all claims together is limited to the greater of US$100 or the fees you paid through the Interface in the 12 months before the claim. Nothing here excludes liability that the law does not allow to be excluded.**
 
 ## 14. Indemnification
 

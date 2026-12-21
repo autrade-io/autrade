@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:web_dex/model/autrade/fee_schedule.dart';
+import 'package:web_dex/services/au_discount/au_discount_service.dart';
 import 'package:web_dex/views/autrade_info/agents_info_page.dart';
 import 'package:web_dex/views/autrade_info/fees_info_page.dart';
 import 'package:web_dex/views/autrade_info/help_info_page.dart';
@@ -58,6 +59,38 @@ void testFeeSchedule() {
     expect(find.text(r'$50'), findsOneWidget);
     expect(find.text(r'$10'), findsOneWidget);
     expect(find.text('0.00001 BTC'), findsOneWidget);
+  });
+
+  testWidgets('the current fee next to the heading turns gold when verified', (
+    tester,
+  ) async {
+    auDiscountProof.value = null;
+    await tester.pumpWidget(
+      _wrap(
+        FeesInfoPage(loader: () async => FeeSchedule.fromJson(_feesJson())),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('au-current-fee')), findsOneWidget);
+    expect(find.byKey(const Key('au-current-fee-gold')), findsNothing);
+
+    auDiscountProof.value = AuDiscountProof(
+      address: 'AUtestaddress',
+      eligible: true,
+      expiresAt: DateTime.now().add(const Duration(minutes: 10)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('au-current-fee-gold')), findsOneWidget);
+    expect(find.byKey(const Key('au-current-fee')), findsNothing);
+
+    auDiscountProof.value = AuDiscountProof(
+      address: 'AUtestaddress',
+      eligible: false,
+      expiresAt: DateTime.now().add(const Duration(minutes: 10)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('au-current-fee-gold')), findsNothing);
+    auDiscountProof.value = null;
   });
 
   testWidgets('fees screen says so when fees.json cannot be read', (

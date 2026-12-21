@@ -1151,5 +1151,6 @@
   "auiAuSwapRecent": "Tu dirección AU vinculada: parte de los AU es demasiado reciente, tarifa estándar por ahora",
   "auiAuSwapUnchecked": "No se pudo comprobar tu descuento AU ahora: tarifa estándar",
   "auiCopyFailed": "No se pudo copiar al portapapeles",
-  "auiAuCopyAddress": "Copiar dirección"
+  "auiAuCopyAddress": "Copiar dirección",
+  "auiFeesYourCurrent": "Tu comisión actual: {}"
 }

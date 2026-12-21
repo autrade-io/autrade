@@ -112,7 +112,9 @@ class _LegalDocumentViewState extends State<LegalDocumentView> {
               ? withoutLeadingTitle(_content!.markdown)
               : _content!.markdown,
           selectable: true,
-          softLineBreak: true,
+          // The files wrap lines at 80 characters; join them so text reflows
+          // to the window width instead of breaking mid-sentence.
+          softLineBreak: false,
           styleSheet: _buildStyleSheet(context),
           onTapLink: (_, String? href, __) {
             if (href == null || href.isEmpty) return;
@@ -178,6 +180,15 @@ class _LegalDocumentViewState extends State<LegalDocumentView> {
       h3: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
       h2Padding: const EdgeInsets.only(top: 18),
       h3Padding: const EdgeInsets.only(top: 12),
+      // Disclaimers are written as quotes ("> ...") and shown bold inside a
+      // gold frame, in normal sentence case.
+      blockquote: body?.copyWith(fontWeight: FontWeight.w700),
+      blockquotePadding: const EdgeInsets.all(14),
+      blockquoteDecoration: BoxDecoration(
+        color: autradeGold.withValues(alpha: 0.08),
+        border: Border.all(color: autradeHeadingColor(context), width: 1.5),
+        borderRadius: BorderRadius.circular(10),
+      ),
     );
   }
 

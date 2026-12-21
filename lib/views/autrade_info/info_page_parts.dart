@@ -7,10 +7,18 @@ import 'package:web_dex/views/common/main_menu/info_links.dart';
 /// Card that holds one AuTrade info screen inside the app, styled like the
 /// other settings pages.
 class InfoPageCard extends StatelessWidget {
-  const InfoPageCard({super.key, required this.title, required this.children});
+  const InfoPageCard({
+    super.key,
+    required this.title,
+    required this.children,
+    this.titleTrailing,
+  });
 
   final String title;
   final List<Widget> children;
+
+  /// Shown next to the heading, or under it when the screen is narrow.
+  final Widget? titleTrailing;
 
   @override
   Widget build(BuildContext context) {
@@ -27,12 +35,20 @@ class InfoPageCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SelectableText(
-            title,
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: autradeHeadingColor(context),
-            ),
+          Wrap(
+            spacing: 16,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              SelectableText(
+                title,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: autradeHeadingColor(context),
+                ),
+              ),
+              if (titleTrailing != null) titleTrailing!,
+            ],
           ),
           const SizedBox(height: 12),
           ...children,

@@ -1,7 +1,12 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:komodo_defi_sdk/komodo_defi_sdk.dart';
+import 'package:web_dex/bloc/auth_bloc/auth_bloc.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
 import 'package:web_dex/model/settings_menu_value.dart';
+import 'package:web_dex/services/au_discount/au_discount_keeper.dart';
+import 'package:web_dex/services/au_discount/au_discount_service.dart';
 import 'package:web_dex/shared/widgets/autrade_logo.dart';
 import 'package:web_dex/views/common/main_menu/info_links.dart';
 
@@ -65,6 +70,80 @@ class AuDiscountBox extends StatelessWidget {
           const AuDiscountLink(),
         ],
       ),
+    );
+  }
+}
+
+/// "Your current fee: 0.10%" next to the Fees heading. It opens the AU
+/// discount screen. With a verified AU discount it shows 0.05% in AuTrade
+/// gold, noting that the rate is not applied while trading is off.
+class AuCurrentFeeLine extends StatefulWidget {
+  const AuCurrentFeeLine({super.key});
+
+  @override
+  State<AuCurrentFeeLine> createState() => _AuCurrentFeeLineState();
+}
+
+class _AuCurrentFeeLineState extends State<AuCurrentFeeLine> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final AuthBloc auth;
+      final KomodoDefiSdk sdk;
+      try {
+        auth = context.read<AuthBloc>();
+        sdk = context.read<KomodoDefiSdk>();
+      } catch (_) {
+        return;
+      }
+      if (auth.state.currentUser == null) return;
+      AuDiscountKeeper.instance.refresh(sdk);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    EasyLocalization.of(context);
+    return ValueListenableBuilder<AuDiscountProof?>(
+      valueListenable: auDiscountProof,
+      builder: (context, proof, _) {
+        final verified =
+            proof != null && proof.eligible && proof.isValidAt(DateTime.now());
+        final theme = Theme.of(context);
+        final color = verified
+            ? autradeHeadingColor(context)
+            : theme.colorScheme.primary;
+        final rate = verified
+            ? LocaleKeys.auiAuYourRateNotActive.tr(args: ['0.05%'])
+            : '0.10%';
+        return InkWell(
+          key: Key(verified ? 'au-current-fee-gold' : 'au-current-fee'),
+          onTap: () => openAuTradeInfoScreen(SettingsMenuValue.auDiscount),
+          mouseCursor: SystemMouseCursors.click,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (verified) ...[
+                Icon(Icons.verified, size: 18, color: color),
+                const SizedBox(width: 6),
+              ],
+              Flexible(
+                child: Text(
+                  LocaleKeys.auiFeesYourCurrent.tr(args: [rate]),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: color,
+                    fontWeight: FontWeight.w700,
+                    decoration: TextDecoration.underline,
+                    decorationColor: color,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

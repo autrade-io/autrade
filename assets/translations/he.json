@@ -1153,5 +1153,6 @@
   "auiAuSwapRecent": "כתובת ה־AU המקושרת: חלק מה־AU חדש מדי, בינתיים עמלה רגילה",
   "auiAuSwapUnchecked": "לא הצלחנו לבדוק עכשיו את הנחת ה־AU: עמלה רגילה",
   "auiCopyFailed": "ההעתקה ללוח נכשלה",
-  "auiAuCopyAddress": "העתק כתובת"
+  "auiAuCopyAddress": "העתק כתובת",
+  "auiFeesYourCurrent": "העמלה שלך כרגע: {}"
 }
