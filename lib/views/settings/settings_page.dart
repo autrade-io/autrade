@@ -6,6 +6,7 @@ import 'package:web_dex/model/settings_menu_value.dart';
 import 'package:web_dex/router/state/routing_state.dart';
 import 'package:web_dex/views/common/page_header/page_header.dart';
 import 'package:web_dex/views/autrade_info/agents_info_page.dart';
+import 'package:web_dex/views/autrade_info/au_discount_page.dart';
 import 'package:web_dex/views/autrade_info/fees_info_page.dart';
 import 'package:web_dex/views/autrade_info/help_info_page.dart';
 import 'package:web_dex/views/autrade_info/terms_info_page.dart';
@@ -62,6 +63,8 @@ class SettingsPage extends StatelessWidget {
         return const FeesInfoPage();
       case SettingsMenuValue.agents:
         return const AgentsInfoPage();
+      case SettingsMenuValue.auDiscount:
+        return const AuDiscountPage();
 
       case SettingsMenuValue.feedback:
       case SettingsMenuValue.none:
@@ -113,6 +116,7 @@ class _MobileContentLayout extends StatelessWidget {
       case SettingsMenuValue.help:
       case SettingsMenuValue.fees:
       case SettingsMenuValue.agents:
+      case SettingsMenuValue.auDiscount:
         return PageLayout(
           header: PageHeader(
             title: selectedMenu.title,

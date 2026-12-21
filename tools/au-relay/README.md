@@ -63,6 +63,26 @@ file above). Put it behind a TLS reverse proxy.
 The key file must be mode 600; never commit it. The relay keeps no logs of
 addresses.
 
+## Try it with a local preview
+
+To test the app's AU discount screen (Settings > AU fee discount) against
+your own AurumCoin wallet, run the relay on the same computer:
+
+- Windows: double-click `start-local.cmd`. It checks for Node.js 22, on the
+  first run installs the two locked dependencies with `npm ci`, and starts
+  `scripts/start-local.js`.
+- Other systems: `npm ci --omit=dev && node scripts/start-local.js`.
+
+`start-local.js` reads `rpcuser`, `rpcpassword` and `rpcport` from
+`aurumcoin.conf` (the `AURUMCOIN_CONF` setting,
+`%APPDATA%\Aurumcoin`, `%APPDATA%\AurumCoin` or `~/.aurumcoin`) and never
+prints the password. It listens on `http://127.0.0.1:8787`, accepts requests
+from `http://localhost:8080`, and keeps a local test key and the daily-limit
+file in `%LOCALAPPDATA%\AuTrade`. When the node has no `scantxoutset`, it
+reads the address's coins with the wallet's `listunspent`, so the address
+must belong to the wallet on that computer. The test key is never published
+and no swap trusts it.
+
 ## Checking against a real AU node
 
 The mock node uses real secp256k1 signatures but guesses AU's message prefix

@@ -1,0 +1,123 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:web_dex/services/au_discount/au_discount_service.dart';
+
+const String _address = 'AYq1pT9oTpVq3s7a2y6ZQK9rH2bXcN4mW1';
+const String _takerKey =
+    '02efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef';
+
+AuDiscountService _service(
+  Future<http.Response> Function(http.Request request) handler,
+) => AuDiscountService(
+  client: MockClient(handler),
+  relayUrl: 'http://127.0.0.1:8787/',
+);
+
+http.Response _json(Object body, [int status = 200]) =>
+    http.Response(jsonEncode(body), status);
+
+Future<String> _codeOf(Future<Object?> future) async {
+  try {
+    await future;
+  } on AuDiscountError catch (e) {
+    return e.code;
+  }
+  return 'no error';
+}
+
+void testAuDiscountService() {
+  group('AuDiscountService', () {
+    test('asks for a challenge with the address and taker key', () async {
+      late http.Request sent;
+      final service = _service((request) async {
+        sent = request;
+        return _json({
+          'challengeId': 'c1',
+          'message': 'AuTrade.io fee discount proof v1',
+          'expiresAt': 1800000000,
+        });
+      });
+      final challenge = await service.createChallenge(
+        address: '  $_address ',
+        takerKey: _takerKey,
+      );
+      expect(sent.url.toString(), 'http://127.0.0.1:8787/v1/challenge');
+      expect(jsonDecode(sent.body), {
+        'address': _address,
+        'takerKey': _takerKey,
+      });
+      expect(challenge.id, 'c1');
+      expect(
+        challenge.expiresAt,
+        DateTime.fromMillisecondsSinceEpoch(1800000000 * 1000),
+      );
+    });
+
+    test('reads an eligible proof', () async {
+      final service = _service(
+        (request) async => _json({
+          'attestation': {'v': 1, 'eligible': true, 'expiresAt': 1800000600},
+        }),
+      );
+      final proof = await service.attest(
+        address: _address,
+        challengeId: 'c1',
+        signature: ' sig ',
+      );
+      expect(proof.eligible, isTrue);
+      expect(proof.address, _address);
+      expect(
+        proof.isValidAt(DateTime.fromMillisecondsSinceEpoch(1800000599 * 1000)),
+        isTrue,
+      );
+      expect(
+        proof.isValidAt(DateTime.fromMillisecondsSinceEpoch(1800000600 * 1000)),
+        isFalse,
+      );
+    });
+
+    test('passes on the relay error code', () async {
+      final service = _service(
+        (request) async => _json({'error': 'ADDRESS_VOUCH_LIMIT'}, 429),
+      );
+      expect(
+        await _codeOf(
+          service.attest(address: _address, challengeId: 'c', signature: 's'),
+        ),
+        'ADDRESS_VOUCH_LIMIT',
+      );
+    });
+
+    test('reports an unreachable relay', () async {
+      final service = _service(
+        (request) async => throw http.ClientException('refused'),
+      );
+      expect(
+        await _codeOf(
+          service.createChallenge(address: _address, takerKey: _takerKey),
+        ),
+        AuDiscountError.unreachable,
+      );
+    });
+
+    test('rejects an answer it cannot read', () async {
+      final service = _service((request) async => _json({'attestation': 1}));
+      expect(
+        await _codeOf(
+          service.attest(address: _address, challengeId: 'c', signature: 's'),
+        ),
+        'BAD_RESPONSE',
+      );
+      final html = _service((request) async => http.Response('<html>', 500));
+      expect(
+        await _codeOf(
+          html.createChallenge(address: _address, takerKey: _takerKey),
+        ),
+        'HTTP_500',
+      );
+    });
+  });
+}

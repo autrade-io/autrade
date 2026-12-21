@@ -40,6 +40,7 @@ import 'tests/wallet/coin_details/transaction_details_logic_test.dart';
 import 'tests/wallet/coin_details/transaction_views_widget_test.dart';
 import 'tests/views/info_links_test.dart';
 import 'tests/views/dex_form_columns_test.dart';
+import 'tests/autrade/au_discount_service_test.dart';
 import 'tests/autrade/dynamic_minimum_test.dart';
 import 'tests/autrade/fee_schedule_test.dart';
 import 'tests/autrade/legal_and_chart_test.dart';
@@ -66,6 +67,7 @@ void main() {
     testLocaleOrder();
     testLegalAndChart();
     testTranslationLoader();
+    testAuDiscountService();
     testTradingStatus();
   });
 

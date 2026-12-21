@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
 import 'package:web_dex/model/autrade/dynamic_minimum.dart';
 import 'package:web_dex/model/autrade/fee_schedule.dart';
+import 'package:web_dex/views/autrade_info/au_discount_link.dart';
 import 'package:web_dex/views/autrade_info/info_page_parts.dart';
 
 /// The fee rules inside the app, read from /fees/fees.json so the app and
@@ -48,6 +49,10 @@ class _FeesInfoPageState extends State<FeesInfoPage> {
             }
             return FeeScheduleView(schedule: schedule);
           },
+        ),
+        const Padding(
+          padding: EdgeInsets.only(top: 18),
+          child: AuDiscountLink(),
         ),
         const InfoFullPageLink(path: '/fees/'),
       ],

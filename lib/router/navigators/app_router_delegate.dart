@@ -261,6 +261,8 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
         return SettingsRoutePath.fees();
       case SettingsMenuValue.agents:
         return SettingsRoutePath.agents();
+      case SettingsMenuValue.auDiscount:
+        return SettingsRoutePath.auDiscount();
       case SettingsMenuValue.none:
         return SettingsRoutePath.root();
     }

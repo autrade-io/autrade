@@ -35,6 +35,7 @@ class SettingsMenu extends StatelessWidget {
           if (context.isFeedbackAvailable) SettingsMenuValue.feedback,
           SettingsMenuValue.help,
           SettingsMenuValue.fees,
+          SettingsMenuValue.auDiscount,
           SettingsMenuValue.agents,
         };
         return FocusTraversalGroup(

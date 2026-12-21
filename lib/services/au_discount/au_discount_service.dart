@@ -1,0 +1,166 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
+import 'package:komodo_defi_sdk/komodo_defi_sdk.dart';
+import 'package:web_dex/app_config/app_config.dart';
+
+/// The proof a user gets after signing the relay's message with their AU
+/// wallet. It only shows here; trading is off, so no swap uses it yet.
+@immutable
+class AuDiscountProof {
+  const AuDiscountProof({
+    required this.address,
+    required this.eligible,
+    required this.expiresAt,
+  });
+
+  /// The AU address the user proved. It stays in memory on this device only.
+  final String address;
+
+  /// True when the address holds at least 0.001 AU.
+  final bool eligible;
+
+  /// When the relay's attestation stops being valid.
+  final DateTime expiresAt;
+
+  bool isValidAt(DateTime now) => now.isBefore(expiresAt);
+}
+
+/// The proof from this session, so the fees and swap screens can show it.
+/// Kept in memory only: it lasts minutes and holds the AU address.
+final ValueNotifier<AuDiscountProof?> auDiscountProof =
+    ValueNotifier<AuDiscountProof?>(null);
+
+/// An error from the relay, by its code. [code] is one of the relay's error
+/// codes, or [AuDiscountError.unreachable] when the relay did not answer.
+class AuDiscountError implements Exception {
+  const AuDiscountError(this.code);
+
+  final String code;
+
+  static const String unreachable = 'UNREACHABLE';
+  static const String noTakerKey = 'NO_TAKER_KEY';
+
+  @override
+  String toString() => 'AuDiscountError($code)';
+}
+
+/// A one-time message to sign with the AU wallet.
+@immutable
+class AuChallenge {
+  const AuChallenge({
+    required this.id,
+    required this.message,
+    required this.expiresAt,
+  });
+
+  final String id;
+  final String message;
+  final DateTime expiresAt;
+}
+
+/// Talks to the AU balance relay. The relay holds no funds and no keys; it
+/// only checks that the address holds AU and signs a short-lived proof.
+class AuDiscountService {
+  AuDiscountService({http.Client? client, String? relayUrl})
+    : _client = client ?? http.Client(),
+      _base = (relayUrl ?? autradeRelayUrl).replaceAll(RegExp(r'/+$'), '');
+
+  final http.Client _client;
+  final String _base;
+
+  /// The wallet's public key, which the swap engine uses as the taker's
+  /// identity. The proof is tied to it.
+  static Future<String> takerKey(KomodoDefiSdk sdk) async {
+    try {
+      final response = await sdk.client.executeRpc(<String, dynamic>{
+        'mmrpc': '2.0',
+        'method': 'get_public_key',
+        'params': <String, dynamic>{},
+      });
+      final result = response['result'];
+      final key = result is Map ? result['public_key'] : null;
+      if (key is String && RegExp(r'^0[23][0-9a-fA-F]{64}$').hasMatch(key)) {
+        return key.toLowerCase();
+      }
+    } catch (_) {
+      // Reported below.
+    }
+    throw const AuDiscountError(AuDiscountError.noTakerKey);
+  }
+
+  Future<Map<String, dynamic>> _post(
+    String path,
+    Map<String, dynamic> body,
+  ) async {
+    final http.Response response;
+    try {
+      response = await _client
+          .post(
+            Uri.parse('$_base$path'),
+            headers: const {'Content-Type': 'application/json'},
+            body: jsonEncode(body),
+          )
+          .timeout(const Duration(seconds: 30));
+    } catch (_) {
+      throw const AuDiscountError(AuDiscountError.unreachable);
+    }
+    Map<String, dynamic>? json;
+    try {
+      final decoded = jsonDecode(response.body);
+      if (decoded is Map<String, dynamic>) json = decoded;
+    } catch (_) {}
+    if (response.statusCode != 200 || json == null) {
+      final code = json?['error'];
+      throw AuDiscountError(
+        code is String ? code : 'HTTP_${response.statusCode}',
+      );
+    }
+    return json;
+  }
+
+  Future<AuChallenge> createChallenge({
+    required String address,
+    required String takerKey,
+  }) async {
+    final json = await _post('/v1/challenge', {
+      'address': address.trim(),
+      'takerKey': takerKey,
+    });
+    final id = json['challengeId'];
+    final message = json['message'];
+    final expiresAt = json['expiresAt'];
+    if (id is! String || message is! String || expiresAt is! num) {
+      throw const AuDiscountError('BAD_RESPONSE');
+    }
+    return AuChallenge(
+      id: id,
+      message: message,
+      expiresAt: DateTime.fromMillisecondsSinceEpoch(expiresAt.toInt() * 1000),
+    );
+  }
+
+  Future<AuDiscountProof> attest({
+    required String address,
+    required String challengeId,
+    required String signature,
+  }) async {
+    final json = await _post('/v1/attest', {
+      'challengeId': challengeId,
+      'signature': signature.trim(),
+    });
+    final attestation = json['attestation'];
+    if (attestation is! Map) throw const AuDiscountError('BAD_RESPONSE');
+    final eligible = attestation['eligible'];
+    final expiresAt = attestation['expiresAt'];
+    if (eligible is! bool || expiresAt is! num) {
+      throw const AuDiscountError('BAD_RESPONSE');
+    }
+    return AuDiscountProof(
+      address: address.trim(),
+      eligible: eligible,
+      expiresAt: DateTime.fromMillisecondsSinceEpoch(expiresAt.toInt() * 1000),
+    );
+  }
+}

@@ -166,6 +166,9 @@ class SettingsRoutePath implements AppRoutePath {
   SettingsRoutePath.agents()
     : location = '/${firstUriSegment.settings}/agents',
       selectedMenu = SettingsMenuValue.agents;
+  SettingsRoutePath.auDiscount()
+    : location = '/${firstUriSegment.settings}/au-discount',
+      selectedMenu = SettingsMenuValue.auDiscount;
 
   @override
   final String location;

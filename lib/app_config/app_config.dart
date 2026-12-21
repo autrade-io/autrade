@@ -27,6 +27,18 @@ const List<Locale> localeList = [
   Locale('he'),
 ];
 const String assetsPath = 'assets';
+
+/// The AU balance relay that checks AU holdings for the 0.05% fee tier.
+/// In the preview it runs on the user's own computer (start-au-relay.cmd).
+/// Set AUTRADE_RELAY_URL at build time to use another relay.
+const String autradeRelayUrl = String.fromEnvironment(
+  'AUTRADE_RELAY_URL',
+  defaultValue: 'http://127.0.0.1:8787',
+);
+
+/// How many AuTrade wallets one AU address can vouch for in 24 hours.
+/// Must match the relay's limit.
+const int auVouchLimitPerDay = 3;
 const String coinsAssetsPath = 'packages/komodo_defi_framework/assets';
 
 /// Public AuTrade website. Features that are not built yet link to this

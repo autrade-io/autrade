@@ -1,0 +1,381 @@
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:komodo_defi_sdk/komodo_defi_sdk.dart';
+import 'package:komodo_ui_kit/komodo_ui_kit.dart';
+import 'package:web_dex/app_config/app_config.dart';
+import 'package:web_dex/bloc/auth_bloc/auth_bloc.dart';
+import 'package:web_dex/generated/codegen_loader.g.dart';
+import 'package:web_dex/services/au_discount/au_discount_service.dart';
+import 'package:web_dex/shared/utils/utils.dart';
+import 'package:web_dex/shared/widgets/autrade_logo.dart';
+import 'package:web_dex/views/autrade_info/info_page_parts.dart';
+
+/// The localized message for an error code from the AU balance relay.
+String auDiscountErrorText(String code) {
+  switch (code) {
+    case AuDiscountError.unreachable:
+      return LocaleKeys.auiAuErrUnreachable.tr();
+    case 'BAD_ADDRESS':
+    case 'CHALLENGE_BAD_ADDRESS':
+      return LocaleKeys.auiAuErrAddress.tr();
+    case 'CHALLENGE_EXPIRED':
+    case 'UNKNOWN_OR_USED_CHALLENGE':
+      return LocaleKeys.auiAuErrExpired.tr();
+    case 'INVALID_SIGNATURE':
+    case 'BAD_SIGNATURE_FORMAT':
+      return LocaleKeys.auiAuErrSignature.tr();
+    case 'ADDRESS_VOUCH_LIMIT':
+      return LocaleKeys.auiAuErrLimit.tr(args: ['$auVouchLimitPerDay']);
+    case 'NEED_OUTPOINTS':
+      return LocaleKeys.auiAuErrOutpoints.tr();
+    case 'NODE_UNAVAILABLE':
+    case 'NODE_NOT_ON_AU_MAINNET':
+    case 'SCAN_FAILED':
+    case 'CHAIN_TIP_CHANGED_TRY_AGAIN':
+      return LocaleKeys.auiAuErrNode.tr();
+    case 'RATE_LIMITED':
+    case 'BUSY':
+      return LocaleKeys.auiAuErrBusy.tr();
+    case AuDiscountError.noTakerKey:
+    case 'BAD_TAKER_KEY':
+      return LocaleKeys.auiAuErrTakerKey.tr();
+    default:
+      return LocaleKeys.auiAuErrOther.tr(args: [code]);
+  }
+}
+
+/// Proves that the user holds AU, for the 0.05% taker fee: the user pastes
+/// an AU address, signs the relay's one-time message in their AurumCoin
+/// wallet and pastes the signature back. Trading is off in this build, so a
+/// verified address is shown but no trade uses it yet.
+class AuDiscountPage extends StatefulWidget {
+  const AuDiscountPage({
+    super.key = const Key('autrade-au-discount-page'),
+    this.service,
+  });
+
+  /// For tests. The app uses the relay at [autradeRelayUrl].
+  final AuDiscountService? service;
+
+  @override
+  State<AuDiscountPage> createState() => _AuDiscountPageState();
+}
+
+class _AuDiscountPageState extends State<AuDiscountPage> {
+  late final AuDiscountService _service = widget.service ?? AuDiscountService();
+  final _address = TextEditingController();
+  final _signature = TextEditingController();
+  AuChallenge? _challenge;
+  String? _challengeAddress;
+  String? _error;
+  String? _notice;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _address.dispose();
+    _signature.dispose();
+    super.dispose();
+  }
+
+  Future<void> _createMessage() async {
+    final address = _address.text.trim();
+    if (address.isEmpty) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+      _notice = null;
+      _challenge = null;
+      _signature.clear();
+    });
+    try {
+      final takerKey = await AuDiscountService.takerKey(
+        context.read<KomodoDefiSdk>(),
+      );
+      final challenge = await _service.createChallenge(
+        address: address,
+        takerKey: takerKey,
+      );
+      if (!mounted) return;
+      setState(() {
+        _challenge = challenge;
+        _challengeAddress = address;
+      });
+    } on AuDiscountError catch (e) {
+      if (mounted) setState(() => _error = auDiscountErrorText(e.code));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _verify() async {
+    final challenge = _challenge;
+    final address = _challengeAddress;
+    if (challenge == null || address == null) return;
+    if (_signature.text.trim().isEmpty) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+      _notice = null;
+    });
+    try {
+      final proof = await _service.attest(
+        address: address,
+        challengeId: challenge.id,
+        signature: _signature.text,
+      );
+      auDiscountProof.value = proof;
+      if (!mounted) return;
+      setState(() {
+        _notice = proof.eligible
+            ? LocaleKeys.auiAuSuccess.tr()
+            : LocaleKeys.auiAuBelow.tr();
+        _challenge = null;
+        _signature.clear();
+      });
+    } on AuDiscountError catch (e) {
+      if (mounted) setState(() => _error = auDiscountErrorText(e.code));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Depend on the locale so this rebuilds when the language changes,
+    // even where the widget is const.
+    EasyLocalization.of(context);
+    final signedIn = context.select<AuthBloc, bool>(
+      (bloc) => bloc.state.currentUser != null,
+    );
+    return InfoPageCard(
+      title: LocaleKeys.auiAuTitle.tr(),
+      children: [
+        Text(
+          LocaleKeys.auiAuIntro.tr(),
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.5),
+        ),
+        const SizedBox(height: 12),
+        InfoNote(text: LocaleKeys.auiAuTradingOff.tr()),
+        const AuDiscountStatus(),
+        if (!signedIn)
+          Padding(
+            padding: const EdgeInsets.only(top: 18),
+            child: InfoNote(
+              key: const Key('au-discount-sign-in'),
+              text: LocaleKeys.auiAuNeedWallet.tr(),
+            ),
+          )
+        else
+          ..._steps(context),
+      ],
+    );
+  }
+
+  List<Widget> _steps(BuildContext context) {
+    final theme = Theme.of(context);
+    final body = theme.textTheme.bodyMedium?.copyWith(height: 1.5);
+    final mono = body?.copyWith(fontFamily: 'monospace', fontSize: 13);
+    final challenge = _challenge;
+    final command = challenge == null
+        ? ''
+        : 'signmessage "${_challengeAddress ?? ''}" "${challenge.message}"';
+    return [
+      InfoSection(
+        title: LocaleKeys.auiAuStep1.tr(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            UiTextFormField(
+              key: const Key('au-discount-address'),
+              controller: _address,
+              hintText: LocaleKeys.auiAuAddressHint.tr(),
+              readOnly: _busy,
+            ),
+            const SizedBox(height: 10),
+            UiPrimaryButton(
+              key: const Key('au-discount-create'),
+              width: 220,
+              height: 40,
+              text: LocaleKeys.auiAuCreateMessage.tr(),
+              onPressed: _busy ? null : _createMessage,
+            ),
+          ],
+        ),
+      ),
+      if (challenge != null) ...[
+        InfoSection(
+          title: LocaleKeys.auiAuStep2.tr(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _CodeBox(
+                key: const Key('au-discount-message'),
+                text: challenge.message,
+                style: mono,
+                copyLabel: LocaleKeys.auiAuCopyMessage.tr(),
+              ),
+              const SizedBox(height: 10),
+              Text(LocaleKeys.auiAuHowToSign.tr(), style: body),
+              const SizedBox(height: 6),
+              _CodeBox(
+                text: command,
+                style: mono,
+                copyLabel: LocaleKeys.auiAuCopyCommand.tr(),
+              ),
+              const SizedBox(height: 6),
+              Text(LocaleKeys.auiAuMessageExpires.tr(), style: body),
+            ],
+          ),
+        ),
+        InfoSection(
+          title: LocaleKeys.auiAuStep3.tr(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              UiTextFormField(
+                key: const Key('au-discount-signature'),
+                controller: _signature,
+                hintText: LocaleKeys.auiAuSignatureHint.tr(),
+                readOnly: _busy,
+              ),
+              const SizedBox(height: 10),
+              UiPrimaryButton(
+                key: const Key('au-discount-verify'),
+                width: 220,
+                height: 40,
+                text: _busy
+                    ? LocaleKeys.auiAuVerifying.tr()
+                    : LocaleKeys.auiAuVerify.tr(),
+                onPressed: _busy ? null : _verify,
+              ),
+            ],
+          ),
+        ),
+      ],
+      if (_error != null)
+        Padding(
+          padding: const EdgeInsets.only(top: 14),
+          child: SelectableText(
+            _error!,
+            key: const Key('au-discount-error'),
+            style: body?.copyWith(color: theme.colorScheme.error),
+          ),
+        ),
+      if (_notice != null)
+        Padding(
+          padding: const EdgeInsets.only(top: 14),
+          child: SelectableText(
+            _notice!,
+            key: const Key('au-discount-notice'),
+            style: body?.copyWith(fontWeight: FontWeight.w600),
+          ),
+        ),
+    ];
+  }
+}
+
+/// The current state of the AU proof: address, holding, rates and expiry.
+class AuDiscountStatus extends StatelessWidget {
+  const AuDiscountStatus({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    // Depend on the locale so this rebuilds when the language changes,
+    // even where the widget is const.
+    EasyLocalization.of(context);
+    return ValueListenableBuilder<AuDiscountProof?>(
+      valueListenable: auDiscountProof,
+      builder: (context, proof, _) {
+        final now = DateTime.now();
+        final valid = proof != null && proof.isValidAt(now);
+        final String holding;
+        if (proof == null) {
+          holding = LocaleKeys.auiAuStatusNone.tr();
+        } else if (!valid) {
+          holding = LocaleKeys.auiAuStatusExpired.tr();
+        } else if (proof.eligible) {
+          holding = LocaleKeys.auiAuStatusVerified.tr();
+        } else {
+          holding = LocaleKeys.auiAuStatusBelow.tr();
+        }
+        final discounted = valid && proof.eligible;
+        final rate = discounted ? '0.05%' : '0.10%';
+        return InfoSection(
+          title: LocaleKeys.auiAuStatusTitle.tr(),
+          paragraphs: [
+            LocaleKeys.auiAuLimit.tr(args: ['$auVouchLimitPerDay']),
+          ],
+          child: InfoTable(
+            key: const Key('au-discount-status'),
+            rows: [
+              (
+                LocaleKeys.auiAuLinked.tr(),
+                proof?.address ?? LocaleKeys.auiAuNotLinked.tr(),
+              ),
+              (LocaleKeys.auiAuStatus.tr(), holding),
+              (LocaleKeys.auiAuRateStandard.tr(), '0.10%'),
+              (LocaleKeys.auiAuRateDiscount.tr(), '0.05%'),
+              (
+                LocaleKeys.auiAuYourRate.tr(),
+                discounted
+                    ? LocaleKeys.auiAuYourRateNotActive.tr(args: [rate])
+                    : rate,
+              ),
+              if (valid)
+                (
+                  LocaleKeys.auiAuValidUntil.tr(),
+                  DateFormat.Hm().format(proof.expiresAt),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// A box of text the user copies, with a copy button.
+class _CodeBox extends StatelessWidget {
+  const _CodeBox({
+    super.key,
+    required this.text,
+    required this.style,
+    required this.copyLabel,
+  });
+
+  final String text;
+  final TextStyle? style;
+  final String copyLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        border: Border.all(color: autradeGold.withValues(alpha: 0.6)),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // The message is English and must be signed exactly as shown.
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: SelectableText(text, style: style),
+          ),
+          const SizedBox(height: 8),
+          TextButton.icon(
+            onPressed: () => copyToClipBoard(context, text),
+            icon: const Icon(Icons.copy, size: 16),
+            label: Text(copyLabel),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -12,6 +12,7 @@ enum SettingsMenuValue {
   help,
   fees,
   agents,
+  auDiscount,
   none;
 
   String get title {
@@ -36,6 +37,8 @@ enum SettingsMenuValue {
         return LocaleKeys.infoLinkFees.tr();
       case SettingsMenuValue.agents:
         return LocaleKeys.infoLinkAgents.tr();
+      case SettingsMenuValue.auDiscount:
+        return LocaleKeys.auiAuTitle.tr();
       case SettingsMenuValue.none:
         return '';
     }
@@ -63,6 +66,8 @@ enum SettingsMenuValue {
         return 'fees';
       case SettingsMenuValue.agents:
         return 'agents';
+      case SettingsMenuValue.auDiscount:
+        return 'au-discount';
       case SettingsMenuValue.none:
         return 'none';
     }

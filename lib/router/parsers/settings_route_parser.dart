@@ -44,6 +44,10 @@ class _SettingsRouteParser implements BaseRouteParser {
       return SettingsRoutePath.agents();
     }
 
+    if (uri.pathSegments[1] == 'au-discount') {
+      return SettingsRoutePath.auDiscount();
+    }
+
     // TODO: Remove since the feedback is now handled by `BetterFeedback`
     if (uri.pathSegments[1] == 'feedback') {
       return SettingsRoutePath.feedback();
