@@ -117,3 +117,6 @@ android/key.properties
 # Local preview packages and personal notes
 *.zip
 notes-private/
+
+# Node tools (tools/au-relay, tools/autrade-mcp)
+node_modules/

@@ -80,8 +80,8 @@ The same status is in /fees/fees.json under `trading_status`.
   min_by_fee = network fees in USD * 2.0 / 0.02. Network fees here are all of
   them: sending, receiving, and the separate fee transaction. So the minimum
   rises when network fees rise.
-- Where it is enforced: only in the web app before Confirm (and, once built,
-  in the planned MCP server). It is NOT a hard block inside the swap engine
+- Where it is enforced: only in the web app before Confirm (and in the
+  local MCP server, written but not released yet). It is NOT a hard block inside the swap engine
   (KDF). An agent that calls the engine RPC directly can open a trade below
   the minimum, so it must apply the same rule itself before buy, sell or
   setprice. Makers are not checked yet. Details: /fees/fees.json, key
@@ -110,6 +110,13 @@ The same status is in /fees/fees.json under `trading_status`.
   applied and the taker pays 0.10%.
 - Attestation fields: v, kid, takerKey, auRef, eligible, issuedAt,
   expiresAt, sig. A made-up example is at /fees/#attestation.
+- Signature: ES256K (secp256k1 ECDSA over SHA-256) of
+  "AUTRADE_ATTESTATION_V1\n" + the JSON of the other seven fields in order,
+  no spaces; sig is 64-byte r||s, low S, hex. Lifetime 10 minutes. Accept
+  it only for your own takerKey and before expiresAt.
+- The AU holder signs a one-time text with their AU wallet ("Sign
+  message") that names AuTrade, AU mainnet, the address, the takerKey and
+  an expiry. Only coins with 6+ confirmations count (mined coins 100+).
 - Relay public keys (by kid): /fees/relay-keys.json. Empty for now, because
   the relay does not run yet.
 - A maker can check the AU balance against their own AU node instead of
@@ -132,8 +139,8 @@ The same status is in /fees/fees.json under `trading_status`.
 
 Codes marked (engine) are returned by the swap engine today. Codes marked
 (web app) are shown by the web app's check before Confirm; the engine does not
-return them, so direct RPC callers must run that check themselves. Codes marked (planned) are names for checks the planned MCP
-server will make; this build does not return them.
+return them, so direct RPC callers must run that check themselves. Codes marked (planned) are names for checks that are not built yet;
+this build does not return them.
 
 - NotSufficientBaseCoinBalance (engine): not enough ETH for gas, for
   example when selling USDC. Add ETH, ask for a new quote, then retry.
@@ -164,7 +171,7 @@ server will make; this build does not return them.
   long pause at the wrong step can cost the offline side its funds, so keep
   the tab open and the device awake until the swap finishes.
 
-## Engine RPC and planned MCP
+## Engine RPC and local MCP
 
 The engine's RPC is not exposed by the web app. An agent can run the same
 open-source engine on its own machine. Example quote request (engine):
@@ -180,9 +187,16 @@ Example error (engine):
    "error_data": {"coin": "ETH", "available": "0", "required": "0.002"},
    "error": "Not enough platform coin ETH balance for swap: ..."}
 
-Planned MCP tools (not built yet): get_balances, get_orderbook,
-get_quote (total cost, including fee_bps and network fees), open_trade,
-get_trade_status, recover_trade. Planned errors use the codes above.
+Local MCP server (written, not released yet; runs next to your own
+engine, which must be on the same machine): get_status, get_balances,
+get_orderbook, get_quote (exchange fee, every network fee, total cost "up
+to" in USD, dynamic minimum, and whether the owner's per-trade limit
+allows it), open_trade. The owner sets the per-trade limit
+(AUTRADE_MCP_MAX_TRADE_USD); without it no trade can be opened. While
+trading is off, open_trade never opens a trade and returns blocked_by,
+e.g. ["over_trade_limit", "trading_disabled"]. Codes: fee_too_high,
+below_dynamic_minimum, price_unavailable, over_trade_limit, no_limit_set,
+trading_disabled. get_trade_status and recover_trade are not built yet.
 
 ## What AuTrade does not do
 
@@ -194,9 +208,11 @@ get_trade_status, recover_trade. Planned errors use the codes above.
 ## For agents
 
 - The web app is a user interface. It has no public HTTP trading API.
-- A local MCP server is planned. It will run on the agent's own machine next
-  to the swap engine and offer balances, the order book, quotes with total
-  cost, opening a trade, tracking and recovery. AuTrade never sees the keys.
+- A local MCP server is written but not released yet. It runs on the agent
+  owner's machine next to their own swap engine and offers balances, the
+  order book, quotes with total cost, and opening a trade within a
+  per-trade limit the owner sets (off while trading is off). Tracking and
+  recovery are not built yet. AuTrade never sees the keys.
 - Recommended safety limits: a per-trade cap and a daily cap set by the
   user, with human approval above them.
 - Never ask a user for their seed phrase, private keys or password.

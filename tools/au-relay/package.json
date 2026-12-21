@@ -1,0 +1,19 @@
+{
+  "name": "autrade-au-relay",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AuTrade AU balance relay: checks that a taker holds AU and signs a short-lived discount attestation (ES256K).",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "bin": { "autrade-relay": "src/server.js" },
+  "scripts": {
+    "start": "node src/server.js",
+    "keygen": "node scripts/keygen.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@noble/curves": "2.0.1",
+    "@noble/hashes": "2.0.1"
+  }
+}

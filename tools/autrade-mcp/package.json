@@ -1,0 +1,18 @@
+{
+  "name": "autrade-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local MCP server for AI agents: balances, order book and full-cost quotes from the agent owner's own AuTrade swap engine, with an owner-set per-trade limit. Trading is off in this build.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "bin": { "autrade-mcp": "src/index.js" },
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "zod": "4.6.7"
+  }
+}

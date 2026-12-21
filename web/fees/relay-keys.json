@@ -8,6 +8,12 @@
     "valid_from": "unix seconds",
     "valid_until": "unix seconds or null"
   },
+  "signing": {
+    "signed_bytes": "\"AUTRADE_ATTESTATION_V1\\n\" + JSON of v, kid, takerKey, auRef, eligible, issuedAt, expiresAt in that order, no spaces",
+    "sig": "64-byte compact r||s, low S, hex",
+    "lifetime_seconds": 600,
+    "au_checks": "signed one-time text naming AuTrade, AU mainnet, the address, takerKey and an expiry; coins with at least 6 confirmations (mined coins at least 100); at least 0.001 AU"
+  },
   "keys": [],
   "demo_key_not_real": {
     "kid": "demo-0",

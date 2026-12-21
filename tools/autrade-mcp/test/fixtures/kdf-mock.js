@@ -1,0 +1,66 @@
+// TEST ONLY: a mock of the swap engine (KDF) RPC, with response shapes taken
+// from the app's own models (trade_preimage, orderbook, my_balance,
+// get_enabled_coins, task::account_balance).
+import http from "node:http";
+
+export async function startMockKdf({ userpass = "test-pass", bids = [], asks = [], spike = 1 } = {}) {
+  const state = { bids, asks, spike, calls: [] };
+  const fee = (coin, amount) => ({ coin, amount: String(amount), amount_fraction: { numer: "1", denom: "1" }, paid_from_trading_vol: false });
+  const handlers = {
+    version: () => ({ result: "autrade-test", datetime: "2026-12-21" }),
+    get_enabled_coins: (req) => (req.mmrpc === "2.0"
+      ? { mmrpc: "2.0", result: { coins: [{ ticker: "BTC-segwit" }, { ticker: "ETH" }, { ticker: "USDC-ERC20" }] } }
+      : { result: [] }),
+    my_balance: (req) => {
+      if (req.coin === "BTC-segwit") return { address: "bc1qtestaddress", balance: "0.05", unspendable_balance: "0", coin: "BTC-segwit" };
+      return { error: "my_balance is not supported for HD wallets", error_type: "Internal" };
+    },
+    "task::account_balance::init": () => ({ mmrpc: "2.0", result: { task_id: 7 } }),
+    "task::account_balance::status": (req) => {
+      state.polls = (state.polls || 0) + 1;
+      if (state.polls % 2 === 1) return { mmrpc: "2.0", result: { status: "InProgress", details: "RequestingAccountBalance" } };
+      return { mmrpc: "2.0", result: { status: "Ok", details: { account_index: 0, derivation_path: "m/44'/60'/0'", total_balance: { [state.lastCoin]: { spendable: state.lastCoin === "ETH" ? "1.5" : "250", unspendable: "0" } }, addresses: [] } } };
+    },
+    orderbook: (req) => ({
+      mmrpc: "2.0",
+      result: {
+        base: req.params.base, rel: req.params.rel, num_bids: state.bids.length, num_asks: state.asks.length, timestamp: 1,
+        bids: state.bids.map((p) => ({ coin: req.params.base, price: { decimal: String(p) }, base_max_volume: { decimal: "1" }, base_min_volume: { decimal: "0.0001" } })),
+        asks: state.asks.map((p) => ({ coin: req.params.base, price: { decimal: String(p) }, base_max_volume: { decimal: "1" }, base_min_volume: { decimal: "0.0001" } }))
+      }
+    }),
+    trade_preimage: (req) => {
+      const { base, rel, volume } = req.params;
+      const v = Number(volume);
+      if (base === "BTC-segwit" && v < 0.0001) return { mmrpc: "2.0", error: "The volume 0.00005 is too low, min 0.0001", error_type: "VolumeTooLow", error_data: { coin: base, volume, threshold: "0.0001" } };
+      const s = state.spike;
+      const isBtc = base === "BTC-segwit";
+      return {
+        mmrpc: "2.0",
+        result: {
+          base_coin_fee: fee(base, isBtc ? 0.00002 * s : 0.00001 * s),
+          rel_coin_fee: fee("ETH", isBtc ? 0.0003 * s : 0),
+          taker_fee: fee(base, Math.max(v * 0.001, isBtc ? 0.00001 : 0)),
+          fee_to_send_taker_fee: fee(base, isBtc ? 0.00002 * s : 0),
+          total_fees: []
+        }
+      };
+    }
+  };
+  const server = http.createServer((req, res) => {
+    let body = "";
+    req.on("data", (c) => (body += c));
+    req.on("end", () => {
+      const j = JSON.parse(body);
+      state.calls.push(j.method);
+      if (j.userpass !== userpass) { res.writeHead(401); res.end(JSON.stringify({ error: "Userpass is invalid!" })); return; }
+      if (j.method === "task::account_balance::init") state.lastCoin = j.params.coin;
+      const h = handlers[j.method];
+      const out = h ? h(j) : { error: `No such method: ${j.method}`, error_type: "NoSuchMethod" };
+      res.writeHead(out.error ? 500 : 200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify(out));
+    });
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  return { state, url: `http://127.0.0.1:${server.address().port}`, userpass, close: () => new Promise((r) => server.close(r)) };
+}

@@ -31,6 +31,18 @@ first and a desktop app follows. There are no mobile apps yet.
   the app's canvas: `/help/`, `/fees/`, `/agents/`, `/llms.txt` and
   `/fees/fees.json`.
 
+## Tools for agents
+
+- [`tools/autrade-mcp`](tools/autrade-mcp/): a local MCP server that an agent
+  owner runs next to their own swap engine. It reports balances, the order
+  book and full-cost quotes, and enforces a per-trade limit the owner sets.
+  It is written but not released yet, and it opens no trades while trading
+  is off.
+- [`tools/au-relay`](tools/au-relay/): the AU balance relay, which checks that
+  a taker holds at least 0.001 AU and signs a short-lived discount
+  attestation (secp256k1). It is not running yet, so
+  [`web/fees/relay-keys.json`](web/fees/relay-keys.json) lists no keys.
+
 ## Fees
 
 The taker pays 0.10% of the amount they send, in that coin. Makers pay no

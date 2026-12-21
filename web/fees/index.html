@@ -140,6 +140,10 @@ th{font-weight:600}
 <tr><td><code>issuedAt</code>, <code>expiresAt</code></td><td>Unix seconds. An expired attestation counts as missing.</td></tr>
 <tr><td><code>sig</code></td><td>The relay's signature over the other fields.</td></tr>
 </table>
+<p><strong>How the relay checks AU.</strong> The relay gives the AU holder a one-time text to sign with their AU wallet's "Sign message". The text names AuTrade, AU mainnet, the AU address, the taker's swap key and an expiry, for example:</p>
+<pre>AuTrade.io fee discount proof v1 | network=AU mainnet | address=&lt;AU address&gt; | takerKey=&lt;taker swap public key&gt; | nonce=&lt;32 hex&gt; | issuedAt=&lt;unix seconds&gt; | expiresAt=&lt;unix seconds&gt;</pre>
+<p>Each text can be used once, within 5 minutes. The relay's own AU node checks the signature, then counts only coins with at least 6 confirmations (mined coins: at least 100). Coins still waiting in the mempool do not count.</p>
+<p><strong>How the attestation is signed.</strong> ES256K: secp256k1 ECDSA over SHA-256 of the text <code>AUTRADE_ATTESTATION_V1</code>, a newline, and the JSON of <code>v, kid, takerKey, auRef, eligible, issuedAt, expiresAt</code> in that order with no spaces. <code>sig</code> is the 64-byte r||s with low S, in hex. A verifier accepts it only for its own <code>takerKey</code>, only before <code>expiresAt</code>, and only with a key listed for that <code>kid</code>.</p>
 
 <h2>Your fee status <span class="badge">Demo</span></h2>
 <div class="demo" id="demo">

@@ -1,0 +1,93 @@
+// Checks how much AU an address holds in mature, confirmed UTXOs.
+// Adapted from the earlier AuTrade integration_v1/au-utxo-verifier.js: exact decimals,
+// script and address checks, coinbase maturity, and a chain-tip check so the
+// answer comes from one block.
+import { decimalAuToBaseUnits } from "./au-rpc-client.js";
+
+const MAX_OUTPOINTS = 50;
+
+function isMethodNotFound(err) {
+  return /method not found|-32601/i.test(String(err && err.message));
+}
+
+async function chainState(rpc) {
+  try {
+    const info = await rpc.getBlockchainInfo();
+    return { chain: String(info.chain || ""), height: Number(info.blocks), tip: String(info.bestblockhash || "").toLowerCase() };
+  } catch (err) {
+    if (!isMethodNotFound(err)) throw err;
+    // Older nodes: getinfo + getbestblockhash.
+    const info = await rpc.getInfo();
+    const tip = await rpc.call("getbestblockhash", []);
+    return { chain: info.testnet ? "test" : "main", height: Number(info.blocks), tip: String(tip || "").toLowerCase() };
+  }
+}
+
+function spkMatches(spk, address) {
+  if (!spk || typeof spk !== "object") return false;
+  if (typeof spk.address === "string") return spk.address === address;
+  return Array.isArray(spk.addresses) && spk.addresses.length === 1 && spk.addresses[0] === address;
+}
+
+/**
+ * Returns { ok: true, matureBaseUnits, height, counts } or { ok: false, reason }.
+ * outpoints: optional [{txid, vout}] from the holder's own wallet (listunspent),
+ * for nodes without scantxoutset. Only outputs the node confirms are counted.
+ */
+export async function checkAuBalance({ rpc, address, outpoints = null, minConfirmations = 6, coinbaseMaturity = 100, expectedChain = "main" }) {
+  const start = await chainState(rpc);
+  if (start.chain !== expectedChain) return { ok: false, reason: "NODE_NOT_ON_AU_MAINNET" };
+
+  let candidates = [];
+  if (Array.isArray(outpoints) && outpoints.length > 0) {
+    if (outpoints.length > MAX_OUTPOINTS) return { ok: false, reason: "TOO_MANY_OUTPOINTS" };
+    const seen = new Set();
+    for (const op of outpoints) {
+      if (!op || typeof op.txid !== "string" || !/^[0-9a-fA-F]{64}$/.test(op.txid) || !Number.isSafeInteger(op.vout) || op.vout < 0) {
+        return { ok: false, reason: "INVALID_OUTPOINT" };
+      }
+      const key = `${op.txid.toLowerCase()}:${op.vout}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        candidates.push({ txid: op.txid.toLowerCase(), vout: op.vout });
+      }
+    }
+  } else {
+    let scan;
+    try {
+      scan = await rpc.scanTxOutsetStart([`addr(${address})`]);
+    } catch (err) {
+      if (isMethodNotFound(err)) return { ok: false, reason: "NEED_OUTPOINTS" };
+      throw err;
+    }
+    if (!scan || !scan.success || !Array.isArray(scan.unspents)) return { ok: false, reason: "SCAN_FAILED" };
+    candidates = scan.unspents.slice(0, 500).map((u) => ({ txid: String(u.txid), vout: Number(u.vout) }));
+  }
+
+  const counts = { counted: 0, immature: 0, missing: 0, other: 0 };
+  let mature = 0n;
+  for (const op of candidates) {
+    // Confirmed chain only: mempool outputs never count.
+    const txout = await rpc.getTxOut(op.txid, op.vout, false);
+    if (!txout) { counts.missing++; continue; }
+    const spk = txout.scriptPubKey || {};
+    if (String(spk.type || "").toLowerCase() !== "pubkeyhash" || !spkMatches(spk, address)) { counts.other++; continue; }
+    const confs = Number(txout.confirmations ?? 0);
+    const needed = txout.coinbase ? Math.max(coinbaseMaturity, minConfirmations) : minConfirmations;
+    if (!Number.isInteger(confs) || confs < needed) { counts.immature++; continue; }
+    let amount;
+    try {
+      amount = decimalAuToBaseUnits(String(txout.valueExact ?? txout.value));
+    } catch {
+      counts.other++;
+      continue;
+    }
+    if (amount <= 0n) { counts.other++; continue; }
+    mature += amount;
+    counts.counted++;
+  }
+
+  const end = await chainState(rpc);
+  if (end.tip !== start.tip || end.height !== start.height) return { ok: false, reason: "CHAIN_TIP_CHANGED_TRY_AGAIN" };
+  return { ok: true, matureBaseUnits: mature, height: end.height, counts };
+}
