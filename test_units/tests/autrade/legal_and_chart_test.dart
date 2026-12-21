@@ -46,6 +46,15 @@ void testLegalAndChart() {
       expect(termsPage, contains('<a href="$repo">'));
     });
 
+    test('the privacy notice names no Gleec or Komodo service', () {
+      final privacy = File(
+        'assets/legal/privacy-notice.md',
+      ).readAsStringSync().toLowerCase();
+      expect(privacy, isNot(contains('gleec')));
+      expect(privacy, isNot(contains('komodo')));
+      expect(privacy, contains('no history service'));
+    });
+
     test('disclaimers are in sentence case inside a framed box', () {
       expect(shouting.hasMatch(eula), isFalse);
       expect(shouting.hasMatch(terms), isFalse);

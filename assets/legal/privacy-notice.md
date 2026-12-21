@@ -22,9 +22,10 @@ To work, the app has to talk to public networks:
 - **The peer-to-peer trading network** receives your public orders and the
   data needed to complete a swap with another trader.
 - **Public price sources** receive requests for market prices.
-- **The ETH and USDC history service** (an explorer service run by Gleec
-  at etherscan.gleec.com) receives your ETH address to list your past ETH
-  and USDC transactions.
+- **Block explorers** (etherscan.io for ETH and USDC, blockchair.com for
+  BTC) receive your address or a transaction ID only when you open a link
+  to them. AuTrade does not list past ETH and USDC transactions itself yet,
+  so it sends your address to no history service.
 
 Like any internet service, these third parties can see your IP address. You
 can use a VPN or Tor if you want to hide it.
