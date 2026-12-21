@@ -1132,7 +1132,7 @@
   "auiAuVerifying": "正在检查…",
   "auiAuSuccess": "已验证。此地址持有 0.001 AU 或以上。",
   "auiAuBelow": "签名有效，但该地址持有的 AU 少于 0.001，因此不能享受折扣。",
-  "auiAuRecent": "签名有效，且该地址有足够的 AU，但其中一部分是最近到账的。币在 6 次确认后才计入，还需几个区块。届时请再试一次。",
+  "auiAuRecent": "签名有效，且该地址有足够的 AU，但其中一部分是最近到账的。币在 6 次确认后才计入（挖矿所得的币需 100 次），还需几个区块。届时请再试一次。",
   "auiAuErrUnreachable": "无法连接 AU 折扣服务。在此预览版中，它运行在您自己的电脑上：请用 start-au-relay.cmd 启动后重试。",
   "auiAuErrAddress": "这看起来不是 AU 地址。",
   "auiAuErrExpired": "消息已过期或已被使用。请生成新消息并重新签名。",

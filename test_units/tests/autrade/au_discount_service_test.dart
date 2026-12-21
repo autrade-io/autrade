@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:web_dex/app_config/app_config.dart';
 import 'package:web_dex/services/au_discount/au_discount_service.dart';
 import 'package:web_dex/views/autrade_info/au_discount_page.dart';
 
@@ -176,6 +177,50 @@ void testAuDiscountService() {
     test('shortens a long address in the middle', () {
       expect(shortenMiddle(_address), 'AYq1pT9o…bXcN4mW1');
       expect(shortenMiddle('short'), 'short');
+    });
+    test('the AU rule is stated the same everywhere', () {
+      final fees =
+          jsonDecode(File('web/fees/fees.json').readAsStringSync())
+              as Map<String, dynamic>;
+      final d = fees['discount'] as Map<String, dynamic>;
+      expect(d['min_au'], '0.001');
+      expect(d['min_confirmations'], 6);
+      expect(d['min_confirmations_mined_coins'], 100);
+      expect(d['challenge_lifetime_seconds'], 300);
+      expect(d['attestation_lifetime_seconds'], 600);
+      expect(d['max_taker_keys_per_au_address_per_24h'], auVouchLimitPerDay);
+      final relay = File(
+        'tools/au-relay/src/relay.js',
+      ).readAsStringSync().replaceAll(' ', '');
+      expect(relay, contains('minAu:"0.001"'));
+      expect(relay, contains('minConfirmations:6'));
+      expect(relay, contains('coinbaseMaturity:100'));
+      expect(relay, contains('challengeTtlSec:300'));
+      expect(relay, contains('attestationTtlSec:600'));
+      expect(
+        relay,
+        contains('maxTakerKeysPerAddressPerDay:$auVouchLimitPerDay'),
+      );
+      final texts = <String>[
+        File('web/llms.txt').readAsStringSync(),
+        File('web/fees/index.html').readAsStringSync(),
+        File('tools/au-relay/README.md').readAsStringSync(),
+        File('web/fees/relay-keys.json').readAsStringSync(),
+      ];
+      for (final t in texts) {
+        expect(t, contains('0.001 AU'));
+        expect(t, contains('6'));
+        expect(t, contains('100'));
+        expect(t, contains('3 taker keys'));
+      }
+      final en =
+          jsonDecode(File('assets/translations/en.json').readAsStringSync())
+              as Map<String, dynamic>;
+      expect(en['auiAuLimit'], contains('24 hours'));
+      expect(en['auiAuLimit'], contains('10 minutes'));
+      expect(en['auiAuMessageExpires'], contains('5 minutes'));
+      expect(en['auiAuRecent'], contains('6 confirmations'));
+      expect(en['auiAuRecent'], contains('100'));
     });
   });
 }

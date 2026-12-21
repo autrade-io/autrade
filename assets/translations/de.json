@@ -1132,7 +1132,7 @@
   "auiAuVerifying": "Wird geprüft…",
   "auiAuSuccess": "Bestätigt. Diese Adresse hält 0,001 AU oder mehr.",
   "auiAuBelow": "Die Signatur ist gültig, aber diese Adresse hält weniger als 0.001 AU und berechtigt daher nicht zum Rabatt.",
-  "auiAuRecent": "Die Signatur ist gültig und die Adresse hält genug AU, aber ein Teil ist erst vor Kurzem angekommen. Coins zählen nach 6 Bestätigungen, ein paar Blöcke später. Versuche es dann erneut.",
+  "auiAuRecent": "Die Signatur ist gültig und die Adresse hält genug AU, aber ein Teil ist erst vor Kurzem angekommen. Coins zählen nach 6 Bestätigungen (geminte Coins nach 100), ein paar Blöcke später. Versuche es dann erneut.",
   "auiAuErrUnreachable": "Der AU-Rabattdienst ist nicht erreichbar. In dieser Vorschau läuft er auf deinem eigenen Computer: starte ihn mit start-au-relay.cmd und versuche es erneut.",
   "auiAuErrAddress": "Das sieht nicht nach einer AU-Adresse aus.",
   "auiAuErrExpired": "Die Nachricht ist abgelaufen oder wurde schon verwendet. Erstelle eine neue und signiere sie erneut.",

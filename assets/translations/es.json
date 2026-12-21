@@ -1132,7 +1132,7 @@
   "auiAuVerifying": "Comprobando…",
   "auiAuSuccess": "Verificada. Esta dirección tiene 0,001 AU o más.",
   "auiAuBelow": "La firma es válida, pero esta dirección tiene menos de 0.001 AU, así que no da derecho al descuento.",
-  "auiAuRecent": "La firma es válida y esta dirección tiene suficientes AU, pero parte llegó hace poco. Las monedas cuentan tras 6 confirmaciones, unos pocos bloques más. Inténtalo de nuevo entonces.",
+  "auiAuRecent": "La firma es válida y esta dirección tiene suficientes AU, pero parte llegó hace poco. Las monedas cuentan tras 6 confirmaciones (las minadas tras 100), unos pocos bloques más. Inténtalo de nuevo entonces.",
   "auiAuErrUnreachable": "No se puede contactar con el servicio de descuento AU. En esta vista previa se ejecuta en tu propio ordenador: inícialo con start-au-relay.cmd y vuelve a intentarlo.",
   "auiAuErrAddress": "Esto no parece una dirección AU.",
   "auiAuErrExpired": "El mensaje caducó o ya se usó. Crea uno nuevo y fírmalo otra vez.",

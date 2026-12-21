@@ -144,12 +144,12 @@ th{font-weight:600}
 <tr><td><code>takerKey</code></td><td>The taker's swap public key, so the attestation is good for that taker only.</td></tr>
 <tr><td><code>auRef</code></td><td>A hash of the AU address that was checked, not the address itself.</td></tr>
 <tr><td><code>eligible</code></td><td><code>true</code> if the address held at least 0.001 AU.</td></tr>
-<tr><td><code>issuedAt</code>, <code>expiresAt</code></td><td>Unix seconds. An expired attestation counts as missing.</td></tr>
+<tr><td><code>issuedAt</code>, <code>expiresAt</code></td><td>Unix seconds, 10 minutes apart. An expired attestation counts as missing.</td></tr>
 <tr><td><code>sig</code></td><td>The relay's signature over the other fields.</td></tr>
 </table>
 <p><strong>How the relay checks AU.</strong> The relay gives the AU holder a one-time text to sign with their AU wallet's "Sign message". The text names AuTrade, AU mainnet, the AU address, the taker's swap key and an expiry, for example:</p>
 <pre>AuTrade.io fee discount proof v1 | network=AU mainnet | address=&lt;AU address&gt; | takerKey=&lt;taker swap public key&gt; | nonce=&lt;32 hex&gt; | issuedAt=&lt;unix seconds&gt; | expiresAt=&lt;unix seconds&gt;</pre>
-<p>Each text can be used once, within 5 minutes. The relay's own AU node checks the signature, then counts only coins with at least 6 confirmations (mined coins: at least 100). Coins still waiting in the mempool do not count.</p>
+<p>Each text can be used once, within 5 minutes. The relay's own AU node checks the signature, then counts only coins with at least 6 confirmations (mined coins: at least 100). Coins still waiting in the mempool do not count. One AU address can vouch for at most 3 taker keys (trading wallets) in any 24 hours; a taker key it already vouched for can renew.</p>
 <p><strong>How the attestation is signed.</strong> ES256K: secp256k1 ECDSA over SHA-256 of the text <code>AUTRADE_ATTESTATION_V1</code>, a newline, and the JSON of <code>v, kid, takerKey, auRef, eligible, issuedAt, expiresAt</code> in that order with no spaces. <code>sig</code> is the 64-byte r||s with low S, in hex. A verifier accepts it only for its own <code>takerKey</code>, only before <code>expiresAt</code>, and only with a key listed for that <code>kid</code>.</p>
 
 <p><a href="/">Open the app</a> · <a href="/help/">How it works</a> · <a href="/agents/">For AI agents</a> · <a href="/llms.txt">llms.txt</a> · <a href="/terms/">Terms of Service</a></p>

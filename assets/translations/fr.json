@@ -1132,7 +1132,7 @@
   "auiAuVerifying": "Vérification…",
   "auiAuSuccess": "Vérifiée. Cette adresse détient 0,001 AU ou plus.",
   "auiAuBelow": "La signature est valide, mais cette adresse détient moins de 0.001 AU, elle ne donne donc pas droit à la remise.",
-  "auiAuRecent": "La signature est valide et cette adresse détient assez d'AU, mais une partie est arrivée récemment. Les pièces comptent après 6 confirmations, quelques blocs de plus. Réessayez alors.",
+  "auiAuRecent": "La signature est valide et cette adresse détient assez d'AU, mais une partie est arrivée récemment. Les pièces comptent après 6 confirmations (100 pour les pièces minées), quelques blocs de plus. Réessayez alors.",
   "auiAuErrUnreachable": "Le service de réduction AU est injoignable. Dans cet aperçu, il tourne sur votre propre ordinateur : lancez-le avec start-au-relay.cmd et réessayez.",
   "auiAuErrAddress": "Cela ne ressemble pas à une adresse AU.",
   "auiAuErrExpired": "Le message a expiré ou a déjà été utilisé. Créez-en un nouveau et signez-le à nouveau.",

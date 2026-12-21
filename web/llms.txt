@@ -116,7 +116,10 @@ The same status is in /fees/fees.json under `trading_status`.
   it only for your own takerKey and before expiresAt.
 - The AU holder signs a one-time text with their AU wallet ("Sign
   message") that names AuTrade, AU mainnet, the address, the takerKey and
-  an expiry. Only coins with 6+ confirmations count (mined coins 100+).
+  an expiry. The text can be used once, within 5 minutes. Only coins with
+  6+ confirmations count (mined coins 100+); mempool coins never count.
+- One AU address can vouch for at most 3 taker keys in any 24 hours (a
+  taker key it already vouched for can renew).
 - Relay public keys (by kid): /fees/relay-keys.json. Empty for now, because
   the relay does not run yet.
 - A maker can check the AU balance against their own AU node instead of
