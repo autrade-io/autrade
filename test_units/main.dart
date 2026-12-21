@@ -46,6 +46,7 @@ import 'tests/autrade/fee_schedule_test.dart';
 import 'tests/autrade/legal_and_chart_test.dart';
 import 'tests/autrade/locale_order_test.dart';
 import 'tests/autrade/trading_status_test.dart';
+import 'tests/autrade/unmirrored_icons_test.dart';
 import 'tests/autrade/translation_loader_test.dart';
 import 'tests/wallet/coin_details/withdraw_form_bloc_test.dart';
 import 'tests/wallet/coin_details/withdraw_form_fill_section_test.dart';
@@ -68,6 +69,7 @@ void main() {
     testLegalAndChart();
     testTranslationLoader();
     testAuDiscountService();
+    testUnmirroredIcons();
     testTradingStatus();
   });
 

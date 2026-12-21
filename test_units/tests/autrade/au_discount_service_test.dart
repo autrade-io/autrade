@@ -70,6 +70,7 @@ void testAuDiscountService() {
         signature: ' sig ',
       );
       expect(proof.eligible, isTrue);
+      expect(proof.waitForConfirmations, isFalse);
       expect(proof.address, _address);
       expect(
         proof.isValidAt(DateTime.fromMillisecondsSinceEpoch(1800000599 * 1000)),
@@ -79,6 +80,22 @@ void testAuDiscountService() {
         proof.isValidAt(DateTime.fromMillisecondsSinceEpoch(1800000600 * 1000)),
         isFalse,
       );
+    });
+
+    test('reads a proof that waits for confirmations', () async {
+      final service = _service(
+        (request) async => _json({
+          'attestation': {'v': 1, 'eligible': false, 'expiresAt': 1800000600},
+          'waitForConfirmations': true,
+        }),
+      );
+      final proof = await service.attest(
+        address: _address,
+        challengeId: 'c1',
+        signature: 'sig',
+      );
+      expect(proof.eligible, isFalse);
+      expect(proof.waitForConfirmations, isTrue);
     });
 
     test('passes on the relay error code', () async {

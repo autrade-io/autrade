@@ -3,6 +3,7 @@ import 'package:decimal/decimal.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:web_dex/shared/ui/unmirrored_icons.dart';
 import 'package:web_dex/bloc/coins_bloc/coins_bloc.dart';
 import 'package:web_dex/common/screen.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
@@ -271,7 +272,7 @@ class _TransactionListRowState extends State<TransactionListRow> {
         ],
       ),
       child: Icon(
-        Icons.note,
+        UnmirroredIcons.note,
         size: 14,
         color: theme.currentGlobal.colorScheme.onSurface,
       ),

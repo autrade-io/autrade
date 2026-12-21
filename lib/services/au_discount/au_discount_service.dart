@@ -13,6 +13,7 @@ class AuDiscountProof {
     required this.address,
     required this.eligible,
     required this.expiresAt,
+    this.waitForConfirmations = false,
   });
 
   /// The AU address the user proved. It stays in memory on this device only.
@@ -23,6 +24,10 @@ class AuDiscountProof {
 
   /// When the relay's attestation stops being valid.
   final DateTime expiresAt;
+
+  /// True when the address would qualify, but some of its AU is too new
+  /// (fewer than 6 confirmations).
+  final bool waitForConfirmations;
 
   bool isValidAt(DateTime now) => now.isBefore(expiresAt);
 }
@@ -217,6 +222,7 @@ class AuDiscountService {
       address: address.trim(),
       eligible: eligible,
       expiresAt: DateTime.fromMillisecondsSinceEpoch(expiresAt.toInt() * 1000),
+      waitForConfirmations: json['waitForConfirmations'] == true,
     );
   }
 }

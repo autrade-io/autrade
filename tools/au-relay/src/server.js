@@ -2,7 +2,7 @@
 // HTTP front end for the AU balance relay.
 //
 //   POST /v1/challenge  {address, takerKey}                 -> {challengeId, message, expiresAt}
-//   POST /v1/attest     {challengeId, signature, outpoints?} -> {attestation}
+//   POST /v1/attest     {challengeId, signature, outpoints?} -> {attestation, waitForConfirmations?}
 //   GET  /v1/keys       relay-keys.json format
 //   GET  /health
 //
@@ -75,7 +75,7 @@ export function createRelayServer(relay, { allowedOrigins = [], perMinute = 30, 
       if (!body || typeof body !== "object" || Array.isArray(body)) return send(400, { error: "BAD_JSON" });
       if (url.pathname === "/v1/challenge") return send(200, relay.createChallenge({ address: body.address, takerKey: body.takerKey }));
       const out = await relay.attest({ challengeId: body.challengeId, signature: body.signature, outpoints: body.outpoints ?? null });
-      return send(200, { attestation: out.attestation });
+      return send(200, { attestation: out.attestation, ...(out.waitForConfirmations ? { waitForConfirmations: true } : {}) });
     } catch (err) {
       if (err instanceof RelayError) {
         if (err.status === 413) headers.Connection = "close";

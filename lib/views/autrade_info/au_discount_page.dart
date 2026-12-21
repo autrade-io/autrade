@@ -146,6 +146,8 @@ class _AuDiscountPageState extends State<AuDiscountPage> {
       setState(() {
         _notice = proof.eligible
             ? LocaleKeys.auiAuSuccess.tr()
+            : proof.waitForConfirmations
+            ? LocaleKeys.auiAuRecent.tr()
             : LocaleKeys.auiAuBelow.tr();
         _challenge = null;
         _signature.clear();
@@ -431,6 +433,8 @@ class AuDiscountStatus extends StatelessWidget {
           holding = LocaleKeys.auiAuStatusExpired.tr();
         } else if (proof.eligible) {
           holding = LocaleKeys.auiAuStatusVerified.tr();
+        } else if (proof.waitForConfirmations) {
+          holding = LocaleKeys.auiAuStatusRecent.tr();
         } else {
           holding = LocaleKeys.auiAuStatusBelow.tr();
         }

@@ -130,7 +130,11 @@ export function withLocalWalletCoins(relay, rpc, { log = () => {}, onNodeError =
         if (outpoints.length === 0) log("The AurumCoin wallet on this computer lists no coins for that address.");
         out = await attest({ ...args, outpoints });
       }
-      log(out.attestation.eligible ? "Verified: the address holds 0.001 AU or more." : "Signature good, but the address holds less than 0.001 AU in coins with 6 or more confirmations.");
+      log(out.attestation.eligible
+        ? "Verified: the address holds 0.001 AU or more."
+        : out.waitForConfirmations
+          ? "Signature good. The address has enough AU, but some of it is too new: it counts after 6 confirmations."
+          : "Signature good, but the address holds less than 0.001 AU, so no discount.");
       return out;
     } catch (err) {
       const e = err instanceof RelayError ? err : nodeError(err);

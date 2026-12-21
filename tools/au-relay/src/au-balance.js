@@ -30,7 +30,9 @@ function spkMatches(spk, address) {
 }
 
 /**
- * Returns { ok: true, matureBaseUnits, height, counts } or { ok: false, reason }.
+ * Returns { ok: true, matureBaseUnits, immatureBaseUnits, height, counts } or
+ * { ok: false, reason }. immatureBaseUnits is AU in this address's confirmed
+ * coins that do not have enough confirmations yet.
  * outpoints: optional [{txid, vout}] from the holder's own wallet (listunspent),
  * for nodes without scantxoutset. Only outputs the node confirms are counted.
  */
@@ -66,6 +68,7 @@ export async function checkAuBalance({ rpc, address, outpoints = null, minConfir
 
   const counts = { counted: 0, immature: 0, missing: 0, other: 0 };
   let mature = 0n;
+  let immature = 0n;
   for (const op of candidates) {
     // Confirmed chain only: mempool outputs never count.
     const txout = await rpc.getTxOut(op.txid, op.vout, false);
@@ -74,7 +77,6 @@ export async function checkAuBalance({ rpc, address, outpoints = null, minConfir
     if (String(spk.type || "").toLowerCase() !== "pubkeyhash" || !spkMatches(spk, address)) { counts.other++; continue; }
     const confs = Number(txout.confirmations ?? 0);
     const needed = txout.coinbase ? Math.max(coinbaseMaturity, minConfirmations) : minConfirmations;
-    if (!Number.isInteger(confs) || confs < needed) { counts.immature++; continue; }
     let amount;
     try {
       amount = decimalAuToBaseUnits(String(txout.valueExact ?? txout.value));
@@ -83,11 +85,12 @@ export async function checkAuBalance({ rpc, address, outpoints = null, minConfir
       continue;
     }
     if (amount <= 0n) { counts.other++; continue; }
+    if (!Number.isInteger(confs) || confs < needed) { counts.immature++; immature += amount; continue; }
     mature += amount;
     counts.counted++;
   }
 
   const end = await chainState(rpc);
   if (end.tip !== start.tip || end.height !== start.height) return { ok: false, reason: "CHAIN_TIP_CHANGED_TRY_AGAIN" };
-  return { ok: true, matureBaseUnits: mature, height: end.height, counts };
+  return { ok: true, matureBaseUnits: mature, immatureBaseUnits: immature, height: end.height, counts };
 }

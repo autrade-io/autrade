@@ -111,6 +111,9 @@ export class AuRelay {
       { takerKey, auRef: auRefFor(address), eligible, issuedAt: nowSec, expiresAt: nowSec + this.opt.attestationTtlSec },
       { kid: this.key.kid, secretKeyHex: this.key.secretKeyHex }
     );
-    return { attestation, counted: bal.counts };
+    // True when the address would qualify once its newest coins have enough
+    // confirmations, so the app can say "try again in a few blocks".
+    const waitForConfirmations = !eligible && bal.matureBaseUnits + (bal.immatureBaseUnits ?? 0n) >= this.minBaseUnits;
+    return { attestation, counted: bal.counts, waitForConfirmations };
   }
 }

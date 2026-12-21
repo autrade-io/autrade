@@ -2,6 +2,7 @@ import 'package:app_theme/app_theme.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/link.dart';
+import 'package:web_dex/shared/ui/unmirrored_icons.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
 import 'package:web_dex/model/main_menu_value.dart';
 import 'package:web_dex/model/settings_menu_value.dart';
@@ -66,7 +67,7 @@ class InfoLinks extends StatelessWidget {
     _InfoLink(
       'info-link-help',
       LocaleKeys.infoLinkHowItWorks,
-      Icons.help_outline,
+      UnmirroredIcons.helpOutline,
       screen: SettingsMenuValue.help,
     ),
     _InfoLink(
