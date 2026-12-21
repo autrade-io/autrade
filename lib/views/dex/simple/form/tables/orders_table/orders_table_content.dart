@@ -16,6 +16,7 @@ import 'package:web_dex/views/dex/simple/form/tables/table_utils.dart';
 import 'package:komodo_ui_kit/komodo_ui_kit.dart';
 import 'package:web_dex/router/state/routing_state.dart';
 import 'package:web_dex/model/main_menu_value.dart';
+import 'package:web_dex/shared/widgets/autrade_logo.dart';
 
 class OrdersTableContent extends StatelessWidget {
   const OrdersTableContent({
@@ -137,15 +138,22 @@ class _NoOrdersCta extends StatelessWidget {
         children: [
           Text(
             LocaleKeys.dexNoSwapOffers.tr(),
-            style: Theme.of(context).textTheme.bodySmall,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium,
           ),
-          const SizedBox(height: 8),
-          UiSimpleButton(
-            child: Text(
-              // Reuse existing localization for Maker order label
-              LocaleKeys.makerOrder.tr(),
-              style: Theme.of(context).textTheme.bodySmall,
+          const SizedBox(height: 12),
+          // AuTrade: a full gold button, so the way to post an offer is clear.
+          UiPrimaryButton(
+            key: const Key('no-orders-make-offer'),
+            width: 180,
+            height: 40,
+            backgroundColor: autradeGold,
+            textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
+              color: autradeCharcoal,
+              fontWeight: FontWeight.w700,
             ),
+            // Reuse existing localization for Maker order label
+            text: LocaleKeys.makerOrder.tr(),
             onPressed: () {
               routingState.selectedMenu = MainMenuValue.dex;
               routingState.dexState.orderType = 'maker';

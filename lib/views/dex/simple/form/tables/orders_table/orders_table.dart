@@ -88,11 +88,9 @@ class _PairsNote extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Text(
         LocaleKeys.auiBuyListNote.tr(),
-        style: TextStyle(
-          fontSize: 11.5,
-          height: 1.35,
-          color: dexPageColors.inactiveText,
-        ),
+        style: Theme.of(
+          context,
+        ).textTheme.bodyMedium?.copyWith(fontSize: 12.5, height: 1.4),
       ),
     );
   }

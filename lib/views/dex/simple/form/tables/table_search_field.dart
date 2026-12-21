@@ -33,8 +33,22 @@ class TableSearchField extends StatelessWidget {
         decoration: InputDecoration(
           contentPadding: EdgeInsets.zero,
           hintText: LocaleKeys.searchCoin.tr(),
+          // AuTrade: a readable hint and a visible outline for the field.
+          hintStyle: style?.copyWith(
+            color: Theme.of(
+              context,
+            ).colorScheme.onSurface.withValues(alpha: 0.7),
+          ),
           border: OutlineInputBorder(
             borderSide: BorderSide.none,
+            borderRadius: BorderRadius.circular(height * 0.5),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderSide: BorderSide(
+              color: Theme.of(
+                context,
+              ).colorScheme.onSurface.withValues(alpha: 0.25),
+            ),
             borderRadius: BorderRadius.circular(height * 0.5),
           ),
           prefixIcon: Icon(
