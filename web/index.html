@@ -95,11 +95,30 @@
                 width: 100%
             }
 
+            /* Fades in, then pulses slowly while the app loads. */
             #loading img {
                 width: min(640px, 88vw);
                 height: auto;
-                animation: .6s ease-out 0s 1 forwards appear;
+                animation: .6s ease-out 0s 1 forwards appear,
+                    1.6s ease-in-out .6s infinite alternate breathe;
                 opacity: 0
+            }
+
+            /* Same footer as the autrade.io landing page. It does not pulse. */
+            #loading footer {
+                position: fixed;
+                bottom: 20px;
+                left: 0;
+                right: 0;
+                text-align: center;
+                font-family: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+                font-size: 13px;
+                color: #1A1D20;
+                opacity: .6
+            }
+
+            #loading.init_done footer {
+                animation: .3s ease-in 0s 1 forwards disappear
             }
 
             #loading.init_done img {
@@ -117,6 +136,18 @@
                 }
             }
 
+            @keyframes breathe {
+                from {
+                    opacity: 1;
+                    transform: scale(1)
+                }
+
+                to {
+                    opacity: .55;
+                    transform: scale(.97)
+                }
+            }
+
             @keyframes appear {
                 from {
                     opacity: 0
@@ -128,6 +159,7 @@
             }
         </style><img src="/icons/autrade_logo_full.jpg" width="1600" height="497"
             alt="AuTrade.io is starting. Please wait." />
+        <footer>&copy; 2027 AuTrade.io</footer>
     </div>
     <script
         async="false">window.addEventListener("DOMContentLoaded", (d => { const initWasm = window.kdf && window.kdf.init_wasm ? window.kdf.init_wasm : window.init_wasm; console.log("DOM fully loaded and parsed"), initWasm && !0 !== window.is_mm2_preload_busy && (window.is_mm2_preload_busy = !0, initWasm().then((() => { window.is_mm2_preloaded = !0 })).finally((() => { window.is_mm2_preload_busy = !1 }))) }))</script>
