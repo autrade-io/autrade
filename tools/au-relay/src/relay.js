@@ -3,6 +3,7 @@ import { ChallengeStore, parseChallengeText } from "./challenge.js";
 import { checkAuBalance } from "./au-balance.js";
 import { ALG, auRefFor, normalizeTakerKey, publicKeyHexFromSecret, signAttestation } from "./attestation.js";
 import { decimalAuToBaseUnits } from "./au-rpc-client.js";
+import { MemoryVouchStore } from "./vouch-store.js";
 
 export const DEFAULTS = Object.freeze({
   minAu: "0.001",
@@ -24,7 +25,7 @@ export class RelayError extends Error {
 }
 
 export class AuRelay {
-  constructor({ rpc, key, options = {}, now = () => Math.floor(Date.now() / 1000) }) {
+  constructor({ rpc, key, options = {}, now = () => Math.floor(Date.now() / 1000), vouchStore = null }) {
     if (!rpc) throw new Error("rpc is required");
     if (!key || !key.kid || !/^[0-9a-f]{64}$/.test(key.secretKeyHex || "")) throw new Error("a relay key {kid, secretKeyHex} is required");
     this.rpc = rpc;
@@ -33,7 +34,8 @@ export class AuRelay {
     this.minBaseUnits = decimalAuToBaseUnits(this.opt.minAu);
     this.now = now;
     this.challenges = new ChallengeStore({ ttlSec: this.opt.challengeTtlSec });
-    this.vouches = new Map(); // address -> Map(takerKey -> lastSec)
+    // Pass a SqliteVouchStore in production so the daily limit survives restarts.
+    this.vouchStore = vouchStore || new MemoryVouchStore();
   }
 
   keysDocument() {
@@ -81,7 +83,8 @@ export class AuRelay {
     }
     if (!sigOk) throw new RelayError("INVALID_SIGNATURE");
 
-    this.#checkVouchLimit(address, takerKey, nowSec);
+    const limit = this.opt.maxTakerKeysPerAddressPerDay;
+    if (!this.vouchStore.wouldAllow({ address, takerKey, limit, nowSec })) throw new RelayError("ADDRESS_VOUCH_LIMIT", 429);
 
     const bal = await checkAuBalance({
       rpc: this.rpc,
@@ -98,23 +101,13 @@ export class AuRelay {
     }
 
     const eligible = bal.matureBaseUnits >= this.minBaseUnits;
+    // Check and record again in one step: another request for the same
+    // address may have finished while this one waited for the node.
+    if (eligible && !this.vouchStore.tryRecord({ address, takerKey, limit, nowSec })) throw new RelayError("ADDRESS_VOUCH_LIMIT", 429);
     const attestation = signAttestation(
       { takerKey, auRef: auRefFor(address), eligible, issuedAt: nowSec, expiresAt: nowSec + this.opt.attestationTtlSec },
       { kid: this.key.kid, secretKeyHex: this.key.secretKeyHex }
     );
-    if (eligible) this.#recordVouch(address, takerKey, nowSec);
     return { attestation, counted: bal.counts };
-  }
-
-  #checkVouchLimit(address, takerKey, nowSec) {
-    const m = this.vouches.get(address);
-    if (!m) return;
-    for (const [k, t] of m) if (nowSec - t >= 86400) m.delete(k);
-    if (!m.has(takerKey) && m.size >= this.opt.maxTakerKeysPerAddressPerDay) throw new RelayError("ADDRESS_VOUCH_LIMIT", 429);
-  }
-
-  #recordVouch(address, takerKey, nowSec) {
-    if (!this.vouches.has(address)) this.vouches.set(address, new Map());
-    this.vouches.get(address).set(takerKey, nowSec);
   }
 }

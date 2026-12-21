@@ -21,7 +21,14 @@ tier is not active yet (it also needs the planned `NegotiationDataMsg::V4`).
    - checks the node is on AU mainnet;
    - counts only UTXOs of that address with at least 6 confirmations
      (mined coins at least 100), never the mempool, all from one chain tip;
-   - lets one AU address vouch for at most 3 taker keys per 24 hours;
+   - lets one AU address vouch for at most 3 taker keys in any 24 hours
+     (a taker key it already vouched for can renew). The count is kept in a
+     small SQLite file (`AUTRADE_RELAY_DB`, default `./autrade-relay.db`,
+     mode 600) so it survives restarts. It holds only sha256 hashes of the
+     address and the taker key, with a time, and rows older than 24 hours
+     are deleted (a hash does not hide an address someone already knows, so
+     the 24-hour deletion is what limits what the file can tell). It uses
+     Node's built-in `node:sqlite`, so no extra package;
    - signs `{v, kid, takerKey, auRef, eligible, issuedAt, expiresAt, sig}`,
      valid for 10 minutes. `eligible` is true at 0.001 AU or more.
    `outpoints` (`[{txid, vout}]` from the holder's own `listunspent`) is
@@ -46,12 +53,13 @@ npm test                                   # all tests, mock AU node, no network
 node scripts/keygen.js relay-1 /etc/autrade/relay-key.json   # on the relay machine
 AUTRADE_RELAY_KEY_FILE=/etc/autrade/relay-key.json \
 AU_RPC_PORT=<AU node RPC port> AU_RPC_USER=… AU_RPC_PASS=… \
-node src/server.js
+node --disable-warning=ExperimentalWarning src/server.js
 ```
 
 Settings: `AUTRADE_RELAY_HOST` (default 127.0.0.1), `AUTRADE_RELAY_PORT`
 (8787), `AUTRADE_RELAY_ORIGINS` (browser origins allowed, comma separated),
-`AUTRADE_RELAY_RATE_PER_MIN` (30 per IP). Put it behind a TLS reverse proxy.
+`AUTRADE_RELAY_RATE_PER_MIN` (30 per IP), `AUTRADE_RELAY_DB` (the SQLite
+file above). Put it behind a TLS reverse proxy.
 The key file must be mode 600; never commit it. The relay keeps no logs of
 addresses.
 

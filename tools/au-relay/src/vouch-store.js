@@ -1,0 +1,110 @@
+// Remembers which taker keys each AU address vouched for in the last 24 hours,
+// so one AU address cannot give the discount to more than N wallets a day.
+//
+// Privacy: only hashes are stored (sha256 of the AU address and of the taker
+// key) with a time, and rows older than the window are deleted. Nothing else
+// about a request is kept.
+import { createHash } from "node:crypto";
+import { chmodSync, existsSync } from "node:fs";
+
+const hash = (s) => createHash("sha256").update(`autrade-vouch:${s}`).digest("hex");
+
+/** A taker the address already vouched for may renew; a new one only below the limit. */
+function decide({ takers, takerHash, limit }) {
+  return takers.has(takerHash) || takers.size < limit;
+}
+
+/** In-memory store, for tests and one-off runs. Forgets everything on restart. */
+export class MemoryVouchStore {
+  constructor({ windowSec = 86400 } = {}) {
+    this.windowSec = windowSec;
+    this.rows = new Map(); // addrHash -> Map(takerHash -> lastSec)
+  }
+  #takers(addrHash, nowSec) {
+    const m = this.rows.get(addrHash) || new Map();
+    for (const [k, t] of m) if (nowSec - t >= this.windowSec) m.delete(k);
+    return m;
+  }
+  wouldAllow({ address, takerKey, limit, nowSec }) {
+    return decide({ takers: this.#takers(hash(address), nowSec), takerHash: hash(takerKey), limit });
+  }
+  /** Checks the limit and records in one step. False if the address is at its limit. */
+  tryRecord({ address, takerKey, limit, nowSec }) {
+    const a = hash(address);
+    const t = hash(takerKey);
+    const m = this.#takers(a, nowSec);
+    if (!decide({ takers: m, takerHash: t, limit })) return false;
+    m.set(t, nowSec);
+    this.rows.set(a, m);
+    return true;
+  }
+  close() {}
+}
+
+/** SQLite store (Node's built-in node:sqlite). Survives restarts. */
+export class SqliteVouchStore {
+  constructor({ path, windowSec = 86400 }) {
+    if (!path) throw new Error("A database path is required.");
+    this.windowSec = windowSec;
+    // Loaded lazily so the rest of the relay runs on Node versions without it.
+    const { DatabaseSync } = SqliteVouchStore.sqlite;
+    const isNew = path !== ":memory:" && !existsSync(path);
+    this.db = new DatabaseSync(path);
+    if (isNew) chmodSync(path, 0o600);
+    this.db.exec(`
+      PRAGMA journal_mode = WAL;
+      PRAGMA secure_delete = ON;
+      CREATE TABLE IF NOT EXISTS vouches (
+        addr_hash  TEXT NOT NULL,
+        taker_hash TEXT NOT NULL,
+        last_at    INTEGER NOT NULL,
+        PRIMARY KEY (addr_hash, taker_hash)
+      ) WITHOUT ROWID;
+      CREATE INDEX IF NOT EXISTS vouches_last_at ON vouches (last_at);
+    `);
+    this.q = {
+      prune: this.db.prepare("DELETE FROM vouches WHERE last_at <= ?"),
+      takers: this.db.prepare("SELECT taker_hash FROM vouches WHERE addr_hash = ? AND last_at > ?"),
+      upsert: this.db.prepare("INSERT INTO vouches (addr_hash, taker_hash, last_at) VALUES (?, ?, ?) ON CONFLICT (addr_hash, taker_hash) DO UPDATE SET last_at = excluded.last_at"),
+      count: this.db.prepare("SELECT COUNT(*) AS n FROM vouches")
+    };
+  }
+  #takers(addrHash, nowSec) {
+    const cutoff = nowSec - this.windowSec;
+    this.q.prune.run(cutoff);
+    return new Set(this.q.takers.all(addrHash, cutoff).map((r) => r.taker_hash));
+  }
+  wouldAllow({ address, takerKey, limit, nowSec }) {
+    return decide({ takers: this.#takers(hash(address), nowSec), takerHash: hash(takerKey), limit });
+  }
+  tryRecord({ address, takerKey, limit, nowSec }) {
+    // node:sqlite is synchronous, so the check and the write run with no
+    // other request in between.
+    const a = hash(address);
+    const t = hash(takerKey);
+    this.db.exec("BEGIN IMMEDIATE");
+    try {
+      if (!decide({ takers: this.#takers(a, nowSec), takerHash: t, limit })) {
+        this.db.exec("ROLLBACK");
+        return false;
+      }
+      this.q.upsert.run(a, t, nowSec);
+      this.db.exec("COMMIT");
+      return true;
+    } catch (err) {
+      this.db.exec("ROLLBACK");
+      throw err;
+    }
+  }
+  rowCount() {
+    return Number(this.q.count.get().n);
+  }
+  close() {
+    this.db.close();
+  }
+}
+
+export async function openSqliteVouchStore(opts) {
+  if (!SqliteVouchStore.sqlite) SqliteVouchStore.sqlite = await import("node:sqlite");
+  return new SqliteVouchStore(opts);
+}

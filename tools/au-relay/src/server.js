@@ -6,12 +6,16 @@
 //   GET  /v1/keys       relay-keys.json format
 //   GET  /health
 //
+// Settings: see README.md. AUTRADE_RELAY_DB is the SQLite file for the daily
+// per-address limit (default ./autrade-relay.db, mode 600, hashes only).
+//
 // The relay holds no funds and no user keys. It keeps no logs of addresses.
 import http from "node:http";
 import { readFileSync, statSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { AuRpcClient } from "./au-rpc-client.js";
 import { AuRelay, RelayError } from "./relay.js";
+import { openSqliteVouchStore } from "./vouch-store.js";
 
 const MAX_BODY = 8 * 1024;
 
@@ -99,7 +103,9 @@ async function main() {
     pass: env.AU_RPC_PASS || "",
     timeoutMs: 15000
   });
-  const relay = new AuRelay({ rpc, key: loadKeyFile(keyPath) });
+  // The daily per-address limit is kept in SQLite so it survives restarts.
+  const vouchStore = await openSqliteVouchStore({ path: env.AUTRADE_RELAY_DB || "autrade-relay.db" });
+  const relay = new AuRelay({ rpc, key: loadKeyFile(keyPath), vouchStore });
   const server = createRelayServer(relay, {
     allowedOrigins: (env.AUTRADE_RELAY_ORIGINS || "https://autrade.io,http://localhost:8080").split(",").map((s) => s.trim()).filter(Boolean),
     perMinute: Number(env.AUTRADE_RELAY_RATE_PER_MIN || 30)

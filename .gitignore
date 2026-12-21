@@ -120,3 +120,8 @@ notes-private/
 
 # Node tools (tools/au-relay, tools/autrade-mcp)
 node_modules/
+
+# AU relay daily-limit database (holds hashed addresses)
+tools/au-relay/*.db
+tools/au-relay/*.db-shm
+tools/au-relay/*.db-wal
