@@ -32,7 +32,10 @@ class DexSmallButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(7),
           color: dexPageColors.smallButton,
         ),
-        width: 46,
+        // AuTrade: at least 46 wide, wider for a longer label (such as
+        // Russian "Половина"), so no language cuts it.
+        constraints: const BoxConstraints(minWidth: 46),
+        padding: const EdgeInsets.symmetric(horizontal: 6),
         height: 16,
         child: Center(
           child: Text(

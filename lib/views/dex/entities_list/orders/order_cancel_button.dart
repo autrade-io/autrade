@@ -7,6 +7,7 @@ import 'package:web_dex/generated/codegen_loader.g.dart';
 import 'package:web_dex/model/my_orders/my_order.dart';
 import 'package:web_dex/shared/ui/ui_light_button.dart';
 import 'package:web_dex/shared/utils/utils.dart';
+import 'package:web_dex/shared/ui/fit_label_width.dart';
 
 class OrderCancelButton extends StatefulWidget {
   const OrderCancelButton({
@@ -30,7 +31,8 @@ class _OrderCancelButtonState extends State<OrderCancelButton> {
     ).canCancelOrder(widget.order.uuid);
     return UiLightButton(
       text: LocaleKeys.cancel.tr(),
-      width: 80,
+      // AuTrade: sized to its label, so no language cuts it.
+      width: fitLabelWidth(context, LocaleKeys.cancel.tr(), min: 80),
       height: 22,
       prefix: _isCancelling ? const UiSpinner(width: 12, height: 12) : null,
       backgroundColor: Colors.transparent,

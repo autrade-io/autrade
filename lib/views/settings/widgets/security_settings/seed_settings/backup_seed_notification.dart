@@ -9,6 +9,7 @@ import 'package:web_dex/generated/codegen_loader.g.dart';
 import 'package:web_dex/model/wallet.dart';
 import 'package:web_dex/router/state/routing_state.dart';
 import 'package:komodo_ui_kit/komodo_ui_kit.dart';
+import 'package:web_dex/shared/ui/fit_label_width.dart';
 
 class BackupSeedNotification extends StatefulWidget {
   const BackupSeedNotification({
@@ -223,16 +224,27 @@ class _BackupButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final label = LocaleKeys.backupSeedNotificationButton.tr();
+    final textStyle = Theme.of(context)
+        .textTheme
+        .labelLarge
+        ?.copyWith(fontSize: 12, color: customization.buttonTextColor);
+    // AuTrade: sized to its label, so no language cuts it.
     return UiPrimaryButton(
-      text: LocaleKeys.backupSeedNotificationButton.tr(),
+      key: const Key('backup-seed-button'),
+      text: label,
       backgroundColor: customization.buttonBackgroundColor ??
           theme.custom.simpleButtonBackgroundColor,
-      width: 85,
+      width: fitLabelWidth(
+        context,
+        label,
+        style: textStyle?.copyWith(fontWeight: FontWeight.bold),
+        padding: 32,
+        min: 85,
+      ),
       height: 28,
-      textStyle: Theme.of(context)
-          .textTheme
-          .labelLarge
-          ?.copyWith(fontSize: 12, color: customization.buttonTextColor),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      textStyle: textStyle,
       onPressed: routingState.settingsState.openSecurity,
     );
   }

@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:web_dex/bloc/withdraw_form/withdraw_form_bloc.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
 import 'package:komodo_ui_kit/komodo_ui_kit.dart';
+import 'package:web_dex/shared/ui/fit_label_width.dart';
 
 class ConvertAddressButton extends StatelessWidget {
   const ConvertAddressButton({super.key});
@@ -13,7 +14,8 @@ class ConvertAddressButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return UiPrimaryButton(
       text: LocaleKeys.convert.tr(),
-      width: 80,
+      // AuTrade: sized to its label, so no language cuts it.
+      width: fitLabelWidth(context, LocaleKeys.convert.tr(), min: 80),
       height: 30,
       textStyle: TextStyle(
         fontWeight: FontWeight.w700,

@@ -75,6 +75,7 @@ void main() {
     testUnmirroredIcons();
     testTermsConsent();
     testMakerGuards();
+    testFitLabelWidth();
     testRtlIsolates();
     testComingSoonScroll();
     testTradingStatus();

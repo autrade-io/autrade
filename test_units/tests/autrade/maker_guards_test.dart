@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:web_dex/model/autrade/trading_status.dart';
 import 'package:web_dex/model/settings/market_maker_bot_settings.dart';
+import 'package:web_dex/shared/ui/fit_label_width.dart';
 import 'package:web_dex/views/dex/orderbook/orderbook_view.dart';
 import 'package:web_dex/views/dex/simple/form/common/dex_inline_minimum.dart';
 import 'package:web_dex/views/dex/simple/form/maker/maker_price_guard.dart';
@@ -132,5 +133,54 @@ void testMakerGuards() {
         expect(text, isNot(contains('market maker bot')), reason: path);
       }
     });
+  });
+}
+
+void testFitLabelWidth() {
+  testWidgets('buttons grow to fit a long translated label', (tester) async {
+    late BuildContext ctx;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) {
+            ctx = context;
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    const style = TextStyle(fontSize: 12);
+    final short = fitLabelWidth(ctx, 'Backup', style: style, min: 85);
+    final long = fitLabelWidth(
+      ctx,
+      'Copia de seguridad',
+      style: style,
+      min: 85,
+    );
+    // Never below the old width, and wider for a longer label.
+    expect(short, greaterThanOrEqualTo(85));
+    expect(long, greaterThan(short));
+    expect(fitLabelWidth(ctx, 'OK', style: style, min: 85), 85);
+  });
+
+  test('fixed widths are gone from the buttons that cut translations', () {
+    for (final path in [
+      'lib/views/settings/widgets/security_settings/seed_settings/backup_seed_notification.dart',
+      'lib/views/wallet/coin_details/withdraw_form/widgets/fill_form/buttons/convert_address_button.dart',
+      'lib/views/dex/entities_list/orders/order_cancel_button.dart',
+      'lib/views/common/page_header/disable_coin_button.dart',
+    ]) {
+      expect(
+        File(path).readAsStringSync(),
+        contains('fitLabelWidth('),
+        reason: path,
+      );
+    }
+    expect(
+      File(
+        'lib/views/dex/simple/form/common/dex_small_button.dart',
+      ).readAsStringSync(),
+      contains('BoxConstraints(minWidth: 46)'),
+    );
   });
 }
