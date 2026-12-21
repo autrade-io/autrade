@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -118,6 +119,41 @@ void testAuDiscountService() {
         ),
         'HTTP_500',
       );
+    });
+    test('reads the service status', () async {
+      Future<AuRelayStatus> status(http.Response r) =>
+          _service((request) async => r).health();
+      final ok = await status(
+        _json({'ok': true, 'node': 'connected', 'blocks': 1200}),
+      );
+      expect(ok.health, AuRelayHealth.nodeConnected);
+      expect(ok.blocks, 1200);
+      expect(
+        (await status(_json({'ok': true, 'node': 'auth_failed'}))).health,
+        AuRelayHealth.nodeAuthFailed,
+      );
+      expect(
+        (await status(_json({'ok': true, 'node': 'not_answering'}))).health,
+        AuRelayHealth.nodeNotAnswering,
+      );
+      expect((await status(_json({'ok': true}))).health, AuRelayHealth.running);
+      final down = await _service(
+        (request) async => throw http.ClientException('refused'),
+      ).health();
+      expect(down.health, AuRelayHealth.notRunning);
+    });
+
+    test('club text has one place for the wallet link in every language', () {
+      for (final lang in ['en', 'es', 'fr', 'de', 'ru', 'zh', 'ar', 'he']) {
+        final json =
+            jsonDecode(
+                  File('assets/translations/$lang.json').readAsStringSync(),
+                )
+                as Map<String, dynamic>;
+        final text = json['auiAuClubText'] as String;
+        expect('{}'.allMatches(text).length, 1, reason: lang);
+        expect(text, contains('0.001'), reason: lang);
+      }
     });
   });
 }

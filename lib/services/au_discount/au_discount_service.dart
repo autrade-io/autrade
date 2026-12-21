@@ -46,6 +46,27 @@ class AuDiscountError implements Exception {
   String toString() => 'AuDiscountError($code)';
 }
 
+/// Whether the AU discount service answers, and whether it reaches the
+/// AurumCoin wallet (the local test service reports this on /health).
+enum AuRelayHealth {
+  notRunning,
+  running,
+  nodeConnected,
+  nodeAuthFailed,
+  nodeNotAnswering,
+  nodeWrongChain,
+}
+
+/// The service's answer on /health: its state and, when connected, the
+/// AurumCoin wallet's block height.
+@immutable
+class AuRelayStatus {
+  const AuRelayStatus(this.health, [this.blocks]);
+
+  final AuRelayHealth health;
+  final int? blocks;
+}
+
 /// A one-time message to sign with the AU wallet.
 @immutable
 class AuChallenge {
@@ -118,6 +139,41 @@ class AuDiscountService {
       );
     }
     return json;
+  }
+
+  /// Asks the service whether it runs and reaches the AurumCoin wallet.
+  /// Never throws.
+  Future<AuRelayStatus> health() async {
+    try {
+      final response = await _client
+          .get(Uri.parse('$_base/health'))
+          .timeout(const Duration(seconds: 5));
+      if (response.statusCode != 200) {
+        return const AuRelayStatus(AuRelayHealth.notRunning);
+      }
+      final json = jsonDecode(response.body);
+      if (json is! Map || json['ok'] != true) {
+        return const AuRelayStatus(AuRelayHealth.notRunning);
+      }
+      switch (json['node']) {
+        case 'connected':
+          final blocks = json['blocks'];
+          return AuRelayStatus(
+            AuRelayHealth.nodeConnected,
+            blocks is num ? blocks.toInt() : null,
+          );
+        case 'auth_failed':
+          return const AuRelayStatus(AuRelayHealth.nodeAuthFailed);
+        case 'not_answering':
+          return const AuRelayStatus(AuRelayHealth.nodeNotAnswering);
+        case 'wrong_chain':
+          return const AuRelayStatus(AuRelayHealth.nodeWrongChain);
+        default:
+          return const AuRelayStatus(AuRelayHealth.running);
+      }
+    } catch (_) {
+      return const AuRelayStatus(AuRelayHealth.notRunning);
+    }
   }
 
   Future<AuChallenge> createChallenge({

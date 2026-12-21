@@ -29,6 +29,8 @@ String auDiscountErrorText(String code) {
       return LocaleKeys.auiAuErrLimit.tr(args: ['$auVouchLimitPerDay']);
     case 'NEED_OUTPOINTS':
       return LocaleKeys.auiAuErrOutpoints.tr();
+    case 'NODE_AUTH_FAILED':
+      return LocaleKeys.auiAuErrNodeAuth.tr();
     case 'NODE_UNAVAILABLE':
     case 'NODE_NOT_ON_AU_MAINNET':
     case 'SCAN_FAILED':
@@ -71,6 +73,19 @@ class _AuDiscountPageState extends State<AuDiscountPage> {
   String? _error;
   String? _notice;
   bool _busy = false;
+  AuRelayStatus? _health;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkService();
+  }
+
+  Future<void> _checkService() async {
+    setState(() => _health = null);
+    final health = await _service.health();
+    if (mounted) setState(() => _health = health);
+  }
 
   @override
   void dispose() {
@@ -104,6 +119,7 @@ class _AuDiscountPageState extends State<AuDiscountPage> {
       });
     } on AuDiscountError catch (e) {
       if (mounted) setState(() => _error = auDiscountErrorText(e.code));
+      if (mounted) _checkService();
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -136,6 +152,7 @@ class _AuDiscountPageState extends State<AuDiscountPage> {
       });
     } on AuDiscountError catch (e) {
       if (mounted) setState(() => _error = auDiscountErrorText(e.code));
+      if (mounted) _checkService();
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -152,12 +169,10 @@ class _AuDiscountPageState extends State<AuDiscountPage> {
     return InfoPageCard(
       title: LocaleKeys.auiAuTitle.tr(),
       children: [
-        Text(
-          LocaleKeys.auiAuIntro.tr(),
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.5),
-        ),
+        const AuClubIntro(),
         const SizedBox(height: 12),
         InfoNote(text: LocaleKeys.auiAuTradingOff.tr()),
+        _ServiceStatus(health: _health, onCheck: _checkService),
         const AuDiscountStatus(),
         if (!signedIn)
           Padding(
@@ -273,6 +288,124 @@ class _AuDiscountPageState extends State<AuDiscountPage> {
           ),
         ),
     ];
+  }
+}
+
+/// Where to get the official AurumCoin wallet.
+const String aurumcoinResourcesUrl = 'https://www.aurumcoin.com/resources/';
+
+/// The AU Member Club text, with "AurumCoin wallet" linking to the official
+/// download page so people do not look for the wallet elsewhere.
+class AuClubIntro extends StatelessWidget {
+  const AuClubIntro({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    EasyLocalization.of(context);
+    final theme = Theme.of(context);
+    final body = theme.textTheme.bodyMedium?.copyWith(height: 1.5);
+    final parts = LocaleKeys.auiAuClubText.tr().split('{}');
+    final linkColor = theme.colorScheme.primary;
+    return Text.rich(
+      key: const Key('au-club-intro'),
+      TextSpan(
+        style: body,
+        children: [
+          TextSpan(
+            text: '${LocaleKeys.auiAuClub.tr()} ',
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+          TextSpan(text: parts.first),
+          if (parts.length > 1) ...[
+            WidgetSpan(
+              alignment: PlaceholderAlignment.baseline,
+              baseline: TextBaseline.alphabetic,
+              child: InkWell(
+                key: const Key('au-club-wallet-link'),
+                mouseCursor: SystemMouseCursors.click,
+                onTap: () =>
+                    launchURLString(aurumcoinResourcesUrl, inSeparateTab: true),
+                child: Text(
+                  LocaleKeys.auiAuClubWallet.tr(),
+                  style: body?.copyWith(
+                    color: linkColor,
+                    fontWeight: FontWeight.w600,
+                    decoration: TextDecoration.underline,
+                    decorationColor: linkColor,
+                  ),
+                ),
+              ),
+            ),
+            TextSpan(text: parts.sublist(1).join()),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Whether the AU discount service runs on this computer and reaches the
+/// AurumCoin wallet, with a button to check again.
+class _ServiceStatus extends StatelessWidget {
+  const _ServiceStatus({required this.health, required this.onCheck});
+
+  final AuRelayStatus? health;
+  final VoidCallback onCheck;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final h = health?.health;
+    final String text;
+    final bool ok;
+    switch (h) {
+      case null:
+        text = LocaleKeys.auiAuVerifying.tr();
+        ok = true;
+      case AuRelayHealth.notRunning:
+        text = LocaleKeys.auiAuServiceOff.tr();
+        ok = false;
+      case AuRelayHealth.running:
+        text = LocaleKeys.auiAuServiceUp.tr();
+        ok = true;
+      case AuRelayHealth.nodeConnected:
+        text = health?.blocks == null
+            ? LocaleKeys.auiAuServiceUp.tr()
+            : LocaleKeys.auiAuServiceOk.tr(args: ['${health!.blocks}']);
+        ok = true;
+      case AuRelayHealth.nodeAuthFailed:
+        text = LocaleKeys.auiAuServiceAuth.tr();
+        ok = false;
+      case AuRelayHealth.nodeNotAnswering:
+        text = LocaleKeys.auiAuServiceNoNode.tr();
+        ok = false;
+      case AuRelayHealth.nodeWrongChain:
+        text = LocaleKeys.auiAuServiceWrongChain.tr();
+        ok = false;
+    }
+    return InfoSection(
+      title: LocaleKeys.auiAuService.tr(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SelectableText(
+            text,
+            key: const Key('au-discount-service'),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              height: 1.5,
+              fontWeight: FontWeight.w600,
+              color: ok ? null : theme.colorScheme.error,
+            ),
+          ),
+          TextButton.icon(
+            key: const Key('au-discount-check-service'),
+            onPressed: h == null ? null : onCheck,
+            icon: const Icon(Icons.refresh, size: 16),
+            label: Text(LocaleKeys.auiAuCheckAgain.tr()),
+          ),
+        ],
+      ),
+    );
   }
 }
 

@@ -31,6 +31,7 @@ class _FeesInfoPageState extends State<FeesInfoPage> {
     return InfoPageCard(
       title: LocaleKeys.infoLinkFees.tr(),
       children: [
+        const AuDiscountBox(),
         FutureBuilder<FeeSchedule>(
           future: _schedule,
           builder: (context, snapshot) {
@@ -49,10 +50,6 @@ class _FeesInfoPageState extends State<FeesInfoPage> {
             }
             return FeeScheduleView(schedule: schedule);
           },
-        ),
-        const Padding(
-          padding: EdgeInsets.only(top: 18),
-          child: AuDiscountLink(),
         ),
         const InfoFullPageLink(path: '/fees/'),
       ],

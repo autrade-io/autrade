@@ -48,7 +48,9 @@ class RateLimiter {
   }
 }
 
-export function createRelayServer(relay, { allowedOrigins = [], perMinute = 30 } = {}) {
+// healthInfo, if given, adds fields to GET /health (the local test start
+// uses it to report whether the AU node answers).
+export function createRelayServer(relay, { allowedOrigins = [], perMinute = 30, healthInfo = null } = {}) {
   const limiter = new RateLimiter({ perMinute });
   return http.createServer(async (req, res) => {
     const origin = req.headers.origin;
@@ -63,7 +65,7 @@ export function createRelayServer(relay, { allowedOrigins = [], perMinute = 30 }
     try {
       if (req.method === "OPTIONS") { res.writeHead(204, headers); res.end(); return; }
       const url = new URL(req.url, "http://relay.local");
-      if (req.method === "GET" && url.pathname === "/health") return send(200, { ok: true });
+      if (req.method === "GET" && url.pathname === "/health") return send(200, { ok: true, ...(healthInfo ? healthInfo() : {}) });
       if (req.method === "GET" && url.pathname === "/v1/keys") return send(200, relay.keysDocument());
       if (req.method !== "POST" || !["/v1/challenge", "/v1/attest"].includes(url.pathname)) return send(404, { error: "NOT_FOUND" });
       if (!limiter.allow(req.socket.remoteAddress || "?", Date.now())) return send(429, { error: "RATE_LIMITED" });

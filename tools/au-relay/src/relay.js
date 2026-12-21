@@ -78,7 +78,10 @@ export class AuRelay {
     let sigOk = false;
     try {
       sigOk = (await this.rpc.verifyMessage(address, signature, taken.rec.text)) === true;
-    } catch {
+    } catch (err) {
+      // The node answered with an error (for example a malformed signature):
+      // the signature is not valid. No answer at all is a node problem.
+      if (!/^RPC error for /.test(String(err && err.message))) throw err;
       sigOk = false;
     }
     if (!sigOk) throw new RelayError("INVALID_SIGNATURE");

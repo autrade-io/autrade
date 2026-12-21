@@ -19,7 +19,7 @@ h2{font-size:1.15rem;font-weight:600;margin:32px 0 8px}
 a{color:#1A1D20}
 code{background:#F7F1E1;padding:1px 5px;border-radius:4px}
 .note{border-left:3px solid #C59B27;padding:8px 14px;background:#FBF8EE}
-.demo{border:2px dashed #C59B27;border-radius:8px;padding:16px;margin:12px 0}
+.au-box{border:2px solid #C59B27;border-radius:8px;padding:16px;margin:12px 0}
 .badge{display:inline-block;font-size:.8rem;font-weight:600;padding:2px 8px;border-radius:10px;background:#C59B27;color:#fff}
 .card{border-radius:8px;padding:12px 16px;margin-top:12px;background:#F7F1E1}
 .card.member{background:#1A1D20;color:#F7F1E1}
@@ -36,7 +36,7 @@ th{font-weight:600}
 <main>
 <h1>AuTrade fees</h1>
 <p>Every fee in one place. People and AI agents read the same text. The same rules are available as JSON at <a href="/fees/fees.json"><code>/fees/fees.json</code></a>.</p>
-<p class="note">Early preview (phase A). Trading is disabled in this preview build: the swap engine has no fee address set yet, so it refuses every swap. The 0.05% discount is not live yet; the status box below runs against a demo relay inside this page.</p>
+<p class="note">Early preview (phase A). Trading is disabled in this preview build: the swap engine has no fee address set yet, so it refuses every swap. The 0.05% discount is not live yet: you can already prove your AU in the app, but no trade uses the lower rate.</p>
 
 <h2>The fee in one table</h2>
 <table>
@@ -46,6 +46,13 @@ th{font-weight:600}
 <tr><td>Maker</td><td>0%</td><td>Nothing</td></tr>
 <tr><td>Everyone</td><td>Network fees, set by each network</td><td>Each network's own coin</td></tr>
 </table>
+
+<h2 id="au-discount">The 0.05% rate with AU</h2>
+<div class="au-box">
+<p><strong>AU Member Club Partner:</strong> prove ownership of an external <a href="https://www.aurumcoin.com/resources/" target="_blank" rel="noopener noreferrer">AurumCoin wallet</a> holding &ge; 0.001 AU (1 mAU) to unlock the 0.05% trading fee across all pairs (instead of 0.10%). No coins are deposited or held by AuTrade.io.</p>
+<p><a href="/settings/au-discount"><strong>Open the AU discount screen</strong></a>. Sign in to your wallet in the app, paste your AU address, sign the message with your AurumCoin wallet and paste the signature.</p>
+<p style="margin-bottom:0">Trading is off in this build, so a verified address shows as verified, but the lower fee is not applied to any trade yet.</p>
+</div>
 
 <h2>Who pays, and in which coin</h2>
 <p>Only the taker pays the exchange fee: the side that takes an order already on the order book. The maker, who posted the order, pays no exchange fee. The fee is a percentage of the amount the taker sends, paid in that same coin. The rate is the same on every pair.</p>
@@ -145,18 +152,7 @@ th{font-weight:600}
 <p>Each text can be used once, within 5 minutes. The relay's own AU node checks the signature, then counts only coins with at least 6 confirmations (mined coins: at least 100). Coins still waiting in the mempool do not count.</p>
 <p><strong>How the attestation is signed.</strong> ES256K: secp256k1 ECDSA over SHA-256 of the text <code>AUTRADE_ATTESTATION_V1</code>, a newline, and the JSON of <code>v, kid, takerKey, auRef, eligible, issuedAt, expiresAt</code> in that order with no spaces. <code>sig</code> is the 64-byte r||s with low S, in hex. A verifier accepts it only for its own <code>takerKey</code>, only before <code>expiresAt</code>, and only with a key listed for that <code>kid</code>.</p>
 
-<h2>Your fee status <span class="badge">Demo</span></h2>
-<div class="demo" id="demo">
-<p><strong>Demo only.</strong> This box talks to a demo relay that runs inside this page. Nothing is sent anywhere and no real balance is checked. Pick a case to see what the status will look like.</p>
-<button type="button" data-au="0.0025">Demo: wallet holds 0.0025 AU</button>
-<button type="button" data-au="0">Demo: wallet holds no AU</button>
-<div id="status" class="card" aria-live="polite">Standard rate: 0.10%. Pick a demo case above.</div>
-<p style="margin-bottom:0">What an agent would receive from the relay:</p>
-<pre id="attestation">Pick a demo case above. The demo attestation appears here.</pre>
-</div>
-
 <p><a href="/">Open the app</a> · <a href="/help/">How it works</a> · <a href="/agents/">For AI agents</a> · <a href="/llms.txt">llms.txt</a> · <a href="/terms/">Terms of Service</a></p>
 </main>
-<script src="/fees/demo-relay.js"></script>
 </body>
 </html>

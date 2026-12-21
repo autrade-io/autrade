@@ -59,26 +59,83 @@ function loadOrCreateKey(path) {
   return { kid: k.kid, secretKeyHex: k.secret_key_hex, validFrom: k.valid_from ?? 0 };
 }
 
-/** Wraps the relay so a node without scantxoutset can still be used locally. */
-export function withLocalWalletCoins(relay, rpc) {
+const stamp = () => new Date().toTimeString().slice(0, 8);
+const say = (line) => console.log(`[${stamp()}] ${line}`);
+
+/** Asks the AU node for its chain and height. Never throws. */
+export async function checkNode(rpc) {
+  try {
+    let info;
+    try {
+      info = await rpc.call("getblockchaininfo", []);
+    } catch (err) {
+      if (!/method not found|-32601/i.test(String(err && err.message))) throw err;
+      // Older nodes have only getinfo.
+      const old = await rpc.call("getinfo", []);
+      info = { chain: old.testnet ? "test" : "main", blocks: old.blocks };
+    }
+    const chain = String(info.chain || "");
+    return { node: chain === "main" ? "connected" : "wrong_chain", chain, blocks: Number(info.blocks) };
+  } catch (err) {
+    return { node: /authentication failed|HTTP 401/i.test(String(err && err.message)) ? "auth_failed" : "not_answering" };
+  }
+}
+
+export function describeNode(st, port, confPath) {
+  switch (st.node) {
+    case "connected": return `AU wallet: connected (AU main network, ${st.blocks} blocks).`;
+    case "wrong_chain": return `AU wallet: NOT usable, it is on the "${st.chain}" network, not the AU main network.`;
+    case "auth_failed": return `AU wallet: NOT connected, it refused rpcuser/rpcpassword from ${confPath}. Fix them, restart the AurumCoin wallet, then this window.`;
+    default: return `AU wallet: NOT connected, nothing answers on port ${port}. Open the AurumCoin wallet, let it sync, and check server=1 in ${confPath}.`;
+  }
+}
+
+/**
+ * Wraps the relay for a local test: a node without scantxoutset can still be
+ * used (the address's coins come from the wallet's listunspent), node
+ * failures get a clear code, and each request prints one line without the
+ * address.
+ */
+export function withLocalWalletCoins(relay, rpc, { log = () => {}, onNodeError = () => {} } = {}) {
   const addressByChallenge = new Map();
   const create = relay.createChallenge.bind(relay);
   const attest = relay.attest.bind(relay);
+  const nodeError = (err) => {
+    onNodeError();
+    const auth = /authentication failed|HTTP 401/i.test(String(err && err.message));
+    return new RelayError(auth ? "NODE_AUTH_FAILED" : "NODE_UNAVAILABLE", 502);
+  };
   relay.createChallenge = (args) => {
-    const c = create(args);
-    addressByChallenge.set(c.challengeId, args.address);
-    if (addressByChallenge.size > 1000) addressByChallenge.clear();
-    return c;
+    try {
+      const c = create(args);
+      addressByChallenge.set(c.challengeId, args.address);
+      if (addressByChallenge.size > 1000) addressByChallenge.clear();
+      log("Message created for the app.");
+      return c;
+    } catch (err) {
+      log(`Message refused: ${err.code || err.message}`);
+      throw err;
+    }
   };
   relay.attest = async (args) => {
     try {
-      return await attest(args);
+      let out;
+      try {
+        out = await attest(args);
+      } catch (err) {
+        const address = addressByChallenge.get(args.challengeId);
+        if (!(err instanceof RelayError) || err.code !== "NEED_OUTPOINTS" || args.outpoints || !address) throw err;
+        const list = await rpc.call("listunspent", [0, 9999999, [address]]);
+        const outpoints = (list || []).map((u) => ({ txid: String(u.txid), vout: Number(u.vout) }));
+        if (outpoints.length === 0) log("The AurumCoin wallet on this computer lists no coins for that address.");
+        out = await attest({ ...args, outpoints });
+      }
+      log(out.attestation.eligible ? "Verified: the address holds 0.001 AU or more." : "Signature good, but the address holds less than 0.001 AU in coins with 6 or more confirmations.");
+      return out;
     } catch (err) {
-      const address = addressByChallenge.get(args.challengeId);
-      if (!(err instanceof RelayError) || err.code !== "NEED_OUTPOINTS" || args.outpoints || !address) throw err;
-      const list = await rpc.call("listunspent", [0, 9999999, [address]]);
-      const outpoints = (list || []).map((u) => ({ txid: String(u.txid), vout: Number(u.vout) }));
-      return attest({ ...args, outpoints });
+      const e = err instanceof RelayError ? err : nodeError(err);
+      log(`Verify failed: ${e.code}`);
+      throw e;
     }
   };
   return relay;
@@ -93,41 +150,46 @@ async function main() {
     process.exit(1);
   }
   const conf = readConf(confPath);
-  console.log(`AurumCoin settings: ${confPath}`);
+  console.log(`AurumCoin settings: ${confPath} (the password is read but never shown)`);
   if (!conf.rpcuser || !conf.rpcpassword) {
     console.log("That file has no rpcuser/rpcpassword. Add server=1, rpcuser=... and rpcpassword=..., restart the AurumCoin wallet, and start again.");
     process.exit(1);
   }
   const port = Number(conf.rpcport || 21080);
   const rpc = new AuRpcClient({ host: "127.0.0.1", port, user: conf.rpcuser, pass: conf.rpcpassword, timeoutMs: 60000 });
-  try {
-    let info;
-    try {
-      info = await rpc.call("getblockchaininfo", []);
-    } catch {
-      // Older nodes have only getinfo.
-      const old = await rpc.call("getinfo", []);
-      info = { chain: old.testnet ? "test" : "main", blocks: old.blocks };
-    }
-    console.log(`AurumCoin wallet answers on port ${port}: chain ${info.chain}, ${info.blocks} blocks.`);
-  } catch {
-    console.log(`The AurumCoin wallet does not answer on port ${port}. Open it, let it sync, and check server=1 in ${confPath}.`);
-    console.log("The relay starts anyway; the AU discount screen will say it cannot check the AU network until the wallet answers.");
-  }
+
+  let nodeState = await checkNode(rpc);
+  const refresh = async () => {
+    const next = await checkNode(rpc);
+    if (next.node !== nodeState.node) say(describeNode(next, port, confPath));
+    nodeState = next;
+  };
 
   const dir = dataDir();
   const key = loadOrCreateKey(join(dir, "relay-key-local.json"));
   const vouchStore = await openSqliteVouchStore({ path: join(dir, "autrade-relay-local.db") });
-  const relay = withLocalWalletCoins(new AuRelay({ rpc, key, vouchStore }), rpc);
-  const server = createRelayServer(relay, { allowedOrigins: ORIGINS, perMinute: 60 });
+  const relay = withLocalWalletCoins(new AuRelay({ rpc, key, vouchStore }), rpc, { log: say, onNodeError: () => { refresh(); } });
+  const server = createRelayServer(relay, {
+    allowedOrigins: ORIGINS,
+    perMinute: 60,
+    healthInfo: () => ({ node: nodeState.node, blocks: nodeState.blocks ?? null })
+  });
+  server.prependListener("request", (req) => {
+    const origin = req.headers.origin;
+    if (origin && !ORIGINS.includes(origin)) say(`A request came from ${origin}, which this service does not accept. Open the app at http://localhost:8080 .`);
+  });
   server.on("error", (e) => {
-    console.log(e.code === "EADDRINUSE" ? `Port ${PORT} is already in use. Is the relay already running in another window?` : e.message);
+    console.log(e.code === "EADDRINUSE" ? `Port ${PORT} is already in use. Is the AU discount service already running in another window?` : e.message);
     process.exit(1);
   });
   server.listen(PORT, "127.0.0.1", () => {
-    console.log(`AU discount service running at http://127.0.0.1:${PORT} for http://localhost:8080.`);
+    console.log("");
+    say(`AU discount service: RUNNING at http://127.0.0.1:${PORT} for the app at http://localhost:8080 .`);
+    say(describeNode(nodeState, port, confPath));
     console.log("Keep this window open while you test. Close it to stop.");
+    console.log("");
   });
+  setInterval(refresh, 20000).unref();
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

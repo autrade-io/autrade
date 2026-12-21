@@ -32,5 +32,8 @@ if not exist "node_modules\@noble\curves\package.json" (
   )
 )
 
-node --disable-warning=ExperimentalWarning scripts\start-local.js
+rem Node 22 before 22.13 needs --experimental-sqlite for the daily-limit file.
+set SQLFLAG=
+if %NODEMAJOR% EQU 22 set SQLFLAG=--experimental-sqlite
+node %SQLFLAG% --disable-warning=ExperimentalWarning scripts\start-local.js
 pause
