@@ -1123,8 +1123,7 @@
   "auiAuCreateMessage": "Créer le message",
   "auiAuStep2": "2. Signez ce message dans votre portefeuille AurumCoin",
   "auiAuCopyMessage": "Copier le message",
-  "auiAuHowToSign": "Dans votre portefeuille AurumCoin, ouvrez File > Sign Message, choisissez cette adresse, collez le message et cliquez sur Sign Message. Ou collez cette ligne dans la console du portefeuille (Help > Debug window > Console) :",
-  "auiAuCopyCommand": "Copier la commande",
+  "auiAuHowToSign": "Dans votre portefeuille AurumCoin, ouvrez File > Sign Message, choisissez cette adresse, collez le message, cliquez sur Sign Message et collez la signature ci-dessous. Dans la console du portefeuille (Help > Debug window > Console), la commande est :",
   "auiAuMessageExpires": "Le message est valable 5 minutes. Signez-le exactement tel qu'il apparaît.",
   "auiAuStep3": "3. Collez la signature",
   "auiAuSignatureHint": "Collez la signature de votre portefeuille",
@@ -1142,5 +1141,6 @@
   "auiAuErrBusy": "Trop de demandes. Attendez une minute et réessayez.",
   "auiAuErrTakerKey": "Impossible de lire la clé de votre portefeuille de trading. Reconnectez-vous et réessayez.",
   "auiAuErrOther": "Un problème est survenu ({}). Réessayez.",
-  "auiAuLink": "Prouvez votre détention d'AU pour des frais de 0,05 %"
+  "auiAuLink": "Prouvez votre détention d'AU pour des frais de 0,05 %",
+  "auiCopyFailed": "Impossible de copier dans le presse-papiers"
 }

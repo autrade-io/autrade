@@ -193,9 +193,6 @@ class _AuDiscountPageState extends State<AuDiscountPage> {
     final body = theme.textTheme.bodyMedium?.copyWith(height: 1.5);
     final mono = body?.copyWith(fontFamily: 'monospace', fontSize: 13);
     final challenge = _challenge;
-    final command = challenge == null
-        ? ''
-        : 'signmessage "${_challengeAddress ?? ''}" "${challenge.message}"';
     return [
       InfoSection(
         title: LocaleKeys.auiAuStep1.tr(),
@@ -234,10 +231,14 @@ class _AuDiscountPageState extends State<AuDiscountPage> {
               const SizedBox(height: 10),
               Text(LocaleKeys.auiAuHowToSign.tr(), style: body),
               const SizedBox(height: 6),
-              _CodeBox(
-                text: command,
-                style: mono,
-                copyLabel: LocaleKeys.auiAuCopyCommand.tr(),
+              // A template only, like the old site: no second box to copy.
+              Directionality(
+                textDirection: TextDirection.ltr,
+                child: SelectableText(
+                  'signmessage "ADDRESS" "TEXT"',
+                  key: const Key('au-discount-console-hint'),
+                  style: mono,
+                ),
               ),
               const SizedBox(height: 6),
               Text(LocaleKeys.auiAuMessageExpires.tr(), style: body),

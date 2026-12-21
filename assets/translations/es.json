@@ -1123,8 +1123,7 @@
   "auiAuCreateMessage": "Crear mensaje",
   "auiAuStep2": "2. Firma este mensaje en tu cartera AurumCoin",
   "auiAuCopyMessage": "Copiar mensaje",
-  "auiAuHowToSign": "En tu cartera AurumCoin, abre File > Sign Message, elige esta dirección, pega el mensaje y pulsa Sign Message. O pega esta línea en la consola de la cartera (Help > Debug window > Console):",
-  "auiAuCopyCommand": "Copiar comando",
+  "auiAuHowToSign": "En tu monedero AurumCoin, abre File > Sign Message, elige esta dirección, pega el mensaje, pulsa Sign Message y pega la firma abajo. En la consola del monedero (Help > Debug window > Console) el comando es:",
   "auiAuMessageExpires": "El mensaje es válido durante 5 minutos. Fírmalo exactamente como aparece.",
   "auiAuStep3": "3. Pega la firma",
   "auiAuSignatureHint": "Pega la firma de tu cartera",
@@ -1142,5 +1141,6 @@
   "auiAuErrBusy": "Demasiadas solicitudes. Espera un minuto y vuelve a intentarlo.",
   "auiAuErrTakerKey": "No se pudo leer la clave de tu cartera de trading. Inicia sesión de nuevo y vuelve a intentarlo.",
   "auiAuErrOther": "Algo salió mal ({}). Vuelve a intentarlo.",
-  "auiAuLink": "Demuestra que tienes AU para la comisión del 0,05%"
+  "auiAuLink": "Demuestra que tienes AU para la comisión del 0,05%",
+  "auiCopyFailed": "No se pudo copiar al portapapeles"
 }

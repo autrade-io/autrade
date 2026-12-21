@@ -1125,8 +1125,7 @@
   "auiAuCreateMessage": "צור הודעה",
   "auiAuStep2": "2. חתום על ההודעה בארנק AurumCoin",
   "auiAuCopyMessage": "העתק הודעה",
-  "auiAuHowToSign": "בארנק AurumCoin פתח File > Sign Message, בחר את הכתובת הזו, הדבק את ההודעה ולחץ Sign Message. או הדבק את השורה הזו במסוף של הארנק (Help > Debug window > Console):",
-  "auiAuCopyCommand": "העתק פקודה",
+  "auiAuHowToSign": "בארנק AurumCoin פתח File > Sign Message, בחר את הכתובת הזו, הדבק את ההודעה, לחץ Sign Message והדבק את החתימה למטה. במסוף של הארנק (Help > Debug window > Console) הפקודה היא:",
   "auiAuMessageExpires": "ההודעה בתוקף ל־5 דקות. יש לחתום עליה בדיוק כפי שהיא.",
   "auiAuStep3": "3. הדבק את החתימה",
   "auiAuSignatureHint": "הדבק את החתימה מהארנק",
@@ -1144,5 +1143,6 @@
   "auiAuErrBusy": "יותר מדי בקשות. המתן דקה ונסה שוב.",
   "auiAuErrTakerKey": "לא הצלחנו לקרוא את המפתח של ארנק המסחר שלך. היכנס שוב ונסה שוב.",
   "auiAuErrOther": "משהו השתבש ({}). נסה שוב.",
-  "auiAuLink": "הוכח החזקת AU לעמלה של 0.05%"
+  "auiAuLink": "הוכח החזקת AU לעמלה של 0.05%",
+  "auiCopyFailed": "ההעתקה ללוח נכשלה"
 }

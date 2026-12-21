@@ -1123,8 +1123,7 @@
   "auiAuCreateMessage": "生成消息",
   "auiAuStep2": "2. 在 AurumCoin 钱包中签名此消息",
   "auiAuCopyMessage": "复制消息",
-  "auiAuHowToSign": "在 AurumCoin 钱包中打开 File > Sign Message，选择此地址，粘贴消息并点击 Sign Message。或将这一行粘贴到钱包的控制台（Help > Debug window > Console）：",
-  "auiAuCopyCommand": "复制命令",
+  "auiAuHowToSign": "在 AurumCoin 钱包中打开 File > Sign Message，选择此地址，粘贴消息，点击 Sign Message，然后把签名粘贴到下方。在钱包控制台（Help > Debug window > Console）中的命令是：",
   "auiAuMessageExpires": "消息有效期为 5 分钟。请按显示内容原样签名。",
   "auiAuStep3": "3. 粘贴签名",
   "auiAuSignatureHint": "粘贴钱包生成的签名",
@@ -1142,5 +1141,6 @@
   "auiAuErrBusy": "请求过多。请等待一分钟后重试。",
   "auiAuErrTakerKey": "无法读取您交易钱包的密钥。请重新登录后重试。",
   "auiAuErrOther": "出现问题（{}）。请重试。",
-  "auiAuLink": "证明持有 AU，享受 0.05% 费率"
+  "auiAuLink": "证明持有 AU，享受 0.05% 费率",
+  "auiCopyFailed": "无法复制到剪贴板"
 }

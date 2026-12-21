@@ -1123,8 +1123,7 @@
   "auiAuCreateMessage": "Create message",
   "auiAuStep2": "2. Sign this message in your AurumCoin wallet",
   "auiAuCopyMessage": "Copy message",
-  "auiAuHowToSign": "In your AurumCoin wallet, open File > Sign Message, choose this address, paste the message and press Sign Message. Or paste this line into the wallet's console (Help > Debug window > Console):",
-  "auiAuCopyCommand": "Copy command",
+  "auiAuHowToSign": "In your AurumCoin wallet, open File > Sign Message, choose this address, paste the message, press Sign Message, and paste the signature below. In the wallet's console (Help > Debug window > Console) the command is:",
   "auiAuMessageExpires": "The message is valid for 5 minutes. Sign it exactly as shown.",
   "auiAuStep3": "3. Paste the signature",
   "auiAuSignatureHint": "Paste the signature from your wallet",
@@ -1142,5 +1141,6 @@
   "auiAuErrBusy": "Too many requests. Wait a minute and try again.",
   "auiAuErrTakerKey": "Could not read your trading wallet's key. Sign in again and retry.",
   "auiAuErrOther": "Something went wrong ({}). Try again.",
-  "auiAuLink": "Prove AU holding for the 0.05% rate"
+  "auiAuLink": "Prove AU holding for the 0.05% rate",
+  "auiCopyFailed": "Could not copy to the clipboard"
 }

@@ -1110,7 +1110,6 @@ abstract class  LocaleKeys {
   static const auiAuStep2 = 'auiAuStep2';
   static const auiAuCopyMessage = 'auiAuCopyMessage';
   static const auiAuHowToSign = 'auiAuHowToSign';
-  static const auiAuCopyCommand = 'auiAuCopyCommand';
   static const auiAuMessageExpires = 'auiAuMessageExpires';
   static const auiAuStep3 = 'auiAuStep3';
   static const auiAuSignatureHint = 'auiAuSignatureHint';
@@ -1129,5 +1128,6 @@ abstract class  LocaleKeys {
   static const auiAuErrTakerKey = 'auiAuErrTakerKey';
   static const auiAuErrOther = 'auiAuErrOther';
   static const auiAuLink = 'auiAuLink';
+  static const auiCopyFailed = 'auiCopyFailed';
 
 }

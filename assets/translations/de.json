@@ -1123,8 +1123,7 @@
   "auiAuCreateMessage": "Nachricht erstellen",
   "auiAuStep2": "2. Signiere diese Nachricht in deiner AurumCoin-Wallet",
   "auiAuCopyMessage": "Nachricht kopieren",
-  "auiAuHowToSign": "Öffne in deiner AurumCoin-Wallet File > Sign Message, wähle diese Adresse, füge die Nachricht ein und klicke auf Sign Message. Oder füge diese Zeile in die Konsole der Wallet ein (Help > Debug window > Console):",
-  "auiAuCopyCommand": "Befehl kopieren",
+  "auiAuHowToSign": "Öffne in deiner AurumCoin-Wallet File > Sign Message, wähle diese Adresse, füge die Nachricht ein, klicke auf Sign Message und füge die Signatur unten ein. In der Konsole der Wallet (Help > Debug window > Console) lautet der Befehl:",
   "auiAuMessageExpires": "Die Nachricht gilt 5 Minuten. Signiere sie genau so, wie sie angezeigt wird.",
   "auiAuStep3": "3. Signatur einfügen",
   "auiAuSignatureHint": "Signatur aus deiner Wallet einfügen",
@@ -1142,5 +1141,6 @@
   "auiAuErrBusy": "Zu viele Anfragen. Warte eine Minute und versuche es erneut.",
   "auiAuErrTakerKey": "Der Schlüssel deiner Handels-Wallet konnte nicht gelesen werden. Melde dich erneut an und versuche es noch einmal.",
   "auiAuErrOther": "Etwas ist schiefgelaufen ({}). Versuche es erneut.",
-  "auiAuLink": "AU-Bestand für 0,05 % Gebühr nachweisen"
+  "auiAuLink": "AU-Bestand für 0,05 % Gebühr nachweisen",
+  "auiCopyFailed": "Kopieren in die Zwischenablage fehlgeschlagen"
 }

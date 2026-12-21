@@ -53,12 +53,12 @@ Future<void> copyToClipBoard(
         content: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
+            const Icon(
               Icons.check_circle,
-              color: themeData.colorScheme.onPrimaryContainer,
+              color: Color(0xFFE5C35A), // AuTrade gold on the charcoal toast
             ),
             const SizedBox(width: 12.0),
-            Text(message ?? LocaleKeys.clipBoard.tr()),
+            Flexible(child: Text(message ?? LocaleKeys.clipBoard.tr())),
           ],
         ),
         duration: const Duration(seconds: 2),
@@ -69,7 +69,7 @@ Future<void> copyToClipBoard(
     if (!context.mounted) return; // Show error feedback using SnackBar
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: const Text('Failed to copy to clipboard'),
+        content: Text(LocaleKeys.auiCopyFailed.tr()),
         backgroundColor: themeData.colorScheme.error,
         duration: const Duration(seconds: 2),
       ),

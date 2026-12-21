@@ -58,19 +58,26 @@ ThemeData get themeGlobalDark {
     ),
   );
 
-  SnackBarThemeData snackBarThemeLight() => SnackBarThemeData(
+  // AuTrade toast: charcoal with a gold edge in both modes, and the app's
+  // fonts with fallbacks so Hebrew, Arabic and Chinese render.
+  SnackBarThemeData snackBarThemeLight() => const SnackBarThemeData(
     elevation: 12.0,
-    shape: const RoundedRectangleBorder(
+    shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.all(Radius.circular(12)),
+      side: BorderSide(color: Color(0xFFC59B27)),
     ),
     behavior: SnackBarBehavior.floating,
-    backgroundColor: colorScheme.primaryContainer,
-    contentTextStyle: textTheme.bodyLarge!.copyWith(
-      color: colorScheme.onPrimaryContainer,
+    backgroundColor: Color(0xFF1A1D20),
+    contentTextStyle: TextStyle(
+      fontFamily: 'Montserrat',
+      fontFamilyFallback: ['Heebo', 'NotoSansArabic', 'NotoSansSC'],
+      fontSize: 14.0,
+      fontWeight: FontWeight.w500,
+      color: Color(0xFFF7F1E1),
     ),
-    actionTextColor: colorScheme.onPrimaryContainer,
+    actionTextColor: Color(0xFFE5C35A),
     showCloseIcon: true,
-    closeIconColor: colorScheme.onPrimaryContainer.withAlpha(179), // 70%
+    closeIconColor: Color(0xB3F7F1E1),
   );
 
   final customTheme = ThemeCustomDark();

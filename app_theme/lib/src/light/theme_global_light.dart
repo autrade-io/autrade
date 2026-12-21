@@ -17,6 +17,14 @@ ThemeData get themeGlobalLight {
     inversePrimary: const Color(0xFFC59B27), // Lighter purple for gradients
     secondary: const Color(0xFF666666), // Muted gray for accents
     tertiary: const Color.fromARGB(255, 247, 241, 225), // AuTrade cream
+    // ColorScheme.light() would keep Material's purple for these.
+    primaryContainer: const Color(0xFFF7F1E1),
+    onPrimaryContainer: const Color(0xFF1A1D20),
+    secondaryContainer: const Color(0xFFEAE3CF),
+    onSecondaryContainer: const Color(0xFF1A1D20),
+    tertiaryContainer: const Color(0xFFF7F1E1),
+    onTertiaryContainer: const Color(0xFF1A1D20),
+    surfaceTint: const Color(0xFFC59B27),
     surface: const Color.fromRGBO(255, 255, 255, 1),
     onSurface: const Color.fromRGBO(251, 251, 251, 1),
     error: const Color.fromRGBO(229, 33, 103, 1),
@@ -56,20 +64,27 @@ ThemeData get themeGlobalLight {
     ),
   );
 
-  SnackBarThemeData snackBarThemeLight() => SnackBarThemeData(
-        elevation: 12.0,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(12)),
-        ),
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: colorScheme.primaryContainer,
-        contentTextStyle: textTheme.bodyLarge!.copyWith(
-          color: colorScheme.onPrimaryContainer,
-        ),
-        actionTextColor: colorScheme.onPrimaryContainer,
-        showCloseIcon: true,
-        closeIconColor: colorScheme.onPrimaryContainer.withAlpha(179), // 70%
-      );
+  // AuTrade toast: charcoal with a gold edge in both modes, and the app's
+  // fonts with fallbacks so Hebrew, Arabic and Chinese render.
+  SnackBarThemeData snackBarThemeLight() => const SnackBarThemeData(
+    elevation: 12.0,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.all(Radius.circular(12)),
+      side: BorderSide(color: Color(0xFFC59B27)),
+    ),
+    behavior: SnackBarBehavior.floating,
+    backgroundColor: Color(0xFF1A1D20),
+    contentTextStyle: TextStyle(
+      fontFamily: 'Montserrat',
+      fontFamilyFallback: ['Heebo', 'NotoSansArabic', 'NotoSansSC'],
+      fontSize: 14.0,
+      fontWeight: FontWeight.w500,
+      color: Color(0xFFF7F1E1),
+    ),
+    actionTextColor: Color(0xFFE5C35A),
+    showCloseIcon: true,
+    closeIconColor: Color(0xB3F7F1E1),
+  );
 
   final customTheme = ThemeCustomLight();
   final theme = ThemeData(

@@ -1123,8 +1123,7 @@
   "auiAuCreateMessage": "إنشاء رسالة",
   "auiAuStep2": "2. وقّع هذه الرسالة في محفظة AurumCoin",
   "auiAuCopyMessage": "نسخ الرسالة",
-  "auiAuHowToSign": "في محفظة AurumCoin افتح File > Sign Message، واختر هذا العنوان، والصق الرسالة واضغط Sign Message. أو الصق هذا السطر في وحدة تحكم المحفظة (Help > Debug window > Console):",
-  "auiAuCopyCommand": "نسخ الأمر",
+  "auiAuHowToSign": "في محفظة AurumCoin افتح File > Sign Message، واختر هذا العنوان، والصق الرسالة، واضغط Sign Message، ثم الصق التوقيع أدناه. في وحدة تحكم المحفظة (Help > Debug window > Console) يكون الأمر:",
   "auiAuMessageExpires": "الرسالة صالحة لمدة 5 دقائق. وقّعها كما تظهر تمامًا.",
   "auiAuStep3": "3. الصق التوقيع",
   "auiAuSignatureHint": "الصق التوقيع من محفظتك",
@@ -1142,5 +1141,6 @@
   "auiAuErrBusy": "طلبات كثيرة جدًا. انتظر دقيقة ثم حاول مجددًا.",
   "auiAuErrTakerKey": "تعذّرت قراءة مفتاح محفظة التداول الخاصة بك. سجّل الدخول مجددًا وحاول ثانية.",
   "auiAuErrOther": "حدث خطأ ({}). حاول مجددًا.",
-  "auiAuLink": "أثبت امتلاك AU للحصول على عمولة 0.05%"
+  "auiAuLink": "أثبت امتلاك AU للحصول على عمولة 0.05%",
+  "auiCopyFailed": "تعذر النسخ إلى الحافظة"
 }
