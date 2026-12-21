@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -220,6 +221,39 @@ void testPhoneBanner() {
         contains('isScrollable: MediaQuery.sizeOf(context).width < 600'),
         reason: path,
       );
+    }
+  });
+}
+
+void testEthNodes() {
+  test('ETH and USDC use nodes that answer from a browser', () {
+    final config =
+        jsonDecode(
+              File(
+                'sdk/packages/komodo_defi_framework/assets/config/coins_config.json',
+              ).readAsStringSync(),
+            )
+            as Map<String, dynamic>;
+    const expected = [
+      'https://ethereum-rpc.publicnode.com',
+      'https://eth.drpc.org',
+      'https://1rpc.io/eth',
+      'https://eth.llamarpc.com',
+    ];
+    final privacy = File('assets/legal/privacy-notice.md').readAsStringSync();
+    for (final coin in ['ETH', 'USDC-ERC20']) {
+      final nodes = ((config[coin] as Map)['nodes'] as List)
+          .map((n) => (n as Map)['url'])
+          .toList();
+      expect(nodes, expected, reason: coin);
+    }
+    for (final host in [
+      'ethereum-rpc.publicnode.com',
+      'eth.drpc.org',
+      '1rpc.io',
+      'eth.llamarpc.com',
+    ]) {
+      expect(privacy, contains(host));
     }
   });
 }

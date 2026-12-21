@@ -102,14 +102,13 @@
         "ws_url": "wss://ethereum-rpc.publicnode.com"
       },
       {
-        "url": "https://mainnet.gateway.tenderly.co",
-        "ws_url": "wss://mainnet.gateway.tenderly.co"
+        "url": "https://eth.drpc.org"
       },
       {
-        "url": "https://public-eth.nownodes.io"
+        "url": "https://1rpc.io/eth"
       },
       {
-        "url": "https://rpc.mevblocker.io"
+        "url": "https://eth.llamarpc.com"
       }
     ],
     "explorer_block_url": "block/",
@@ -159,14 +158,13 @@
         "ws_url": "wss://ethereum-rpc.publicnode.com"
       },
       {
-        "url": "https://mainnet.gateway.tenderly.co",
-        "ws_url": "wss://mainnet.gateway.tenderly.co"
+        "url": "https://eth.drpc.org"
       },
       {
-        "url": "https://public-eth.nownodes.io"
+        "url": "https://1rpc.io/eth"
       },
       {
-        "url": "https://rpc.mevblocker.io"
+        "url": "https://eth.llamarpc.com"
       }
     ],
     "explorer_block_url": "block/"
