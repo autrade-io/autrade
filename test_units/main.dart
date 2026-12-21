@@ -78,6 +78,7 @@ void main() {
     testFitLabelWidth();
     testPhoneBanner();
     testEthNodes();
+    testMobileSettingsMenu();
     testRtlIsolates();
     testComingSoonScroll();
     testTradingStatus();

@@ -1,13 +1,16 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:web_dex/bloc/auth_bloc/auth_bloc.dart';
 import 'package:web_dex/common/screen.dart';
+import 'package:web_dex/generated/codegen_loader.g.dart';
 import 'package:web_dex/model/settings_menu_value.dart';
 import 'package:web_dex/model/wallet.dart';
 import 'package:web_dex/services/feedback/feedback_service.dart';
 import 'package:web_dex/shared/widgets/hidden_without_wallet.dart';
 import 'package:web_dex/views/settings/widgets/general_settings/app_version_number.dart';
 import 'package:web_dex/views/settings/widgets/settings_menu/settings_logout_button.dart';
+import 'package:web_dex/views/common/main_menu/info_links.dart';
 import 'package:web_dex/views/settings/widgets/settings_menu/settings_menu_item.dart';
 
 class SettingsMenu extends StatelessWidget {
@@ -38,6 +41,40 @@ class SettingsMenu extends StatelessWidget {
           SettingsMenuValue.auDiscount,
           SettingsMenuValue.agents,
         };
+        final items = menuItems
+            .map((item) => _buildItem(item, isMobile, context))
+            .toList();
+        // AuTrade: on a phone the list scrolls as one, includes llms.txt (it
+        // opens in a new tab, as in the desktop side menu), and leaves room
+        // at the bottom so the last row is not under the bottom bar.
+        if (isMobile) {
+          return FocusTraversalGroup(
+            child: SingleChildScrollView(
+              key: const Key('settings-menu-mobile-scroll'),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).cardColor,
+                      borderRadius: BorderRadius.circular(18.0),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [...items, const _MobileLlmsItem()],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  const HiddenWithoutWallet(child: SettingsLogoutButton()),
+                  const AppVersionNumber(),
+                  SizedBox(
+                    height: 96 + MediaQuery.paddingOf(context).bottom,
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
         return FocusTraversalGroup(
           child: Column(
             mainAxisSize: MainAxisSize.max,
@@ -47,12 +84,7 @@ class SettingsMenu extends StatelessWidget {
                   color: Theme.of(context).cardColor,
                   borderRadius: BorderRadius.circular(18.0),
                 ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.max,
-                  children: menuItems
-                      .map((item) => _buildItem(item, isMobile, context))
-                      .toList(),
-                ),
+                child: Column(mainAxisSize: MainAxisSize.max, children: items),
               ),
               if (!isMobile) const Spacer(),
               const HiddenWithoutWallet(child: SettingsLogoutButton()),
@@ -99,5 +131,35 @@ class SettingsMenu extends StatelessWidget {
       return HiddenWithoutWallet(child: item);
     }
     return item;
+  }
+}
+
+/// llms.txt in the phone Settings list. It is a plain file, so it opens in a
+/// new tab and keeps the wallet session open here.
+class _MobileLlmsItem extends StatelessWidget {
+  const _MobileLlmsItem();
+
+  @override
+  Widget build(BuildContext context) {
+    EasyLocalization.of(context);
+    final muted = Theme.of(context).textTheme.bodySmall?.color;
+    return AuTradePageLink(
+      key: const Key('settings-menu-item-llms'),
+      path: '/llms.txt',
+      builder: (context, followLink) => InkWell(
+        onTap: followLink,
+        borderRadius: BorderRadius.circular(18.0),
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(LocaleKeys.infoLinkLlms.tr()),
+              Icon(Icons.open_in_new, size: 18, color: muted),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

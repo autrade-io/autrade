@@ -257,3 +257,15 @@ void testEthNodes() {
     expect(privacy, isNot(contains('llamarpc')));
   });
 }
+
+void testMobileSettingsMenu() {
+  test('phone Settings lists For AI agents and llms.txt, and scrolls', () {
+    final source = File(
+      'lib/views/settings/widgets/settings_menu/settings_menu.dart',
+    ).readAsStringSync();
+    expect(source, contains('SettingsMenuValue.agents'));
+    expect(source, contains('_MobileLlmsItem()'));
+    expect(source, contains("path: '/llms.txt'"));
+    expect(source, contains('settings-menu-mobile-scroll'));
+  });
+}
