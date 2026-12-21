@@ -1142,5 +1142,6 @@
   "auiAuErrTakerKey": "Der Schlüssel deiner Handels-Wallet konnte nicht gelesen werden. Melde dich erneut an und versuche es noch einmal.",
   "auiAuErrOther": "Etwas ist schiefgelaufen ({}). Versuche es erneut.",
   "auiAuLink": "AU-Bestand für 0,05 % Gebühr nachweisen",
-  "auiCopyFailed": "Kopieren in die Zwischenablage fehlgeschlagen"
+  "auiCopyFailed": "Kopieren in die Zwischenablage fehlgeschlagen",
+  "auiAuCopyAddress": "Adresse kopieren"
 }

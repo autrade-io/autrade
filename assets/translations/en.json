@@ -1142,5 +1142,6 @@
   "auiAuErrTakerKey": "Could not read your trading wallet's key. Sign in again and retry.",
   "auiAuErrOther": "Something went wrong ({}). Try again.",
   "auiAuLink": "Prove AU holding for the 0.05% rate",
-  "auiCopyFailed": "Could not copy to the clipboard"
+  "auiCopyFailed": "Could not copy to the clipboard",
+  "auiAuCopyAddress": "Copy address"
 }

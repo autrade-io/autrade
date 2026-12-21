@@ -1142,5 +1142,6 @@
   "auiAuErrTakerKey": "Impossible de lire la clé de votre portefeuille de trading. Reconnectez-vous et réessayez.",
   "auiAuErrOther": "Un problème est survenu ({}). Réessayez.",
   "auiAuLink": "Prouvez votre détention d'AU pour des frais de 0,05 %",
-  "auiCopyFailed": "Impossible de copier dans le presse-papiers"
+  "auiCopyFailed": "Impossible de copier dans le presse-papiers",
+  "auiAuCopyAddress": "Copier l'adresse"
 }

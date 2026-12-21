@@ -1144,5 +1144,6 @@
   "auiAuErrTakerKey": "לא הצלחנו לקרוא את המפתח של ארנק המסחר שלך. היכנס שוב ונסה שוב.",
   "auiAuErrOther": "משהו השתבש ({}). נסה שוב.",
   "auiAuLink": "הוכח החזקת AU לעמלה של 0.05%",
-  "auiCopyFailed": "ההעתקה ללוח נכשלה"
+  "auiCopyFailed": "ההעתקה ללוח נכשלה",
+  "auiAuCopyAddress": "העתק כתובת"
 }

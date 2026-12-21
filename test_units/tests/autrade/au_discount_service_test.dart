@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:web_dex/services/au_discount/au_discount_service.dart';
+import 'package:web_dex/views/autrade_info/au_discount_page.dart';
 
 const String _address = 'AYq1pT9oTpVq3s7a2y6ZQK9rH2bXcN4mW1';
 const String _takerKey =
@@ -154,6 +155,10 @@ void testAuDiscountService() {
         expect('{}'.allMatches(text).length, 1, reason: lang);
         expect(text, contains('0.001'), reason: lang);
       }
+    });
+    test('shortens a long address in the middle', () {
+      expect(shortenMiddle(_address), 'AYq1pT9o…bXcN4mW1');
+      expect(shortenMiddle('short'), 'short');
     });
   });
 }

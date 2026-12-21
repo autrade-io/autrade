@@ -130,9 +130,12 @@ class InfoNote extends StatelessWidget {
 
 /// Two-column rows of label and value.
 class InfoTable extends StatelessWidget {
-  const InfoTable({super.key, required this.rows});
+  const InfoTable({super.key, required this.rows, this.valueWidgets});
 
   final List<(String, String)> rows;
+
+  /// Widgets that replace the text of some values, by row label.
+  final Map<String, Widget>? valueWidgets;
 
   @override
   Widget build(BuildContext context) {
@@ -159,12 +162,14 @@ class InfoTable extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   flex: 2,
-                  child: SelectableText(
-                    value,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                  child:
+                      valueWidgets?[label] ??
+                      SelectableText(
+                        value,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                 ),
               ],
             ),

@@ -1142,5 +1142,6 @@
   "auiAuErrTakerKey": "No se pudo leer la clave de tu cartera de trading. Inicia sesión de nuevo y vuelve a intentarlo.",
   "auiAuErrOther": "Algo salió mal ({}). Vuelve a intentarlo.",
   "auiAuLink": "Demuestra que tienes AU para la comisión del 0,05%",
-  "auiCopyFailed": "No se pudo copiar al portapapeles"
+  "auiCopyFailed": "No se pudo copiar al portapapeles",
+  "auiAuCopyAddress": "Copiar dirección"
 }

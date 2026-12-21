@@ -443,6 +443,12 @@ class AuDiscountStatus extends StatelessWidget {
           ],
           child: InfoTable(
             key: const Key('au-discount-status'),
+            valueWidgets: {
+              if (proof != null)
+                LocaleKeys.auiAuLinked.tr(): AuAddressValue(
+                  address: proof.address,
+                ),
+            },
             rows: [
               (
                 LocaleKeys.auiAuLinked.tr(),
@@ -466,6 +472,55 @@ class AuDiscountStatus extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// Shortens a long address in the middle: 1AuTest…ExampleAU9.
+String shortenMiddle(String text, {int head = 8, int tail = 8}) {
+  if (text.length <= head + tail + 1) return text;
+  return '${text.substring(0, head)}…${text.substring(text.length - tail)}';
+}
+
+/// An AU address on one line: shortened in the middle, the full address on
+/// hover, and a button that copies the full address.
+class AuAddressValue extends StatelessWidget {
+  const AuAddressValue({super.key, required this.address});
+
+  final String address;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(
+      context,
+    ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600);
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Row(
+        key: const Key('au-discount-linked-address'),
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: Tooltip(
+              message: address,
+              child: Text(
+                shortenMiddle(address),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                softWrap: false,
+                style: style,
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: LocaleKeys.auiAuCopyAddress.tr(),
+            iconSize: 16,
+            visualDensity: VisualDensity.compact,
+            onPressed: () => copyToClipBoard(context, address),
+            icon: const Icon(Icons.copy),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -1129,5 +1129,6 @@ abstract class  LocaleKeys {
   static const auiAuErrOther = 'auiAuErrOther';
   static const auiAuLink = 'auiAuLink';
   static const auiCopyFailed = 'auiCopyFailed';
+  static const auiAuCopyAddress = 'auiAuCopyAddress';
 
 }

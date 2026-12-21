@@ -1142,5 +1142,6 @@
   "auiAuErrTakerKey": "无法读取您交易钱包的密钥。请重新登录后重试。",
   "auiAuErrOther": "出现问题（{}）。请重试。",
   "auiAuLink": "证明持有 AU，享受 0.05% 费率",
-  "auiCopyFailed": "无法复制到剪贴板"
+  "auiCopyFailed": "无法复制到剪贴板",
+  "auiAuCopyAddress": "复制地址"
 }
