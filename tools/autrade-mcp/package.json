@@ -5,7 +5,7 @@
   "description": "Local MCP server for AI agents: balances, order book and full-cost quotes from the agent owner's own AuTrade swap engine, with an owner-set per-trade limit. Trading is off in this build.",
   "type": "module",
   "license": "MIT",
-  "engines": { "node": ">=20" },
+  "engines": { "node": ">=22" },
   "bin": { "autrade-mcp": "src/index.js" },
   "scripts": {
     "start": "node src/index.js",

@@ -55,11 +55,21 @@ Settings: `AUTRADE_RELAY_HOST` (default 127.0.0.1), `AUTRADE_RELAY_PORT`
 The key file must be mode 600; never commit it. The relay keeps no logs of
 addresses.
 
-## Needs a real AU node to confirm
+## Checking against a real AU node
 
 The mock node uses real secp256k1 signatures but guesses AU's message prefix
-and address version byte. The relay itself does not depend on them (the real
-node checks signatures), but these must be checked on a real AU node:
-which RPCs exist (`getblockchaininfo`, `scantxoutset`, `gettxout`,
-`verifymessage`), what `chain` it reports for mainnet, and that AU wallets'
-"Sign message" output verifies.
+and address version byte. The relay itself does not depend on them, because
+the real node checks signatures with `verifymessage`, as the earlier AuTrade
+verifier did. What still has to be seen on a real node: which commands it has
+(`getblockchaininfo`, `scantxoutset`, `gettxout`, `verifymessage`), what
+`chain` it reports, and that a signature from an AU wallet verifies.
+
+`scripts/real-node-check.js` does this on the machine that runs the AU
+wallet, read-only. It reads `rpcuser`, `rpcpassword` and `rpcport` from
+`aurumcoin.conf` (`--conf <path>`), lists which commands the node has, and
+with `--address <AU address>` runs one full proof: it prints the text to sign,
+takes the signature pasted from the wallet's "Sign message", and prints
+whether the address is eligible and whether the attestation verifies. It
+never prints the address and never asks for a private key or seed words. If
+the node has no `scantxoutset`, it reads the address's coins with the local
+wallet's `listunspent`, as a holder's own wallet would.

@@ -5,7 +5,7 @@
   "description": "AuTrade AU balance relay: checks that a taker holds AU and signs a short-lived discount attestation (ES256K).",
   "type": "module",
   "license": "MIT",
-  "engines": { "node": ">=20" },
+  "engines": { "node": ">=22" },
   "bin": { "autrade-relay": "src/server.js" },
   "scripts": {
     "start": "node src/server.js",

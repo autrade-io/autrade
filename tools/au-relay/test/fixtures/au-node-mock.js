@@ -23,6 +23,8 @@ export async function startMockAuNode({ chain = "main", height = 1000, legacy = 
     getblockchaininfo: () => ({ chain: state.chain, blocks: state.height, bestblockhash: tip(), chainwork: state.height.toString(16).padStart(64, "0") }),
     getinfo: () => ({ blocks: state.height, testnet: state.chain !== "main" }),
     getbestblockhash: () => tip(),
+    help: ([cmd]) => (methods[cmd] && !(state.legacy && (cmd === "getblockchaininfo" || cmd === "scantxoutset")) ? `${cmd} ...` : `help: unknown command: ${cmd}`),
+    listunspent: ([minconf, maxconf, addrs]) => [...state.utxos.values()].filter((u) => addrs.includes(u.address) && u.height !== null).map((u) => ({ txid: u.txid, vout: u.vout, address: u.address, amount: `__NUM__${u.amount}`, confirmations: confs(u) })),
     scantxoutset: ([action, descs]) => {
       if (action !== "start") throw { code: -8, message: "Invalid command" };
       const addr = /^addr\((.+)\)$/.exec(descs[0])?.[1];
