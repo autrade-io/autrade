@@ -19,8 +19,8 @@ To work, the app has to talk to public networks:
 
 - **Blockchain nodes** receive your public addresses to read balances and
   to broadcast the transactions you approve. For ETH and USDC these are
-  public nodes run by others: ethereum-rpc.publicnode.com, eth.drpc.org,
-  1rpc.io and eth.llamarpc.com. For BTC they will be AuTrade's own servers.
+  public nodes run by others: ethereum-rpc.publicnode.com, eth.drpc.org and
+  1rpc.io. For BTC they will be AuTrade's own servers.
 - **The peer-to-peer trading network** receives your public orders and the
   data needed to complete a swap with another trader.
 - **Public price sources** receive requests for market prices.

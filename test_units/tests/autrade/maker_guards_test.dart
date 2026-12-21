@@ -238,7 +238,6 @@ void testEthNodes() {
       'https://ethereum-rpc.publicnode.com',
       'https://eth.drpc.org',
       'https://1rpc.io/eth',
-      'https://eth.llamarpc.com',
     ];
     final privacy = File('assets/legal/privacy-notice.md').readAsStringSync();
     for (final coin in ['ETH', 'USDC-ERC20']) {
@@ -251,9 +250,10 @@ void testEthNodes() {
       'ethereum-rpc.publicnode.com',
       'eth.drpc.org',
       '1rpc.io',
-      'eth.llamarpc.com',
     ]) {
       expect(privacy, contains(host));
     }
+    // LlamaRPC refuses browser requests (CORS), so it is not used.
+    expect(privacy, isNot(contains('llamarpc')));
   });
 }

@@ -54,7 +54,8 @@ class _BackupSeedNotificationState extends State<BackupSeedNotification> {
           return const SizedBox();
         }
 
-        if (widget.compact) {
+        // AuTrade: one slim line on Swap, and on every page at phone width.
+        if (widget.compact || MediaQuery.sizeOf(context).width < 600) {
           return _CompactBanner(
             title: title,
             description: description,

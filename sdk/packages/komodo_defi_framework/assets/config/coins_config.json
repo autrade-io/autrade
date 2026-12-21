@@ -106,9 +106,6 @@
       },
       {
         "url": "https://1rpc.io/eth"
-      },
-      {
-        "url": "https://eth.llamarpc.com"
       }
     ],
     "explorer_block_url": "block/",
@@ -162,9 +159,6 @@
       },
       {
         "url": "https://1rpc.io/eth"
-      },
-      {
-        "url": "https://eth.llamarpc.com"
       }
     ],
     "explorer_block_url": "block/"
