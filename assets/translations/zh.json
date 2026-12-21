@@ -1065,7 +1065,6 @@
   "auiFeesDynamic": "实时最低值取引擎最低值、该交易对默认下限和网络手续费 x {} / {} 三者中的最大值。网络手续费上涨时它也会上涨，低于它时应用会禁用“确认”。",
   "auiFeesDefaultFloor": "默认最低值，{}",
   "auiFeesFloor": "最低交易所手续费，{}",
-  "auiFeesEngineMin": "引擎最小订单，{}",
   "auiFeesAddressTitle": "手续费地址",
   "auiFeesAddressNotSet": "尚未设置。在设置之前，兑换引擎会拒绝所有兑换。",
   "auiFeesAddressSet": "已设置。地址见完整手续费页面和 fees.json。",

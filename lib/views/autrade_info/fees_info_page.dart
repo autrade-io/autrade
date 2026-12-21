@@ -124,11 +124,6 @@ class FeeScheduleView extends StatelessWidget {
                   LocaleKeys.auiFeesFloor.tr(args: [_coin(entry.key)]),
                   '${entry.value} ${_coin(entry.key)}',
                 ),
-              for (final entry in schedule.engineMinVolumePerCoin.entries)
-                (
-                  LocaleKeys.auiFeesEngineMin.tr(args: [_coin(entry.key)]),
-                  '${entry.value} ${_coin(entry.key)}',
-                ),
             ],
           ),
         ),

@@ -1065,7 +1065,6 @@
   "auiFeesDynamic": "Le minimum actuel est le plus élevé entre le minimum du moteur, le plancher par défaut de la paire et les frais de réseau x {} / {}. Il augmente quand les frais de réseau augmentent, et l'application bloque Confirmer en dessous.",
   "auiFeesDefaultFloor": "Minimum par défaut, {}",
   "auiFeesFloor": "Frais d'échange minimaux, {}",
-  "auiFeesEngineMin": "Ordre minimal du moteur, {}",
   "auiFeesAddressTitle": "Adresse des frais",
   "auiFeesAddressNotSet": "Pas encore définie. Tant qu'elle manque, le moteur d'échange refuse tous les échanges.",
   "auiFeesAddressSet": "Définie. L'adresse figure sur la page complète des frais et dans fees.json.",

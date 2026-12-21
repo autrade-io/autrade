@@ -1051,7 +1051,6 @@ abstract class  LocaleKeys {
   static const auiFeesDynamic = 'auiFeesDynamic';
   static const auiFeesDefaultFloor = 'auiFeesDefaultFloor';
   static const auiFeesFloor = 'auiFeesFloor';
-  static const auiFeesEngineMin = 'auiFeesEngineMin';
   static const auiFeesAddressTitle = 'auiFeesAddressTitle';
   static const auiFeesAddressNotSet = 'auiFeesAddressNotSet';
   static const auiFeesAddressSet = 'auiFeesAddressSet';

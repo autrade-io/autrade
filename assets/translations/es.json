@@ -1065,7 +1065,6 @@
   "auiFeesDynamic": "El mínimo actual es el mayor entre el mínimo del motor, el mínimo predeterminado del par y las comisiones de red x {} / {}. Sube cuando suben las comisiones de red, y la aplicación bloquea Confirmar por debajo de él.",
   "auiFeesDefaultFloor": "Mínimo predeterminado, {}",
   "auiFeesFloor": "Comisión de intercambio mínima, {}",
-  "auiFeesEngineMin": "Orden mínima del motor, {}",
   "auiFeesAddressTitle": "Dirección de comisiones",
   "auiFeesAddressNotSet": "Aún no está fijada. Mientras falte, el motor de intercambio rechaza todos los intercambios.",
   "auiFeesAddressSet": "Fijada. La dirección está en la página completa de comisiones y en fees.json.",

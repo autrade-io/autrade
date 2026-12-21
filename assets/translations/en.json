@@ -1065,7 +1065,6 @@
   "auiFeesDynamic": "The live minimum is the largest of the engine minimum, the default floor for the pair, and network fees x {} / {}. It rises when network fees rise, and the app blocks Confirm below it.",
   "auiFeesDefaultFloor": "Default minimum, {}",
   "auiFeesFloor": "Lowest exchange fee, {}",
-  "auiFeesEngineMin": "Engine minimum order, {}",
   "auiFeesAddressTitle": "Fee address",
   "auiFeesAddressNotSet": "Not set yet. While it is missing, the swap engine refuses every swap.",
   "auiFeesAddressSet": "Set. The address is on the full fees page and in fees.json.",
