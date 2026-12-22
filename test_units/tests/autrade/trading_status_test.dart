@@ -243,9 +243,14 @@ void testTradingStatus() {
     final old = StoredSettings.fromJson({
       'themeModeIndex': 0,
       'weakPasswordsAllowed': true,
+      'testCoinsEnabled': true,
     });
     expect(old.weakPasswordsAllowed, isFalse);
     expect(old.testCoinsEnabled, isFalse);
+    final chosen = StoredSettings.fromJson(
+      fresh.copyWith(testCoinsEnabled: true).toJson(),
+    );
+    expect(chosen.testCoinsEnabled, isTrue);
   });
 
   test('AuTrade has its own version number', () {

@@ -169,22 +169,11 @@ class FeedbackFormBloc extends Bloc<FeedbackFormEvent, FeedbackFormState> {
     final trimmed = value.trim();
     final hasMethod = method != null;
     final hasDetails = trimmed.isNotEmpty;
-    final optedOut = contactOptOut ?? state.contactOptOut;
 
-    if (type == FeedbackType.support || type == FeedbackType.missingCoins) {
-      if (!hasMethod || !hasDetails) {
-        return LocaleKeys.contactRequiredError.tr();
-      }
-    } else {
-      if (!optedOut) {
-        if (!hasMethod || !hasDetails) {
-          return LocaleKeys.contactRequiredError.tr();
-        }
-      } else {
-        if ((hasMethod && !hasDetails) || (!hasMethod && hasDetails)) {
-          return LocaleKeys.contactRequiredError.tr();
-        }
-      }
+    // AuTrade takes bug reports and suggestions only, and contact is always
+    // optional: an email is checked only when one is given.
+    if ((hasMethod && !hasDetails) || (!hasMethod && hasDetails)) {
+      return LocaleKeys.contactRequiredError.tr();
     }
 
     if (!hasDetails) {

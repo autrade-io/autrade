@@ -95,7 +95,7 @@ class _OrderbookViewState extends State<OrderbookView> {
 
         final Orderbook orderbook = Orderbook.fromSdkResponse(response);
         if (orderbook.asks.isEmpty && orderbook.bids.isEmpty) {
-          return Center(child: Text(LocaleKeys.orderBookEmpty.tr()));
+          return const _OrderbookPairHint(empty: true);
         }
 
         return GradientBorder(
@@ -140,13 +140,18 @@ class _OrderbookViewState extends State<OrderbookView> {
 
 /// Shown in place of the order book until both coins of the pair are known,
 /// so people can see where the order book lives on the swap screen.
+/// The order book panel with one line of text in place of the table: which
+/// pair to pick, or, with [empty], that nobody has posted an offer yet. Laid
+/// out like the table, from the top, so the text is never cut off.
 class _OrderbookPairHint extends StatelessWidget {
-  const _OrderbookPairHint();
+  const _OrderbookPairHint({this.empty = false});
+
+  final bool empty;
 
   @override
   Widget build(BuildContext context) {
     return GradientBorder(
-      key: const Key('orderbook-pair-hint'),
+      key: Key(empty ? 'orderbook-empty' : 'orderbook-pair-hint'),
       innerColor: dexPageColors.frontPlate,
       gradient: dexPageColors.formPlateGradient,
       child: Container(
@@ -166,7 +171,9 @@ class _OrderbookPairHint extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(10, 10, 10, 4),
               child: Text(
-                LocaleKeys.orderBookPickPair.tr(),
+                empty
+                    ? LocaleKeys.auiOrderBookEmpty.tr()
+                    : LocaleKeys.orderBookPickPair.tr(),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ),

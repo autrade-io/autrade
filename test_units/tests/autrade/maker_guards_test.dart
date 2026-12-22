@@ -82,6 +82,19 @@ void testMakerGuards() {
         ),
       );
       expect(find.byKey(const Key('inline-minimum-below')), findsOneWidget);
+
+      // No buy coin yet: the pair floor is unknown, so no minimum shows.
+      await tester.pumpWidget(
+        _wrap(
+          const DexInlineMinimum(
+            sellCoin: 'ETH',
+            buyCoin: null,
+            sellAmount: null,
+            usdPrice: _price,
+          ),
+        ),
+      );
+      expect(find.byKey(const Key('inline-minimum')), findsNothing);
     });
 
     test('both forms show the inline minimum', () {

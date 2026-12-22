@@ -1,107 +1,103 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:feedback/feedback.dart';
 import 'package:flutter/foundation.dart';
-import 'package:get_it/get_it.dart';
-import 'package:komodo_defi_sdk/komodo_defi_sdk.dart';
 import 'package:komodo_defi_types/komodo_defi_type_utils.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
 
 import 'package:web_dex/services/feedback/feedback_provider.dart';
-import 'package:web_dex/services/feedback/providers/cloudflare_feedback_provider.dart';
+import 'package:web_dex/services/feedback/providers/autrade_report_provider.dart';
 import 'package:web_dex/services/feedback/providers/debug_console_feedback_provider.dart';
-import 'package:web_dex/services/feedback/providers/trello_feedback_provider.dart';
 
 export 'feedback_ui_extension.dart';
 
-/// Service that handles user feedback submission
+/// Sends a bug report or suggestion from the in-app report window.
+///
+/// Reports go only to AuTrade's own report service. What is sent: the text,
+/// the screenshot (the user can draw over it first), an email address if the
+/// user gives one, and the app version, platform and language. No wallet
+/// name, address, balance, key or log is sent.
 class FeedbackService {
   final FeedbackProvider provider;
 
   const FeedbackService({required this.provider});
 
-  /// Creates a FeedbackService instance with the first available provider.
+  /// The report service set for this build, or null when there is none.
   static FeedbackService? create() {
-    final provider = [
-      // Try Cloudflare provider first (our default)
-      CloudflareFeedbackProvider.fromEnvironment(),
-      TrelloFeedbackProvider.fromEnvironment(),
-      // Use debug console provider as fallback in debug mode
+    final FeedbackProvider? provider = [
+      AutradeReportProvider.fromEnvironment(),
+      // Prints reports to the console in debug builds with no service set.
       if (kDebugMode) DebugConsoleFeedbackProvider(),
-    ].firstWhereOrNull((provider) => provider != null && provider.isAvailable);
+    ].firstWhereOrNull((provider) => provider.isAvailable);
 
     return provider != null ? FeedbackService(provider: provider) : null;
   }
 
-  /// Returns true if feedback functionality is available
+  /// Returns true if reports can be sent from this build.
   bool get isAvailable => provider.isAvailable;
 
-  /// Submits user feedback to the configured provider
-  ///
-  /// Returns true if feedback was submitted successfully, false otherwise
-  Future<bool> handleFeedback(UserFeedback feedback) async {
+  /// The only technical details a report carries.
+  static Future<Map<String, dynamic>> reportMetadata({
+    String? contactDetails,
+  }) async {
     final PackageInfo packageInfo = await PackageInfo.fromPlatform();
-
-    final buildMode = kReleaseMode
-        ? 'release'
-        : kDebugMode
-        ? 'debug'
-        : (kProfileMode ? 'profile' : 'unknown');
-
-    // Extract contact information from the extras if provided
-    String? contactMethod;
-    String? contactDetails;
-    String? feedbackType;
-
-    if (feedback.extra != null && feedback.extra is JsonMap) {
-      final extras = feedback.extra!;
-      contactMethod = extras.valueOrNull<String>('contact_method');
-      contactDetails = extras.valueOrNull<String>('contact_details');
-      feedbackType = extras.valueOrNull<String>('feedback_type');
-    }
-
-    final sdk = GetIt.I<KomodoDefiSdk>();
-
-    final Map<String, dynamic> metadata = {
-      if (contactMethod != null) 'contactMethod': contactMethod,
+    return {
       if (contactDetails != null) 'contactDetails': contactDetails,
-      'platform': kIsWeb ? 'web' : 'native',
-      'commitHash': const String.fromEnvironment(
+      'app_version': packageInfo.version,
+      'build': packageInfo.buildNumber,
+      'commit': const String.fromEnvironment(
         'COMMIT_HASH',
         defaultValue: 'unknown',
       ),
-      // We don't want to expose the base URI for native builds as this could
-      // contain personal information.
-      'baseUrl': kIsWeb ? Uri.base.toString() : null,
-      'targetPlatform': defaultTargetPlatform.name,
-      ...packageInfo.data,
-      'mode': buildMode,
-      'timestamp': DateTime.now().toIso8601String(),
-      'wallet':
-          (await GetIt.I<KomodoDefiSdk>().auth.currentUser)?.toJson() ?? 'None',
-
-      'coinsCurrentCommit': await sdk.assets.currentCoinsCommit,
-      'coinsLatestCommit': await sdk.assets.latestCoinsCommit,
+      'platform': kIsWeb ? 'web' : defaultTargetPlatform.name,
+      'language': PlatformDispatcher.instance.locale.toLanguageTag(),
+      'timestamp': DateTime.now().toUtc().toIso8601String(),
     };
+  }
+
+  /// Submits the report. Throws [AutradeReportError] when the service
+  /// refuses it, so the caller can say why; returns false on other errors.
+  Future<bool> handleFeedback(UserFeedback feedback) async {
+    String? contactDetails;
+    String? feedbackType;
+    String? feedbackText;
+
+    if (feedback.extra != null && feedback.extra is JsonMap) {
+      final extras = feedback.extra!;
+      contactDetails = extras.valueOrNull<String>('contact_details');
+      feedbackType = extras.valueOrNull<String>('feedback_type');
+      feedbackText = extras.valueOrNull<String>('feedback_text');
+    }
+
+    final metadata = await reportMetadata(contactDetails: contactDetails);
 
     try {
       await provider.submitFeedback(
-        description: feedback.text,
+        description: (feedbackText ?? feedback.text).trim(),
         screenshot: feedback.screenshot,
-        type: feedbackType ?? LocaleKeys.feedbackDefaultType.tr(),
+        type: feedbackType ?? 'bugReport',
         metadata: metadata,
       );
       return true;
+    } on AutradeReportError {
+      rethrow;
     } catch (e) {
-      final altAvailable = provider is TrelloFeedbackProvider
-          ? CloudflareFeedbackProvider.fromEnvironment().isAvailable
-          : provider is CloudflareFeedbackProvider
-          ? TrelloFeedbackProvider.hasEnvironmentVariables()
-          : true;
-      if (kDebugMode && !altAvailable) {
-        debugPrint('Failed to submit feedback: $e');
-      }
+      if (kDebugMode) debugPrint('Failed to submit report: $e');
       return false;
     }
+  }
+}
+
+/// Error texts for the codes the report service returns.
+String reportErrorText(AutradeReportError e) {
+  switch (e.code) {
+    case 'rate_limited':
+      return LocaleKeys.auiReportErrRateLimited.tr();
+    case 'looks_secret':
+      return LocaleKeys.auiReportErrSecret.tr();
+    case 'busy':
+      return LocaleKeys.auiReportErrBusy.tr();
+    default:
+      return LocaleKeys.feedbackError.tr();
   }
 }

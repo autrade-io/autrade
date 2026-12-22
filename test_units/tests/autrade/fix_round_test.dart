@@ -1,0 +1,151 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:web_dex/bloc/version_info/version_info_bloc.dart';
+import 'package:web_dex/services/feedback/custom_feedback_form.dart';
+import 'package:web_dex/services/feedback/feedback_models.dart';
+import 'package:web_dex/services/feedback/providers/autrade_report_provider.dart';
+import 'package:web_dex/shared/widgets/autrade_logo.dart';
+import 'package:web_dex/shared/widgets/need_attention_mark.dart';
+import 'package:web_dex/views/settings/widgets/general_settings/app_version_number.dart';
+
+void testFixRound() {
+  test('the browser zoom keys and ctrl-wheel are left to the browser', () {
+    final html = File('web/index.html').readAsStringSync();
+    const script = '/services/browser_zoom/browser_zoom.js';
+    expect(html, contains(script));
+    // It must load before Flutter adds its own listeners.
+    expect(
+      html.indexOf(script),
+      lessThan(html.indexOf('flutter_bootstrap.js')),
+    );
+    final js = File('web$script').readAsStringSync();
+    expect(js, contains('stopImmediatePropagation'));
+    expect(js, isNot(contains('preventDefault')));
+    expect(js, contains('"wheel"'));
+  });
+
+  testWidgets('the version card shows one line until details are opened', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: AppVersionCard(
+            state: VersionInfoLoaded(
+              appVersion: '0.1.0',
+              commitHash: 'abcdef12',
+              buildDate: '2026-12-22',
+              apiCommitHash: '1234abcd',
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.byKey(const Key('app-version-line')), findsOneWidget);
+    expect(find.textContaining('2026-12-22'), findsNothing);
+    await tester.tap(find.byKey(const Key('app-version-details')));
+    await tester.pump();
+    expect(find.textContaining('2026-12-22'), findsOneWidget);
+    // Let the copy fields' timers finish.
+    await tester.pump(const Duration(seconds: 10));
+  });
+
+  testWidgets('the reminder mark is AuTrade gold', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: NeedAttentionMark(true))),
+    );
+    final box = tester.widget<Container>(
+      find.byKey(const Key('need-attention-mark')),
+    );
+    expect((box.decoration! as BoxDecoration).color, autradeGold);
+  });
+
+  test('reports: two types, our own service only, no wallet data', () {
+    expect(reportTypes, [FeedbackType.bugReport, FeedbackType.featureRequest]);
+    expect(
+      File(
+        'lib/services/feedback/providers/trello_feedback_provider.dart',
+      ).existsSync(),
+      isFalse,
+    );
+    final service = File(
+      'lib/services/feedback/feedback_service.dart',
+    ).readAsStringSync();
+    expect(service, isNot(contains("'wallet'")));
+    expect(service, isNot(contains('baseUrl')));
+    expect(service, isNot(contains('exportRecentLogs')));
+    expect(AutradeReportProvider(endpoint: '').isAvailable, isFalse);
+    expect(
+      AutradeReportProvider(endpoint: 'http://x/v1/report').isAvailable,
+      isFalse,
+    );
+
+    final body = AutradeReportProvider.body(
+      description: 'Order book cut off',
+      screenshot: Uint8List.fromList([1, 2, 3]),
+      type: 'featureRequest',
+      metadata: {
+        'contactDetails': ' a@example.com ',
+        'app_version': '0.1.0',
+        'wallet': 'should not be sent',
+      },
+    );
+    expect(body['type'], 'suggestion');
+    expect(body['email'], 'a@example.com');
+    expect(jsonEncode(body), isNot(contains('should not be sent')));
+    expect((body['meta'] as Map).keys, ['app_version']);
+  });
+
+  test('the side menu has Report a bug between Terms and llms.txt', () {
+    final src = File(
+      'lib/views/common/main_menu/info_links.dart',
+    ).readAsStringSync();
+    final terms = src.indexOf("'info-link-terms'");
+    final report = src.indexOf("'info-link-report'");
+    final llms = src.indexOf("'info-link-llms'");
+    expect(terms < report && report < llms, isTrue);
+  });
+
+  test('every new text is in all 8 languages', () {
+    const keys = [
+      'auiTechDetails',
+      'auiTechDetailsHide',
+      'auiWalletGetAu',
+      'auiSaleRetry',
+      'auiReportTitle',
+      'auiReportButton',
+      'auiReportSuggestion',
+      'auiReportSeedWarning',
+      'auiReportCoinsHelp',
+      'auiReportPrivacy',
+      'auiReportNotAvailable',
+      'auiReportSent',
+      'auiReportErrRateLimited',
+      'auiReportErrSecret',
+      'auiReportErrBusy',
+      'auiComparedToCexInfo',
+      'auiOrderBookEmpty',
+    ];
+    for (final lang in ['en', 'es', 'fr', 'de', 'ru', 'zh', 'ar', 'he']) {
+      final texts =
+          jsonDecode(File('assets/translations/$lang.json').readAsStringSync())
+              as Map<String, dynamic>;
+      for (final key in keys) {
+        expect(texts[key], isA<String>(), reason: '$lang $key');
+      }
+    }
+    final en =
+        jsonDecode(File('assets/translations/en.json').readAsStringSync())
+            as Map<String, dynamic>;
+    expect(en['auiComparedToCexInfo'], contains('Binance'));
+    expect(en['auiReportNotAvailable'], contains('dev@autrade.io'));
+    expect(
+      File('assets/legal/privacy-notice.md').readAsStringSync(),
+      contains('Bug reports'),
+    );
+  });
+}

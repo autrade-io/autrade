@@ -8,6 +8,8 @@ import 'package:web_dex/model/settings_menu_value.dart';
 import 'package:web_dex/services/au_discount/au_discount_keeper.dart';
 import 'package:web_dex/services/au_discount/au_discount_service.dart';
 import 'package:web_dex/shared/widgets/autrade_logo.dart';
+import 'package:web_dex/views/autrade_info/au_discount_page.dart'
+    show auScrollToSale;
 import 'package:web_dex/views/common/main_menu/info_links.dart';
 
 /// Opens the AU discount screen, where a user proves they hold AU.
@@ -208,6 +210,15 @@ class AuWalletDiscountCard extends StatelessWidget {
             ],
           ),
           const AuCurrentFeeLine(),
+          TextButton.icon(
+            key: const Key('au-wallet-get-au'),
+            onPressed: () {
+              auScrollToSale.value = true;
+              openAuTradeInfoScreen(SettingsMenuValue.auDiscount);
+            },
+            icon: const Icon(Icons.add_circle_outline, size: 18),
+            label: Text(LocaleKeys.auiWalletGetAu.tr()),
+          ),
         ],
       ),
     );

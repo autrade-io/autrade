@@ -61,7 +61,7 @@ class _View extends StatelessWidget {
         const SizedBox(width: 7),
         CustomTooltip(
           tooltip: Text(
-            LocaleKeys.comparedToCexInfo.tr(),
+            LocaleKeys.auiComparedToCexInfo.tr(),
             style: Theme.of(context).textTheme.bodySmall,
           ),
           maxWidth: maxWidth,

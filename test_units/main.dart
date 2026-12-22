@@ -40,6 +40,7 @@ import 'tests/wallet/coin_details/transaction_details_logic_test.dart';
 import 'tests/wallet/coin_details/transaction_views_widget_test.dart';
 import 'tests/views/info_links_test.dart';
 import 'tests/views/dex_form_columns_test.dart';
+import 'tests/autrade/fix_round_test.dart';
 import 'tests/autrade/au_discount_service_test.dart';
 import 'tests/autrade/au_hold_test.dart';
 import 'tests/autrade/dynamic_minimum_test.dart';
@@ -94,6 +95,7 @@ void main() {
     testAutradeNetwork();
     testBrowserNotes();
     testTradingStatus();
+    testFixRound();
   });
 
   group('AuTrade dynamic minimum:', () {

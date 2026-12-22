@@ -234,6 +234,11 @@ class _AuSaleSectionState extends State<AuSaleSection> {
     super.dispose();
   }
 
+  Future<void> _retry() async {
+    setState(() => _loaded = false);
+    await _init();
+  }
+
   Future<void> _init() async {
     final status = await _service.status();
     if (!mounted) return;
@@ -369,19 +374,30 @@ class _AuSaleSectionState extends State<AuSaleSection> {
         children: [
           if (!_loaded)
             Text(LocaleKeys.auiAuVerifying.tr(), style: body)
-          else if (status == null)
+          else if (status == null) ...[
+            // The offer stays in view with its button off, so the user sees
+            // what it is and that only the service is missing right now.
+            const _SaleButton(onPressed: null),
+            const SizedBox(height: 8),
             Text(
               LocaleKeys.auiSaleUnreachable.tr(),
               key: const Key('au-sale-unreachable'),
               style: body,
-            )
-          else if (!status.open && order == null)
+            ),
+            TextButton(
+              key: const Key('au-sale-retry'),
+              onPressed: _busy ? null : _retry,
+              child: Text(LocaleKeys.auiSaleRetry.tr()),
+            ),
+          ] else if (!status.open && order == null) ...[
+            const _SaleButton(onPressed: null),
+            const SizedBox(height: 8),
             Text(
               LocaleKeys.auiSaleNotOpen.tr(),
               key: const Key('au-sale-not-open'),
               style: body?.copyWith(fontWeight: FontWeight.w600),
-            )
-          else ...[
+            ),
+          ] else ...[
             if (status.testNetwork)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
@@ -398,13 +414,7 @@ class _AuSaleSectionState extends State<AuSaleSection> {
             ),
             const SizedBox(height: 10),
             if (order == null)
-              UiPrimaryButton(
-                key: const Key('au-sale-start'),
-                width: 300,
-                height: 40,
-                text: LocaleKeys.auiSaleStart.tr(),
-                onPressed: _busy ? null : _start,
-              )
+              _SaleButton(onPressed: _busy ? null : _start)
             else ...[
               InfoTable(
                 key: const Key('au-sale-order'),
@@ -444,4 +454,21 @@ class _AuSaleSectionState extends State<AuSaleSection> {
       ),
     );
   }
+}
+
+/// The offer's button. With no [onPressed] it shows greyed out, while the
+/// offer is not open or its service cannot be reached.
+class _SaleButton extends StatelessWidget {
+  const _SaleButton({required this.onPressed});
+
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => UiPrimaryButton(
+    key: const Key('au-sale-start'),
+    width: 300,
+    height: 40,
+    text: LocaleKeys.auiSaleStart.tr(),
+    onPressed: onPressed,
+  );
 }

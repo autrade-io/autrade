@@ -78,8 +78,13 @@ class AuDiscountPage extends StatefulWidget {
   State<AuDiscountPage> createState() => _AuDiscountPageState();
 }
 
+/// Set to true before opening the AU discount screen to scroll it to the
+/// one-time AU offer, as the Wallet page's AU card does.
+final ValueNotifier<bool> auScrollToSale = ValueNotifier<bool>(false);
+
 class _AuDiscountPageState extends State<AuDiscountPage> {
   late final AuDiscountService _service = widget.service ?? AuDiscountService();
+  final _saleKey = GlobalKey();
   final _address = TextEditingController();
   final _signature = TextEditingController();
   AuChallenge? _challenge;
@@ -94,6 +99,18 @@ class _AuDiscountPageState extends State<AuDiscountPage> {
   void initState() {
     super.initState();
     _checkService();
+    if (auScrollToSale.value) {
+      auScrollToSale.value = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final target = _saleKey.currentContext;
+        if (target != null && target.mounted) {
+          Scrollable.ensureVisible(
+            target,
+            duration: const Duration(milliseconds: 300),
+          );
+        }
+      });
+    }
     // Renew a linked address's proof with no new signature.
     if (context.read<AuthBloc>().state.currentUser != null) {
       AuDiscountKeeper.instance.refresh(
@@ -261,7 +278,10 @@ class _AuDiscountPageState extends State<AuDiscountPage> {
           // The wallet's own AU address signs by itself; the steps below
           // are for an address in an AurumCoin wallet.
           AuHoldAddressSection(service: widget.service),
-          AuSaleSection(service: widget.saleService),
+          KeyedSubtree(
+            key: _saleKey,
+            child: AuSaleSection(service: widget.saleService),
+          ),
           InfoSection(
             title: LocaleKeys.auiHoldOtherTitle.tr(),
             paragraphs: [LocaleKeys.auiHoldOtherText.tr()],

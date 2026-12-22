@@ -71,14 +71,13 @@ class LegacyAppSettingsMigrationService {
   ) async {
     final legacyIsLightTheme = await _readBool('isLightTheme');
     final legacyShowBalance = await _readBool('showBalance');
-    final legacyTestCoinsEnabled = await _readBool('switch_test_coins');
 
     return settings.copyWith(
       mode: legacyIsLightTheme == true ? ThemeMode.light : settings.mode,
       hideBalances: legacyShowBalance == null
           ? settings.hideBalances
           : !legacyShowBalance,
-      testCoinsEnabled: legacyTestCoinsEnabled ?? settings.testCoinsEnabled,
+      // AuTrade keeps test coins off: the old app's switch is not imported.
     );
   }
 

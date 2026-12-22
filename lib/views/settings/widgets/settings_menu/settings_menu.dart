@@ -35,7 +35,8 @@ class SettingsMenu extends StatelessWidget {
           if (showSecurity) SettingsMenuValue.security,
           SettingsMenuValue.privacy,
           SettingsMenuValue.terms,
-          if (context.isFeedbackAvailable) SettingsMenuValue.feedback,
+          // Always listed: without a report service it says so.
+          SettingsMenuValue.feedback,
           SettingsMenuValue.help,
           SettingsMenuValue.fees,
           SettingsMenuValue.auDiscount,
@@ -67,9 +68,7 @@ class SettingsMenu extends StatelessWidget {
                   const SizedBox(height: 16),
                   const HiddenWithoutWallet(child: SettingsLogoutButton()),
                   const AppVersionNumber(),
-                  SizedBox(
-                    height: 96 + MediaQuery.paddingOf(context).bottom,
-                  ),
+                  SizedBox(height: 96 + MediaQuery.paddingOf(context).bottom),
                 ],
               ),
             ),

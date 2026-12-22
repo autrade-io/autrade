@@ -28,6 +28,10 @@ import 'package:web_dex/router/state/wallet_state.dart';
 import 'package:web_dex/model/main_menu_value.dart';
 import 'package:web_dex/shared/widgets/quick_login_switch.dart';
 
+/// Whether the old floating report button shows. Off: the side menu has a
+/// Report a bug row instead.
+const bool autradeFloatingReportButton = false;
+
 class MainLayout extends StatefulWidget {
   const MainLayout({super.key});
 
@@ -202,7 +206,9 @@ class MainLayoutFab extends StatelessWidget {
           )
         : null;
 
-    final Widget? feedbackFab = context.isFeedbackAvailable
+    // AuTrade opens the report window from the side menu (Report a bug) and
+    // from Settings, so there is no floating report button.
+    final Widget? feedbackFab = autradeFloatingReportButton
         ? Tooltip(
             message: 'Report a bug or feedback',
             child: SizedBox.square(

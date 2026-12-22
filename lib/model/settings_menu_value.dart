@@ -30,7 +30,7 @@ enum SettingsMenuValue {
       case SettingsMenuValue.support:
         return LocaleKeys.support.tr();
       case SettingsMenuValue.feedback:
-        return LocaleKeys.feedback.tr();
+        return LocaleKeys.auiReportTitle.tr();
       case SettingsMenuValue.help:
         return LocaleKeys.infoLinkHowItWorks.tr();
       case SettingsMenuValue.fees:

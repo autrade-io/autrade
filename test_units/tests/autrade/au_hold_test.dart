@@ -27,18 +27,29 @@ void testAuHold() {
       // (sha256 of "autrade test key"); deterministic, low S.
       const wif = 'L5SCorok1nhb4gQ9qXC9aESpdDQotUVbS9f2aR3sZzdVCdbzcK4j';
       const message = 'AuTrade.io fee discount proof v1 | test';
-      expect(AuMessageSigner.addressFromWif(wif), '15fg4Kj5RNS8RoUnecYFEFp7FAL1SVFVMV');
+      expect(
+        AuMessageSigner.addressFromWif(wif),
+        '15fg4Kj5RNS8RoUnecYFEFp7FAL1SVFVMV',
+      );
       final sig = AuMessageSigner.sign(wif, message);
       expect(
         sig,
         'H/wjCGBjITA0/8/B7wvEnHAHJHkgsFZLu3CGOdWotnNcF764yKwR/ViEy2hSRlRY0lu42jLFnVPtmCnbD0IzeT4=',
       );
       expect(
-        AuMessageSigner.verify('15fg4Kj5RNS8RoUnecYFEFp7FAL1SVFVMV', sig, message),
+        AuMessageSigner.verify(
+          '15fg4Kj5RNS8RoUnecYFEFp7FAL1SVFVMV',
+          sig,
+          message,
+        ),
         isTrue,
       );
       expect(
-        AuMessageSigner.verify('15fg4Kj5RNS8RoUnecYFEFp7FAL1SVFVMV', sig, '$message!'),
+        AuMessageSigner.verify(
+          '15fg4Kj5RNS8RoUnecYFEFp7FAL1SVFVMV',
+          sig,
+          '$message!',
+        ),
         isFalse,
       );
     });
@@ -61,15 +72,28 @@ void testAuHold() {
         isTrue,
       );
       expect(
-        AuMessageSigner.verify('15CRxFdyRpGZLW9w8HnHvVduizdL5jKNbs', 'AAAA', 'x'),
+        AuMessageSigner.verify(
+          '15CRxFdyRpGZLW9w8HnHvVduizdL5jKNbs',
+          'AAAA',
+          'x',
+        ),
         isFalse,
       );
     });
 
     test('address checks: P2PKH version 0 only, checksum checked', () {
-      expect(AuMessageSigner.isAuAddress('1BoatSLRHtKNngkdXEeobR76b53LETtpyT'), isTrue);
-      expect(AuMessageSigner.isAuAddress('1BoatSLRHtKNngkdXEeobR76b53LETtpyU'), isFalse);
-      expect(AuMessageSigner.isAuAddress('3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy'), isFalse);
+      expect(
+        AuMessageSigner.isAuAddress('1BoatSLRHtKNngkdXEeobR76b53LETtpyT'),
+        isTrue,
+      );
+      expect(
+        AuMessageSigner.isAuAddress('1BoatSLRHtKNngkdXEeobR76b53LETtpyU'),
+        isFalse,
+      );
+      expect(
+        AuMessageSigner.isAuAddress('3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy'),
+        isFalse,
+      );
       expect(() => AuMessageSigner.decodeWif('nope'), throwsFormatException);
     });
 
@@ -115,7 +139,8 @@ void testAuHold() {
         'pay': {
           'btc_address': 'tb1q6rz28mcfaxtmd6v789l9rrlrusdprr9pqcpvkl',
           'btc_amount': '0.00100000',
-          'uri': 'bitcoin:tb1q6rz28mcfaxtmd6v789l9rrlrusdprr9pqcpvkl?amount=0.00100000',
+          'uri':
+              'bitcoin:tb1q6rz28mcfaxtmd6v789l9rrlrusdprr9pqcpvkl?amount=0.00100000',
         },
         'get': {'au_amount': '0.001'},
         'expiresAt': 1800000000,

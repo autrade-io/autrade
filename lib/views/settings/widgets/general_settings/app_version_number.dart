@@ -5,6 +5,7 @@ import 'package:web_dex/bloc/version_info/version_info_bloc.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
 import 'package:web_dex/shared/widgets/copied_text.dart';
 
+/// The version card at the bottom of the settings menu.
 class AppVersionNumber extends StatelessWidget {
   const AppVersionNumber({super.key});
 
@@ -14,47 +15,84 @@ class AppVersionNumber extends StatelessWidget {
       padding: const EdgeInsetsDirectional.only(start: 12),
       child: BlocBuilder<VersionInfoBloc, VersionInfoState>(
         builder: (context, state) {
-          if (state is VersionInfoLoaded) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SelectableText(LocaleKeys.komodoWallet.tr(), style: _textStyle),
-                if (state.appVersion != null)
-                  _MetadataRow(
-                    label: LocaleKeys.version.tr(),
-                    value: state.appVersion!,
-                    truncate: false,
-                  ),
-                if (state.buildDate != null)
-                  _MetadataRow(
-                    label: LocaleKeys.buildDate.tr(),
-                    value: state.buildDate!,
-                    truncate: false,
-                  ),
-                if (state.commitHash != null)
-                  _MetadataRow(
-                    label: LocaleKeys.commit.tr(),
-                    value: state.commitHash!,
-                  ),
-                if (state.apiCommitHash != null)
-                  _MetadataRow(
-                    label: LocaleKeys.api.tr(),
-                    value: state.apiCommitHash!,
-                  ),
-                const SizedBox(height: 4),
-                CoinsCommitInfo(state: state),
-              ],
-            );
-          } else if (state is VersionInfoLoading) {
+          if (state is VersionInfoLoaded) return AppVersionCard(state: state);
+          if (state is VersionInfoLoading) {
             return const Center(child: CircularProgressIndicator());
-          } else if (state is VersionInfoError) {
-            return Text('Error: ${state.message}');
           }
+          if (state is VersionInfoError) return Text('Error: ${state.message}');
           return const SizedBox.shrink();
         },
       ),
     );
   }
+}
+
+/// One line with the app version, and a "Technical details" button that
+/// shows the build date, commits and bundled coin list, each copyable, for
+/// checking a release.
+class AppVersionCard extends StatefulWidget {
+  const AppVersionCard({super.key, required this.state});
+
+  final VersionInfoLoaded state;
+
+  @override
+  State<AppVersionCard> createState() => _AppVersionCardState();
+}
+
+class _AppVersionCardState extends State<AppVersionCard> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final state = widget.state;
+    final version = state.appVersion;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SelectableText(
+          version == null
+              ? LocaleKeys.komodoWallet.tr()
+              : '${LocaleKeys.komodoWallet.tr()} $version',
+          key: const Key('app-version-line'),
+          style: _textStyle,
+        ),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton(
+            key: const Key('app-version-details'),
+            style: TextButton.styleFrom(
+              padding: EdgeInsets.zero,
+              minimumSize: const Size(0, 32),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            onPressed: () => setState(() => _expanded = !_expanded),
+            child: Text(
+              _expanded
+                  ? LocaleKeys.auiTechDetailsHide.tr()
+                  : LocaleKeys.auiTechDetails.tr(),
+              style: const TextStyle(fontSize: 12.5),
+            ),
+          ),
+        ),
+        if (_expanded) ..._details(state),
+      ],
+    );
+  }
+
+  List<Widget> _details(VersionInfoLoaded state) => [
+    if (state.buildDate != null)
+      _MetadataRow(
+        label: LocaleKeys.buildDate.tr(),
+        value: state.buildDate!,
+        truncate: false,
+      ),
+    if (state.commitHash != null)
+      _MetadataRow(label: LocaleKeys.commit.tr(), value: state.commitHash!),
+    if (state.apiCommitHash != null)
+      _MetadataRow(label: LocaleKeys.api.tr(), value: state.apiCommitHash!),
+    const SizedBox(height: 4),
+    CoinsCommitInfo(state: state),
+  ];
 }
 
 class CoinsCommitInfo extends StatelessWidget {

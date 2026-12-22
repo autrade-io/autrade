@@ -20,7 +20,11 @@ class TableSearchField extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = Theme.of(
       context,
-    ).textTheme.bodyMedium?.copyWith(fontSize: 12);
+    ).textTheme.bodyMedium?.copyWith(fontSize: 13);
+    // This theme uses colorScheme.onSurface as a background colour, so the
+    // hint and the outline take the body text colour instead.
+    final Color textColor =
+        Theme.of(context).textTheme.bodyMedium?.color ?? Colors.black87;
 
     return SizedBox(
       height: height,
@@ -34,28 +38,16 @@ class TableSearchField extends StatelessWidget {
           contentPadding: EdgeInsets.zero,
           hintText: LocaleKeys.searchCoin.tr(),
           // AuTrade: a readable hint and a visible outline for the field.
-          hintStyle: style?.copyWith(
-            color: Theme.of(
-              context,
-            ).colorScheme.onSurface.withValues(alpha: 0.7),
-          ),
+          hintStyle: style?.copyWith(color: textColor.withValues(alpha: 0.72)),
           border: OutlineInputBorder(
             borderSide: BorderSide.none,
             borderRadius: BorderRadius.circular(height * 0.5),
           ),
           enabledBorder: OutlineInputBorder(
-            borderSide: BorderSide(
-              color: Theme.of(
-                context,
-              ).colorScheme.onSurface.withValues(alpha: 0.25),
-            ),
+            borderSide: BorderSide(color: textColor.withValues(alpha: 0.3)),
             borderRadius: BorderRadius.circular(height * 0.5),
           ),
-          prefixIcon: Icon(
-            Icons.search,
-            size: 12,
-            color: Theme.of(context).textTheme.bodyMedium?.color,
-          ),
+          prefixIcon: Icon(Icons.search, size: 16, color: textColor),
         ),
         style: style,
       ),

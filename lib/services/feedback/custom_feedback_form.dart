@@ -8,9 +8,11 @@ import 'package:web_dex/bloc/feedback_form/feedback_form_bloc.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
 import 'package:web_dex/services/feedback/feedback_models.dart';
 import 'package:web_dex/shared/constants.dart';
-import 'package:web_dex/views/support/missing_coins_dialog.dart';
+import 'package:web_dex/views/autrade_info/info_page_parts.dart';
 
-/// A form that prompts the user for feedback using BLoC for state management.
+/// The report form under the screenshot: a bug report or a suggestion, the
+/// text, and an optional email for an answer. It warns never to send a
+/// recovery phrase and says what a report contains.
 class CustomFeedbackForm extends StatelessWidget {
   const CustomFeedbackForm({super.key, required this.scrollController});
 
@@ -44,6 +46,11 @@ class CustomFeedbackForm extends StatelessWidget {
                       scrollController: scrollController,
                       topPadding: scrollController != null ? 20.0 : 0.0,
                       children: [
+                        InfoNote(
+                          key: const Key('report-seed-warning'),
+                          text: LocaleKeys.auiReportSeedWarning.tr(),
+                        ),
+                        const SizedBox(height: 12),
                         _SectionTitle(
                           title: LocaleKeys.feedbackFormKindQuestion.tr(),
                         ),
@@ -61,36 +68,27 @@ class CustomFeedbackForm extends StatelessWidget {
 
                         const SizedBox(height: 8),
                         _SectionTitle(
-                          title: state.isContactRequired
-                              ? LocaleKeys.feedbackFormContactRequired.tr()
-                              : LocaleKeys.feedbackFormContactOptional.tr(),
+                          title: LocaleKeys.feedbackFormContactOptional.tr(),
                         ),
                         const SizedBox(height: 4),
-                        if (state.isContactOptOutVisible)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 8.0),
-                            child: CheckboxListTile(
-                              contentPadding: EdgeInsets.zero,
-                              controlAffinity: ListTileControlAffinity.leading,
-                              value: state.contactOptOut,
-                              onChanged: isLoading
-                                  ? null
-                                  : (checked) =>
-                                        context.read<FeedbackFormBloc>().add(
-                                          FeedbackFormContactOptOutChanged(
-                                            checked ?? false,
-                                          ),
-                                        ),
-                              title: Text(
-                                LocaleKeys.feedbackFormContactOptOut.tr(),
-                              ),
-                            ),
-                          ),
-                        _ContactRow(
-                          isLoading: state.isContactRowDisabled,
+                        _EmailField(
+                          isLoading: isLoading,
                           selectedMethod: state.contactMethod,
                           contactError: state.contactDetailsError,
                         ),
+                        const SizedBox(height: 12),
+                        Text(
+                          LocaleKeys.auiReportCoinsHelp.tr(),
+                          key: const Key('report-coins-help'),
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          LocaleKeys.auiReportPrivacy.tr(),
+                          key: const Key('report-privacy'),
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                        const SizedBox(height: 12),
                       ],
                     ),
                   ],
@@ -175,24 +173,19 @@ class _FeedbackTypeDropdown extends StatelessWidget {
       ),
       validator: (value) =>
           value == null ? LocaleKeys.feedbackSelectTypeValidation.tr() : null,
-      items: FeedbackType.values
+      items: reportTypes
           .map(
             (type) => DropdownMenuItem<FeedbackType>(
               value: type,
-              child: Text(type.description),
+              child: Text(reportTypeLabel(type)),
             ),
           )
           .toList(),
       onChanged: isLoading
           ? null
-          : (feedbackType) {
-              if (feedbackType == FeedbackType.missingCoins) {
-                showMissingCoinsDialog(context);
-              }
-              context.read<FeedbackFormBloc>().add(
-                FeedbackFormTypeChanged(feedbackType),
-              );
-            },
+          : (feedbackType) => context.read<FeedbackFormBloc>().add(
+              FeedbackFormTypeChanged(feedbackType),
+            ),
     );
   }
 }
@@ -221,8 +214,20 @@ class _MessageField extends StatelessWidget {
   }
 }
 
-class _ContactRow extends StatelessWidget {
-  const _ContactRow({
+/// The report types AuTrade takes: a bug report or a suggestion.
+const List<FeedbackType> reportTypes = [
+  FeedbackType.bugReport,
+  FeedbackType.featureRequest,
+];
+
+/// The label of a report type in the form.
+String reportTypeLabel(FeedbackType type) => type == FeedbackType.featureRequest
+    ? LocaleKeys.auiReportSuggestion.tr()
+    : LocaleKeys.feedbackFormBugReport.tr();
+
+/// An optional email address for an answer. Email is the only contact way.
+class _EmailField extends StatelessWidget {
+  const _EmailField({
     required this.isLoading,
     required this.selectedMethod,
     required this.contactError,
@@ -234,50 +239,24 @@ class _ContactRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 130,
-          child: DropdownButtonFormField<ContactMethod>(
-            isExpanded: true,
-            initialValue: selectedMethod,
-            hint: Text(LocaleKeys.feedbackFormSelectContactMethod.tr()),
-            decoration: InputDecoration(
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-            items: ContactMethod.values
-                .map(
-                  (method) => DropdownMenuItem<ContactMethod>(
-                    value: method,
-                    child: Text(method.label),
-                  ),
-                )
-                .toList(),
-            onChanged: isLoading
-                ? null
-                : (method) => context.read<FeedbackFormBloc>().add(
-                    FeedbackFormContactMethodChanged(method),
-                  ),
+    return UiTextFormField(
+      key: const Key('report-email'),
+      enabled: !isLoading,
+      maxLength: contactDetailsMaxLength,
+      maxLengthEnforcement: MaxLengthEnforcement.enforced,
+      hintText: LocaleKeys.feedbackFormEmailHint.tr(),
+      errorText: contactError,
+      validationMode: InputValidationMode.eager,
+      onChanged: (value) {
+        final bloc = context.read<FeedbackFormBloc>();
+        final text = value ?? '';
+        bloc.add(
+          FeedbackFormContactMethodChanged(
+            text.trim().isEmpty ? null : ContactMethod.email,
           ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: UiTextFormField(
-            enabled: !isLoading,
-            maxLength: contactDetailsMaxLength,
-            maxLengthEnforcement: MaxLengthEnforcement.enforced,
-            hintText: _getContactHint(selectedMethod).tr(),
-            errorText: contactError,
-            validationMode: InputValidationMode.eager,
-            onChanged: (value) => context.read<FeedbackFormBloc>().add(
-              FeedbackFormContactDetailsChanged(value ?? ''),
-            ),
-          ),
-        ),
-      ],
+        );
+        bloc.add(FeedbackFormContactDetailsChanged(text));
+      },
     );
   }
 }
@@ -326,20 +305,5 @@ class _ActionsRow extends StatelessWidget {
         ),
       ],
     );
-  }
-}
-
-String _getContactHint(ContactMethod? method) {
-  switch (method) {
-    case ContactMethod.discord:
-      return LocaleKeys.feedbackFormDiscordHint;
-    case ContactMethod.matrix:
-      return LocaleKeys.feedbackFormMatrixHint;
-    case ContactMethod.telegram:
-      return LocaleKeys.feedbackFormTelegramHint;
-    case ContactMethod.email:
-      return LocaleKeys.feedbackFormEmailHint;
-    default:
-      return LocaleKeys.feedbackFormContactHint;
   }
 }

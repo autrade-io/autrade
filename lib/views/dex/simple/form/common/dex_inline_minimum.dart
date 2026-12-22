@@ -61,6 +61,9 @@ class DexInlineMinimum extends StatelessWidget {
     // Depend on the locale so this rebuilds when the language changes,
     // even where the widget is const.
     EasyLocalization.of(context);
+    // The floor depends on the pair ($50 for BTC/USDC, $10 for ETH/USDC), so
+    // no minimum shows until both coins are chosen.
+    if (buyCoin == null || buyCoin!.isEmpty) return const SizedBox.shrink();
     final result = evaluate(
       sellCoin: sellCoin,
       buyCoin: buyCoin,

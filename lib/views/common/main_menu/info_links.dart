@@ -7,6 +7,7 @@ import 'package:web_dex/generated/codegen_loader.g.dart';
 import 'package:web_dex/model/main_menu_value.dart';
 import 'package:web_dex/model/settings_menu_value.dart';
 import 'package:web_dex/router/state/routing_state.dart';
+import 'package:web_dex/services/feedback/feedback_service.dart';
 
 /// Absolute address of a static page served next to the app, such as
 /// `/fees/`. It must be absolute: url_launcher treats a path without a
@@ -36,7 +37,14 @@ class AuTradePageLink extends StatelessWidget {
 }
 
 class _InfoLink {
-  const _InfoLink(this.key, this.label, this.icon, {this.screen, this.path});
+  const _InfoLink(
+    this.key,
+    this.label,
+    this.icon, {
+    this.screen,
+    this.path,
+    this.report = false,
+  });
 
   final String key;
   final String label;
@@ -47,6 +55,9 @@ class _InfoLink {
 
   /// Static file opened in a new tab, for files agents read.
   final String? path;
+
+  /// The bug report row: a Report button opens the report window.
+  final bool report;
 }
 
 /// Opens one of the AuTrade info screens inside the app, so the side menu
@@ -87,6 +98,12 @@ class InfoLinks extends StatelessWidget {
       LocaleKeys.settingsMenuTerms,
       Icons.gavel_outlined,
       screen: SettingsMenuValue.terms,
+    ),
+    _InfoLink(
+      'info-link-report',
+      LocaleKeys.auiReportTitle,
+      Icons.bug_report_outlined,
+      report: true,
     ),
     _InfoLink(
       'info-link-llms',
@@ -188,6 +205,19 @@ class _InfoLinkItem extends StatelessWidget {
                 size: 14,
                 color: itemColor.withValues(alpha: 0.6),
               ),
+            if (link.report)
+              OutlinedButton(
+                key: const Key('info-link-report-button'),
+                onPressed: () => context.showFeedback(),
+                style: OutlinedButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  minimumSize: const Size(0, 28),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  textStyle: const TextStyle(fontSize: 12.5),
+                ),
+                child: Text(LocaleKeys.auiReportButton.tr()),
+              ),
           ],
         ),
       ),
@@ -210,6 +240,8 @@ class _InfoLinkItem extends StatelessWidget {
                 path: path,
                 builder: (context, followLink) => row(followLink),
               )
+            : link.report
+            ? row(() => context.showFeedback())
             : row(screen == null ? null : () => openAuTradeInfoScreen(screen)),
       ),
     );

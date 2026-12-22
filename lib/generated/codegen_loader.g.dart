@@ -1222,5 +1222,22 @@ abstract class  LocaleKeys {
   static const auiSalePayNote = 'auiSalePayNote';
   static const auiSeedBrowserNote = 'auiSeedBrowserNote';
   static const auiSwapKeepOpenNote = 'auiSwapKeepOpenNote';
+  static const auiTechDetails = 'auiTechDetails';
+  static const auiTechDetailsHide = 'auiTechDetailsHide';
+  static const auiWalletGetAu = 'auiWalletGetAu';
+  static const auiSaleRetry = 'auiSaleRetry';
+  static const auiReportTitle = 'auiReportTitle';
+  static const auiReportButton = 'auiReportButton';
+  static const auiReportSuggestion = 'auiReportSuggestion';
+  static const auiReportSeedWarning = 'auiReportSeedWarning';
+  static const auiReportCoinsHelp = 'auiReportCoinsHelp';
+  static const auiReportPrivacy = 'auiReportPrivacy';
+  static const auiReportNotAvailable = 'auiReportNotAvailable';
+  static const auiReportSent = 'auiReportSent';
+  static const auiReportErrRateLimited = 'auiReportErrRateLimited';
+  static const auiReportErrSecret = 'auiReportErrSecret';
+  static const auiReportErrBusy = 'auiReportErrBusy';
+  static const auiComparedToCexInfo = 'auiComparedToCexInfo';
+  static const auiOrderBookEmpty = 'auiOrderBookEmpty';
 
 }

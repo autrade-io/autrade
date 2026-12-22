@@ -1,0 +1,14 @@
+{
+  "name": "autrade-report",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AuTrade bug report service: takes a report from the web app and forwards it by email to the developers. No dependencies.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "bin": { "autrade-report": "src/server.js" },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js"
+  }
+}
