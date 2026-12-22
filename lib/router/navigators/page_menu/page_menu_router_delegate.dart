@@ -9,6 +9,7 @@ import 'package:web_dex/views/market_maker_bot/market_maker_bot_page.dart';
 import 'package:web_dex/views/settings/settings_page.dart';
 import 'package:web_dex/views/settings/widgets/support_page/support_page.dart';
 import 'package:web_dex/views/wallet/wallet_page/wallet_page.dart';
+import 'package:web_dex/views/autrade_info/landing_page.dart';
 
 class PageMenuRouterDelegate extends RouterDelegate<AppRoutePath>
     with ChangeNotifier, PopNavigatorRouterDelegateMixin<AppRoutePath> {
@@ -19,6 +20,8 @@ class PageMenuRouterDelegate extends RouterDelegate<AppRoutePath>
   Widget build(BuildContext context) {
     const empty = SizedBox();
     switch (routingState.selectedMenu) {
+      case MainMenuValue.home:
+        return const AuLandingPage();
       case MainMenuValue.wallet:
         return WalletPage(
           coinAbbr: routingState.walletState.selectedCoin,

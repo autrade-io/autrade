@@ -1170,5 +1170,22 @@
   "auiKeyResWallets": "Portefeuilles",
   "auiKeyResWebsite": "Site web",
   "auiHelpOpenSource": "AuTrade est construit sur le Komodo DeFi Framework open source et sa technologie d’échange atomique, sous licence GPL. Le code propre d’AuTrade est public sur github.com/autrade-io/autrade.",
-  "auiWalletAuTitle": "Réduction de frais AU"
+  "auiWalletAuTitle": "Réduction de frais AU",
+  "auiHomeMenu": "Accueil",
+  "auiLandingKicker": "Portefeuille et plateforme d’échange non dépositaires",
+  "auiLandingHeadline": "Vers un or qui circule aussi librement que les cryptomonnaies",
+  "auiLandingLead": "AuTrade est un portefeuille et une plateforme d’échange non dépositaires : vos clés restent sur votre appareil, et les échanges sont des swaps atomiques entre portefeuilles. Notre cap va bien au-delà de frais réduits. Nous voulons aider à construire une voie ouverte qui réunit l’or physique et les cryptomonnaies.",
+  "auiLandingOpenWallet": "Ouvrir mon portefeuille",
+  "auiLandingVisionTitle": "Notre vision",
+  "auiLandingStep1Title": "Aujourd’hui : votre propre portefeuille et plateforme",
+  "auiLandingStep1": "Un portefeuille que vous seul contrôlez pour BTC, ETH et USDC, avec des swaps de portefeuille à portefeuille et sans compte. Les swaps ouvriront quand le réseau de trading AuTrade sera en ligne.",
+  "auiLandingStep2Title": "Ensuite : la communauté Aurumcoin",
+  "auiLandingStep2": "Aurumcoin (AU) fonctionne sur sa propre blockchain SHA-256 depuis 2014, avec une offre plafonnée à 300 000 AU. Détenir des AU réduit vos frais de trading sur AuTrade, et nous espérons que cela amènera plus de personnes vers la communauté Aurumcoin.",
+  "auiLandingStep3Title": "Le but : l’or physique comme cryptomonnaie",
+  "auiLandingStep3": "Aurumcoin décrit son objectif comme une cryptomonnaie ouverte et décentralisée ancrée à la valeur de l’or. Nous partageons ce cap, et nous voulons qu’AuTrade soit un lieu ouvert où il peut grandir, pas à pas et en public.",
+  "auiLandingNote": "C’est un cap, pas une promesse. Aujourd’hui, rien sur AuTrade n’est adossé à de l’or physique ni échangeable contre de l’or physique. AuTrade ne vend pas d’or, n’offre aucun rendement et n’est pas une offre d’investissement.",
+  "auiLandingPrinciplesTitle": "Nos fondations",
+  "auiLandingPrinciple1": "Non dépositaire : vos clés et vos fonds restent sous votre contrôle.",
+  "auiLandingPrinciple2": "Open source : construit sur le Komodo DeFi Framework open source, sous licence GPL.",
+  "auiLandingPrinciple3": "Pensé pour les personnes et les agents IA : des pages simples et llms.txt expliquent chaque étape."
 }

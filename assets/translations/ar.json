@@ -1170,5 +1170,22 @@
   "auiKeyResWallets": "المحافظ",
   "auiKeyResWebsite": "الموقع",
   "auiHelpOpenSource": "بُنيت AuTrade على إطار Komodo DeFi Framework مفتوح المصدر وتقنية المبادلة الذرية الخاصة به، بموجب ترخيص GPL. شيفرة AuTrade الخاصة منشورة على ⁦github.com/autrade-io/autrade⁩.",
-  "auiWalletAuTitle": "خصم رسوم AU"
+  "auiWalletAuTitle": "خصم رسوم AU",
+  "auiHomeMenu": "الرئيسية",
+  "auiLandingKicker": "محفظة ومنصة تداول بلا حفظ للأموال",
+  "auiLandingHeadline": "نحو ذهب يتنقل بحرية كما تتنقل العملات الرقمية",
+  "auiLandingLead": "AuTrade محفظة ومنصة تداول بلا حفظ للأموال: تبقى مفاتيحك على جهازك، والصفقات مبادلات ذرية بين المحافظ. يتجاوز توجهنا بكثير مجرد رسوم أقل، إذ نريد المساعدة في بناء طريق مفتوح يجمع بين الذهب المادي والعملات الرقمية.",
+  "auiLandingOpenWallet": "افتح محفظتي",
+  "auiLandingVisionTitle": "رؤيتنا",
+  "auiLandingStep1Title": "الآن: محفظتك ومنصتك الخاصة",
+  "auiLandingStep1": "محفظة لا يتحكم بها سواك لعملات BTC و ETH و USDC، مع مبادلات من محفظة إلى محفظة ومن دون حساب. تُفتح المبادلات عند إطلاق شبكة تداول AuTrade.",
+  "auiLandingStep2Title": "التالي: مجتمع Aurumcoin",
+  "auiLandingStep2": "تعمل Aurumcoin (AU) على سلسلة كتل SHA-256 خاصة بها منذ 2014، مع حد أقصى للمعروض قدره 300,000 AU. امتلاك AU يخفض رسوم التداول لديك في AuTrade، ونأمل أن يجذب المزيد من الناس إلى مجتمع Aurumcoin.",
+  "auiLandingStep3Title": "الهدف: الذهب المادي كعملة رقمية",
+  "auiLandingStep3": "تصف Aurumcoin هدفها بأنه عملة رقمية مفتوحة ولامركزية مرتبطة بقيمة الذهب. نحن نشاركها هذا التوجه، ونريد أن تكون AuTrade مكانًا مفتوحًا ينمو فيه خطوة بخطوة وعلنًا.",
+  "auiLandingNote": "هذا توجه وليس وعدًا. لا شيء في AuTrade مدعوم بالذهب المادي أو قابل للاستبدال به اليوم. لا تبيع AuTrade الذهب، ولا تقدم أي عوائد، وليست عرضًا استثماريًا.",
+  "auiLandingPrinciplesTitle": "ما نبني عليه",
+  "auiLandingPrinciple1": "بلا حفظ للأموال: تبقى مفاتيحك وأموالك تحت سيطرتك.",
+  "auiLandingPrinciple2": "مفتوح المصدر: مبني على Komodo DeFi Framework مفتوح المصدر، بموجب ترخيص GPL.",
+  "auiLandingPrinciple3": "مصمم للناس ولوكلاء الذكاء الاصطناعي: صفحات بسيطة وملف llms.txt يشرحان كل خطوة."
 }

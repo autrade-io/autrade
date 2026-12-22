@@ -1157,5 +1157,22 @@ abstract class  LocaleKeys {
   static const auiKeyResWebsite = 'auiKeyResWebsite';
   static const auiHelpOpenSource = 'auiHelpOpenSource';
   static const auiWalletAuTitle = 'auiWalletAuTitle';
+  static const auiHomeMenu = 'auiHomeMenu';
+  static const auiLandingKicker = 'auiLandingKicker';
+  static const auiLandingHeadline = 'auiLandingHeadline';
+  static const auiLandingLead = 'auiLandingLead';
+  static const auiLandingOpenWallet = 'auiLandingOpenWallet';
+  static const auiLandingVisionTitle = 'auiLandingVisionTitle';
+  static const auiLandingStep1Title = 'auiLandingStep1Title';
+  static const auiLandingStep1 = 'auiLandingStep1';
+  static const auiLandingStep2Title = 'auiLandingStep2Title';
+  static const auiLandingStep2 = 'auiLandingStep2';
+  static const auiLandingStep3Title = 'auiLandingStep3Title';
+  static const auiLandingStep3 = 'auiLandingStep3';
+  static const auiLandingNote = 'auiLandingNote';
+  static const auiLandingPrinciplesTitle = 'auiLandingPrinciplesTitle';
+  static const auiLandingPrinciple1 = 'auiLandingPrinciple1';
+  static const auiLandingPrinciple2 = 'auiLandingPrinciple2';
+  static const auiLandingPrinciple3 = 'auiLandingPrinciple3';
 
 }

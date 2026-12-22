@@ -10,6 +10,8 @@ enum MainMenuValue {
   nft,
   settings,
   support,
+  // AuTrade: the opening page at "/"; the logo leads here.
+  home,
   none;
 
   static MainMenuValue defaultMenu() => MainMenuValue.wallet;
@@ -32,6 +34,7 @@ enum MainMenuValue {
       case MainMenuValue.settings:
       case MainMenuValue.support:
         return false;
+      case MainMenuValue.home:
       case MainMenuValue.none:
         return false;
     }
@@ -55,6 +58,8 @@ enum MainMenuValue {
         return LocaleKeys.settings.tr();
       case MainMenuValue.support:
         return LocaleKeys.support.tr();
+      case MainMenuValue.home:
+        return LocaleKeys.auiHomeMenu.tr();
       case MainMenuValue.none:
         return '';
     }
@@ -67,6 +72,7 @@ enum MainMenuValue {
       case MainMenuValue.settings:
       case MainMenuValue.support:
       case MainMenuValue.none:
+      case MainMenuValue.home:
       case MainMenuValue.bridge:
       // Opens a coming-soon page, so it carries no "New" label.
       case MainMenuValue.fiat:
@@ -95,6 +101,7 @@ enum MainMenuValue {
         return 6;
       case MainMenuValue.support:
         return 6;
+      case MainMenuValue.home:
       case MainMenuValue.none:
         return 0;
     }

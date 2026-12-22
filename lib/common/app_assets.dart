@@ -77,6 +77,14 @@ class NavIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // AuTrade: the opening page has no image icon; draw a gold home icon.
+    if (item == MainMenuValue.home) {
+      return Icon(
+        isActive ? Icons.home_rounded : Icons.home_outlined,
+        size: isTablet ? 30 : 22,
+        color: isActive ? const Color(0xFFC9A227) : Colors.grey,
+      );
+    }
     final String iconPath = '/${item.name.split('.').last}';
     final String screenPath = isMobile ? '/mobile' : '/desktop';
     final String themePath = isMobile

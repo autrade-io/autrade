@@ -75,7 +75,9 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
         ? currentConfiguration
         : configuration;
 
-    if (configurationToSet is WalletRoutePath) {
+    if (configurationToSet is HomeRoutePath) {
+      routingState.selectedMenu = MainMenuValue.home;
+    } else if (configurationToSet is WalletRoutePath) {
       _setNewWalletRoutePath(configurationToSet);
     } else if (configurationToSet is FiatRoutePath) {
       _setNewFiatRoutePath(configurationToSet);
@@ -152,6 +154,7 @@ class AppRouterDelegate extends RouterDelegate<AppRoutePath>
 
   Map<MainMenuValue, AppRoutePath> get _menuConfiguration {
     return {
+      MainMenuValue.home: HomeRoutePath(),
       MainMenuValue.wallet: _currentWalletConfiguration,
       MainMenuValue.fiat: _currentFiatConfiguration,
       MainMenuValue.dex: _currentDexConfiguration,

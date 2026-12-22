@@ -8,6 +8,7 @@ import 'package:web_dex/views/market_maker_bot/market_maker_bot_page.dart';
 import 'package:web_dex/views/settings/settings_page.dart';
 import 'package:web_dex/views/settings/widgets/support_page/support_page.dart';
 import 'package:web_dex/views/wallet/wallet_page/wallet_page.dart';
+import 'package:web_dex/views/autrade_info/landing_page.dart';
 
 class PageContentRouterDelegate extends RouterDelegate<AppRoutePath>
     with ChangeNotifier, PopNavigatorRouterDelegateMixin<AppRoutePath> {
@@ -17,6 +18,8 @@ class PageContentRouterDelegate extends RouterDelegate<AppRoutePath>
   @override
   Widget build(BuildContext context) {
     switch (routingState.selectedMenu) {
+      case MainMenuValue.home:
+        return const AuLandingPage();
       case MainMenuValue.fiat:
         return ComingSoonPage(
           title: MainMenuValue.fiat.title,

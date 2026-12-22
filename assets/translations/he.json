@@ -1172,5 +1172,22 @@
   "auiKeyResWallets": "ארנקים",
   "auiKeyResWebsite": "האתר",
   "auiHelpOpenSource": "AuTrade בנויה על Komodo DeFi Framework בקוד פתוח ועל טכנולוגיית ההחלפה האטומית שלו, ברישיון GPL. הקוד של AuTrade עצמה פומבי בכתובת ⁦github.com/autrade-io/autrade⁩.",
-  "auiWalletAuTitle": "הנחת עמלה של AU"
+  "auiWalletAuTitle": "הנחת עמלה של AU",
+  "auiHomeMenu": "בית",
+  "auiLandingKicker": "ארנק ובורסה בלי משמורת",
+  "auiLandingHeadline": "לקראת זהב שנע בחופשיות כמו קריפטו",
+  "auiLandingLead": "AuTrade הוא ארנק ובורסה בלי משמורת: המפתחות נשארים במכשיר שלך, והעסקאות הן החלפות אטומיות בין ארנקים. הכיוון שלנו הולך הרבה מעבר לעמלה נמוכה. אנחנו רוצים לעזור לבנות דרך פתוחה שמחברת בין זהב פיזי למטבעות קריפטו.",
+  "auiLandingOpenWallet": "לפתוח את הארנק שלי",
+  "auiLandingVisionTitle": "החזון שלנו",
+  "auiLandingStep1Title": "עכשיו: ארנק ובורסה משלך",
+  "auiLandingStep1": "ארנק שרק לך יש שליטה בו, ל־⁦BTC⁩, ETH ו־⁦USDC⁩, עם החלפות מארנק לארנק ובלי חשבון. ההחלפות ייפתחו כשרשת המסחר של AuTrade תעלה לאוויר.",
+  "auiLandingStep2Title": "השלב הבא: קהילת Aurumcoin",
+  "auiLandingStep2": "Aurumcoin (AU) פועל על בלוקצ׳יין SHA-256 משלו מאז 2014, עם היצע מוגבל ל־⁦300,000⁩ AU. החזקת AU מורידה את עמלת המסחר שלך באתר AuTrade, ואנחנו מקווים שזה יביא עוד אנשים לקהילת Aurumcoin.",
+  "auiLandingStep3Title": "המטרה: זהב פיזי כמטבע קריפטו",
+  "auiLandingStep3": "Aurumcoin מתאר את מטרתו כמטבע קריפטו פתוח ומבוזר שמעוגן בערך הזהב. אנחנו שותפים לכיוון הזה, ורוצים ש־⁦AuTrade⁩ יהיה מקום פתוח שבו הוא יכול לצמוח, צעד אחר צעד ובגלוי.",
+  "auiLandingNote": "זהו כיוון, לא הבטחה. שום דבר באתר AuTrade אינו מגובה בזהב פיזי, ואי אפשר להמיר בו שום דבר לזהב פיזי כיום. AuTrade אינו מוכר זהב, אינו מציע תשואה ואינו הצעת השקעה.",
+  "auiLandingPrinciplesTitle": "על מה אנחנו בונים",
+  "auiLandingPrinciple1": "בלי משמורת: המפתחות והכספים שלך נשארים בשליטתך.",
+  "auiLandingPrinciple2": "קוד פתוח: בנוי על Komodo DeFi Framework בקוד פתוח, תחת רישיון GPL.",
+  "auiLandingPrinciple3": "בנוי לאנשים ולסוכני AI: עמודים פשוטים וקובץ llms.txt מסבירים כל שלב."
 }

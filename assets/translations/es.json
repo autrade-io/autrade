@@ -1170,5 +1170,22 @@
   "auiKeyResWallets": "Billeteras",
   "auiKeyResWebsite": "Sitio web",
   "auiHelpOpenSource": "AuTrade está construido sobre el Komodo DeFi Framework de código abierto y su tecnología de intercambio atómico, bajo la licencia GPL. El código propio de AuTrade es público en github.com/autrade-io/autrade.",
-  "auiWalletAuTitle": "Descuento de comisión AU"
+  "auiWalletAuTitle": "Descuento de comisión AU",
+  "auiHomeMenu": "Inicio",
+  "auiLandingKicker": "Monedero y exchange sin custodia",
+  "auiLandingHeadline": "Hacia un oro que se mueva tan libremente como las criptomonedas",
+  "auiLandingLead": "AuTrade es un monedero y exchange sin custodia: tus claves se quedan en tu dispositivo y las operaciones son intercambios atómicos entre monederos. Nuestra dirección va mucho más allá de una comisión más baja. Queremos ayudar a construir un camino abierto que una el oro físico y las criptomonedas.",
+  "auiLandingOpenWallet": "Abrir mi monedero",
+  "auiLandingVisionTitle": "Nuestra visión",
+  "auiLandingStep1Title": "Ahora: tu propio monedero y exchange",
+  "auiLandingStep1": "Un monedero que solo tú controlas para BTC, ETH y USDC, con intercambios de monedero a monedero y sin cuenta. Los intercambios se abrirán cuando la red de trading de AuTrade esté en marcha.",
+  "auiLandingStep2Title": "Después: la comunidad Aurumcoin",
+  "auiLandingStep2": "Aurumcoin (AU) funciona en su propia blockchain SHA-256 desde 2014, con una oferta limitada a 300.000 AU. Tener AU reduce tu comisión de trading en AuTrade, y esperamos que acerque a más personas a la comunidad Aurumcoin.",
+  "auiLandingStep3Title": "El objetivo: el oro físico como criptomoneda",
+  "auiLandingStep3": "Aurumcoin describe su objetivo como una criptomoneda abierta y descentralizada anclada al valor del oro. Compartimos esa dirección y queremos que AuTrade sea un lugar abierto donde pueda crecer, paso a paso y a la vista de todos.",
+  "auiLandingNote": "Esto es una dirección, no una promesa. Hoy nada en AuTrade está respaldado por oro físico ni puede canjearse por él. AuTrade no vende oro, no ofrece rendimientos y no es una oferta de inversión.",
+  "auiLandingPrinciplesTitle": "Sobre qué construimos",
+  "auiLandingPrinciple1": "Sin custodia: tus claves y fondos siguen bajo tu control.",
+  "auiLandingPrinciple2": "Código abierto: construido sobre el Komodo DeFi Framework de código abierto, bajo la licencia GPL.",
+  "auiLandingPrinciple3": "Hecho para personas y agentes de IA: páginas sencillas y llms.txt explican cada paso."
 }

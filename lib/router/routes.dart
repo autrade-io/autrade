@@ -10,6 +10,14 @@ abstract class AppRoutePath {
   final String location = '';
 }
 
+/// AuTrade: the opening page.
+class HomeRoutePath implements AppRoutePath {
+  HomeRoutePath() : location = '/';
+
+  @override
+  final String location;
+}
+
 class WalletRoutePath implements AppRoutePath {
   WalletRoutePath.wallet() : location = '/${firstUriSegment.wallet}';
 

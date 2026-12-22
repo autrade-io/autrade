@@ -1170,5 +1170,22 @@
   "auiKeyResWallets": "Wallets",
   "auiKeyResWebsite": "Website",
   "auiHelpOpenSource": "AuTrade basiert auf dem quelloffenen Komodo DeFi Framework und dessen Atomic-Swap-Technologie, unter der GPL-Lizenz. Der eigene Code von AuTrade ist öffentlich unter github.com/autrade-io/autrade.",
-  "auiWalletAuTitle": "AU-Gebührenrabatt"
+  "auiWalletAuTitle": "AU-Gebührenrabatt",
+  "auiHomeMenu": "Start",
+  "auiLandingKicker": "Wallet und Börse ohne Verwahrung",
+  "auiLandingHeadline": "Auf dem Weg zu Gold, das sich so frei bewegt wie Krypto",
+  "auiLandingLead": "AuTrade ist eine Wallet und Börse ohne Verwahrung: Deine Schlüssel bleiben auf deinem Gerät, und Trades sind atomare Swaps zwischen Wallets. Unser Ziel geht weit über eine niedrigere Gebühr hinaus. Wir wollen einen offenen Weg mitbauen, der physisches Gold und Kryptowährungen zusammenbringt.",
+  "auiLandingOpenWallet": "Meine Wallet öffnen",
+  "auiLandingVisionTitle": "Unsere Vision",
+  "auiLandingStep1Title": "Jetzt: deine eigene Wallet und Börse",
+  "auiLandingStep1": "Eine Wallet für BTC, ETH und USDC, die nur du kontrollierst, mit Swaps von Wallet zu Wallet und ohne Konto. Swaps öffnen, sobald das AuTrade-Handelsnetz live ist.",
+  "auiLandingStep2Title": "Als Nächstes: die Aurumcoin-Community",
+  "auiLandingStep2": "Aurumcoin (AU) läuft seit 2014 auf einer eigenen SHA-256-Blockchain, mit einem auf 300.000 AU begrenzten Angebot. Wer AU hält, zahlt bei AuTrade eine niedrigere Handelsgebühr, und wir hoffen, dass so mehr Menschen zur Aurumcoin-Community finden.",
+  "auiLandingStep3Title": "Das Ziel: physisches Gold als Kryptowährung",
+  "auiLandingStep3": "Aurumcoin beschreibt sein Ziel als offene, dezentrale Kryptowährung, die am Wert von Gold verankert ist. Wir teilen diese Richtung und wollen, dass AuTrade ein offener Ort ist, an dem sie Schritt für Schritt und öffentlich wachsen kann.",
+  "auiLandingNote": "Das ist eine Richtung, kein Versprechen. Heute ist nichts auf AuTrade durch physisches Gold gedeckt oder dagegen eintauschbar. AuTrade verkauft kein Gold, bietet keine Rendite und ist kein Anlageangebot.",
+  "auiLandingPrinciplesTitle": "Worauf wir bauen",
+  "auiLandingPrinciple1": "Ohne Verwahrung: Deine Schlüssel und Mittel bleiben unter deiner Kontrolle.",
+  "auiLandingPrinciple2": "Open Source: gebaut auf dem quelloffenen Komodo DeFi Framework, unter der GPL-Lizenz.",
+  "auiLandingPrinciple3": "Für Menschen und KI-Agenten: einfache Seiten und llms.txt erklären jeden Schritt."
 }

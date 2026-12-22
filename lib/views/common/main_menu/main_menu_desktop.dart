@@ -87,8 +87,9 @@ class _MainMenuDesktopState extends State<MainMenuDesktop> {
                           hoverColor: theme.custom.noColor,
                           splashColor: theme.custom.noColor,
                           highlightColor: theme.custom.noColor,
+                          // AuTrade: the logo opens the opening page.
                           onTap: () {
-                            routingState.selectedMenu = MainMenuValue.wallet;
+                            routingState.selectedMenu = MainMenuValue.home;
                           },
                           child: const AuTradeLogo(height: 32),
                         ),

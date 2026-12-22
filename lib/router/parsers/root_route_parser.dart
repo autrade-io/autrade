@@ -44,7 +44,19 @@ class RootRouteInformationParser extends RouteInformationParser<AppRoutePath> {
             ? dexRouteParser
             : WalletRouteParser(coinsBloc);
 
-    if (uri.pathSegments.isEmpty) return defaultRouteParser;
+    // AuTrade: "/" opens the opening page, unless it carries swap links.
+    if (uri.pathSegments.isEmpty) {
+      return identical(defaultRouteParser, dexRouteParser)
+          ? dexRouteParser
+          : const _HomeRouteParser();
+    }
     return _parsers[uri.pathSegments.first] ?? defaultRouteParser;
   }
+}
+
+class _HomeRouteParser implements BaseRouteParser {
+  const _HomeRouteParser();
+
+  @override
+  AppRoutePath getRoutePath(Uri uri) => HomeRoutePath();
 }

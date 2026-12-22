@@ -277,23 +277,34 @@ class AuTitleBar extends StatelessWidget {
       );
     }
 
-    return Row(
-      key: const Key('au-title-bar'),
-      children: [
-        line(true),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: SelectableText(
-            title,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: heading,
+    // Leave room for a short line on each side, so a long title wraps on a
+    // phone instead of overflowing.
+    return LayoutBuilder(
+      builder: (context, constraints) => Row(
+        key: const Key('au-title-bar'),
+        children: [
+          line(true),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: constraints.maxWidth.isFinite
+                    ? (constraints.maxWidth - 80).clamp(40, double.infinity)
+                    : double.infinity,
+              ),
+              child: SelectableText(
+                title,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: heading,
+                ),
+              ),
             ),
           ),
-        ),
-        line(false),
-      ],
+          line(false),
+        ],
+      ),
     );
   }
 }

@@ -58,6 +58,13 @@ class MainMenuBarMobile extends StatelessWidget {
                 mainAxisSize: MainAxisSize.max,
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
+                  // AuTrade: the opening page comes first.
+                  Expanded(
+                    child: MainMenuBarMobileItem(
+                      value: MainMenuValue.home,
+                      isActive: selected == MainMenuValue.home,
+                    ),
+                  ),
                   Expanded(
                     child: MainMenuBarMobileItem(
                       value: MainMenuValue.wallet,
