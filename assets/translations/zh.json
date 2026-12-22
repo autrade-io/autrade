@@ -1242,7 +1242,7 @@
   "auiSaleRetry": "重试",
   "auiReportTitle": "报告错误",
   "auiReportSuggestion": "建议",
-  "auiReportSeedWarning": "切勿发送您的恢复短语、密码或私钥，即使是发给我们。AuTrade 的任何人都不会向您索要。",
+  "auiReportSeedWarning": "切勿发送恢复短语或密钥。AuTrade 的任何人都不会索要。",
   "auiReportCoinsHelp": "币不见了？即使应用里什么都不显示，您的资金仍在各自的网络上。请检查钱包中是否已开启该币，并确认恢复时用的是同一个恢复短语。BTC 余额需要 AuTrade 自己的比特币服务器，它还没有运行。",
   "auiReportPrivacy": "会发送：您的文字、截图（可以先涂掉私密内容）、您提供的邮箱，以及应用版本、平台和语言。不包括钱包名称、地址、余额或密钥。报告会通过邮件发给 AuTrade 开发者。",
   "auiReportNotAvailable": "此版本还不能发送报告。您可以发邮件到 dev@autrade.io 联系开发者。",

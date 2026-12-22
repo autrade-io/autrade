@@ -8,7 +8,7 @@ import 'package:web_dex/bloc/feedback_form/feedback_form_bloc.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
 import 'package:web_dex/services/feedback/feedback_models.dart';
 import 'package:web_dex/shared/constants.dart';
-import 'package:web_dex/views/autrade_info/info_page_parts.dart';
+import 'package:web_dex/shared/widgets/autrade_logo.dart';
 
 /// The report form under the screenshot: a bug report or a suggestion, the
 /// text, and an optional email for an answer. It warns never to send a
@@ -46,11 +46,28 @@ class CustomFeedbackForm extends StatelessWidget {
                       scrollController: scrollController,
                       topPadding: scrollController != null ? 20.0 : 0.0,
                       children: [
-                        InfoNote(
+                        // One line, so the text field stays in view.
+                        Row(
                           key: const Key('report-seed-warning'),
-                          text: LocaleKeys.auiReportSeedWarning.tr(),
+                          children: [
+                            const Icon(
+                              Icons.lock_outline,
+                              size: 16,
+                              color: autradeGoldDeep,
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                LocaleKeys.auiReportSeedWarning.tr(),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(fontWeight: FontWeight.w600),
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 8),
                         _SectionTitle(
                           title: LocaleKeys.feedbackFormKindQuestion.tr(),
                         ),

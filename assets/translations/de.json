@@ -1242,7 +1242,7 @@
   "auiSaleRetry": "Erneut versuchen",
   "auiReportTitle": "Fehler melden",
   "auiReportSuggestion": "Vorschlag",
-  "auiReportSeedWarning": "Senden Sie nie Ihre Wiederherstellungsphrase, Ihr Passwort oder Ihre privaten Schlüssel, auch nicht an uns. Niemand bei AuTrade wird danach fragen.",
+  "auiReportSeedWarning": "Senden Sie nie Ihre Wiederherstellungsphrase oder Schlüssel. Niemand bei AuTrade fragt danach.",
   "auiReportCoinsHelp": "Coins fehlen? Ihr Guthaben bleibt in seinen eigenen Netzen, auch wenn die App nichts zeigt. Prüfen Sie, ob der Coin in Ihrer Wallet eingeschaltet ist und ob Sie dieselbe Wiederherstellungsphrase verwendet haben. BTC-Guthaben brauchen AuTrades eigenen Bitcoin-Server, der noch nicht läuft.",
   "auiReportPrivacy": "Was gesendet wird: Ihr Text, der Screenshot (Sie können zuerst über Privates zeichnen), Ihre E-Mail, wenn Sie eine angeben, sowie App-Version, Plattform und Sprache. Kein Wallet-Name, keine Adresse, kein Guthaben, kein Schlüssel. Meldungen gehen per E-Mail an die AuTrade-Entwickler.",
   "auiReportNotAvailable": "Aus dieser Version lassen sich noch keine Meldungen senden. Sie können den Entwicklern an dev@autrade.io schreiben.",

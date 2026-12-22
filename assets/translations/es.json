@@ -1242,7 +1242,7 @@
   "auiSaleRetry": "Reintentar",
   "auiReportTitle": "Informar de un error",
   "auiReportSuggestion": "Sugerencia",
-  "auiReportSeedWarning": "Nunca envíes tu frase de recuperación, tu contraseña ni tus claves privadas, ni siquiera a nosotros. Nadie de AuTrade te las pedirá nunca.",
+  "auiReportSeedWarning": "Nunca envíes tu frase de recuperación ni tus claves. Nadie de AuTrade te las pedirá.",
   "auiReportCoinsHelp": "¿Faltan monedas? Tus fondos siguen en sus propias redes, aunque la app no muestre nada. Comprueba que la moneda está activada en tu monedero y que restauraste la misma frase de recuperación. Los saldos de BTC necesitan el servidor Bitcoin propio de AuTrade, que aún no funciona.",
   "auiReportPrivacy": "Qué se envía: tu texto, la captura (antes puedes dibujar encima de lo privado), tu email si lo das, y la versión de la app, la plataforma y el idioma. Ningún nombre de monedero, dirección, saldo ni clave. Los informes llegan por email a los desarrolladores de AuTrade.",
   "auiReportNotAvailable": "Esta versión aún no puede enviar informes. Puedes escribir a los desarrolladores a dev@autrade.io.",

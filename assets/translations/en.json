@@ -1242,7 +1242,7 @@
   "auiSaleRetry": "Try again",
   "auiReportTitle": "Report a bug",
   "auiReportSuggestion": "Suggestion",
-  "auiReportSeedWarning": "Never send your recovery phrase, password or private keys, not even to us. Nobody at AuTrade will ever ask for them.",
+  "auiReportSeedWarning": "Never send your recovery phrase or keys. Nobody at AuTrade will ask for them.",
   "auiReportCoinsHelp": "Coins missing? Your funds stay on their own networks, even when the app shows nothing. Check that the coin is turned on in your wallet and that you restored the same recovery phrase. BTC balances need AuTrade's own Bitcoin server, which is not running yet.",
   "auiReportPrivacy": "What is sent: your text, the screenshot (you can draw over anything private first), your email if you give one, and the app version, platform and language. No wallet name, address, balance or key. Reports go by email to the AuTrade developers.",
   "auiReportNotAvailable": "Reports can't be sent from this build yet. You can email the developers at dev@autrade.io instead.",

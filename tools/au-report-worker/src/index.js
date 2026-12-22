@@ -80,7 +80,19 @@ export function clientKey(address) {
   return groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, "")).join(":") + "::/64";
 }
 
-/** The email for a report, in the shape env.EMAIL.send() takes. */
+/** Base64 to bytes. */
+export function base64ToBytes(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+/**
+ * The email for a report, in the shape env.EMAIL.send() takes. The
+ * screenshot goes as bytes: a string given as attachment content is sent as
+ * text, which made the attached PNG unreadable.
+ */
 export function buildEmail(report, { to, from, id }) {
   const firstLine = report.text.split("\n")[0].slice(0, 70);
   const lines = [
@@ -100,17 +112,17 @@ export function buildEmail(report, { to, from, id }) {
     subject: `[AuTrade ${TYPES[report.type]}] ${firstLine}`,
     text: lines.join("\n"),
     ...(report.screenshot
-      ? { attachments: [{ content: report.screenshot, filename: "screenshot.png", type: "image/png", disposition: "attachment" }] }
+      ? { attachments: [{ content: base64ToBytes(report.screenshot), filename: "screenshot.png", type: "image/png", disposition: "attachment" }] }
       : {})
   };
 }
 
-const utf8b64 = (text) => {
-  const bytes = new TextEncoder().encode(text);
+const bytesToBase64 = (bytes) => {
   let bin = "";
   for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return btoa(bin);
 };
+const utf8b64 = (text) => bytesToBase64(new TextEncoder().encode(text));
 const wrap76 = (b64) => b64.replace(/.{1,76}/g, "$&\r\n");
 const encodeHeader = (s) => (/^[\x20-\x7e]*$/.test(s) ? s : `=?UTF-8?B?${utf8b64(s)}?=`);
 
@@ -132,7 +144,8 @@ export function buildMime(mail, { id, now = new Date() }) {
   ];
   const parts = [`--${boundary}`, "Content-Type: text/plain; charset=utf-8", "Content-Transfer-Encoding: base64", "", wrap76(utf8b64(mail.text))];
   for (const a of mail.attachments ?? []) {
-    parts.push(`--${boundary}`, `Content-Type: ${a.type}; name="${a.filename}"`, `Content-Disposition: attachment; filename="${a.filename}"`, "Content-Transfer-Encoding: base64", "", wrap76(a.content));
+    const b64 = typeof a.content === "string" ? a.content : bytesToBase64(a.content);
+    parts.push(`--${boundary}`, `Content-Type: ${a.type}; name="${a.filename}"`, `Content-Disposition: attachment; filename="${a.filename}"`, "Content-Transfer-Encoding: base64", "", wrap76(b64));
   }
   parts.push(`--${boundary}--`, "");
   return headers.join("\r\n") + "\r\n\r\n" + parts.join("\r\n");

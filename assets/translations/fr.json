@@ -1242,7 +1242,7 @@
   "auiSaleRetry": "Réessayer",
   "auiReportTitle": "Signaler un bug",
   "auiReportSuggestion": "Suggestion",
-  "auiReportSeedWarning": "N'envoyez jamais votre phrase de récupération, votre mot de passe ou vos clés privées, même à nous. Personne chez AuTrade ne vous les demandera.",
+  "auiReportSeedWarning": "N'envoyez jamais votre phrase de récupération ni vos clés. Personne chez AuTrade ne les demandera.",
   "auiReportCoinsHelp": "Des cryptos manquent ? Vos fonds restent sur leurs propres réseaux, même quand l'app n'affiche rien. Vérifiez que la crypto est activée dans votre portefeuille et que vous avez restauré la même phrase de récupération. Les soldes BTC ont besoin du serveur Bitcoin propre à AuTrade, qui ne fonctionne pas encore.",
   "auiReportPrivacy": "Ce qui est envoyé : votre texte, la capture (vous pouvez d'abord dessiner sur ce qui est privé), votre e-mail si vous le donnez, la version de l'app, la plateforme et la langue. Aucun nom de portefeuille, adresse, solde ni clé. Les rapports arrivent par e-mail aux développeurs d'AuTrade.",
   "auiReportNotAvailable": "Cette version ne peut pas encore envoyer de rapports. Vous pouvez écrire aux développeurs à dev@autrade.io.",

@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:web_dex/bloc/version_info/version_info_bloc.dart';
+import 'package:web_dex/services/feedback/app_feedback_wrapper.dart';
 import 'package:web_dex/services/feedback/custom_feedback_form.dart';
 import 'package:web_dex/services/feedback/feedback_models.dart';
 import 'package:web_dex/services/feedback/providers/autrade_report_provider.dart';
@@ -163,6 +164,39 @@ void testFixRound() {
     expect(
       File('assets/legal/privacy-notice.md').readAsStringSync(),
       contains('Bug reports'),
+    );
+  });
+
+  test(
+    'the report window uses AuTrade colours, fonts and the app language',
+    () {
+      for (final b in Brightness.values) {
+        final t = AppFeedbackWrapper.formTheme(b);
+        expect(t.colorScheme.primary, isIn([autradeCharcoal, autradeGold]));
+        expect(t.textTheme.bodyMedium?.fontFamilyFallback, contains('Heebo'));
+      }
+      expect(AppFeedbackWrapper.drawColors, contains(autradeGold));
+      final src = File(
+        'lib/services/feedback/app_feedback_wrapper.dart',
+      ).readAsStringSync();
+      expect(
+        src,
+        contains('localeOverride: EasyLocalization.of(context)?.locale'),
+      );
+    },
+  );
+
+  test('Hebrew has a bundled fallback font, so no font server is asked', () {
+    final boot = File('web/flutter_bootstrap.js').readAsStringSync();
+    expect(boot, contains('fontFallbackBaseUrl: "/fonts/fallback/"'));
+    final dir = Directory('web/fonts/fallback/notosanshebrew/v46');
+    final files = dir.listSync().whereType<File>().toList();
+    expect(files.length, 1);
+    final head = files.single.readAsBytesSync().sublist(0, 4);
+    expect(String.fromCharCodes(head), 'wOF2');
+    expect(
+      File('web/fonts/fallback/notosanshebrew/OFL.txt').existsSync(),
+      isTrue,
     );
   });
 }
