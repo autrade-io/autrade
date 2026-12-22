@@ -6,6 +6,9 @@ import 'package:web_dex/views/dex/entity_details/swap/swap_recover_button.dart';
 import 'package:web_dex/views/dex/entity_details/trading_details_coin_pair.dart';
 import 'package:web_dex/views/dex/entity_details/trading_details_total_time.dart';
 import 'package:web_dex/shared/widgets/copied_text.dart';
+import 'package:web_dex/views/autrade_info/info_page_parts.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:web_dex/generated/codegen_loader.g.dart';
 
 /// SwapDetails shows the basic information of a DEX swap including coin pairs,
 /// timing and progress steps.  It now includes the swap UUID with a copy
@@ -28,6 +31,15 @@ class SwapDetails extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
+          // AuTrade: an unfinished swap's state is kept in this browser.
+          if (!swapStatus.isCompleted && !isFailed)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 20),
+              child: InfoNote(
+                key: const Key('swap-keep-open-note'),
+                text: LocaleKeys.auiSwapKeepOpenNote.tr(),
+              ),
+            ),
           if (swapStatus.recoverable)
             Padding(
               padding: const EdgeInsets.only(bottom: 20),

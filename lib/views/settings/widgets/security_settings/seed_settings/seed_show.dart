@@ -21,6 +21,7 @@ import 'package:web_dex/shared/widgets/dry_intrinsic.dart';
 import 'package:web_dex/views/settings/widgets/security_settings/seed_settings/seed_back_button.dart';
 import 'package:web_dex/views/wallet/coin_details/receive/qr_code_address.dart';
 import 'package:web_dex/shared/screenshot/screenshot_sensitivity.dart';
+import 'package:web_dex/views/autrade_info/info_page_parts.dart';
 
 class SeedShow extends StatelessWidget {
   const SeedShow({required this.seedPhrase, required this.privKeys});
@@ -232,6 +233,12 @@ class _TitleRow extends StatelessWidget {
         Text(
           LocaleKeys.seedPhraseMakeSureBody.tr(),
           style: Theme.of(context).textTheme.bodyLarge,
+        ),
+        const SizedBox(height: 12),
+        // AuTrade: the wallet lives only in this browser.
+        InfoNote(
+          key: const Key('seed-browser-note'),
+          text: LocaleKeys.auiSeedBrowserNote.tr(),
         ),
         const SizedBox(height: 12),
         Container(

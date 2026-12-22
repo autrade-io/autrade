@@ -1231,5 +1231,7 @@
   "auiSaleStateReview": "等待审核（{}）",
   "auiSaleErrUsed": "此 AU 地址已使用过该优惠。",
   "auiSaleErrGeneric": "无法创建订单（{}）。",
-  "auiSalePayNote": "可用任意 BTC 钱包付款。发送前请核对地址：发到错误地址的 BTC 无法找回。"
+  "auiSalePayNote": "可用任意 BTC 钱包付款。发送前请核对地址：发到错误地址的 BTC 无法找回。",
+  "auiSeedBrowserNote": "你的钱包只保存在这个浏览器中。清除 Cookie 和网站数据，或换到另一台设备，都会让它从浏览器中消失。你的资金仍在区块链上，助记词可以恢复同一个钱包和相同的地址。请把助记词安全地离线保存。",
+  "auiSwapKeepOpenNote": "交换正在进行中。在它完成之前，请保持此页面打开，不要清除此浏览器的网站数据：交换的进度（包括出现问题时的自动退款）都保存在这个浏览器中。"
 }

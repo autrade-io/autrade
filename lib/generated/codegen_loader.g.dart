@@ -1218,5 +1218,7 @@ abstract class  LocaleKeys {
   static const auiSaleErrUsed = 'auiSaleErrUsed';
   static const auiSaleErrGeneric = 'auiSaleErrGeneric';
   static const auiSalePayNote = 'auiSalePayNote';
+  static const auiSeedBrowserNote = 'auiSeedBrowserNote';
+  static const auiSwapKeepOpenNote = 'auiSwapKeepOpenNote';
 
 }

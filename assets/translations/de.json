@@ -1231,5 +1231,7 @@
   "auiSaleStateReview": "Wartet auf Prüfung ({})",
   "auiSaleErrUsed": "Diese AU-Adresse hat das Angebot schon genutzt.",
   "auiSaleErrGeneric": "Die Bestellung konnte nicht erstellt werden ({}).",
-  "auiSalePayNote": "Zahle aus einer beliebigen BTC-Wallet. Prüfe die Adresse vor dem Senden: BTC an eine falsche Adresse lassen sich nicht zurückholen."
+  "auiSalePayNote": "Zahle aus einer beliebigen BTC-Wallet. Prüfe die Adresse vor dem Senden: BTC an eine falsche Adresse lassen sich nicht zurückholen.",
+  "auiSeedBrowserNote": "Deine Wallet gibt es nur in diesem Browser. Wenn du Cookies und Websitedaten löschst oder das Gerät wechselst, verschwindet sie aus dem Browser. Dein Guthaben bleibt auf der Blockchain, und deine Seed-Phrase stellt dieselbe Wallet mit denselben Adressen wieder her. Bewahre die Seed-Phrase sicher und offline auf.",
+  "auiSwapKeepOpenNote": "Ein Swap läuft. Lass diese Seite offen und lösche die Websitedaten dieses Browsers nicht, bis er fertig ist: Der Stand des Swaps, einschließlich der automatischen Rückerstattung, falls etwas schiefgeht, ist in diesem Browser gespeichert."
 }
