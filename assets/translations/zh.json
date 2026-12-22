@@ -1241,7 +1241,6 @@
   "auiWalletGetAu": "获取 AU",
   "auiSaleRetry": "重试",
   "auiReportTitle": "报告错误",
-  "auiReportButton": "报告",
   "auiReportSuggestion": "建议",
   "auiReportSeedWarning": "切勿发送您的恢复短语、密码或私钥，即使是发给我们。AuTrade 的任何人都不会向您索要。",
   "auiReportCoinsHelp": "币不见了？即使应用里什么都不显示，您的资金仍在各自的网络上。请检查钱包中是否已开启该币，并确认恢复时用的是同一个恢复短语。BTC 余额需要 AuTrade 自己的比特币服务器，它还没有运行。",
@@ -1252,5 +1251,6 @@
   "auiReportErrSecret": "这段文字看起来像恢复短语或私钥，因此没有发送。请删除它：修复错误不需要它。",
   "auiReportErrBusy": "报告服务繁忙。请稍后再试。",
   "auiComparedToCexInfo": "将此汇率与 Binance 的市场价格比较，CoinGecko 作为备用。仅供参考，不作承诺。",
-  "auiOrderBookEmpty": "此交易对还没有报价。有人发布报价后会立即显示在这里。"
+  "auiOrderBookEmpty": "此交易对还没有报价。有人发布报价后会立即显示在这里。",
+  "auiReportErrUnreachable": "目前无法连接报告服务。请稍后再试，或发邮件到 dev@autrade.io 联系开发者。"
 }

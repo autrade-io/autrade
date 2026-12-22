@@ -56,7 +56,7 @@ class _InfoLink {
   /// Static file opened in a new tab, for files agents read.
   final String? path;
 
-  /// The bug report row: a Report button opens the report window.
+  /// The bug report row: a tap opens the report window.
   final bool report;
 }
 
@@ -204,19 +204,6 @@ class _InfoLinkItem extends StatelessWidget {
                 Icons.open_in_new,
                 size: 14,
                 color: itemColor.withValues(alpha: 0.6),
-              ),
-            if (link.report)
-              OutlinedButton(
-                key: const Key('info-link-report-button'),
-                onPressed: () => context.showFeedback(),
-                style: OutlinedButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  minimumSize: const Size(0, 28),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  textStyle: const TextStyle(fontSize: 12.5),
-                ),
-                child: Text(LocaleKeys.auiReportButton.tr()),
               ),
           ],
         ),

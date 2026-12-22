@@ -1241,7 +1241,6 @@
   "auiWalletGetAu": "AU erhalten",
   "auiSaleRetry": "Erneut versuchen",
   "auiReportTitle": "Fehler melden",
-  "auiReportButton": "Melden",
   "auiReportSuggestion": "Vorschlag",
   "auiReportSeedWarning": "Senden Sie nie Ihre Wiederherstellungsphrase, Ihr Passwort oder Ihre privaten Schlüssel, auch nicht an uns. Niemand bei AuTrade wird danach fragen.",
   "auiReportCoinsHelp": "Coins fehlen? Ihr Guthaben bleibt in seinen eigenen Netzen, auch wenn die App nichts zeigt. Prüfen Sie, ob der Coin in Ihrer Wallet eingeschaltet ist und ob Sie dieselbe Wiederherstellungsphrase verwendet haben. BTC-Guthaben brauchen AuTrades eigenen Bitcoin-Server, der noch nicht läuft.",
@@ -1252,5 +1251,6 @@
   "auiReportErrSecret": "Der Text sieht wie eine Wiederherstellungsphrase oder ein privater Schlüssel aus und wurde daher nicht gesendet. Entfernen Sie ihn: Niemand braucht ihn, um einen Fehler zu beheben.",
   "auiReportErrBusy": "Der Meldedienst ist ausgelastet. Versuchen Sie es später erneut.",
   "auiComparedToCexInfo": "Vergleicht diesen Kurs mit Marktpreisen von Binance, mit CoinGecko als Ersatz. Ein Richtwert, keine Zusage.",
-  "auiOrderBookEmpty": "Noch keine Angebote für dieses Paar. Sie erscheinen hier, sobald jemand eines einstellt."
+  "auiOrderBookEmpty": "Noch keine Angebote für dieses Paar. Sie erscheinen hier, sobald jemand eines einstellt.",
+  "auiReportErrUnreachable": "Der Meldedienst ist gerade nicht erreichbar. Versuchen Sie es später erneut oder schreiben Sie den Entwicklern an dev@autrade.io."
 }

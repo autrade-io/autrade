@@ -1241,7 +1241,6 @@
   "auiWalletGetAu": "Get AU",
   "auiSaleRetry": "Try again",
   "auiReportTitle": "Report a bug",
-  "auiReportButton": "Report",
   "auiReportSuggestion": "Suggestion",
   "auiReportSeedWarning": "Never send your recovery phrase, password or private keys, not even to us. Nobody at AuTrade will ever ask for them.",
   "auiReportCoinsHelp": "Coins missing? Your funds stay on their own networks, even when the app shows nothing. Check that the coin is turned on in your wallet and that you restored the same recovery phrase. BTC balances need AuTrade's own Bitcoin server, which is not running yet.",
@@ -1252,5 +1251,6 @@
   "auiReportErrSecret": "The text looks like a recovery phrase or a private key, so it was not sent. Remove it: nobody needs it to fix a bug.",
   "auiReportErrBusy": "The report service is busy. Try again later.",
   "auiComparedToCexInfo": "Compares this rate with market prices from Binance, with CoinGecko as a backup. It is a guide, not a promise.",
-  "auiOrderBookEmpty": "No offers yet for this pair. They show here as soon as someone posts one."
+  "auiOrderBookEmpty": "No offers yet for this pair. They show here as soon as someone posts one.",
+  "auiReportErrUnreachable": "The report service can't be reached right now. Try again later, or email the developers at dev@autrade.io."
 }

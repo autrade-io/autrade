@@ -1227,7 +1227,6 @@ abstract class  LocaleKeys {
   static const auiWalletGetAu = 'auiWalletGetAu';
   static const auiSaleRetry = 'auiSaleRetry';
   static const auiReportTitle = 'auiReportTitle';
-  static const auiReportButton = 'auiReportButton';
   static const auiReportSuggestion = 'auiReportSuggestion';
   static const auiReportSeedWarning = 'auiReportSeedWarning';
   static const auiReportCoinsHelp = 'auiReportCoinsHelp';
@@ -1239,5 +1238,6 @@ abstract class  LocaleKeys {
   static const auiReportErrBusy = 'auiReportErrBusy';
   static const auiComparedToCexInfo = 'auiComparedToCexInfo';
   static const auiOrderBookEmpty = 'auiOrderBookEmpty';
+  static const auiReportErrUnreachable = 'auiReportErrUnreachable';
 
 }

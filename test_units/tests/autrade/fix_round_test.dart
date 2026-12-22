@@ -108,6 +108,23 @@ void testFixRound() {
     final report = src.indexOf("'info-link-report'");
     final llms = src.indexOf("'info-link-llms'");
     expect(terms < report && report < llms, isTrue);
+    // The whole row opens the report window; no extra small button.
+    expect(src, isNot(contains('info-link-report-button')));
+  });
+
+  test('the app sends reports to the AuTrade Worker by default', () {
+    expect(
+      AutradeReportProvider.defaultEndpoint,
+      'https://report.autrade.io/v1/report',
+    );
+    expect(AutradeReportProvider.fromEnvironment().isAvailable, isTrue);
+    final wrangler = File(
+      'tools/au-report-worker/wrangler.jsonc',
+    ).readAsStringSync();
+    expect(wrangler, contains('report.autrade.io'));
+    expect(wrangler, contains('"observability": { "enabled": false }'));
+    // The recipient is set in the dashboard, not in the source.
+    expect(wrangler, isNot(contains('REPORT_TO":')));
   });
 
   test('every new text is in all 8 languages', () {
@@ -117,7 +134,7 @@ void testFixRound() {
       'auiWalletGetAu',
       'auiSaleRetry',
       'auiReportTitle',
-      'auiReportButton',
+      'auiReportErrUnreachable',
       'auiReportSuggestion',
       'auiReportSeedWarning',
       'auiReportCoinsHelp',

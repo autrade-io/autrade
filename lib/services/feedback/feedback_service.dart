@@ -82,8 +82,9 @@ class FeedbackService {
     } on AutradeReportError {
       rethrow;
     } catch (e) {
+      // The service could not be reached at all.
       if (kDebugMode) debugPrint('Failed to submit report: $e');
-      return false;
+      throw const AutradeReportError(0, 'unreachable');
     }
   }
 }
@@ -97,6 +98,10 @@ String reportErrorText(AutradeReportError e) {
       return LocaleKeys.auiReportErrSecret.tr();
     case 'busy':
       return LocaleKeys.auiReportErrBusy.tr();
+    case 'unreachable':
+    case 'not_configured':
+    case 'send_failed':
+      return LocaleKeys.auiReportErrUnreachable.tr();
     default:
       return LocaleKeys.feedbackError.tr();
   }

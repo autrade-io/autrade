@@ -1,0 +1,12 @@
+{
+  "name": "autrade-report-worker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AuTrade bug report service as a Cloudflare Worker: emails reports to the developers. No dependencies.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "deploy": "npx wrangler@4 deploy"
+  }
+}

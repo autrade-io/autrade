@@ -1241,7 +1241,6 @@
   "auiWalletGetAu": "Conseguir AU",
   "auiSaleRetry": "Reintentar",
   "auiReportTitle": "Informar de un error",
-  "auiReportButton": "Informar",
   "auiReportSuggestion": "Sugerencia",
   "auiReportSeedWarning": "Nunca envíes tu frase de recuperación, tu contraseña ni tus claves privadas, ni siquiera a nosotros. Nadie de AuTrade te las pedirá nunca.",
   "auiReportCoinsHelp": "¿Faltan monedas? Tus fondos siguen en sus propias redes, aunque la app no muestre nada. Comprueba que la moneda está activada en tu monedero y que restauraste la misma frase de recuperación. Los saldos de BTC necesitan el servidor Bitcoin propio de AuTrade, que aún no funciona.",
@@ -1252,5 +1251,6 @@
   "auiReportErrSecret": "El texto parece una frase de recuperación o una clave privada, así que no se ha enviado. Bórralo: nadie lo necesita para arreglar un error.",
   "auiReportErrBusy": "El servicio de informes está ocupado. Inténtalo más tarde.",
   "auiComparedToCexInfo": "Compara esta tasa con los precios de mercado de Binance, con CoinGecko como respaldo. Es una orientación, no una promesa.",
-  "auiOrderBookEmpty": "Aún no hay ofertas para este par. Aparecerán aquí en cuanto alguien publique una."
+  "auiOrderBookEmpty": "Aún no hay ofertas para este par. Aparecerán aquí en cuanto alguien publique una.",
+  "auiReportErrUnreachable": "No se puede contactar con el servicio de informes ahora mismo. Inténtalo más tarde o escribe a los desarrolladores a dev@autrade.io."
 }

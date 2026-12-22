@@ -1,0 +1,26 @@
+// AuTrade bug report Worker. Deploy with: npx wrangler@4 deploy
+{
+  "name": "autrade-report",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  // Reports are answered at https://report.autrade.io/v1/report.
+  "routes": [{ "pattern": "report.autrade.io", "custom_domain": true }],
+  // Sends mail through Cloudflare. Only the recipient set below may receive.
+  "send_email": [{ "name": "EMAIL" }],
+  // Per Cloudflare location: 3 reports a minute per client network, and 30
+  // a minute in all. Cloudflare allows only 10 or 60 second periods.
+  "ratelimits": [
+    { "name": "PER_CLIENT", "namespace_id": "7901", "simple": { "limit": 3, "period": 60 } },
+    { "name": "ALL_CLIENTS", "namespace_id": "7902", "simple": { "limit": 30, "period": 60 } }
+  ],
+  "vars": {
+    "REPORT_FROM": "reports@autrade.io",
+    "ALLOWED_ORIGINS": "https://autrade.io,https://www.autrade.io,http://localhost:8080"
+  },
+  // REPORT_TO is not in this file: set it in the dashboard (Settings >
+  // Variables and Secrets) to the verified destination address that
+  // dev@autrade.io forwards to.
+  // No request logs: the Worker keeps no record of who sent a report.
+  "observability": { "enabled": false },
+  "workers_dev": false
+}

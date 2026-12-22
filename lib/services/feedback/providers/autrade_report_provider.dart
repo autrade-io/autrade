@@ -7,16 +7,23 @@ import 'package:web_dex/services/feedback/feedback_provider.dart';
 /// Sends a bug report or suggestion to AuTrade's own report service
 /// (`tools/au-report`), which forwards it by email to the developers.
 ///
-/// The service address is set at build time with
-/// `--dart-define=AUTRADE_REPORT_URL=https://.../v1/report`. Without it the
-/// app cannot send reports and says so.
+/// The service is AuTrade's Cloudflare Worker (`tools/au-report-worker`) at
+/// [defaultEndpoint]. A build can point elsewhere with
+/// `--dart-define=AUTRADE_REPORT_URL=https://.../v1/report`, or turn reports
+/// off with an empty value; the app then says reports cannot be sent.
 class AutradeReportProvider implements FeedbackProvider {
   AutradeReportProvider({required this.endpoint, http.Client? client})
     : _client = client ?? http.Client();
 
   factory AutradeReportProvider.fromEnvironment() => AutradeReportProvider(
-    endpoint: const String.fromEnvironment('AUTRADE_REPORT_URL'),
+    endpoint: const String.fromEnvironment(
+      'AUTRADE_REPORT_URL',
+      defaultValue: defaultEndpoint,
+    ),
   );
+
+  /// AuTrade's own report service.
+  static const String defaultEndpoint = 'https://report.autrade.io/v1/report';
 
   final String endpoint;
   final http.Client _client;

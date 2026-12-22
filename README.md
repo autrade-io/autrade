@@ -42,10 +42,11 @@ first and a desktop app follows. There are no mobile apps yet.
   a taker holds at least 0.001 AU and signs a short-lived discount
   attestation (secp256k1). It is not running yet, so
   [`web/fees/relay-keys.json`](web/fees/relay-keys.json) lists no keys.
-- [`tools/au-report`](tools/au-report/): the bug report service behind the
-  app's Report a bug window. It forwards reports by email to the developers
-  and keeps nothing. Not deployed yet; the app finds it through
-  `--dart-define=AUTRADE_REPORT_URL`.
+- [`tools/au-report-worker`](tools/au-report-worker/): the bug report service
+  behind the app's Report a bug window, as a Cloudflare Worker at
+  report.autrade.io. It emails reports to the developers and keeps nothing.
+  [`tools/au-report`](tools/au-report/) is the same service for a server of
+  our own.
 
 ## Fees
 
