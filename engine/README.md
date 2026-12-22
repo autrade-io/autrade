@@ -71,10 +71,11 @@ Makers check that the taker paid their own fee rate to their own fee key, so
 AuTrade's engine cannot trade with makers on the Komodo/Gleec networks, and
 AuTrade does not connect to them at all. The seed nodes in
 `sdk/packages/komodo_defi_framework/assets/config/seed_nodes.json` are
-AuTrade's own (`seed1.autrade.io`, `seed2.autrade.io`), which are not running
-yet, so the order book is empty in the preview. The netid is `kDefaultNetId`
-in `sdk/packages/komodo_defi_types/lib/src/constants.dart`; choose AuTrade's
-own netid when its seed nodes go live.
+AuTrade's own (`seed1.autrade.io`, `seed2.autrade.io`) on AuTrade's own
+netid, 7979 (`kDefaultNetId` in
+`sdk/packages/komodo_defi_types/lib/src/constants.dart`). The engine derives
+the ports from the netid: P2P tcp 39692, wss 39702. Until the seed nodes run,
+the order book is empty.
 
 ## License
 

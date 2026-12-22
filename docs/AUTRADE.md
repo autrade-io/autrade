@@ -80,9 +80,11 @@ notice is kept, in the source files and in engine/LEGAL/COPYRIGHT.
 1. **Trading fee key.** The bundled engine is AuTrade's build (0.10%, no
    burn) with a placeholder fee key, so trading is refused. Build it with the
    real `AUTRADE_DEX_FEE_PUBKEY` before any real trade (`engine/README.md`).
-2. **Network ID.** KDF uses netid 6133, the order book shared with other
-   Komodo-based wallets, whose makers expect their own fee. AuTrade needs its
-   own netid and seed nodes, and its own makers to fill the order book.
+2. **Network ID.** AuTrade runs its own network, netid 7979, apart from the
+   Komodo-based order book on 6133, whose makers expect their own fee. The
+   seed nodes are seed1.autrade.io and seed2.autrade.io (P2P tcp 39692,
+   wss 39702; the engine derives both ports from the netid). AuTrade also
+   needs its own makers to fill the order book.
 3. **ETH and USDC transaction history** is not shown in phase A: no
    history service is called, and each coin links to the block explorer.
    An AuTrade-run indexer can be added later.

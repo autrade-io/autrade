@@ -4,7 +4,7 @@
         "host": "seed1.autrade.io",
         "type": "domain",
         "wss": true,
-        "netid": 6133,
+        "netid": 7979,
         "contact": [
             {
                 "email": ""
@@ -16,7 +16,7 @@
         "host": "seed2.autrade.io",
         "type": "domain",
         "wss": true,
-        "netid": 6133,
+        "netid": 7979,
         "contact": [
             {
                 "email": ""
