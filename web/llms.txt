@@ -151,7 +151,7 @@ The same status is in /fees/fees.json under `trading_status`.
 ## The wallet's own AU address (hold only)
 
 - Each AuTrade HD wallet has its own AU address, derived from the same
-  recovery phrase at m/44'/0'/0'/0/0 (WIF prefix 128). The app shows it
+  recovery phrase at m/44'/7979'/0'/0/0 (WIF prefix 128). The app shows it
   on the AU discount screen with its balance, and signs the relay's
   one-time text with it, so no AurumCoin wallet is needed.
 - It only holds AU. The app cannot send or trade AU from it; to move the

@@ -1204,7 +1204,7 @@
   "auiHoldBalanceUnknown": "Not checked yet",
   "auiHoldUse": "Use this address for the discount",
   "auiHoldInUse": "This address is linked to your wallet for the discount.",
-  "auiHoldRecovery": "Your recovery phrase restores this address. To move its AU, restore the key at path m/44'/0'/0'/0/0 with a tool that supports it and import it into an AurumCoin wallet.",
+  "auiHoldRecovery": "Your recovery phrase restores this address. To move its AU, restore the key at path m/44'/7979'/0'/0/0 with a tool that supports it and import it into an AurumCoin wallet.",
   "auiHoldRefresh": "Check balance",
   "auiHoldErrNotHd": "This wallet has no AU address of its own. You can use an address from an AurumCoin wallet below.",
   "auiHoldErrEngine": "The wallet's AU address could not be read in this version of the app.",

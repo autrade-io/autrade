@@ -1204,7 +1204,7 @@
   "auiHoldBalanceUnknown": "Sin comprobar todavía",
   "auiHoldUse": "Usar esta dirección para el descuento",
   "auiHoldInUse": "Esta dirección está vinculada a tu monedero para el descuento.",
-  "auiHoldRecovery": "Tu frase de recuperación restaura esta dirección. Para mover sus AU, restaura la clave de la ruta m/44'/0'/0'/0/0 con una herramienta que lo permita e impórtala en un monedero AurumCoin.",
+  "auiHoldRecovery": "Tu frase de recuperación restaura esta dirección. Para mover sus AU, restaura la clave de la ruta m/44'/7979'/0'/0/0 con una herramienta que lo permita e impórtala en un monedero AurumCoin.",
   "auiHoldRefresh": "Comprobar saldo",
   "auiHoldErrNotHd": "Este monedero no tiene dirección AU propia. Puedes usar una dirección de un monedero AurumCoin más abajo.",
   "auiHoldErrEngine": "No se pudo leer la dirección AU del monedero en esta versión de la app.",

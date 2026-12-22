@@ -1204,7 +1204,7 @@
   "auiHoldBalanceUnknown": "Pas encore vérifié",
   "auiHoldUse": "Utiliser cette adresse pour la réduction",
   "auiHoldInUse": "Cette adresse est liée à ton portefeuille pour la réduction.",
-  "auiHoldRecovery": "Ta phrase de récupération restaure cette adresse. Pour déplacer ses AU, restaure la clé du chemin m/44'/0'/0'/0/0 avec un outil qui le permet et importe-la dans un portefeuille AurumCoin.",
+  "auiHoldRecovery": "Ta phrase de récupération restaure cette adresse. Pour déplacer ses AU, restaure la clé du chemin m/44'/7979'/0'/0/0 avec un outil qui le permet et importe-la dans un portefeuille AurumCoin.",
   "auiHoldRefresh": "Vérifier le solde",
   "auiHoldErrNotHd": "Ce portefeuille n'a pas d'adresse AU à lui. Tu peux utiliser une adresse d'un portefeuille AurumCoin ci-dessous.",
   "auiHoldErrEngine": "Impossible de lire l'adresse AU du portefeuille dans cette version de l'app.",

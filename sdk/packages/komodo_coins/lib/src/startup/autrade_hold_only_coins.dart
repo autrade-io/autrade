@@ -6,9 +6,14 @@
 ///
 /// AU (AurumCoin) mainnet values from src/kernel/chainparams.cpp in
 /// github.com/aurumcoin-au/Aurumcoin-AU: P2PKH version 0, P2SH 5, WIF 128.
-/// Derivation m/44'/0'/0'/0/0, so the same key can be found again with the
-/// recovery phrase in any BIP44 tool and its WIF imported into an AurumCoin
-/// wallet.
+/// Derivation m/44'/7979'/0'/0/0. AurumCoin has no registered SLIP-44 coin
+/// type (the symbol AU there belongs to another coin), so AuTrade uses its
+/// own number, 7979 (the AuTrade network id), which SLIP-44 does not list.
+/// It is not 0 (Bitcoin), so the AU key can never be any of the wallet's
+/// Bitcoin keys under m/44', m/49', m/84' or m/86', and importing it into
+/// an AurumCoin wallet gives away no Bitcoin key. The key can be found again
+/// with the recovery phrase in any BIP44 tool that takes a custom path, and
+/// its WIF imported into an AurumCoin wallet.
 const List<Map<String, dynamic>> autradeHoldOnlyCoins = [
   {
     'coin': 'AU',
@@ -23,7 +28,7 @@ const List<Map<String, dynamic>> autradeHoldOnlyCoins = [
     'decimals': 8,
     'required_confirmations': 6,
     'wallet_only': true,
-    'derivation_path': "m/44'/0'",
+    'derivation_path': "m/44'/7979'",
     'sign_message_prefix': 'Bitcoin Signed Message:\n',
   },
 ];

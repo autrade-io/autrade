@@ -5,7 +5,7 @@ import 'package:web_dex/services/au_hold/au_message_signer.dart';
 /// The AuTrade wallet's own AU address, for holding AU only.
 ///
 /// The swap engine derives it from the wallet's recovery phrase
-/// (m/44'/0'/0'/0/0, see autrade_hold_only_coins.dart in the SDK) with
+/// (m/44'/7979'/0'/0/0, see autrade_hold_only_coins.dart in the SDK) with
 /// get_private_keys, which works offline: AU is never activated, has no
 /// network connection in the app, and cannot be sent or traded here. The
 /// balance comes from the AU discount service. The key is asked for only

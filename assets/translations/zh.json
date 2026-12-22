@@ -1204,7 +1204,7 @@
   "auiHoldBalanceUnknown": "尚未检查",
   "auiHoldUse": "用此地址获取折扣",
   "auiHoldInUse": "此地址已与你的钱包关联，用于折扣。",
-  "auiHoldRecovery": "你的助记词可以恢复此地址。要转出其中的 AU，请用支持的工具恢复路径 m/44'/0'/0'/0/0 的密钥，并导入 AurumCoin 钱包。",
+  "auiHoldRecovery": "你的助记词可以恢复此地址。要转出其中的 AU，请用支持的工具恢复路径 m/44'/7979'/0'/0/0 的密钥，并导入 AurumCoin 钱包。",
   "auiHoldRefresh": "检查余额",
   "auiHoldErrNotHd": "此钱包没有自己的 AU 地址。你可以使用下方 AurumCoin 钱包中的地址。",
   "auiHoldErrEngine": "此版本的应用无法读取钱包的 AU 地址。",

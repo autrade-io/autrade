@@ -1204,7 +1204,7 @@
   "auiHoldBalanceUnknown": "Noch nicht geprüft",
   "auiHoldUse": "Diese Adresse für den Rabatt nutzen",
   "auiHoldInUse": "Diese Adresse ist für den Rabatt mit deiner Wallet verknüpft.",
-  "auiHoldRecovery": "Deine Wiederherstellungsphrase stellt diese Adresse wieder her. Um ihre AU zu bewegen, stelle den Schlüssel am Pfad m/44'/0'/0'/0/0 mit einem passenden Werkzeug wieder her und importiere ihn in eine AurumCoin-Wallet.",
+  "auiHoldRecovery": "Deine Wiederherstellungsphrase stellt diese Adresse wieder her. Um ihre AU zu bewegen, stelle den Schlüssel am Pfad m/44'/7979'/0'/0/0 mit einem passenden Werkzeug wieder her und importiere ihn in eine AurumCoin-Wallet.",
   "auiHoldRefresh": "Guthaben prüfen",
   "auiHoldErrNotHd": "Diese Wallet hat keine eigene AU-Adresse. Du kannst unten eine Adresse aus einer AurumCoin-Wallet nutzen.",
   "auiHoldErrEngine": "Die AU-Adresse der Wallet ließ sich in dieser App-Version nicht lesen.",

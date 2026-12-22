@@ -80,7 +80,7 @@ void testAuHold() {
       expect(au.containsKey('mm2'), isFalse);
       expect(au['pubtype'], 0);
       expect(au['wiftype'], 128);
-      expect(au['derivation_path'], "m/44'/0'");
+      expect(au['derivation_path'], "m/44'/7979'");
       expect(au.containsKey('electrum'), isFalse);
     });
 

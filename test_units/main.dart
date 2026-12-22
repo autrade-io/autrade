@@ -47,6 +47,7 @@ import 'tests/autrade/fee_schedule_test.dart';
 import 'tests/autrade/legal_and_chart_test.dart';
 import 'tests/autrade/locale_order_test.dart';
 import 'tests/autrade/maker_guards_test.dart';
+import 'tests/autrade/au_path_test.dart';
 import 'tests/autrade/landing_page_test.dart';
 import 'tests/autrade/own_look_test.dart';
 import 'tests/autrade/rtl_isolates_test.dart';
@@ -87,6 +88,7 @@ void main() {
     testComingSoonScroll();
     testOwnLook();
     testLandingPage();
+    testAuPath();
     testTradingStatus();
   });
 
