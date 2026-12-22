@@ -25,9 +25,9 @@ test("stdio: the server starts from settings and answers an agent", async () => 
     await client.connect(transport);
     const s = await client.callTool({ name: "get_status", arguments: {} });
     assert.equal(s.structuredContent.per_trade_limit_usd, 750);
-    assert.equal(s.structuredContent.trading_status.trading_enabled, false);
+    assert.equal(s.structuredContent.trading_status.open_trade_enabled, false);
     const o = await client.callTool({ name: "open_trade", arguments: { base: "BTC-segwit", rel: "USDC-ERC20", volume: "0.01" } });
-    assert.deepEqual(o.structuredContent.blocked_by, ["over_trade_limit", "trading_disabled"]);
+    assert.deepEqual(o.structuredContent.blocked_by, ["over_trade_limit", "open_trade_not_released"]);
   } finally {
     await client.close();
     await kdf.close();

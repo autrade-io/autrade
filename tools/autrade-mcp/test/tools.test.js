@@ -30,8 +30,9 @@ test("a wrong password is reported without echoing it", async () => {
 
 test("status says trading is off and shows the owner's limit", async () => {
   const s = await tools().getStatus();
-  assert.equal(s.trading_status.trading_enabled, false);
-  assert.equal(s.trading_status.code, "trading_disabled");
+  assert.equal(s.trading_status.trading_enabled, true);
+  assert.equal(s.trading_status.code, "trading_enabled");
+  assert.equal(s.trading_status.open_trade_enabled, false);
   assert.equal(s.engine.reachable, true);
   assert.equal(s.per_trade_limit_usd, 2000);
   assert.equal(s.taker_fee_bps, 10);
@@ -70,7 +71,7 @@ test("quote: $995 BTC sale at the best bid, with every fee and the total cost", 
   assert.equal(q.dynamic_minimum.status, "ok");
   assert.equal(q.dynamic_minimum.minimum_usd, 490);
   assert.equal(q.within_limit, true);
-  assert.deepEqual(q.blocked_by, ["trading_disabled"]);
+  assert.deepEqual(q.blocked_by, ["open_trade_not_released"]);
   assert.equal(q.can_open_now, false);
 });
 
@@ -124,9 +125,9 @@ test("open_trade: with no limit set, nothing can be opened", async () => {
   assert.equal(r.opened, false);
 });
 
-test("open_trade: within limit and above the minimum, it still reports trading_disabled", async () => {
+test("open_trade: within limit and above the minimum, it still reports open_trade_not_released", async () => {
   const r = await tools().openTrade({ base: "ETH", rel: "USDC-ERC20", volume: "0.1", price: "3000" });
-  assert.deepEqual(r.blocked_by, ["trading_disabled"]);
+  assert.deepEqual(r.blocked_by, ["open_trade_not_released"]);
   assert.equal(r.opened, false);
 });
 

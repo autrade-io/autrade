@@ -11,7 +11,11 @@ commit `d56a7bc5028f10b9c1bb8370bb2ee16444796a23` plus `autrade-kdf.patch`.
   0.05% AU-holder tier is not implemented yet.
 - **Fee key.** The fee goes to one compressed secp256k1 public key, set at
   build time with `AUTRADE_DEX_FEE_PUBKEY`. Each coin derives its own address
-  from that key (BTC SegWit, ETH and ERC-20 tokens, UTXO forks).
+  from that key. BTC and other UTXO coins: a P2PKH output to the key's
+  hash160, which on BTC is the legacy address starting with 1, also when the
+  coin itself runs in SegWit mode (`generate_taker_fee_tx_outputs` and
+  `validate_fee` use `Builder::build_p2pkh`). ETH and ERC-20 tokens such as
+  USDC: one 0x address, keccak-256 of the uncompressed key.
 - **No burn.** The burn key equals the fee key, so no part of the fee is split.
 - **No built-in price services.** Upstream asked Gleec- and Komodo-run price
   hosts during every swap and for the market maker bot. The list is empty, so

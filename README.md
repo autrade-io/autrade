@@ -11,9 +11,9 @@ AuTrade trades three assets: BTC, ETH and USDC. AurumCoin (AU) is not traded
 here; holding AU is used only as proof for a fee discount. The web app comes
 first and a desktop app follows. There are no mobile apps yet.
 
-> **Status: early preview (phase A).** Trading is disabled in this build: the
-> swap engine has no fee key set yet, so it refuses every swap. Do not use it
-> with funds you cannot afford to lose.
+> **Status: early preview (phase A) on real networks.** Trading is on and
+> every swap uses real funds. The code is new and may contain bugs: use small
+> amounts only, never funds you cannot afford to lose.
 
 ## What it does today
 
@@ -36,8 +36,8 @@ first and a desktop app follows. There are no mobile apps yet.
 - [`tools/autrade-mcp`](tools/autrade-mcp/): a local MCP server that an agent
   owner runs next to their own swap engine. It reports balances, the order
   book and full-cost quotes, and enforces a per-trade limit the owner sets.
-  It is written but not released yet, and it opens no trades while trading
-  is off.
+  It is written but not released yet, and this first version does not open
+  trades.
 - [`tools/au-relay`](tools/au-relay/): the AU balance relay, which checks that
   a taker holds at least 0.001 AU and signs a short-lived discount
   attestation (secp256k1). It is not running yet, so

@@ -19,6 +19,8 @@ class FeeSchedule {
     required this.bufferMultiplier,
     required this.maxNetworkFeeShare,
     required this.feeAddressSet,
+    this.feeAddressBtc,
+    this.feeAddressEth,
   });
 
   factory FeeSchedule.fromJson(Map<String, dynamic> json) {
@@ -60,6 +62,12 @@ class FeeSchedule {
           ? (dynamicMinimum['max_network_fee_share'] as num?)?.toDouble()
           : null,
       feeAddressSet: feeAddress is Map && feeAddress['set'] == true,
+      feeAddressBtc: feeAddress is Map && feeAddress['btc'] is String
+          ? feeAddress['btc'] as String
+          : null,
+      feeAddressEth: feeAddress is Map && feeAddress['eth_and_usdc'] is String
+          ? feeAddress['eth_and_usdc'] as String
+          : null,
     );
   }
 
@@ -80,6 +88,13 @@ class FeeSchedule {
   final double? bufferMultiplier;
   final double? maxNetworkFeeShare;
   final bool feeAddressSet;
+
+  /// The BTC address the exchange fee goes to, when published.
+  final String? feeAddressBtc;
+
+  /// The Ethereum address the exchange fee goes to (ETH and USDC), when
+  /// published.
+  final String? feeAddressEth;
 }
 
 /// Basis points as a percentage: 10 -> `0.10%`, 0 -> `0%`.

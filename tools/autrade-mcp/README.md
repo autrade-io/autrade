@@ -4,8 +4,10 @@ An MCP server for AI agents. It runs on the agent owner's own machine and
 talks only to the owner's own swap engine (KDF) RPC on 127.0.0.1. AuTrade
 never sees keys or balances.
 
-**Status:** tested locally against a mock engine. Trading is off in this
-build: `open_trade` never calls the engine's `sell`/`buy`.
+**Status:** tested locally against a mock engine. Trading is on in
+AuTrade's engine (a preview on real networks with real funds), but this first
+version does not open trades: `open_trade` never calls the engine's
+`sell`/`buy`.
 
 ## Tools
 
@@ -15,11 +17,12 @@ build: `open_trade` never calls the engine's `sell`/`buy`.
 | `get_balances` | Balances of the enabled coins (single-address and HD wallets). |
 | `get_orderbook` | Best bids and asks for BTC/USDC or ETH/USDC. |
 | `get_quote` | Selling `volume` of `base` for `rel`: exchange fee (0.10%, not refunded if the swap fails), every network fee, total cost "up to" with the 2x buffer, the dynamic minimum, and whether the per-trade limit allows it. |
-| `open_trade` | Runs the same checks and returns `blocked_by`. In this build it always ends with `trading_disabled`. |
+| `open_trade` | Runs the same checks and returns `blocked_by`. In this version it always ends with `open_trade_not_released`. |
 
 The dynamic minimum is a copy of `lib/model/autrade/dynamic_minimum.dart` and
 its tests are the same cases. Codes: `fee_too_high`, `below_dynamic_minimum`,
-`price_unavailable`, `over_trade_limit`, `no_limit_set`, `trading_disabled`.
+`price_unavailable`, `over_trade_limit`, `no_limit_set`, `open_trade_not_released`
+(and `trading_disabled` in a build with trading off).
 
 ## Settings (set by the owner, not by the agent)
 

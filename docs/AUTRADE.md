@@ -77,9 +77,11 @@ notice is kept, in the source files and in engine/LEGAL/COPYRIGHT.
 
 ## Known items before real-money use
 
-1. **Trading fee key.** The bundled engine is AuTrade's build (0.10%, no
-   burn) with a placeholder fee key, so trading is refused. Build it with the
-   real `AUTRADE_DEX_FEE_PUBKEY` before any real trade (`engine/README.md`).
+1. **Trading fee key.** Done. The bundled engine is AuTrade's build (0.10%,
+   no burn) with AuTrade's fee key,
+   `026d382603180e55ffcd14fd02d5ef63e4dbbd926db50e19ea8b4e3c1a1d95136f`
+   (BTC `1DmPUNdrnAMfE9KK58P3PQw169DXYNMh3P`, ETH and USDC
+   `0x65a9eFdeA24bf2858A3064E1dB56eFc4D8701e47`). See `engine/README.md`.
 2. **Network ID.** AuTrade runs its own network, netid 7979, apart from the
    Komodo-based order book on 6133, whose makers expect their own fee. The
    seed nodes are seed1.autrade.io and seed2.autrade.io (P2P tcp 39692,
@@ -133,12 +135,13 @@ to `/help/`, so the static pages open instead of the app.
 
 ## Trading status
 
-Trading stays off until the build is made with
-`--dart-define=AUTRADE_TRADING_ENABLED=true` and the engine has a real fee
-address. While it is off, a strip at the top of every screen says so, and
-`web/fees/fees.json` (`trading_status`) and `web/llms.txt` give the same
-status for agents (`status: trading_disabled`,
-`reason: fee_address_not_set`). A test checks that the three agree.
+Trading is on: the bundled engine has AuTrade's fee key, and the preview
+runs on real networks with real funds. A strip at the top of every screen
+says so and asks for small amounts only, and `web/fees/fees.json`
+(`trading_status`) and `web/llms.txt` give the same status for agents
+(`status: trading_enabled`, `stage: preview_real_funds`). A test checks that
+the three agree. Build with `--dart-define=AUTRADE_TRADING_ENABLED=false` to
+turn trading off; the strip then says trading is off.
 
 ## Tests
 

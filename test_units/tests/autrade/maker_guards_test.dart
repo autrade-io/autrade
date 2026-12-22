@@ -209,6 +209,21 @@ void testPhoneBanner() {
     );
     expect(text.maxLines, 1);
     expect(find.byKey(const Key('trading-status-details')), findsOneWidget);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(body: TradingStatusBanner(enabled: true)),
+      ),
+    );
+    final realMoney = tester.widget<Text>(
+      find
+          .descendant(
+            of: find.byKey(const Key('real-money-banner')),
+            matching: find.byType(Text),
+          )
+          .first,
+    );
+    expect(realMoney.maxLines, 1);
   });
 
   test('wallet tabs scroll sideways on a phone', () {

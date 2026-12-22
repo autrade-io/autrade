@@ -44,16 +44,49 @@ void testTradingStatus() {
       status['code'],
       autradeTradingEnabled ? 'trading_enabled' : 'trading_disabled',
     );
-    expect(status['reason'], autradeTradingDisabledReason);
+    if (autradeTradingEnabled) {
+      expect(status['reason'], isNull);
+      expect(status['stage'], autradeTradingStage);
+      expect(status['real_funds'], isTrue);
+    } else {
+      expect(status['reason'], autradeTradingDisabledReason);
+    }
     expect((status['pairs'] as List).toSet(), autradePairs);
     expect(json['live'], autradeTradingEnabled);
   });
 
+  test('the published fee key and addresses match the engine notes', () {
+    final json =
+        jsonDecode(File('web/fees/fees.json').readAsStringSync())
+            as Map<String, dynamic>;
+    final fee = json['fee_address'] as Map<String, dynamic>;
+    const pubkey =
+        '026d382603180e55ffcd14fd02d5ef63e4dbbd926db50e19ea8b4e3c1a1d95136f';
+    const btc = '1DmPUNdrnAMfE9KK58P3PQw169DXYNMh3P';
+    const eth = '0x65a9eFdeA24bf2858A3064E1dB56eFc4D8701e47';
+    expect(fee['set'], isTrue);
+    expect(fee['pubkey'], pubkey);
+    expect(fee['btc'], btc);
+    expect(fee['eth_and_usdc'], eth);
+    for (final page in [
+      'web/llms.txt',
+      'web/fees/index.html',
+      'web/agents/index.html',
+    ]) {
+      final text = File(page).readAsStringSync();
+      for (final v in [pubkey, btc, eth]) {
+        expect(text, contains(v), reason: page);
+      }
+      expect(text, isNot(contains('placeholder')), reason: page);
+    }
+  });
+
   test('llms.txt states the trading status in machine-readable lines', () {
     final text = File('web/llms.txt').readAsStringSync();
-    expect(text, contains('status: trading_disabled'));
-    expect(text, contains('reason: $autradeTradingDisabledReason'));
-    expect(text, contains('trading_enabled: false'));
+    expect(text, contains('status: trading_enabled'));
+    expect(text, contains('stage: $autradeTradingStage'));
+    expect(text, contains('trading_enabled: true'));
+    expect(text, contains('real_funds: true'));
   });
 
   test('only BTC/USDC and ETH/USDC are AuTrade pairs', () {
@@ -69,7 +102,7 @@ void testTradingStatus() {
     expect(keepAutradePairOrders(null, orders), orders);
   });
 
-  testWidgets('the banner shows while trading is off and hides once on', (
+  testWidgets('the banner says trading is off, or warns of real money', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -86,6 +119,32 @@ void testTradingStatus() {
       ),
     );
     expect(find.byKey(const Key('trading-status-banner')), findsNothing);
+    expect(find.byKey(const Key('real-money-banner')), findsOneWidget);
+    expect(find.byKey(const Key('trading-status-details')), findsOneWidget);
+  });
+
+  test('trading is on by default and every text warns of real money', () {
+    expect(autradeTradingEnabled, isTrue);
+    for (final lang in ['en', 'es', 'fr', 'de', 'ru', 'zh', 'ar', 'he']) {
+      final texts =
+          jsonDecode(File('assets/translations/$lang.json').readAsStringSync())
+              as Map<String, dynamic>;
+      for (final key in ['auiRealMoneyBanner', 'auiRealMoneyShort']) {
+        expect(texts[key], isA<String>(), reason: '$lang $key');
+      }
+    }
+    final en =
+        jsonDecode(File('assets/translations/en.json').readAsStringSync())
+            as Map<String, dynamic>;
+    expect(en['auiRealMoneyBanner'], contains('real money'));
+    expect(en['auiRealMoneyBanner'], contains('small amounts'));
+    expect(en['auiPreviewNote'], contains('real money'));
+    for (final entry in en.entries) {
+      final v = entry.value;
+      if (v is String) {
+        expect(v, isNot(contains('no fee address')), reason: entry.key);
+      }
+    }
   });
 
   testWidgets('a small balance button still works with no login state', (
@@ -113,11 +172,8 @@ void testTradingStatus() {
     final en =
         jsonDecode(File('assets/translations/en.json').readAsStringSync())
             as Map<String, dynamic>;
-    expect(en['feeTiersAuProof'], contains('not applied while trading is off'));
-    expect(
-      en['auiFeesNotActive'],
-      contains('not applied while trading is off'),
-    );
+    expect(en['feeTiersAuProof'], contains('not applied yet'));
+    expect(en['auiFeesNotActive'], contains('not applied yet'));
 
     for (final page in [
       'web/llms.txt',
@@ -263,13 +319,18 @@ void testTradingStatus() {
     }
   });
 
-  test('order book is not listed as working while AuTrade seeds are down', () {
+  test('BTC is listed as not running until AuTrade has its own BTC server', () {
     final json =
         jsonDecode(File('web/fees/fees.json').readAsStringSync())
             as Map<String, dynamic>;
     final status = json['trading_status'] as Map<String, dynamic>;
-    expect(status['works_now'], isNot(contains('order_book')));
-    expect(status['not_running_yet'], contains('order_book'));
+    expect(status['works_now'], contains('order_book'));
+    expect(status['not_running_yet'], contains('btc_balances'));
+    expect(status['not_running_yet'], contains('btc_swaps'));
+    final why = status['why_not_running'] as Map<String, dynamic>;
+    for (final item in status['not_running_yet'] as List) {
+      expect(why[item], isA<String>(), reason: '$item');
+    }
   });
 
   testWidgets('the terms checkbox starts unticked and ticks only on a tap', (

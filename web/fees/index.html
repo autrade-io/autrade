@@ -39,13 +39,13 @@ h1::after{background:linear-gradient(90deg,#9C8B27,#C9A227 60%,transparent)}
 <main>
 <h1>AuTrade fees</h1>
 <p>Every fee in one place. People and AI agents read the same text. The same rules are available as JSON at <a href="/fees/fees.json"><code>/fees/fees.json</code></a>.</p>
-<p class="note">Early preview (phase A). Trading is disabled in this preview build: the swap engine has no fee address set yet, so it refuses every swap. The 0.05% discount is not live yet: you can already prove your AU in the app, but no trade uses the lower rate.</p>
+<p class="note">Early preview (phase A) on real networks. Trading is on and every swap uses real money, so use small amounts only. The code is new and may contain bugs. The 0.05% discount is not applied yet: you can already prove your AU in the app, but every swap pays 0.10% for now.</p>
 
 <h2>The fee in one table</h2>
 <table>
 <tr><th>Who</th><th>Exchange fee</th><th>Paid in</th></tr>
 <tr><td>Taker, standard</td><td>0.10% of the amount sent</td><td>The coin the taker sends</td></tr>
-<tr><td>Taker with AU proof (at least 0.001 AU)</td><td>0.05% of the amount sent (<a href="/settings/au-discount">prove your AU</a>; not applied while trading is off)</td><td>The coin the taker sends</td></tr>
+<tr><td>Taker with AU proof (at least 0.001 AU)</td><td>0.05% of the amount sent (<a href="/settings/au-discount">prove your AU</a>; not applied yet, every swap pays 0.10% for now)</td><td>The coin the taker sends</td></tr>
 <tr><td>Maker</td><td>0%</td><td>Nothing</td></tr>
 <tr><td>Everyone</td><td>Network fees, set by each network</td><td>Each network's own coin</td></tr>
 </table>
@@ -58,7 +58,7 @@ h1::after{background:linear-gradient(90deg,#9C8B27,#C9A227 60%,transparent)}
 <p>You sign once. After that, each time you sign in to the same trading wallet or open a trade, the app checks your AU balance again with no new signature, and the discount stays while the address holds 0.001 AU. You can unlink the address at any time.</p>
 <p>Your AuTrade wallet also has its own AU address, made from the same recovery phrase. It only holds AU (AuTrade cannot send or trade AU from it), and it signs the proof for you, so you need no AurumCoin wallet.</p>
 <p><strong>Don't have AU?</strong> AU is not traded on AuTrade yet: safe atomic swaps need time-locks (CLTV/CSV) on the AU chain, and these are not active on AU yet. You can mine AU or buy it elsewhere. There is also an optional one-time offer, 0.001 AU for 0.001 BTC, once per user. It is not open yet.</p>
-<p style="margin-bottom:0">Trading is off in this build, so a verified address shows as verified, but the lower fee is not applied to any trade yet.</p>
+<p style="margin-bottom:0">A verified address shows as verified, but the swap engine does not apply the 0.05% rate yet, so every swap pays 0.10% for now.</p>
 </div>
 
 <h2>Who pays, and in which coin</h2>
@@ -109,14 +109,20 @@ h1::after{background:linear-gradient(90deg,#9C8B27,#C9A227 60%,transparent)}
 </ul>
 
 <h2 id="fee-address">The fee address</h2>
-<p>Not set yet. This build uses a placeholder public key, <code>0250929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac0</code>, the BIP-341 "nothing up my sleeve" point that nobody holds the private key for. While it is in use the engine refuses every swap. The real key will be one compressed secp256k1 public key, published here and in <a href="/fees/fees.json"><code>fees.json</code></a> (field <code>fee_address</code>), with the BTC address and the ETH address (also used for USDC) derived from it.</p>
+<p>AuTrade's fee goes to one compressed secp256k1 public key, <code>026d382603180e55ffcd14fd02d5ef63e4dbbd926db50e19ea8b4e3c1a1d95136f</code>. Each network's address is derived from it:</p>
+<table>
+<tr><th>Network</th><th>Fee address</th></tr>
+<tr><td>Bitcoin (BTC)</td><td><code>1DmPUNdrnAMfE9KK58P3PQw169DXYNMh3P</code> (a legacy address, also when the taker sends from a SegWit address)</td></tr>
+<tr><td>Ethereum (ETH and USDC)</td><td><code>0x65a9eFdeA24bf2858A3064E1dB56eFc4D8701e47</code></td></tr>
+</table>
+<p>The same values are in <a href="/fees/fees.json"><code>fees.json</code></a> (field <code>fee_address</code>). A maker's engine refuses a swap whose taker fee went anywhere else.</p>
 
 <h2 id="schema">fees.json fields</h2>
 <p>All rates are in basis points (bps): 1 bps = 0.01%, so 10 bps = 0.10%. Amounts are decimal strings in whole coins, not satoshi or wei.</p>
 <table>
 <tr><th>Field</th><th>Type</th><th>Meaning</th></tr>
-<tr><td><code>live</code></td><td>boolean</td><td><code>false</code> while trading is disabled in this build.</td></tr>
-<tr><td><code>trading_status</code></td><td>object</td><td>Whether this build can trade: <code>code</code> (<code>trading_disabled</code> or <code>trading_enabled</code>), <code>trading_enabled</code>, <code>reason</code> (now <code>fee_address_not_set</code>), a short <code>message</code>, what <code>works_now</code>, and the <code>pairs</code>.</td></tr>
+<tr><td><code>live</code></td><td>boolean</td><td><code>true</code>: the fees apply to real swaps. <code>false</code> in a build with trading off.</td></tr>
+<tr><td><code>trading_status</code></td><td>object</td><td>Whether this build can trade: <code>code</code> (<code>trading_disabled</code> or <code>trading_enabled</code>), <code>trading_enabled</code>, <code>stage</code> (now <code>preview_real_funds</code>), <code>real_funds</code>, a short <code>message</code>, what <code>works_now</code>, what is <code>not_running_yet</code> and why, and the <code>pairs</code>. <code>reason</code> says why when trading is off.</td></tr>
 <tr><td><code>taker_fee_bps</code></td><td>number</td><td>Standard taker fee: <code>10</code> (0.10%).</td></tr>
 <tr><td><code>discount_fee_bps</code></td><td>number</td><td>Taker fee with a valid AU attestation: <code>5</code> (0.05%). Not active yet; see <code>discount.live</code>.</td></tr>
 <tr><td><code>maker_fee_bps</code></td><td>number</td><td><code>0</code>.</td></tr>
@@ -128,7 +134,7 @@ h1::after{background:linear-gradient(90deg,#9C8B27,#C9A227 60%,transparent)}
 <tr><td><code>engine_min_volume_per_coin</code></td><td>object</td><td>Smallest order the engine accepts, in whole coins.</td></tr>
 <tr><td><code>min_trade_usd</code></td><td>object</td><td>Default dollar floors per pair. The live minimum is dynamic.</td></tr>
 <tr><td><code>dynamic_minimum</code></td><td>object</td><td>The live minimum rule: <code>formula</code>, <code>buffer_multiplier</code> (2.0), <code>max_network_fee_share</code> (0.02), where it is enforced, and its <code>errors</code>.</td></tr>
-<tr><td><code>fee_address</code></td><td>object</td><td><code>set: false</code> and the placeholder key until the real key is published.</td></tr>
+<tr><td><code>fee_address</code></td><td>object</td><td><code>set</code>, the <code>pubkey</code>, the <code>btc</code> address and the <code>eth_and_usdc</code> address.</td></tr>
 </table>
 
 <h3 id="attestation">Attestation format <span class="badge">Demo</span></h3>

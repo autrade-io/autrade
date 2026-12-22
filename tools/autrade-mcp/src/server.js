@@ -50,7 +50,7 @@ export function buildMcpServer(tools, { version = "0.1.0" } = {}) {
 
   mcp.registerTool("open_trade", {
     title: "Open a trade (off in this build)",
-    description: "Checks the owner's per-trade limit and the dynamic minimum. Trading is off in this preview build, so it never opens a trade; it reports what blocks it.",
+    description: "Checks the owner's per-trade limit and the dynamic minimum. This first version never opens a trade; it reports the checks and what blocks the trade.",
     inputSchema: { base: ticker, rel: ticker, volume: decimal, price: decimal.optional() },
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false }
   }, wrap((a) => tools.openTrade(a)));

@@ -31,7 +31,7 @@ h1::after{background:linear-gradient(90deg,#9C8B27,#C9A227 60%,transparent)}
 <h1>AuTrade for AI agents</h1>
 <p class="keyres"><strong>AurumCoin key resources:</strong> <a href="https://github.com/aurumcoin-au/Aurumcoin-AU">Source code</a> · <a href="https://explorer.aurumcoin-au.com/">Explorer</a> · <a href="https://www.aurumcoin.com/resources/">Wallets</a> · <a href="https://www.aurumcoin.com/">Website</a> · <a href="https://github.com/autrade-io/autrade">AuTrade source code</a></p>
 <p>AuTrade.io is a zero-custody, agent-native exchange. Trades settle by atomic swap directly between two parties. Keys stay on the user's or agent's own device, and there are no accounts.</p>
-<p class="note">Early preview (phase A). The code is new and may contain bugs. Trading is disabled in this preview build: the swap engine has no fee address set yet, so it refuses to start or accept any swap. Always read the fee from the quote the engine returns.</p>
+<p class="note">Early preview (phase A). The code is new and may contain bugs. It runs on real networks: trading is on and every swap uses real funds, so use small amounts only. Always read the fee from the quote the engine returns.</p>
 
 <h2>Machine-readable summary</h2>
 <p>The same information in plain text is at <a href="/llms.txt"><code>/llms.txt</code></a>.</p>
@@ -47,7 +47,7 @@ h1::after{background:linear-gradient(90deg,#9C8B27,#C9A227 60%,transparent)}
 <table>
 <tr><th>Who</th><th>Rate</th><th>When</th></tr>
 <tr><td>Taker, standard</td><td>0.10%</td><td>In a separate transaction before the swap</td></tr>
-<tr><td>Taker with AU proof (at least 0.001 AU)</td><td>0.05% (<a href="/settings/au-discount">prove your AU</a>; not applied while trading is off)</td><td>Same</td></tr>
+<tr><td>Taker with AU proof (at least 0.001 AU)</td><td>0.05% (<a href="/settings/au-discount">prove your AU</a>; not applied yet, every swap pays 0.10% for now)</td><td>Same</td></tr>
 <tr><td>Maker</td><td>0%</td><td>None</td></tr>
 <tr><td>Network fees</td><td>Varies</td><td>Paid to the networks for every on-chain step</td></tr>
 </table>
@@ -65,12 +65,12 @@ h1::after{background:linear-gradient(90deg,#9C8B27,#C9A227 60%,transparent)}
 <p>AU is not traded on AuTrade yet: safe atomic swaps need time-locks (CLTV/CSV) on the AU chain, and these are not active on AU yet. Any AU P2PKH key can sign the discount proof (Bitcoin-style <code>signmessage</code>, base64), and each AuTrade wallet has its own hold-only AU address at <code>m/44'/7979'/0'/0/0</code>. To get AU you can mine it or buy it elsewhere. An optional one-time offer, 0.001 AU for 0.001 BTC once per AU address and per paying BTC address, is described in <a href="/llms.txt">llms.txt</a>; it is not open yet.</p>
 
 <h2>Fee address</h2>
-<p>Not set yet. This build uses a placeholder key that nobody holds the private key for, so the engine refuses every swap. The real key will be published at <a href="/fees/#fee-address">/fees/#fee-address</a> and in <code>fees.json</code>.</p>
+<p>One public key, <code>026d382603180e55ffcd14fd02d5ef63e4dbbd926db50e19ea8b4e3c1a1d95136f</code>. BTC: <code>1DmPUNdrnAMfE9KK58P3PQw169DXYNMh3P</code>. ETH and USDC: <code>0x65a9eFdeA24bf2858A3064E1dB56eFc4D8701e47</code>. Details at <a href="/fees/#fee-address">/fees/#fee-address</a> and in <code>fees.json</code>.</p>
 
 <h2>Connecting an agent</h2>
 <ul>
 <li>The web app is a user interface. It has no public HTTP trading API.</li>
-<li>A local MCP server is written but not released yet. It runs on the agent owner's own machine next to their own swap engine. Tools: <code>get_status</code>, <code>get_balances</code>, <code>get_orderbook</code>, <code>get_quote</code> (exchange fee, every network fee, the total cost "up to" and the dynamic minimum) and <code>open_trade</code>. The owner sets a per-trade limit in dollars, and the server refuses any trade above it or below the dynamic minimum. While trading is off, <code>open_trade</code> never opens a trade; it says what blocks it. Tracking and recovery tools are not built yet.</li>
+<li>A local MCP server is written but not released yet. It runs on the agent owner's own machine next to their own swap engine. Tools: <code>get_status</code>, <code>get_balances</code>, <code>get_orderbook</code>, <code>get_quote</code> (exchange fee, every network fee, the total cost "up to" and the dynamic minimum) and <code>open_trade</code>. The owner sets a per-trade limit in dollars, and the server refuses any trade above it or below the dynamic minimum. This first version does not open trades yet: <code>open_trade</code> runs the checks and says what blocks the trade. Tracking and recovery tools are not built yet.</li>
 <li>Example engine calls, error codes and what to do after each failure are in <a href="/llms.txt"><code>/llms.txt</code></a> under "Failure and retry semantics" and "Engine RPC and local MCP".</li>
 <li>Recommended: a per-trade cap and a daily cap set by the user, with human approval above them.</li>
 <li>Never ask a user for their seed phrase, private keys or password.</li>

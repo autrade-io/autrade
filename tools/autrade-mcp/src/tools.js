@@ -1,14 +1,16 @@
 // The tools the MCP server offers, without the MCP wiring (see server.js).
 // Read-only against the engine. open_trade never calls the engine in this
-// build: it runs the owner's limit and the dynamic minimum, then reports
-// that trading is off.
+// version: it runs the owner's limit and the dynamic minimum, then reports
+// that opening trades is not released yet.
 import { evaluateDynamicMinimum, pairKey, baseTicker, STATUS } from "./dynamic-minimum.js";
 import { KdfError } from "./kdf-client.js";
 
-// Phase A preview: the engine uses a placeholder fee key and refuses swaps.
-// Turning trading on needs a code change here, a real fee key in the engine,
-// and the project owner's go-ahead. It is not a setting an agent can change.
-export const TRADING_ENABLED = false;
+// Trading is on in AuTrade's engine (a preview on real networks with real
+// funds), but this server does not open trades yet. Turning that on needs a
+// code change here, tests against a real engine, and the project owner's
+// go-ahead. It is not a setting an agent can change.
+export const TRADING_ENABLED = true;
+export const OPEN_TRADE_ENABLED = false;
 
 export const TAKER_FEE_BPS = 10;
 const DECIMAL_RE = /^(?:0|[1-9]\d{0,15})(?:\.\d{1,18})?$/;
@@ -27,9 +29,12 @@ export function tradingStatus() {
   return {
     trading_enabled: TRADING_ENABLED,
     code: TRADING_ENABLED ? "trading_enabled" : "trading_disabled",
+    stage: "preview_real_funds",
+    real_funds: TRADING_ENABLED,
+    open_trade_enabled: OPEN_TRADE_ENABLED,
     message: TRADING_ENABLED
-      ? "Trading is on."
-      : "Preview: trading is off in this build. AuTrade's own network (seed1.autrade.io and seed2.autrade.io, netid 7979) is running, but the engine has no fee address yet, so it refuses every swap. Balances, the order book and quotes still work."
+      ? "Preview on real networks: trading is on in AuTrade's engine and swaps use real funds, so use small amounts only. AuTrade's network (seed1.autrade.io and seed2.autrade.io, netid 7979) is running. This MCP server does not open trades yet: open_trade runs the checks and reports them."
+      : "Trading is off in this build. Balances, the order book and quotes still work."
   };
 }
 
@@ -102,7 +107,7 @@ export function createTools({ kdf, prices, maxTradeUsd = null, allowedPairs = ["
     const asks = (ob.asks ?? []).map(row).sort((a, b) => Number(a.price) - Number(b.price)).slice(0, d);
     return {
       pair, base, rel, bids, asks,
-      note: bids.length + asks.length === 0 ? "The order book is empty: nobody has posted offers yet. AuTrade's network (netid 7979) is running; trading is off in this build until the engine has a fee address." : undefined
+      note: bids.length + asks.length === 0 ? "The order book is empty: nobody has posted offers yet. AuTrade's network (netid 7979) is running, and AuTrade's own maker bot is not running yet." : undefined
     };
   }
 
@@ -142,6 +147,7 @@ export function createTools({ kdf, prices, maxTradeUsd = null, allowedPairs = ["
     if (limit == null) blockedBy.push("no_limit_set");
     else if (withinLimit === false) blockedBy.push("over_trade_limit");
     if (!TRADING_ENABLED) blockedBy.push("trading_disabled");
+    if (!OPEN_TRADE_ENABLED) blockedBy.push("open_trade_not_released");
 
     return {
       pair,
@@ -194,7 +200,7 @@ export function createTools({ kdf, prices, maxTradeUsd = null, allowedPairs = ["
       pairs: allowedPairs,
       taker_fee_bps: TAKER_FEE_BPS,
       maker_fee_bps: 0,
-      au_discount: "0.05% for AU holders is not active yet",
+      au_discount: "0.05% for AU holders is not applied yet; every swap pays 0.10% for now",
       price_source: prices.source
     };
   }

@@ -20,26 +20,27 @@ Charter (linked from the website).
 ## Status
 
 ```
-status: trading_disabled
-reason: fee_address_not_set
-trading_enabled: false
-works_now: wallet, prices, fee_estimates
-not_running_yet: order_book, btc_balances
+status: trading_enabled
+stage: preview_real_funds
+trading_enabled: true
+real_funds: true
+works_now: wallet, prices, fee_estimates, order_book, eth_usdc_swaps
+not_running_yet: btc_balances, btc_swaps, market_maker_bot, au_discount_applied
 pairs: BTC/USDC, ETH/USDC
 ```
 
 The same status is in /fees/fees.json under `trading_status`.
 
-- Early preview (phase A). The code is new and may contain bugs. Do not use
-  it with funds you cannot afford to lose.
-- Trading is disabled in this preview build: the swap engine has no fee
-  address set yet, so it refuses to start or accept any swap. Wallet
-  features and market data work. Always read the fee from the quote the
-  engine returns, not from this file.
+- Early preview (phase A) on real networks. Trading is on and every swap
+  uses real funds. The code is new and may contain bugs: use small amounts
+  only, never funds you cannot afford to lose. Always read the fee from the
+  quote the engine returns, not from this file.
 - Features that are not available yet link to a coming-soon page.
-- Network: the order book uses AuTrade's own seed nodes, which are not
-  running yet, so the order book is empty in this preview. BTC balances
-  need AuTrade's own Bitcoin server, also not running yet. ETH and USDC
+- Network: the order book uses AuTrade's own seed nodes, seed1.autrade.io
+  and seed2.autrade.io (netid 7979), which are running. AuTrade's own maker
+  bot is not running yet, so the order book is empty until someone posts an
+  offer. BTC balances and BTC swaps need AuTrade's own Bitcoin server, not
+  running yet. ETH and USDC
   balances come from public Ethereum RPC nodes. The app contacts no
   Komodo- or Gleec-run server.
 
@@ -75,8 +76,8 @@ The same status is in /fees/fees.json under `trading_status`.
 - Discounted fee: 0.05% for a taker who proves they hold at least 0.001 AU,
   at the wallet's own AU address or in an AurumCoin wallet.
   The proof works now (app: Settings > AU fee discount; sign once). The
-  rate is not applied to trades yet: trading is off, and applying it needs
-  the swap-protocol update below. Today every taker pays 0.10%.
+  rate is not applied to trades yet: applying it needs the swap-protocol
+  update below. Today every taker pays 0.10%.
 - The 0.05% discount is optional. It needs at least 0.001 AU, proven with
   a signature: the AuTrade wallet's own AU address signs for you, or you
   sign with an AurumCoin wallet (or any AU P2PKH key). It is mainly for people who already hold
@@ -186,14 +187,14 @@ The same status is in /fees/fees.json under `trading_status`.
 
 ## Fee address
 
-- Not set yet. This build uses a placeholder public key, the BIP-341
-  "nothing up my sleeve" point
-  0250929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac0,
-  which nobody holds the private key for. The engine refuses every swap
-  while it is in use.
-- The real key will be one compressed secp256k1 public key, published in
-  /fees/fees.json (field fee_address) and at /fees/#fee-address. The BTC
-  address and the ETH address (also used for USDC) are derived from it.
+- Public key (compressed secp256k1):
+  026d382603180e55ffcd14fd02d5ef63e4dbbd926db50e19ea8b4e3c1a1d95136f
+- BTC: 1DmPUNdrnAMfE9KK58P3PQw169DXYNMh3P (a legacy P2PKH address, also
+  when the taker sends from a SegWit address)
+- ETH and USDC: 0x65a9eFdeA24bf2858A3064E1dB56eFc4D8701e47
+- Both addresses are derived from the one key. The same values are in
+  /fees/fees.json (field fee_address) and at /fees/#fee-address. A maker's
+  engine refuses a swap whose taker fee went anywhere else.
 
 ## Failure and retry semantics
 
@@ -207,9 +208,10 @@ this build does not return them.
 - NotSufficientBalance (engine): not enough of the coin being sent,
   including fees. Lower the amount or add funds, then re-quote.
 - VolumeTooLow (engine): below the engine minimum. Increase the amount.
-- Fee key not configured (engine, this build only): every buy, sell and
-  setprice is refused with "AuTrade fee key is not configured in this
-  build; trading is disabled". Do not retry; trading is off in this build.
+- Fee key not configured (engine, only a build made without the fee key):
+  every buy, sell and setprice is refused with "AuTrade fee key is not
+  configured in this build; trading is disabled". Do not retry; use the
+  official build.
 - fee_too_high (web app): network fees with the 2x buffer would be above 2%
   of the trade value. Do not open the trade. Wait for lower network fees,
   trade a larger amount, or ask the human.
@@ -252,11 +254,12 @@ engine, which must be on the same machine): get_status, get_balances,
 get_orderbook, get_quote (exchange fee, every network fee, total cost "up
 to" in USD, dynamic minimum, and whether the owner's per-trade limit
 allows it), open_trade. The owner sets the per-trade limit
-(AUTRADE_MCP_MAX_TRADE_USD); without it no trade can be opened. While
-trading is off, open_trade never opens a trade and returns blocked_by,
-e.g. ["over_trade_limit", "trading_disabled"]. Codes: fee_too_high,
-below_dynamic_minimum, price_unavailable, over_trade_limit, no_limit_set,
-trading_disabled. get_trade_status and recover_trade are not built yet.
+(AUTRADE_MCP_MAX_TRADE_USD); without it no trade can be opened. This first
+version of the server does not open trades yet: open_trade runs the checks
+and returns blocked_by, e.g. ["over_trade_limit", "open_trade_not_released"].
+Codes: fee_too_high, below_dynamic_minimum, price_unavailable,
+over_trade_limit, no_limit_set, open_trade_not_released. get_trade_status and
+recover_trade are not built yet.
 
 ## What AuTrade does not do
 
@@ -271,7 +274,7 @@ trading_disabled. get_trade_status and recover_trade are not built yet.
 - A local MCP server is written but not released yet. It runs on the agent
   owner's machine next to their own swap engine and offers balances, the
   order book, quotes with total cost, and opening a trade within a
-  per-trade limit the owner sets (off while trading is off). Tracking and
+  per-trade limit the owner sets (not in this first version). Tracking and
   recovery are not built yet. AuTrade never sees the keys.
 - Recommended safety limits: a per-trade cap and a daily cap set by the
   user, with human approval above them.

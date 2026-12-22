@@ -20,7 +20,7 @@ Widget _wrap(Widget child) => MaterialApp(
 void testFeeSchedule() {
   test('reads the published fees.json', () {
     final s = FeeSchedule.fromJson(_feesJson());
-    expect(s.live, isFalse);
+    expect(s.live, isTrue);
     expect(bpsToPercent(s.takerFeeBps), '0.10%');
     expect(bpsToPercent(s.discountFeeBps), '0.05%');
     expect(bpsToPercent(s.makerFeeBps), '0%');
@@ -31,7 +31,7 @@ void testFeeSchedule() {
     expect(s.minTradeUsdByPair, {'BTC/USDC': 50.0, 'ETH/USDC': 10.0});
     expect(s.bufferMultiplier, 2.0);
     expect(shareToPercent(s.maxNetworkFeeShare!), '2%');
-    expect(s.feeAddressSet, isFalse);
+    expect(s.feeAddressSet, isTrue);
   });
 
   test('loader fetches /fees/fees.json from the app site', () async {
@@ -59,6 +59,12 @@ void testFeeSchedule() {
     expect(find.text(r'$50'), findsOneWidget);
     expect(find.text(r'$10'), findsOneWidget);
     expect(find.text('0.00001 BTC'), findsOneWidget);
+    expect(find.byKey(const Key('fee-addresses')), findsOneWidget);
+    expect(find.text('1DmPUNdrnAMfE9KK58P3PQw169DXYNMh3P'), findsOneWidget);
+    expect(
+      find.text('0x65a9eFdeA24bf2858A3064E1dB56eFc4D8701e47'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('the current fee next to the heading turns gold when verified', (

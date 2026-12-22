@@ -78,7 +78,7 @@ class FeeScheduleView extends StatelessWidget {
       key: const Key('fee-schedule-view'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (!schedule.live) InfoNote(text: LocaleKeys.auiPreviewNote.tr()),
+        InfoNote(text: LocaleKeys.auiPreviewNote.tr()),
         Padding(
           padding: const EdgeInsets.only(top: 12),
           child: SelectableText(
@@ -146,6 +146,25 @@ class FeeScheduleView extends StatelessWidget {
                 ? LocaleKeys.auiFeesAddressSet.tr()
                 : LocaleKeys.auiFeesAddressNotSet.tr(),
           ],
+          child: schedule.feeAddressSet
+              ? InfoTable(
+                  key: const Key('fee-addresses'),
+                  rows: [
+                    if (schedule.feeAddressBtc != null)
+                      ('Bitcoin (BTC)', schedule.feeAddressBtc!),
+                    if (schedule.feeAddressEth != null)
+                      ('Ethereum (ETH, USDC)', schedule.feeAddressEth!),
+                  ],
+                  valueWidgets: {
+                    if (schedule.feeAddressBtc != null)
+                      'Bitcoin (BTC)': SelectableText(schedule.feeAddressBtc!),
+                    if (schedule.feeAddressEth != null)
+                      'Ethereum (ETH, USDC)': SelectableText(
+                        schedule.feeAddressEth!,
+                      ),
+                  },
+                )
+              : null,
         ),
         Padding(
           padding: const EdgeInsets.only(top: 16),

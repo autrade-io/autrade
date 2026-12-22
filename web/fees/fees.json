@@ -1,26 +1,39 @@
 {
   "schema_version": 1,
   "schema": "/fees/#schema",
-  "live": false,
-  "status": "preview: trading disabled in this build (no fee address set); the 0.05% discount is not live",
+  "live": true,
+  "status": "preview on real networks: trading is on and swaps use real funds, so use small amounts only; the 0.05% discount is not applied yet",
   "trading_status": {
-    "code": "trading_disabled",
-    "trading_enabled": false,
-    "reason": "fee_address_not_set",
-    "message": "Preview: trading is off in this build. AuTrade's own network is running, but the swap engine has no fee address yet, so it refuses every swap. Wallet and prices still work.",
+    "code": "trading_enabled",
+    "trading_enabled": true,
+    "reason": null,
+    "stage": "preview_real_funds",
+    "real_funds": true,
+    "advice": "use small amounts only; the code is new and may contain bugs",
+    "message": "Preview on real networks: trading is on and swaps use real money. Use small amounts only. The code is new and may contain bugs.",
     "works_now": [
       "wallet",
       "prices",
-      "fee_estimates"
+      "fee_estimates",
+      "order_book",
+      "eth_usdc_swaps"
     ],
     "pairs": [
       "BTC/USDC",
       "ETH/USDC"
     ],
     "not_running_yet": [
-      "order_book",
-      "btc_balances"
+      "btc_balances",
+      "btc_swaps",
+      "market_maker_bot",
+      "au_discount_applied"
     ],
+    "why_not_running": {
+      "btc_balances": "AuTrade's own BTC Electrum server is not running yet",
+      "btc_swaps": "they need the BTC Electrum server too",
+      "market_maker_bot": "AuTrade's own maker bot is not running yet, so the order book is empty until someone posts an offer",
+      "au_discount_applied": "the engine charges 0.10% to everyone; see discount"
+    },
     "network": "AuTrade seed nodes seed1.autrade.io and seed2.autrade.io (netid 7979, running); no Komodo or Gleec servers"
   },
   "units": {
@@ -97,13 +110,12 @@
   "burned_or_split": false,
   "enforced_by": "the open-source swap engine; the maker's engine validates the taker fee before locking funds",
   "fee_address": {
-    "set": false,
-    "pubkey": null,
-    "btc": null,
-    "eth_and_usdc": null,
-    "placeholder_pubkey": "0250929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac0",
-    "placeholder_note": "the BIP-341 nothing-up-my-sleeve point; nobody knows its private key, and the engine refuses every swap while it is in use",
-    "will_be": "one compressed secp256k1 public key; BTC and ETH addresses are derived from it, and USDC uses the ETH address"
+    "set": true,
+    "pubkey": "026d382603180e55ffcd14fd02d5ef63e4dbbd926db50e19ea8b4e3c1a1d95136f",
+    "btc": "1DmPUNdrnAMfE9KK58P3PQw169DXYNMh3P",
+    "btc_note": "a legacy P2PKH address (starts with 1), also when the wallet sends from a SegWit address",
+    "eth_and_usdc": "0x65a9eFdeA24bf2858A3064E1dB56eFc4D8701e47",
+    "derived_from": "one compressed secp256k1 public key; BTC: hash160 of the key, ETH: keccak-256 of the uncompressed key; USDC uses the ETH address"
   },
   "network_fees": {
     "paid_to": "each network (Bitcoin miners, Ethereum gas)",
