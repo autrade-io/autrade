@@ -107,11 +107,15 @@ class InfoSection extends StatelessWidget {
   }
 }
 
-/// Highlighted note, used for the early-preview notice.
+/// Highlighted note, used for the early-preview notice and disclaimers.
+/// Styled like the Disclaimer box on aurumcoin.com: a light panel with a thin
+/// border and a gold bar on the start side. An optional bold [label] leads
+/// the text, as in "Disclaimer:".
 class InfoNote extends StatelessWidget {
-  const InfoNote({super.key, required this.text});
+  const InfoNote({super.key, required this.text, this.label});
 
   final String text;
+  final String? label;
 
   @override
   Widget build(BuildContext context) {
@@ -119,19 +123,54 @@ class InfoNote extends StatelessWidget {
     // even where the widget is const.
     EasyLocalization.of(context);
     final theme = Theme.of(context);
+    final bool dark = theme.brightness == Brightness.dark;
+    final style = theme.textTheme.bodyMedium?.copyWith(
+      height: 1.6,
+      color: dark ? const Color(0xFFE3E3E3) : const Color(0xFF444444),
+    );
+    final edge = dark ? const Color(0x1FFFFFFF) : const Color(0xFFE5E5E5);
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
       decoration: BoxDecoration(
-        color: theme.colorScheme.primary.withValues(alpha: 0.08),
+        color: dark ? const Color(0x0AFFFFFF) : const Color(0xFFF9F9F9),
         border: BorderDirectional(
-          start: BorderSide(color: theme.colorScheme.primary, width: 3),
+          start: BorderSide(
+            color: dark ? autradeGold : autradeGoldDeep,
+            width: 5,
+          ),
+          top: BorderSide(color: edge),
+          end: BorderSide(color: edge),
+          bottom: BorderSide(color: edge),
         ),
       ),
-      child: SelectableText(
-        text,
-        style: theme.textTheme.bodyMedium?.copyWith(height: 1.5),
+      child: SelectableText.rich(
+        TextSpan(
+          style: style,
+          children: [
+            if (label != null)
+              TextSpan(
+                text: '${label!} ',
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            TextSpan(text: text),
+          ],
+        ),
       ),
+    );
+  }
+}
+
+/// The short disclaimer at the end of a page, as on aurumcoin.com.
+class AuDisclaimerNote extends StatelessWidget {
+  const AuDisclaimerNote({super.key = const Key('au-disclaimer')});
+
+  @override
+  Widget build(BuildContext context) {
+    EasyLocalization.of(context);
+    return InfoNote(
+      label: LocaleKeys.auiDisclaimerLabel.tr(),
+      text: LocaleKeys.auiDisclaimerText.tr(),
     );
   }
 }

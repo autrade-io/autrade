@@ -1187,5 +1187,7 @@
   "auiLandingPrinciplesTitle": "ما نبني عليه",
   "auiLandingPrinciple1": "بلا حفظ للأموال: تبقى مفاتيحك وأموالك تحت سيطرتك.",
   "auiLandingPrinciple2": "مفتوح المصدر: مبني على Komodo DeFi Framework مفتوح المصدر، بموجب ترخيص GPL.",
-  "auiLandingPrinciple3": "مصمم للناس ولوكلاء الذكاء الاصطناعي: صفحات بسيطة وملف llms.txt يشرحان كل خطوة."
+  "auiLandingPrinciple3": "مصمم للناس ولوكلاء الذكاء الاصطناعي: صفحات بسيطة وملف llms.txt يشرحان كل خطوة.",
+  "auiDisclaimerLabel": "إخلاء مسؤولية:",
+  "auiDisclaimerText": "لا شيء في AuTrade يُعد نصيحة مالية أو استثمارية. AuTrade برنامج بلا حفظ للأموال، ويُقدَّم كما هو. احرص دائمًا على إجراء بحثك الخاص قبل اتخاذ أي قرار تقني أو مالي."
 }

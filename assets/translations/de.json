@@ -1187,5 +1187,7 @@
   "auiLandingPrinciplesTitle": "Worauf wir bauen",
   "auiLandingPrinciple1": "Ohne Verwahrung: Deine Schlüssel und Mittel bleiben unter deiner Kontrolle.",
   "auiLandingPrinciple2": "Open Source: gebaut auf dem quelloffenen Komodo DeFi Framework, unter der GPL-Lizenz.",
-  "auiLandingPrinciple3": "Für Menschen und KI-Agenten: einfache Seiten und llms.txt erklären jeden Schritt."
+  "auiLandingPrinciple3": "Für Menschen und KI-Agenten: einfache Seiten und llms.txt erklären jeden Schritt.",
+  "auiDisclaimerLabel": "Haftungsausschluss:",
+  "auiDisclaimerText": "Nichts auf AuTrade stellt eine Finanz- oder Anlageberatung dar. AuTrade ist Software ohne Verwahrung und wird ohne Gewähr bereitgestellt. Recherchiere immer selbst, bevor du technische oder finanzielle Entscheidungen triffst."
 }

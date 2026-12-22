@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:web_dex/model/main_menu_value.dart';
 import 'package:web_dex/router/routes.dart';
+import 'package:web_dex/shared/widgets/autrade_logo.dart';
+import 'package:web_dex/views/autrade_info/info_page_parts.dart';
 import 'package:web_dex/views/autrade_info/landing_page.dart';
 
 const _landingKeys = [
@@ -25,6 +27,8 @@ const _landingKeys = [
   'auiLandingPrinciple1',
   'auiLandingPrinciple2',
   'auiLandingPrinciple3',
+  'auiDisclaimerLabel',
+  'auiDisclaimerText',
 ];
 
 String _read(String path) => File(path).readAsStringSync();
@@ -88,6 +92,53 @@ void testLandingPage() {
       for (final key in ['auiLandingHeadline', 'auiLandingLead']) {
         expect((en[key] as String).contains('0.05'), isFalse, reason: key);
       }
+    });
+
+    testWidgets('note boxes look like the aurumcoin.com disclaimer', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: InfoNote(label: 'Disclaimer:', text: 'Text'),
+          ),
+        ),
+      );
+      final box = tester.widget<Container>(
+        find.descendant(
+          of: find.byType(InfoNote),
+          matching: find.byType(Container),
+        ),
+      );
+      final decoration = box.decoration! as BoxDecoration;
+      expect(decoration.color, const Color(0xFFF9F9F9));
+      final border = decoration.border! as BorderDirectional;
+      expect(border.start.color, autradeGoldDeep);
+      expect(border.start.width, 5);
+      expect(find.textContaining('Disclaimer:', findRichText: true), findsOne);
+    });
+
+    test('the opening page and static pages end with the disclaimer', () {
+      expect(
+        _read('lib/views/autrade_info/landing_page.dart'),
+        contains('const AuDisclaimerNote()'),
+      );
+      for (final page in ['agents', 'fees', 'help']) {
+        final html = _read('web/$page/index.html');
+        expect(html, contains('<strong>Disclaimer:</strong>'), reason: page);
+      }
+      for (final page in ['agents', 'fees', 'help', 'terms']) {
+        final html = _read('web/$page/index.html');
+        expect(html, contains('border-left:5px solid #9C8B27'), reason: page);
+        expect(html, isNot(contains('border-left:3px')), reason: page);
+      }
+      final en =
+          jsonDecode(_read('assets/translations/en.json'))
+              as Map<String, dynamic>;
+      expect(
+        en['auiDisclaimerText'],
+        contains('financial or investment advice'),
+      );
     });
 
     for (final size in const [Size(1100, 700), Size(390, 640)]) {

@@ -1187,5 +1187,7 @@
   "auiLandingPrinciplesTitle": "What we build on",
   "auiLandingPrinciple1": "Non-custodial: your keys and funds stay under your control.",
   "auiLandingPrinciple2": "Open source: built on the open-source Komodo DeFi Framework, under the GPL license.",
-  "auiLandingPrinciple3": "Made for people and AI agents: plain pages and llms.txt explain each step."
+  "auiLandingPrinciple3": "Made for people and AI agents: plain pages and llms.txt explain each step.",
+  "auiDisclaimerLabel": "Disclaimer:",
+  "auiDisclaimerText": "Nothing on AuTrade constitutes financial or investment advice. AuTrade is non-custodial software, provided as is. Always do your own research before making any technical or financial decisions."
 }

@@ -1187,5 +1187,7 @@
   "auiLandingPrinciplesTitle": "Nos fondations",
   "auiLandingPrinciple1": "Non dépositaire : vos clés et vos fonds restent sous votre contrôle.",
   "auiLandingPrinciple2": "Open source : construit sur le Komodo DeFi Framework open source, sous licence GPL.",
-  "auiLandingPrinciple3": "Pensé pour les personnes et les agents IA : des pages simples et llms.txt expliquent chaque étape."
+  "auiLandingPrinciple3": "Pensé pour les personnes et les agents IA : des pages simples et llms.txt expliquent chaque étape.",
+  "auiDisclaimerLabel": "Avertissement :",
+  "auiDisclaimerText": "Rien sur AuTrade ne constitue un conseil financier ou en investissement. AuTrade est un logiciel non dépositaire, fourni en l’état. Faites toujours vos propres recherches avant toute décision technique ou financière."
 }

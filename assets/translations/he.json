@@ -1189,5 +1189,7 @@
   "auiLandingPrinciplesTitle": "על מה אנחנו בונים",
   "auiLandingPrinciple1": "בלי משמורת: המפתחות והכספים שלך נשארים בשליטתך.",
   "auiLandingPrinciple2": "קוד פתוח: בנוי על Komodo DeFi Framework בקוד פתוח, תחת רישיון GPL.",
-  "auiLandingPrinciple3": "בנוי לאנשים ולסוכני AI: עמודים פשוטים וקובץ llms.txt מסבירים כל שלב."
+  "auiLandingPrinciple3": "בנוי לאנשים ולסוכני AI: עמודים פשוטים וקובץ llms.txt מסבירים כל שלב.",
+  "auiDisclaimerLabel": "הבהרה:",
+  "auiDisclaimerText": "שום דבר באתר AuTrade אינו מהווה ייעוץ פיננסי או ייעוץ השקעות. AuTrade הוא תוכנה בלי משמורת, והיא מסופקת כמות שהיא. תמיד כדאי לבצע מחקר עצמאי לפני כל החלטה טכנית או פיננסית."
 }

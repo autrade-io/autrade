@@ -72,6 +72,8 @@ class _AuLandingPageState extends State<AuLandingPage> {
                     const _Principles(),
                     const SizedBox(height: 28),
                     const Center(child: AuKeyResourcesRow()),
+                    const SizedBox(height: 28),
+                    const AuDisclaimerNote(),
                   ],
                 ),
               ),
