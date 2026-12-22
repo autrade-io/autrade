@@ -143,3 +143,22 @@ status for agents (`status: trading_disabled`,
 ```bash
 flutter test test_units/main.dart
 ```
+
+## Test plan once the servers are up
+
+Test 3, a real swap with the AuTrade fee, in three parts. Use small
+amounts. Each part passes only if the client and the bot show no errors.
+
+1. Base fee. Make a small swap at the standard 0.10% fee with no AU proof.
+   The bot must check that the fee was paid to the fixed fee address.
+2. AU discount. Link an AU address that holds at least 0.001 AU (with 6
+   confirmations) and make a small swap. The quote and the swap must use
+   0.05%, and the bot must accept the proof.
+3. Fail-open. Stop or block the AU discount service, or make it time out,
+   and make a small swap with the same linked address. The swap must go
+   on at 0.10% with no error in the client or the bot. The app shows
+   "AU discount service unavailable right now: standard 0.10% fee".
+
+Also check that a proof that fails verification (bad signature, expired,
+or made for another trading key) shows "not verified" at 0.10% and never
+"verified".

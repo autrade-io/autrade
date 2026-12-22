@@ -76,6 +76,13 @@ The same status is in /fees/fees.json under `trading_status`.
   The proof works now (app: Settings > AU fee discount; sign once). The
   rate is not applied to trades yet: trading is off, and applying it needs
   the swap-protocol update below. Today every taker pays 0.10%.
+- The 0.05% discount is optional. It needs at least 0.001 AU, proven with
+  a signature from the AU wallet. It is mainly for people who already hold
+  AU and for agents that manage proofs automatically. Without it, the
+  standard 0.10% fee applies and everything else works the same.
+- Fail-open: if the discount service times out, errors or is unavailable,
+  the swap goes on at 0.10%. A proof that fails verification (bad
+  signature, expired, wrong trading key) never counts as a discount.
 - Makers pay no exchange fee.
 - Network fees (Bitcoin mining fees, Ethereum gas) are paid to the networks,
   not to AuTrade. Every trade has them, including the transaction that pays

@@ -1149,7 +1149,7 @@
   "auiAuSwapVerified": "Remise AU : vérifiée, 0.05% (non appliquée tant que le trading est désactivé)",
   "auiAuSwapBelow": "Votre adresse AU liée détient désormais moins de 0.001 AU : tarif standard",
   "auiAuSwapRecent": "Votre adresse AU liée : une partie des AU est trop récente, tarif standard pour l'instant",
-  "auiAuSwapUnchecked": "Impossible de vérifier votre remise AU pour l'instant : tarif standard",
+  "auiAuSwapUnchecked": "Le service de remise AU est indisponible pour le moment : les frais standard de 0,10 % s’appliquent, et votre swap continue normalement",
   "auiCopyFailed": "Impossible de copier dans le presse-papiers",
   "auiAuCopyAddress": "Copier l'adresse",
   "auiFeesYourCurrent": "Vos frais actuels : {}",
@@ -1189,5 +1189,8 @@
   "auiLandingPrinciple2": "Open source : construit sur le Komodo DeFi Framework open source, sous licence GPL.",
   "auiLandingPrinciple3": "Pensé pour les personnes et les agents IA : des pages simples et llms.txt expliquent chaque étape.",
   "auiDisclaimerLabel": "Avertissement :",
-  "auiDisclaimerText": "Rien sur AuTrade ne constitue un conseil financier ou en investissement. AuTrade est un logiciel non dépositaire, fourni en l’état. Faites toujours vos propres recherches avant toute décision technique ou financière."
+  "auiDisclaimerText": "Rien sur AuTrade ne constitue un conseil financier ou en investissement. AuTrade est un logiciel non dépositaire, fourni en l’état. Faites toujours vos propres recherches avant toute décision technique ou financière.",
+  "auiAuSwapNotVerified": "Remise AU non vérifiée : frais standard de 0,10 %",
+  "auiAuErrNotVerified": "La réponse n’a pas pu être vérifiée pour ce portefeuille de trading, donc aucune remise n’est affichée. Les frais standard de 0,10 % s’appliquent. Signez à nouveau le message pour réessayer.",
+  "auiAuOptionalNote": "La remise de 0,05 % est facultative. Elle demande au moins 0,001 AU, prouvés par une signature de votre portefeuille AU. Elle s’adresse surtout à ceux qui détiennent déjà des AU et aux agents qui gèrent les preuves automatiquement. Sans elle, les frais standard de 0,10 % s’appliquent et tout le reste fonctionne de la même façon."
 }

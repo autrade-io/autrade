@@ -46,6 +46,20 @@ class AuDiscountError implements Exception {
 
   static const String unreachable = 'UNREACHABLE';
   static const String noTakerKey = 'NO_TAKER_KEY';
+  static const String takerKeyMismatch = 'TAKER_KEY_MISMATCH';
+  static const String expired = 'EXPIRED';
+  static const String badResponse = 'BAD_RESPONSE';
+
+  /// True when the service itself is down or busy (timeout, no answer, a
+  /// server error, its AU node unavailable, rate limited). The swap then
+  /// goes on at the standard fee. Anything else is a failed verification:
+  /// the proof is not valid, and the standard fee applies too.
+  static bool isServiceDown(String code) =>
+      code == unreachable ||
+      code == 'NODE_UNAVAILABLE' ||
+      code == 'RATE_LIMITED' ||
+      code == 'BUSY' ||
+      RegExp(r'^HTTP_(5\d\d|429)$').hasMatch(code);
 
   @override
   String toString() => 'AuDiscountError($code)';
@@ -118,8 +132,9 @@ class AuDiscountService {
 
   Future<Map<String, dynamic>> _post(
     String path,
-    Map<String, dynamic> body,
-  ) async {
+    Map<String, dynamic> body, {
+    Duration timeout = const Duration(seconds: 30),
+  }) async {
     final http.Response response;
     try {
       response = await _client
@@ -128,7 +143,7 @@ class AuDiscountService {
             headers: const {'Content-Type': 'application/json'},
             body: jsonEncode(body),
           )
-          .timeout(const Duration(seconds: 30));
+          .timeout(timeout);
     } catch (_) {
       throw const AuDiscountError(AuDiscountError.unreachable);
     }
@@ -206,12 +221,13 @@ class AuDiscountService {
     required String address,
     required String challengeId,
     required String signature,
+    String? takerKey,
   }) async {
     final json = await _post('/v1/attest', {
       'challengeId': challengeId,
       'signature': signature.trim(),
     });
-    return _proof(address, json);
+    return _proof(address, json, takerKey: takerKey);
   }
 
   /// A fresh proof for an AU address this trading wallet signed for before,
@@ -221,11 +237,13 @@ class AuDiscountService {
     required String address,
     required String takerKey,
   }) async {
+    // A renewal runs in the background while the user trades, so it gives
+    // up sooner: the standard fee applies until it answers.
     final json = await _post('/v1/renew', {
       'address': address.trim(),
       'takerKey': takerKey,
-    });
-    return _proof(address, json);
+    }, timeout: const Duration(seconds: 10));
+    return _proof(address, json, takerKey: takerKey);
   }
 
   /// Removes the link between the AU address and this trading wallet.
@@ -239,18 +257,39 @@ class AuDiscountService {
     });
   }
 
-  AuDiscountProof _proof(String address, Map<String, dynamic> json) {
+  /// Reads the service's attestation. A proof made for another trading
+  /// wallet, or one that has already expired, is a failed verification and
+  /// is never shown as a discount.
+  AuDiscountProof _proof(
+    String address,
+    Map<String, dynamic> json, {
+    String? takerKey,
+  }) {
     final attestation = json['attestation'];
-    if (attestation is! Map) throw const AuDiscountError('BAD_RESPONSE');
+    if (attestation is! Map) {
+      throw const AuDiscountError(AuDiscountError.badResponse);
+    }
     final eligible = attestation['eligible'];
     final expiresAt = attestation['expiresAt'];
     if (eligible is! bool || expiresAt is! num) {
-      throw const AuDiscountError('BAD_RESPONSE');
+      throw const AuDiscountError(AuDiscountError.badResponse);
+    }
+    final provedFor = attestation['takerKey'];
+    if (takerKey != null &&
+        (provedFor is! String ||
+            provedFor.toLowerCase() != takerKey.toLowerCase())) {
+      throw const AuDiscountError(AuDiscountError.takerKeyMismatch);
+    }
+    final expiry = DateTime.fromMillisecondsSinceEpoch(
+      expiresAt.toInt() * 1000,
+    );
+    if (!DateTime.now().isBefore(expiry)) {
+      throw const AuDiscountError(AuDiscountError.expired);
     }
     return AuDiscountProof(
       address: address.trim(),
       eligible: eligible,
-      expiresAt: DateTime.fromMillisecondsSinceEpoch(expiresAt.toInt() * 1000),
+      expiresAt: expiry,
       waitForConfirmations: json['waitForConfirmations'] == true,
     );
   }

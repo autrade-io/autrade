@@ -19,6 +19,11 @@ class AgentsInfoPage extends StatelessWidget {
       children: [
         const AuKeyResourcesRow(),
         SelectableText(LocaleKeys.auiAgentsIntro.tr()),
+        const SizedBox(height: 8),
+        SelectableText(
+          LocaleKeys.auiAuOptionalNote.tr(),
+          key: const Key('au-optional-note'),
+        ),
         const SizedBox(height: 12),
         InfoNote(text: LocaleKeys.auiPreviewNote.tr()),
         InfoSection(

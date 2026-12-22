@@ -1176,5 +1176,8 @@ abstract class  LocaleKeys {
   static const auiLandingPrinciple3 = 'auiLandingPrinciple3';
   static const auiDisclaimerLabel = 'auiDisclaimerLabel';
   static const auiDisclaimerText = 'auiDisclaimerText';
+  static const auiAuSwapNotVerified = 'auiAuSwapNotVerified';
+  static const auiAuErrNotVerified = 'auiAuErrNotVerified';
+  static const auiAuOptionalNote = 'auiAuOptionalNote';
 
 }

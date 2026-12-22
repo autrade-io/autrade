@@ -79,6 +79,13 @@ class FeeScheduleView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (!schedule.live) InfoNote(text: LocaleKeys.auiPreviewNote.tr()),
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: SelectableText(
+            LocaleKeys.auiAuOptionalNote.tr(),
+            key: const Key('au-optional-note'),
+          ),
+        ),
         InfoSection(
           title: LocaleKeys.auiFeesRatesTitle.tr(),
           paragraphs: [LocaleKeys.auiFeesPaidWhen.tr()],

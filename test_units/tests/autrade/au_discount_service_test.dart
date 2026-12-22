@@ -63,7 +63,12 @@ void testAuDiscountService() {
     test('reads an eligible proof', () async {
       final service = _service(
         (request) async => _json({
-          'attestation': {'v': 1, 'eligible': true, 'expiresAt': 1800000600},
+          'attestation': {
+            'v': 1,
+            'takerKey': _takerKey,
+            'eligible': true,
+            'expiresAt': 4102444800,
+          },
         }),
       );
       final proof = await service.attest(
@@ -75,11 +80,11 @@ void testAuDiscountService() {
       expect(proof.waitForConfirmations, isFalse);
       expect(proof.address, _address);
       expect(
-        proof.isValidAt(DateTime.fromMillisecondsSinceEpoch(1800000599 * 1000)),
+        proof.isValidAt(DateTime.fromMillisecondsSinceEpoch(4102444799 * 1000)),
         isTrue,
       );
       expect(
-        proof.isValidAt(DateTime.fromMillisecondsSinceEpoch(1800000600 * 1000)),
+        proof.isValidAt(DateTime.fromMillisecondsSinceEpoch(4102444800 * 1000)),
         isFalse,
       );
     });
@@ -87,7 +92,12 @@ void testAuDiscountService() {
     test('reads a proof that waits for confirmations', () async {
       final service = _service(
         (request) async => _json({
-          'attestation': {'v': 1, 'eligible': false, 'expiresAt': 1800000600},
+          'attestation': {
+            'v': 1,
+            'takerKey': _takerKey,
+            'eligible': false,
+            'expiresAt': 4102444800,
+          },
           'waitForConfirmations': true,
         }),
       );
@@ -230,7 +240,12 @@ void testAuDiscountService() {
         calls.add(request.url.path);
         if (request.url.path == '/v1/unlink') return _json({'unlinked': true});
         return _json({
-          'attestation': {'v': 1, 'eligible': true, 'expiresAt': 1800000600},
+          'attestation': {
+            'v': 1,
+            'takerKey': _takerKey,
+            'eligible': true,
+            'expiresAt': 4102444800,
+          },
           'linked': true,
         });
       });
@@ -246,6 +261,146 @@ void testAuDiscountService() {
         'NOT_LINKED',
       );
     });
+    test('fail-open: an outage is told apart from a failed check', () async {
+      for (final code in [
+        AuDiscountError.unreachable,
+        'HTTP_500',
+        'HTTP_503',
+        'HTTP_429',
+        'NODE_UNAVAILABLE',
+        'RATE_LIMITED',
+        'BUSY',
+      ]) {
+        expect(AuDiscountError.isServiceDown(code), isTrue, reason: code);
+      }
+      for (final code in [
+        'INVALID_SIGNATURE',
+        AuDiscountError.expired,
+        AuDiscountError.takerKeyMismatch,
+        AuDiscountError.badResponse,
+        'NOT_LINKED',
+      ]) {
+        expect(AuDiscountError.isServiceDown(code), isFalse, reason: code);
+      }
+      final down = _service((request) async => http.Response('oops', 503));
+      expect(
+        await _codeOf(down.renew(address: _address, takerKey: _takerKey)),
+        'HTTP_503',
+      );
+      final hangs = AuDiscountService(
+        client: MockClient((request) async => throw const SocketException('x')),
+        relayUrl: 'http://127.0.0.1:8787',
+      );
+      expect(
+        await _codeOf(hangs.renew(address: _address, takerKey: _takerKey)),
+        AuDiscountError.unreachable,
+      );
+    });
+
+    test(
+      'a proof for another trading key or an expired one never counts',
+      () async {
+        final other = _service(
+          (request) async => _json({
+            'attestation': {
+              'v': 1,
+              'takerKey': '03${'ab' * 32}',
+              'eligible': true,
+              'expiresAt': 4102444800,
+            },
+          }),
+        );
+        expect(
+          await _codeOf(other.renew(address: _address, takerKey: _takerKey)),
+          AuDiscountError.takerKeyMismatch,
+        );
+        expect(
+          await _codeOf(
+            other.attest(
+              address: _address,
+              challengeId: 'c1',
+              signature: 's',
+              takerKey: _takerKey,
+            ),
+          ),
+          AuDiscountError.takerKeyMismatch,
+        );
+        final expired = _service(
+          (request) async => _json({
+            'attestation': {
+              'v': 1,
+              'takerKey': _takerKey,
+              'eligible': true,
+              'expiresAt': 1000000000,
+            },
+          }),
+        );
+        expect(
+          await _codeOf(expired.renew(address: _address, takerKey: _takerKey)),
+          AuDiscountError.expired,
+        );
+      },
+    );
+
+    test('the swap line and screens explain the outcome', () {
+      final src = File(
+        'lib/views/dex/simple/form/taker/taker_fee_tiers.dart',
+      ).readAsStringSync();
+      expect(src, contains('AuDiscountError.isServiceDown(issue)'));
+      expect(src, contains('auiAuSwapNotVerified'));
+      for (final locale in ['en', 'es', 'fr', 'de', 'ru', 'zh', 'ar', 'he']) {
+        final map =
+            jsonDecode(
+                  File('assets/translations/$locale.json').readAsStringSync(),
+                )
+                as Map<String, dynamic>;
+        for (final key in [
+          'auiAuSwapUnchecked',
+          'auiAuSwapNotVerified',
+          'auiAuErrNotVerified',
+          'auiAuOptionalNote',
+        ]) {
+          expect(
+            RegExp(r'0[.,]').hasMatch(map[key] as String),
+            isTrue,
+            reason: '$locale $key',
+          );
+        }
+      }
+      final en =
+          jsonDecode(File('assets/translations/en.json').readAsStringSync())
+              as Map<String, dynamic>;
+      expect(en['auiAuOptionalNote'], contains('optional'));
+      expect(en['auiAuOptionalNote'], contains('0.001 AU'));
+      expect(en['auiAuSwapUnchecked'], contains('0.10%'));
+      for (final path in [
+        'lib/views/autrade_info/au_discount_page.dart',
+        'lib/views/autrade_info/fees_info_page.dart',
+        'lib/views/autrade_info/agents_info_page.dart',
+      ]) {
+        expect(
+          File(path).readAsStringSync(),
+          contains('auiAuOptionalNote'),
+          reason: path,
+        );
+      }
+      for (final path in [
+        'web/llms.txt',
+        'web/fees/index.html',
+        'web/agents/index.html',
+      ]) {
+        expect(
+          File(path).readAsStringSync(),
+          contains('The 0.05% discount is optional.'),
+          reason: path,
+        );
+      }
+      expect(
+        File('docs/AUTRADE.md').readAsStringSync(),
+        contains('## Test plan once the servers are up'),
+      );
+    });
+
     testWidgets('a verified discount shows in gold, nothing gold otherwise', (
       tester,
     ) async {

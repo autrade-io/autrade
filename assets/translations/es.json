@@ -1149,7 +1149,7 @@
   "auiAuSwapVerified": "Descuento AU: verificado, 0.05% (no se aplica mientras el trading esté desactivado)",
   "auiAuSwapBelow": "Tu dirección AU vinculada tiene ahora menos de 0.001 AU: tarifa estándar",
   "auiAuSwapRecent": "Tu dirección AU vinculada: parte de los AU es demasiado reciente, tarifa estándar por ahora",
-  "auiAuSwapUnchecked": "No se pudo comprobar tu descuento AU ahora: tarifa estándar",
+  "auiAuSwapUnchecked": "El servicio de descuento AU no está disponible ahora: se aplica la comisión estándar del 0,10% y tu intercambio sigue con normalidad",
   "auiCopyFailed": "No se pudo copiar al portapapeles",
   "auiAuCopyAddress": "Copiar dirección",
   "auiFeesYourCurrent": "Tu comisión actual: {}",
@@ -1189,5 +1189,8 @@
   "auiLandingPrinciple2": "Código abierto: construido sobre el Komodo DeFi Framework de código abierto, bajo la licencia GPL.",
   "auiLandingPrinciple3": "Hecho para personas y agentes de IA: páginas sencillas y llms.txt explican cada paso.",
   "auiDisclaimerLabel": "Aviso:",
-  "auiDisclaimerText": "Nada en AuTrade constituye asesoramiento financiero ni de inversión. AuTrade es software sin custodia, proporcionado tal cual. Investiga siempre por tu cuenta antes de tomar cualquier decisión técnica o financiera."
+  "auiDisclaimerText": "Nada en AuTrade constituye asesoramiento financiero ni de inversión. AuTrade es software sin custodia, proporcionado tal cual. Investiga siempre por tu cuenta antes de tomar cualquier decisión técnica o financiera.",
+  "auiAuSwapNotVerified": "Descuento AU no verificado: comisión estándar del 0,10%",
+  "auiAuErrNotVerified": "No se pudo verificar la respuesta para este monedero de trading, así que no se muestra ningún descuento. Se aplica la comisión estándar del 0,10%. Firma el mensaje de nuevo para reintentarlo.",
+  "auiAuOptionalNote": "El descuento del 0,05% es opcional. Requiere al menos 0,001 AU, demostrados con una firma de tu monedero AU. Está pensado sobre todo para quienes ya tienen AU y para agentes que gestionan pruebas de forma automática. Sin él se aplica la comisión estándar del 0,10% y todo lo demás funciona igual."
 }

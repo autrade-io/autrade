@@ -42,6 +42,10 @@ String auDiscountErrorText(String code) {
     case 'RATE_LIMITED':
     case 'BUSY':
       return LocaleKeys.auiAuErrBusy.tr();
+    case AuDiscountError.takerKeyMismatch:
+    case AuDiscountError.expired:
+    case AuDiscountError.badResponse:
+      return LocaleKeys.auiAuErrNotVerified.tr();
     case AuDiscountError.noTakerKey:
     case 'BAD_TAKER_KEY':
       return LocaleKeys.auiAuErrTakerKey.tr();
@@ -73,6 +77,7 @@ class _AuDiscountPageState extends State<AuDiscountPage> {
   final _signature = TextEditingController();
   AuChallenge? _challenge;
   String? _challengeAddress;
+  String? _takerKey;
   String? _error;
   String? _notice;
   bool _busy = false;
@@ -150,6 +155,7 @@ class _AuDiscountPageState extends State<AuDiscountPage> {
       setState(() {
         _challenge = challenge;
         _challengeAddress = address;
+        _takerKey = takerKey;
       });
     } on AuDiscountError catch (e) {
       if (mounted) setState(() => _error = auDiscountErrorText(e.code));
@@ -174,6 +180,7 @@ class _AuDiscountPageState extends State<AuDiscountPage> {
         address: address,
         challengeId: challenge.id,
         signature: _signature.text,
+        takerKey: _takerKey,
       );
       if (!mounted) return;
       await AuDiscountKeeper.instance.remember(
@@ -211,6 +218,11 @@ class _AuDiscountPageState extends State<AuDiscountPage> {
       title: LocaleKeys.auiAuTitle.tr(),
       children: [
         const AuClubIntro(),
+        const SizedBox(height: 8),
+        SelectableText(
+          LocaleKeys.auiAuOptionalNote.tr(),
+          key: const Key('au-optional-note'),
+        ),
         const SizedBox(height: 12),
         InfoNote(text: LocaleKeys.auiAuTradingOff.tr()),
         _ServiceStatus(health: _health, onCheck: _checkService),
