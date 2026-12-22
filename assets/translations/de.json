@@ -1068,7 +1068,7 @@
   "auiFeesAddressTitle": "Gebührenadresse",
   "auiFeesAddressNotSet": "Noch nicht festgelegt. Solange sie fehlt, lehnt die Swap-Engine jeden Swap ab.",
   "auiFeesAddressSet": "Festgelegt. Die Adresse steht auf der vollständigen Gebührenseite und in fees.json.",
-  "auiTradingOffBanner": "Vorabversion: Der Handel ist in diesem Build deaktiviert. Die Swap-Engine hat noch keine Gebührenadresse, und AuTrades eigenes Netzwerk für das Orderbuch läuft noch nicht. Wallet und Preise funktionieren.",
+  "auiTradingOffBanner": "Vorschau: Der Handel ist in diesem Build aus. Das eigene Netz von AuTrade läuft, aber die Swap-Engine hat noch keine Gebührenadresse und lehnt daher jeden Swap ab. Wallet und Preise funktionieren.",
   "auiTradingOffDetails": "Details",
   "auiConnectToSeeBalance": "Verbinde ein Wallet, um deinen Saldo zu sehen",
   "auiBuyListNote": "AuTrade handelt BTC und ETH gegen USDC. Aufgeführt sind nur Coins, die gerade jemand für dieses Paar anbietet.",

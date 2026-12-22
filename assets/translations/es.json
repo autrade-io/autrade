@@ -1068,7 +1068,7 @@
   "auiFeesAddressTitle": "Dirección de comisiones",
   "auiFeesAddressNotSet": "Aún no está fijada. Mientras falte, el motor de intercambio rechaza todos los intercambios.",
   "auiFeesAddressSet": "Fijada. La dirección está en la página completa de comisiones y en fees.json.",
-  "auiTradingOffBanner": "Versión preliminar: el intercambio está desactivado en esta versión. El motor de intercambio aún no tiene dirección de comisiones y la red propia de AuTrade para el libro de órdenes aún no funciona. El monedero y los precios sí funcionan.",
+  "auiTradingOffBanner": "Vista previa: el trading está desactivado en esta versión. La red propia de AuTrade está funcionando, pero el motor de intercambio aún no tiene dirección de comisión, así que rechaza todos los intercambios. El monedero y los precios funcionan.",
   "auiTradingOffDetails": "Detalles",
   "auiConnectToSeeBalance": "Conecta un monedero para ver tu saldo",
   "auiBuyListNote": "AuTrade opera BTC y ETH contra USDC. Solo aparecen las monedas que alguien ofrece ahora mismo para este par.",

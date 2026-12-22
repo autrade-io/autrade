@@ -4,8 +4,7 @@ import 'package:komodo_defi_framework/src/exceptions/kdf_exception.dart';
 
 /// Helper class to validate seed node configurations
 class SeedNodeValidator {
-  // AuTrade: its own seed node, not running yet. The order book stays
-  // offline until it is.
+  // AuTrade: its own seed nodes, used only if the bundled list fails.
   static const List<String> _defaultSeedNodes = [
     'seed1.autrade.io',
     'seed2.autrade.io',

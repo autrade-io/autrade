@@ -1068,7 +1068,7 @@
   "auiFeesAddressTitle": "Adresse des frais",
   "auiFeesAddressNotSet": "Pas encore définie. Tant qu'elle manque, le moteur d'échange refuse tous les échanges.",
   "auiFeesAddressSet": "Définie. L'adresse figure sur la page complète des frais et dans fees.json.",
-  "auiTradingOffBanner": "Version préliminaire : l'échange est désactivé dans cette version. Le moteur d'échange n'a pas encore d'adresse de frais et le réseau d'AuTrade pour le carnet d'ordres ne fonctionne pas encore. Le wallet et les prix fonctionnent.",
+  "auiTradingOffBanner": "Aperçu : le trading est désactivé dans cette version. Le réseau propre d’AuTrade fonctionne, mais le moteur d’échange n’a pas encore d’adresse de frais, il refuse donc tous les swaps. Le portefeuille et les prix fonctionnent.",
   "auiTradingOffDetails": "Détails",
   "auiConnectToSeeBalance": "Connectez un wallet pour voir votre solde",
   "auiBuyListNote": "AuTrade échange BTC et ETH contre USDC. Seules les cryptos que quelqu'un propose en ce moment pour cette paire sont listées.",

@@ -1068,7 +1068,7 @@
   "auiFeesAddressTitle": "Fee address",
   "auiFeesAddressNotSet": "Not set yet. While it is missing, the swap engine refuses every swap.",
   "auiFeesAddressSet": "Set. The address is on the full fees page and in fees.json.",
-  "auiTradingOffBanner": "Preview: trading is off in this build. The swap engine has no fee address yet, and AuTrade's own network for the order book is not running yet. Wallet and prices still work.",
+  "auiTradingOffBanner": "Preview: trading is off in this build. AuTrade's own network is running, but the swap engine has no fee address yet, so it refuses every swap. Wallet and prices still work.",
   "auiTradingOffDetails": "Details",
   "auiConnectToSeeBalance": "Connect a wallet to see your balance",
   "auiBuyListNote": "AuTrade trades BTC and ETH against USDC. Only coins that someone offers for this pair right now are listed.",
