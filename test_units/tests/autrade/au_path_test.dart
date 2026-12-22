@@ -120,6 +120,33 @@ void testAuPath() {
       );
     });
 
+    test('the discount text names both ways to hold the AU', () {
+      for (final l in ['en', 'es', 'fr', 'de', 'ru', 'zh', 'ar', 'he']) {
+        final map =
+            jsonDecode(File('assets/translations/$l.json').readAsStringSync())
+                as Map<String, dynamic>;
+        final club = map['auiAuClubText'] as String;
+        expect('{}'.allMatches(club).length, 1, reason: l);
+        for (final key in [
+          'auiAuClubText',
+          'auiAuIntro',
+          'auiAuOptionalNote',
+        ]) {
+          expect(map[key] as String, contains('AuTrade'), reason: '$l $key');
+        }
+      }
+      final en =
+          jsonDecode(File('assets/translations/en.json').readAsStringSync())
+              as Map<String, dynamic>;
+      for (final key in ['auiAuClubText', 'auiAuIntro', 'auiAuOptionalNote']) {
+        expect(en[key] as String, contains("wallet's own AU address"));
+      }
+      expect(
+        File('web/fees/index.html').readAsStringSync(),
+        contains("your AuTrade wallet's own AU address"),
+      );
+    });
+
     test('docs and import instructions name the new path', () {
       for (final path in [
         for (final l in ['en', 'es', 'fr', 'de', 'ru', 'zh', 'ar', 'he'])
