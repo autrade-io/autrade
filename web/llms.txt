@@ -141,6 +141,40 @@ The same status is in /fees/fees.json under `trading_status`.
   holds 0.001 AU. POST /v1/unlink {address, takerKey} removes the link.
 - One AU address can link at most 3 new taker keys in any 24 hours; a pair
   that is already linked does not count again.
+- Two kinds of AurumCoin wallet sign differently: the 0.12 wallets prefix
+  "Aurumcoin Signed Message:\n", the v32 wallets "Bitcoin Signed
+  Message:\n". The relay accepts both (P2PKH, version 0, addresses start
+  with "1").
+- POST /v1/balance {address} returns confirmed_au, waiting_au and
+  meets_minimum, read only (no signature, no attestation).
+
+## The wallet's own AU address (hold only)
+
+- Each AuTrade HD wallet has its own AU address, derived from the same
+  recovery phrase at m/44'/0'/0'/0/0 (WIF prefix 128). The app shows it
+  on the AU discount screen with its balance, and signs the relay's
+  one-time text with it, so no AurumCoin wallet is needed.
+- It only holds AU. The app cannot send or trade AU from it; to move the
+  AU, restore that key with a tool that supports the path and import it
+  into an AurumCoin wallet.
+- An agent with its own keys can do the same: sign the challenge text
+  with any AU P2PKH key, Bitcoin-style signmessage, base64.
+
+## Getting AU
+
+- AU is not traded on AuTrade yet: safe atomic swaps need time-locks
+  (CLTV/CSV) on the AU chain, and these are not active on AU mainnet yet.
+- You can mine AU or buy it elsewhere. There is also an optional one-time
+  offer: 0.001 AU for 0.001 BTC, once per AU address and once per paying
+  BTC address. Not open yet.
+- How it works: POST /v1/orders {auAddress} gives a fresh BTC address and
+  the amount (0.00100000 BTC) with a 60-minute expiry; GET /v1/orders/<id>
+  shows the state (awaiting_payment, payment_seen, paid, sending,
+  delivered, expired, needs_review). AU is sent only after the BTC payment
+  has 2 confirmations. A payment that does not fit the rules gets no AU
+  automatically and waits for review; nothing is refunded automatically.
+- GET /v1/sale says whether the offer is open. Without the offer the
+  standard 0.10% fee applies and everything else works the same.
 - Relay public keys (by kid): /fees/relay-keys.json. Empty for now, because
   the relay does not run yet.
 - A maker can check the AU balance against their own AU node instead of

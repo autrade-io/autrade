@@ -1,0 +1,118 @@
+// The sale's records, in one SQLite file (Node's built-in node:sqlite).
+// Kept: orders (AU address, BTC deposit address, payments, AU txid, times) and
+// the BTC addresses that already paid for a delivered order. These are needed
+// for the once-per-user rule and for the books. No IP address is stored.
+import { DatabaseSync } from "node:sqlite";
+import { chmodSync, existsSync } from "node:fs";
+
+export const STATES = Object.freeze({
+  awaiting: "awaiting_payment", // order made, nothing seen yet
+  seen: "payment_seen",         // payment in the mempool or with too few confirmations
+  paid: "paid",                 // confirmed; AU will be sent (or waits for stock)
+  sending: "sending",           // the send call started; never retried by itself
+  delivered: "delivered",       // AU sent; au_txid set
+  expired: "expired",           // nothing paid in time
+  review: "needs_review"        // a person has to look (reason in review_reason)
+});
+
+export class SaleStore {
+  constructor(path = ":memory:") {
+    const fresh = path !== ":memory:" && !existsSync(path);
+    this.db = new DatabaseSync(path);
+    if (fresh) { try { chmodSync(path, 0o600); } catch { /* Windows */ } }
+    this.db.exec(`
+      PRAGMA journal_mode = WAL;
+      PRAGMA secure_delete = ON;
+      CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS orders (
+        id TEXT PRIMARY KEY,
+        au_address TEXT NOT NULL,
+        btc_index INTEGER NOT NULL UNIQUE,
+        btc_address TEXT NOT NULL UNIQUE,
+        btc_script_hash TEXT NOT NULL,
+        price_sats INTEGER NOT NULL,
+        au_amount TEXT NOT NULL,
+        created_at INTEGER NOT NULL,
+        expires_at INTEGER NOT NULL,
+        state TEXT NOT NULL,
+        first_seen_at INTEGER,
+        paid_sats INTEGER NOT NULL DEFAULT 0,
+        pay_txids TEXT NOT NULL DEFAULT '[]',
+        payer_addresses TEXT NOT NULL DEFAULT '[]',
+        au_txid TEXT,
+        delivered_at INTEGER,
+        review_reason TEXT,
+        updated_at INTEGER NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS orders_au ON orders(au_address);
+      CREATE INDEX IF NOT EXISTS orders_state ON orders(state);
+      CREATE TABLE IF NOT EXISTS used_payers (address TEXT PRIMARY KEY, order_id TEXT NOT NULL, at INTEGER NOT NULL);
+    `);
+  }
+
+  tx(fn) {
+    this.db.exec("BEGIN IMMEDIATE");
+    try { const r = fn(); this.db.exec("COMMIT"); return r; } catch (e) { this.db.exec("ROLLBACK"); throw e; }
+  }
+
+  nextIndex() {
+    const row = this.db.prepare("SELECT v FROM meta WHERE k = 'next_btc_index'").get();
+    const n = row ? Number(row.v) : 0;
+    this.db.prepare("INSERT INTO meta(k, v) VALUES('next_btc_index', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").run(String(n + 1));
+    return n;
+  }
+
+  insert(o) {
+    this.db.prepare(`INSERT INTO orders(id, au_address, btc_index, btc_address, btc_script_hash, price_sats, au_amount, created_at, expires_at, state, updated_at)
+      VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(o.id, o.auAddress, o.btcIndex, o.btcAddress, o.scriptHash, o.priceSats, o.auAmount, o.createdAt, o.expiresAt, STATES.awaiting, o.createdAt);
+  }
+
+  get(id) { return this.#row(this.db.prepare("SELECT * FROM orders WHERE id = ?").get(id)); }
+
+  byAuAddress(addr) { return this.db.prepare("SELECT * FROM orders WHERE au_address = ? ORDER BY created_at").all(addr).map((r) => this.#row(r)); }
+
+  inStates(states) {
+    const q = `SELECT * FROM orders WHERE state IN (${states.map(() => "?").join(",")}) ORDER BY created_at`;
+    return this.db.prepare(q).all(...states).map((r) => this.#row(r));
+  }
+
+  countOpen() { return Number(this.db.prepare("SELECT COUNT(*) AS n FROM orders WHERE state IN (?, ?)").get(STATES.awaiting, STATES.seen).n); }
+
+  countDeliveredSince(t) { return Number(this.db.prepare("SELECT COUNT(*) AS n FROM orders WHERE state IN (?, ?) AND updated_at >= ?").get(STATES.delivered, STATES.sending, t).n); }
+
+  usedPayer(address) { return this.db.prepare("SELECT order_id FROM used_payers WHERE address = ?").get(address) || null; }
+
+  update(id, fields, now) {
+    const cols = { state: "state", firstSeenAt: "first_seen_at", paidSats: "paid_sats", payTxids: "pay_txids", payerAddresses: "payer_addresses", auTxid: "au_txid", deliveredAt: "delivered_at", reviewReason: "review_reason" };
+    const sets = [];
+    const vals = [];
+    for (const [k, v] of Object.entries(fields)) {
+      if (!cols[k]) throw new Error(`unknown field ${k}`);
+      sets.push(`${cols[k]} = ?`);
+      vals.push(Array.isArray(v) ? JSON.stringify(v) : typeof v === "bigint" ? Number(v) : v);
+    }
+    sets.push("updated_at = ?");
+    vals.push(now);
+    this.db.prepare(`UPDATE orders SET ${sets.join(", ")} WHERE id = ?`).run(...vals, id);
+  }
+
+  markPayersUsed(addresses, orderId, now) {
+    const st = this.db.prepare("INSERT OR IGNORE INTO used_payers(address, order_id, at) VALUES(?, ?, ?)");
+    for (const a of addresses) st.run(a, orderId, now);
+  }
+
+  all() { return this.db.prepare("SELECT * FROM orders ORDER BY created_at").all().map((r) => this.#row(r)); }
+
+  #row(r) {
+    if (!r) return null;
+    return {
+      id: r.id, auAddress: r.au_address, btcIndex: Number(r.btc_index), btcAddress: r.btc_address, scriptHash: r.btc_script_hash,
+      priceSats: Number(r.price_sats), auAmount: r.au_amount, createdAt: Number(r.created_at), expiresAt: Number(r.expires_at),
+      state: r.state, firstSeenAt: r.first_seen_at == null ? null : Number(r.first_seen_at), paidSats: Number(r.paid_sats),
+      payTxids: JSON.parse(r.pay_txids), payerAddresses: JSON.parse(r.payer_addresses), auTxid: r.au_txid,
+      deliveredAt: r.delivered_at == null ? null : Number(r.delivered_at), reviewReason: r.review_reason, updatedAt: Number(r.updated_at)
+    };
+  }
+
+  close() { this.db.close(); }
+}

@@ -272,7 +272,8 @@ class KomodoDefiFramework implements ApiClient {
       final response = (await _kdfOperations.mm2Rpc(
         request..setIfAbsentOrEmpty('userpass', _hostConfig.rpcPassword),
       )).ensureJson();
-      if (KdfLoggingConfig.verboseLogging) {
+      if (KdfLoggingConfig.verboseLogging &&
+          !kdfSecretResponseMethods.contains(request['method'])) {
         _log('RPC response: ${response.toJsonString()}');
       }
       return response;
@@ -305,7 +306,8 @@ class KomodoDefiFramework implements ApiClient {
         _logElectrumConnectionInfo(method, response);
       }
 
-      if (KdfLoggingConfig.verboseLogging) {
+      if (KdfLoggingConfig.verboseLogging &&
+          !kdfSecretResponseMethods.contains(request['method'])) {
         _log('RPC response: ${response.toJsonString()}');
       }
       return response;

@@ -5,6 +5,7 @@
 //   POST /v1/attest     {challengeId, signature, outpoints?} -> {attestation, waitForConfirmations?, linked}
 //   POST /v1/renew      {address, takerKey, outpoints?}        -> {attestation, waitForConfirmations?, linked}
 //   POST /v1/unlink     {address, takerKey}                    -> {unlinked}
+//   POST /v1/balance    {address, outpoints?}              -> {confirmed_au, waiting_au, meets_minimum, check}
 //   GET  /v1/keys       relay-keys.json format
 //   GET  /health
 //
@@ -59,7 +60,7 @@ export function ipBucket(ip) {
 // uses it to report whether the AU node answers).
 // Limits per IP (IPv6 per /64), in memory with a one-minute rolling window:
 //   perMinute       all POST requests (default 30)
-//   checksPerMinute requests that may reach the AU node: attest, renew (default 10)
+//   checksPerMinute requests that may reach the AU node: attest, renew, balance (default 10)
 // The relay adds a limit per AU address and a cap on node checks for all
 // callers together, so changing IP addresses does not get around them.
 export function createRelayServer(relay, { allowedOrigins = [], perMinute = 30, checksPerMinute = 10, healthInfo = null } = {}) {
@@ -80,16 +81,17 @@ export function createRelayServer(relay, { allowedOrigins = [], perMinute = 30, 
       const url = new URL(req.url, "http://relay.local");
       if (req.method === "GET" && url.pathname === "/health") return send(200, { ok: true, ...(healthInfo ? healthInfo() : {}) });
       if (req.method === "GET" && url.pathname === "/v1/keys") return send(200, relay.keysDocument());
-      if (req.method !== "POST" || !["/v1/challenge", "/v1/attest", "/v1/renew", "/v1/unlink"].includes(url.pathname)) return send(404, { error: "NOT_FOUND" });
+      if (req.method !== "POST" || !["/v1/challenge", "/v1/attest", "/v1/renew", "/v1/unlink", "/v1/balance"].includes(url.pathname)) return send(404, { error: "NOT_FOUND" });
       const ip = ipBucket(req.socket.remoteAddress);
       if (!limiter.allow(`ip:${ip}`, Date.now())) throw new RelayError("RATE_LIMITED", 429);
-      if ((url.pathname === "/v1/attest" || url.pathname === "/v1/renew") && !checkLimiter.allow(`ip:${ip}`, Date.now())) throw new RelayError("RATE_LIMITED", 429);
+      if ((url.pathname === "/v1/attest" || url.pathname === "/v1/renew" || url.pathname === "/v1/balance") && !checkLimiter.allow(`ip:${ip}`, Date.now())) throw new RelayError("RATE_LIMITED", 429);
       if (!String(req.headers["content-type"] || "").startsWith("application/json")) return send(415, { error: "JSON_ONLY" });
       let body;
       try { body = JSON.parse(await readBody(req)); } catch (e) { if (e instanceof RelayError) throw e; return send(400, { error: "BAD_JSON" }); }
       if (!body || typeof body !== "object" || Array.isArray(body)) return send(400, { error: "BAD_JSON" });
       if (url.pathname === "/v1/challenge") return send(200, relay.createChallenge({ address: body.address, takerKey: body.takerKey }));
       if (url.pathname === "/v1/unlink") return send(200, relay.unlink({ address: body.address, takerKey: body.takerKey }));
+      if (url.pathname === "/v1/balance") return send(200, await relay.balance({ address: body.address, outpoints: body.outpoints ?? null }));
       const out = url.pathname === "/v1/renew"
         ? await relay.renew({ address: body.address, takerKey: body.takerKey, outpoints: body.outpoints ?? null })
         : await relay.attest({ challengeId: body.challengeId, signature: body.signature, outpoints: body.outpoints ?? null });

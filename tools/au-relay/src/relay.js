@@ -5,6 +5,7 @@ import { ALG, auRefFor, normalizeTakerKey, publicKeyHexFromSecret, signAttestati
 import { decimalAuToBaseUnits } from "./au-rpc-client.js";
 import { MemoryVouchStore } from "./vouch-store.js";
 import { BalanceCache, ConcurrencyGate, SlidingWindowLimiter } from "./limits.js";
+import { AU_P2PKH_VERSION, verifySignedMessage } from "./message-sig.js";
 
 export const DEFAULTS = Object.freeze({
   minAu: "0.001",
@@ -26,7 +27,9 @@ export const DEFAULTS = Object.freeze({
   nodeQueueMax: 50,
   // Node checks per minute from all callers together, so many IP addresses
   // or many AU addresses cannot overload the node.
-  nodeChecksPerMinute: 120
+  nodeChecksPerMinute: 120,
+  // P2PKH version byte for the local signature check (AU mainnet: 0).
+  p2pkhVersion: AU_P2PKH_VERSION
 });
 
 // What a caller should do with each error code.
@@ -148,8 +151,10 @@ export class AuRelay {
     if (nowSec >= expiresAt) throw new RelayError("CHALLENGE_EXPIRED");
     this.#limitAddress(address);
 
-    let sigOk;
-    try {
+    // Checked here first, for both kinds of AurumCoin wallet (see
+    // message-sig.js). Only when that says no is the node asked.
+    let sigOk = verifySignedMessage(address, signature, taken.rec.text, { version: this.opt.p2pkhVersion });
+    if (!sigOk) try {
       sigOk = await this.#node(async () => {
         try {
           return (await this.rpc.verifyMessage(address, signature, taken.rec.text)) === true;
@@ -214,6 +219,38 @@ export class AuRelay {
     const bal = await this.#balance({ address, outpoints });
     if (!bal.ok) throw new RelayError(bal.reason, errorKind(bal.reason) === "service_unavailable" ? 503 : 400);
     return { ...this.#issue({ address, takerKey: tk, bal, nowSec }), linked: true };
+  }
+
+  /**
+   * The address's AU, for a wallet screen. Read only: no attestation, no
+   * link, no signature. Same rules as the discount (6 confirmations, mined
+   * coins 100, confirmed chain only), the same limits and the same cache.
+   */
+  async balance({ address, outpoints = null }) {
+    if (typeof address !== "string" || !/^[1-9A-HJ-NP-Za-km-z]{25,40}$/.test(address)) throw new RelayError("BAD_ADDRESS");
+    this.#limitAddress(address);
+    const bal = await this.#balance({ address, outpoints });
+    if (!bal.ok) throw new RelayError(bal.reason, errorKind(bal.reason) === "service_unavailable" ? 503 : 400);
+    const fmt = (v) => {
+      const s = v.toString().padStart(9, "0");
+      return `${s.slice(0, -8)}.${s.slice(-8)}`.replace(/\.?0+$/, "") || "0";
+    };
+    const mature = bal.matureBaseUnits;
+    const immature = bal.immatureBaseUnits ?? 0n;
+    return {
+      address,
+      confirmed_au: fmt(mature),
+      waiting_au: fmt(immature),
+      meets_minimum: mature >= this.minBaseUnits,
+      minimum_au: this.opt.minAu,
+      check: {
+        block_height: bal.height,
+        confirmations: { required: this.opt.minConfirmations, required_mined: this.opt.coinbaseMaturity, lowest_counted: bal.lowestConfirmations ?? null },
+        source_mode: bal.sourceMode,
+        cached: Boolean(bal.cached),
+        checked_at: Math.floor((bal.checkedAtMs ?? this.now() * 1000) / 1000)
+      }
+    };
   }
 
   /**

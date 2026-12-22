@@ -49,7 +49,24 @@ tier is not active yet (it also needs the planned `NegotiationDataMsg::V4`).
    who knows which AU address belongs to which taker key can call it; the
    worst a stranger who knew both could do is make the owner sign once
    more. It does not free a slot in the 24-hour limit.
-6. `GET /v1/keys` serves the public key in the `/fees/relay-keys.json` format.
+6. `POST /v1/balance` `{address, outpoints?}` returns the address's AU for a
+   wallet screen: `confirmed_au` (6 confirmations, mined coins 100),
+   `waiting_au` (confirmed but too new), `meets_minimum`, `minimum_au` and
+   `check`. Read only: no signature, no attestation, no link. Same limits and
+   cache as `renew`.
+7. `GET /v1/keys` serves the public key in the `/fees/relay-keys.json` format.
+
+## Two kinds of AurumCoin wallet sign differently
+
+The AurumCoin 0.12 wallets put `Aurumcoin Signed Message:\n` in front of a
+signed message, and the v32 wallets (Bitcoin Core based, current
+`master` of github.com/aurumcoin-au/Aurumcoin-AU) put
+`Bitcoin Signed Message:\n`. A node's `verifymessage` accepts only its own,
+so a signature from the other kind of wallet would fail. The relay checks
+the signature itself first (`src/message-sig.js`, both prefixes, AU P2PKH
+version 0) and asks its node only when that check says no. Tested with the
+v32 wallet's own vectors from `src/test/util_tests.cpp`. The AuTrade wallet's
+own AU address signs with the v32 prefix.
 
 ## Protection before a public server
 

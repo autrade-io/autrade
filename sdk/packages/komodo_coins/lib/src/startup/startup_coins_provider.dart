@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:komodo_coin_updates/komodo_coin_updates.dart';
 import 'package:komodo_coins/src/asset_management/_asset_management_index.dart';
+import 'package:komodo_coins/src/startup/autrade_hold_only_coins.dart';
 import 'package:komodo_defi_types/komodo_defi_type_utils.dart'
     show JsonList, JsonMap;
 import 'package:komodo_defi_types/komodo_defi_types.dart'
@@ -80,7 +81,14 @@ class StartupCoinsProvider {
       final assets = manager.all;
       // Sort to avoid random ordering of params that causes segfault on linux
       final configs =
-          <JsonMap>[for (final asset in assets.values) asset.protocol.config]
+          <JsonMap>[
+              for (final asset in assets.values) asset.protocol.config,
+              // AuTrade: hold-only coins (see autrade_hold_only_coins.dart),
+              // unless the asset list already has one by that ticker.
+              for (final extra in autradeHoldOnlyCoins)
+                if (!assets.values.any((a) => a.id.id == extra['coin']))
+                  JsonMap.of(extra),
+            ]
             ..sort((a, b) {
               final aId = a['coin'] as String? ?? '';
               final bId = b['coin'] as String? ?? '';

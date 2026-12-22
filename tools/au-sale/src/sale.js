@@ -1,0 +1,237 @@
+// The one-time AU sale, without HTTP. server.js wraps it.
+//
+// Flow: a user names an AU address and gets a fresh BTC address of ours.
+// When 0.001 BTC to that address has enough confirmations, 0.001 AU is sent
+// to the AU address from a small hot wallet. Once per AU address and once
+// per paying BTC address. The buyer carries the timing risk, never us: AU
+// goes out only after the BTC is confirmed. Nothing is refunded by this
+// code; any payment that does not fit the rules waits for a person.
+import { randomBytes } from "node:crypto";
+import { base58checkDecode, electrumScriptHash, parseExtendedPublicKey, receiveAddress } from "./btc-watch.js";
+import { paymentsTo } from "./electrum.js";
+import { RpcError } from "./au-wallet-rpc.js";
+import { STATES } from "./store.js";
+
+export const DEFAULTS = Object.freeze({
+  saleOpen: false,          // orders are refused until this is turned on
+  sendMode: "off",          // off | dry_run | live
+  btcNetwork: "main",       // main | test | regtest
+  auChain: "main",          // the hot wallet's node must report this chain
+  priceSats: 100000,        // 0.001 BTC
+  auAmount: "0.001",
+  auFeeReserve: "0.0005",   // kept in the hot wallet for network fees
+  btcConfirmations: 2,
+  orderTtlSec: 3600,        // the user has an hour to pay
+  lateGraceSec: 1800,       // a payment first seen up to 30 minutes late still counts
+  maxOpenOrders: 200,
+  maxDeliveriesPerDay: 50,
+  onePerPayerAddress: true,
+  auP2pkhVersion: 0x00
+});
+
+const OPEN = [STATES.awaiting, STATES.seen];
+const CLAIMED = [STATES.paid, STATES.sending, STATES.delivered, STATES.review];
+
+export class SaleError extends Error {
+  constructor(code, status = 400) { super(code); this.code = code; this.status = status; }
+}
+
+const toBase = (dec) => {
+  const [i, f = ""] = String(dec).split(".");
+  return BigInt(i) * 100000000n + BigInt((f + "00000000").slice(0, 8));
+};
+const btcText = (sats) => {
+  const s = String(sats).padStart(9, "0");
+  return `${s.slice(0, -8)}.${s.slice(-8)}`;
+};
+
+export function isAuP2pkh(address, version = 0x00) {
+  if (typeof address !== "string" || !/^[1-9A-HJ-NP-Za-km-z]{25,40}$/.test(address)) return false;
+  const p = base58checkDecode(address);
+  return Boolean(p && p.length === 21 && p[0] === version);
+}
+
+export class AuSale {
+  constructor({ store, btc, auWallet = null, xpub, options = {}, now = () => Math.floor(Date.now() / 1000), log = () => {} }) {
+    this.store = store;
+    this.btc = btc;
+    this.auWallet = auWallet;
+    this.opt = { ...DEFAULTS, ...options };
+    if (!["off", "dry_run", "live"].includes(this.opt.sendMode)) throw new Error("sendMode must be off, dry_run or live.");
+    if (this.opt.sendMode === "live" && !auWallet) throw new Error("live sending needs the AU hot wallet.");
+    this.account = parseExtendedPublicKey(xpub);
+    if (this.opt.btcNetwork === "main" && this.account.net !== "main") throw new Error("Mainnet needs a zpub.");
+    if (this.opt.btcNetwork !== "main" && this.account.net === "main") throw new Error("Test networks need a vpub, so no real address is ever shown.");
+    this.now = now;
+    this.log = log;
+    this.stock = "unknown"; // available | low | unknown
+    this.busy = false;
+    // A send that started before a crash or restart may or may not have gone out.
+    for (const o of store.inStates([STATES.sending])) store.update(o.id, { state: STATES.review, reviewReason: "SEND_UNCERTAIN" }, this.now());
+  }
+
+  status() {
+    return {
+      open: Boolean(this.opt.saleOpen),
+      offer: { pay_btc: btcText(this.opt.priceSats), get_au: this.opt.auAmount },
+      rules: {
+        once_per_au_address: true,
+        once_per_paying_btc_address: Boolean(this.opt.onePerPayerAddress),
+        btc_confirmations: this.opt.btcConfirmations,
+        order_minutes: Math.round(this.opt.orderTtlSec / 60),
+        au_sent_after_btc_confirmed: true,
+        refunds: "none_automatic"
+      },
+      stock: this.stock,
+      network: this.opt.btcNetwork
+    };
+  }
+
+  view(o) {
+    const amount = btcText(o.priceSats);
+    return {
+      orderId: o.id,
+      state: o.state,
+      auAddress: o.auAddress,
+      pay: { btc_address: o.btcAddress, btc_amount: amount, uri: `bitcoin:${o.btcAddress}?amount=${amount}` },
+      get: { au_amount: o.auAmount },
+      expiresAt: o.expiresAt,
+      btcConfirmationsRequired: this.opt.btcConfirmations,
+      received_btc: btcText(o.paidSats),
+      ...(o.auTxid ? { auTxid: o.auTxid } : {}),
+      ...(o.state === STATES.review ? { reason: o.reviewReason } : {})
+    };
+  }
+
+  createOrder({ auAddress }) {
+    if (!this.opt.saleOpen) throw new SaleError("SALE_NOT_OPEN", 503);
+    const addr = typeof auAddress === "string" ? auAddress.trim() : "";
+    if (!isAuP2pkh(addr, this.opt.auP2pkhVersion)) throw new SaleError("BAD_AU_ADDRESS");
+    const now = this.now();
+    return this.store.tx(() => {
+      const existing = this.store.byAuAddress(addr);
+      if (existing.some((o) => CLAIMED.includes(o.state))) throw new SaleError("ALREADY_USED", 409);
+      const open = existing.find((o) => OPEN.includes(o.state) && now < o.expiresAt);
+      if (open) return this.view(open); // the same order again, not a new address
+      if (this.store.countOpen() >= this.opt.maxOpenOrders) throw new SaleError("BUSY", 503);
+      const index = this.store.nextIndex();
+      const { address, scriptPubKeyHex } = receiveAddress(this.account, index, this.opt.btcNetwork);
+      const order = {
+        id: "ord_" + randomBytes(12).toString("hex"),
+        auAddress: addr,
+        btcIndex: index,
+        btcAddress: address,
+        scriptHash: electrumScriptHash(scriptPubKeyHex),
+        priceSats: this.opt.priceSats,
+        auAmount: this.opt.auAmount,
+        createdAt: now,
+        expiresAt: now + this.opt.orderTtlSec
+      };
+      this.store.insert(order);
+      return this.view(this.store.get(order.id));
+    });
+  }
+
+  getOrder(id) {
+    const o = typeof id === "string" && /^ord_[0-9a-f]{24}$/.test(id) ? this.store.get(id) : null;
+    if (!o) throw new SaleError("NOT_FOUND", 404);
+    return this.view(o);
+  }
+
+  /** One round: look for payments, then send what is due. Never runs twice at once. */
+  async tick() {
+    if (this.busy) return;
+    this.busy = true;
+    try {
+      await this.checkPayments();
+      await this.deliver();
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  async checkPayments() {
+    const need = BigInt(this.opt.priceSats);
+    for (const o of this.store.inStates(OPEN)) {
+      const now = this.now();
+      let pays;
+      try {
+        pays = await paymentsTo(this.btc, { address: o.btcAddress, scriptHash: o.scriptHash });
+      } catch (err) {
+        this.log(`btc backend: ${err.message}`);
+        return; // try again next round
+      }
+      const total = pays.reduce((s, p) => s + p.sats, 0n);
+      const confirmed = pays.filter((p) => p.confirmations >= this.opt.btcConfirmations).reduce((s, p) => s + p.sats, 0n);
+      const payers = [...new Set(pays.flatMap((p) => p.payerAddresses))];
+      const fields = { paidSats: total, payTxids: pays.map((p) => p.txid), payerAddresses: payers };
+      const lateAfter = o.expiresAt + this.opt.lateGraceSec;
+      const firstSeen = o.firstSeenAt ?? (total > 0n ? now : null);
+      if (total > 0n && o.firstSeenAt == null) fields.firstSeenAt = now;
+
+      if (total === 0n) {
+        if (now > lateAfter) this.store.update(o.id, { state: STATES.expired }, now);
+        continue;
+      }
+      if (confirmed < need) {
+        // Paid too little, and the time is over: a person decides.
+        if (now > lateAfter && total < need) this.store.update(o.id, { ...fields, state: STATES.review, reviewReason: "UNDERPAID" }, now);
+        else this.store.update(o.id, { ...fields, state: STATES.seen }, now);
+        continue;
+      }
+      let reason = null;
+      if (firstSeen > lateAfter) reason = "LATE_PAYMENT";
+      else if (this.opt.onePerPayerAddress && payers.some((a) => this.store.usedPayer(a))) reason = "REPEAT_PAYER";
+      else if (this.store.byAuAddress(o.auAddress).some((x) => x.id !== o.id && [STATES.paid, STATES.sending, STATES.delivered].includes(x.state))) reason = "AU_ADDRESS_ALREADY_SERVED";
+      if (reason) {
+        this.store.update(o.id, { ...fields, state: STATES.review, reviewReason: reason }, now);
+        continue;
+      }
+      // Paid more than asked: AU still goes out; the note is for the books.
+      this.store.update(o.id, { ...fields, state: STATES.paid, ...(confirmed > need ? { reviewReason: "OVERPAID_NOTE" } : {}) }, now);
+      // Claim the paying addresses now, so a second order paid from the
+      // same address cannot also qualify before this one is sent.
+      this.store.markPayersUsed(payers, o.id, now);
+    }
+  }
+
+  async deliver() {
+    const due = this.store.inStates([STATES.paid]);
+    if (due.length === 0 || this.opt.sendMode === "off") return;
+    const amount = toBase(this.opt.auAmount);
+    for (const o of due) {
+      const now = this.now();
+      if (this.store.countDeliveredSince(now - 86400) >= this.opt.maxDeliveriesPerDay) { this.log("daily limit reached"); return; }
+      if (this.opt.sendMode === "live") {
+        try {
+          if ((await this.auWallet.chain()) !== this.opt.auChain) { this.log("AU wallet on the wrong chain"); this.stock = "unknown"; return; }
+          const bal = await this.auWallet.trustedBalanceBaseUnits();
+          this.stock = bal >= amount + toBase(this.opt.auFeeReserve) ? "available" : "low";
+        } catch (err) {
+          this.log(`AU wallet: ${err.message}`);
+          this.stock = "unknown";
+          return; // nothing was sent; the order stays paid
+        }
+        if (this.stock !== "available") { this.log("AU stock low"); return; }
+      }
+      // From here a send may happen: record that first, so a crash never
+      // leads to a second send. An order in "sending" is never retried.
+      this.store.update(o.id, { state: STATES.sending }, now);
+      if (this.opt.sendMode === "dry_run") {
+        this.store.update(o.id, { state: STATES.delivered, auTxid: `dry-run-${o.id}`, deliveredAt: now }, now);
+        continue;
+      }
+      try {
+        const txid = await this.auWallet.send(o.auAddress, this.opt.auAmount, `autrade-sale ${o.id}`);
+        if (typeof txid !== "string" || !/^[0-9a-f]{64}$/.test(txid)) throw new Error("no txid");
+        this.store.update(o.id, { state: STATES.delivered, auTxid: txid, deliveredAt: this.now() }, this.now());
+      } catch (err) {
+        // The node may or may not have sent it. A person checks the wallet
+        // (npm run review) before anything else happens to this order.
+        this.store.update(o.id, { state: STATES.review, reviewReason: err instanceof RpcError ? "SEND_ERROR_CHECK_WALLET" : "SEND_UNCERTAIN" }, this.now());
+        this.log(`send for ${o.id}: ${err.message}`);
+        return;
+      }
+    }
+  }
+}

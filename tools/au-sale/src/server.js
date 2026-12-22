@@ -1,0 +1,120 @@
+#!/usr/bin/env node
+// HTTP front for the AU sale.
+//   GET  /health                 -> {ok}
+//   GET  /v1/sale                -> {open, offer, rules, stock, network}
+//   POST /v1/orders  {auAddress} -> order (same open order again for the same AU address)
+//   GET  /v1/orders/<id>         -> order
+import http from "node:http";
+import { createHash, randomBytes } from "node:crypto";
+import { AuSale, SaleError } from "./sale.js";
+import { SaleStore } from "./store.js";
+import { ElectrumClient } from "./electrum.js";
+import { AuWalletRpc } from "./au-wallet-rpc.js";
+
+// Per IP (IPv6 per /64), in memory, rolling window, salted hashes that change on every start.
+export class IpLimiter {
+  constructor({ limit, windowMs }) { this.limit = limit; this.windowMs = windowMs; this.salt = randomBytes(16); this.hits = new Map(); }
+  allow(ip, nowMs = Date.now()) {
+    const k = createHash("sha256").update(this.salt).update(String(ip)).digest("hex");
+    const list = (this.hits.get(k) || []).filter((t) => nowMs - t < this.windowMs);
+    if (list.length >= this.limit) { this.hits.set(k, list); return false; }
+    list.push(nowMs);
+    this.hits.set(k, list);
+    if (this.hits.size > 100000) this.hits.clear();
+    return true;
+  }
+}
+
+export function ipBucket(ip) {
+  const s = String(ip || "").replace(/^::ffff:/, "");
+  if (!s.includes(":")) return s;
+  return s.split(":").slice(0, 4).join(":") + "::/64";
+}
+
+export function createSaleServer(sale, { allowedOrigins = [], ordersPerHour = 5, requestsPerMinute = 60, demoPay = null } = {}) {
+  const orderLimiter = new IpLimiter({ limit: ordersPerHour, windowMs: 3600000 });
+  const reqLimiter = new IpLimiter({ limit: requestsPerMinute, windowMs: 60000 });
+  return http.createServer(async (req, res) => {
+    const origin = req.headers.origin;
+    const headers = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
+    if (origin && allowedOrigins.includes(origin)) {
+      Object.assign(headers, { "Access-Control-Allow-Origin": origin, Vary: "Origin", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Allow-Methods": "GET, POST, OPTIONS" });
+    }
+    const send = (status, obj) => { res.writeHead(status, headers); res.end(JSON.stringify(obj)); };
+    try {
+      if (req.method === "OPTIONS") { res.writeHead(204, headers); res.end(); return; }
+      const ip = ipBucket(req.socket.remoteAddress);
+      if (!reqLimiter.allow(ip)) throw new SaleError("RATE_LIMITED", 429);
+      const url = new URL(req.url, "http://sale.local");
+      if (req.method === "GET" && url.pathname === "/health") return send(200, { ok: true });
+      if (req.method === "GET" && url.pathname === "/v1/sale") return send(200, sale.status());
+      const m = /^\/v1\/orders\/([A-Za-z0-9_]+)$/.exec(url.pathname);
+      if (req.method === "GET" && m) return send(200, sale.getOrder(m[1]));
+      if (req.method === "POST" && url.pathname === "/v1/orders") {
+        if (!String(req.headers["content-type"] || "").startsWith("application/json")) return send(415, { error: "JSON_ONLY" });
+        const body = await readJson(req);
+        if (!orderLimiter.allow(ip)) throw new SaleError("RATE_LIMITED", 429);
+        return send(200, sale.createOrder({ auAddress: body.auAddress }));
+      }
+      if (demoPay && req.method === "POST" && url.pathname === "/demo/pay") {
+        const body = await readJson(req);
+        return send(200, await demoPay(body));
+      }
+      return send(404, { error: "NOT_FOUND" });
+    } catch (err) {
+      const e = err instanceof SaleError ? err : new SaleError("SERVICE_ERROR", 500);
+      if (e.status === 429 || e.status === 503) headers["Retry-After"] = "60";
+      return send(e.status, { error: e.code });
+    }
+  });
+}
+
+async function readJson(req) {
+  let text = "";
+  for await (const chunk of req) {
+    text += chunk;
+    if (text.length > 4096) throw new SaleError("TOO_LARGE", 413);
+  }
+  try {
+    const v = JSON.parse(text);
+    if (!v || typeof v !== "object" || Array.isArray(v)) throw new Error();
+    return v;
+  } catch {
+    throw new SaleError("BAD_JSON");
+  }
+}
+
+// Settings come from the environment. Nothing is sold, and no AU is ever
+// sent, unless AUTRADE_SALE_OPEN=true and AUTRADE_SALE_SEND=live are both set.
+async function main() {
+  const env = process.env;
+  const store = new SaleStore(env.AUTRADE_SALE_DB || "./autrade-sale.db");
+  const btc = new ElectrumClient({ host: env.AUTRADE_SALE_ELECTRUM_HOST || "127.0.0.1", port: env.AUTRADE_SALE_ELECTRUM_PORT || 50002, useTls: env.AUTRADE_SALE_ELECTRUM_TLS !== "false" });
+  const sendMode = env.AUTRADE_SALE_SEND || "off";
+  const auWallet = sendMode === "live" ? new AuWalletRpc({
+    host: env.AUTRADE_SALE_AU_HOST || "127.0.0.1",
+    port: env.AUTRADE_SALE_AU_PORT || 11081,
+    user: env.AUTRADE_SALE_AU_USER,
+    pass: env.AUTRADE_SALE_AU_PASS,
+    wallet: env.AUTRADE_SALE_AU_WALLET || "sale"
+  }) : null;
+  const sale = new AuSale({
+    store, btc, auWallet,
+    xpub: env.AUTRADE_SALE_XPUB,
+    options: {
+      saleOpen: env.AUTRADE_SALE_OPEN === "true",
+      sendMode,
+      btcNetwork: env.AUTRADE_SALE_BTC_NETWORK || "main",
+      ...(env.AUTRADE_SALE_MAX_PER_DAY ? { maxDeliveriesPerDay: Number(env.AUTRADE_SALE_MAX_PER_DAY) } : {})
+    },
+    log: (m) => console.log(new Date().toISOString(), m)
+  });
+  const server = createSaleServer(sale, { allowedOrigins: (env.AUTRADE_SALE_ORIGINS || "").split(",").filter(Boolean) });
+  const port = Number(env.AUTRADE_SALE_PORT || 8788);
+  server.listen(port, env.AUTRADE_SALE_BIND || "127.0.0.1", () => console.log(`AU sale on ${port}: open=${sale.opt.saleOpen} send=${sendMode} network=${sale.opt.btcNetwork}`));
+  const loop = async () => { try { await sale.tick(); } catch (e) { console.log("tick:", e.message); } };
+  setInterval(loop, 30000);
+  loop();
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) main().catch((e) => { console.error(e.message); process.exit(1); });

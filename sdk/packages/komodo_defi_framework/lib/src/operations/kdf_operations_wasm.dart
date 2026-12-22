@@ -270,6 +270,9 @@ class KdfOperationsWasm implements IKdfOperations {
       );
     }
 
+    if (kdfSecretResponseMethods.contains(request['method'])) {
+      return jsResponse;
+    }
     try {
       _debugLog('Raw JS response: ${jsResponse.dartify()}');
     } catch (e) {
@@ -295,7 +298,9 @@ class KdfOperationsWasm implements IKdfOperations {
       );
     }
 
-    _debugLog('JS response validated: $dartResponse');
+    if (!kdfSecretResponseMethods.contains(request['method'])) {
+      _debugLog('JS response validated: $dartResponse');
+    }
   }
 
   @override

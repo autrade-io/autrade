@@ -19,3 +19,11 @@ class KdfLoggingConfig {
 
   static bool get debugLogging => KdfLoggingConfig.verboseLogging && kDebugMode;
 }
+
+/// AuTrade: RPC answers that hold keys or the recovery phrase. They are never
+/// written to the log, even with diagnostic logging on.
+const Set<String> kdfSecretResponseMethods = {
+  'get_private_keys',
+  'get_mnemonic',
+  'show_priv_key',
+};

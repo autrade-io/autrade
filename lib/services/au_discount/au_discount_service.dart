@@ -106,6 +106,28 @@ class AuRelayStatus {
   final int? blocks;
 }
 
+/// AU held by an address, as the discount service counts it.
+@immutable
+class AuBalance {
+  const AuBalance({
+    required this.confirmed,
+    required this.waiting,
+    required this.meetsMinimum,
+    this.blockHeight,
+  });
+
+  /// AU with at least 6 confirmations (mined coins 100), as text: "0.0017".
+  final String confirmed;
+
+  /// AU that is confirmed but still too new to count.
+  final String waiting;
+
+  /// True at 0.001 AU or more.
+  final bool meetsMinimum;
+
+  final int? blockHeight;
+}
+
 /// A one-time message to sign with the AU wallet.
 @immutable
 class AuChallenge {
@@ -266,6 +288,28 @@ class AuDiscountService {
       'takerKey': takerKey,
     }, timeout: const Duration(seconds: 10));
     return _proof(address, json, takerKey: takerKey);
+  }
+
+  /// The address's AU, read only (no signature, no proof).
+  Future<AuBalance> balance(String address) async {
+    final json = await _post('/v1/balance', {
+      'address': address.trim(),
+    }, timeout: const Duration(seconds: 15));
+    final confirmed = json['confirmed_au'];
+    final waiting = json['waiting_au'];
+    final meets = json['meets_minimum'];
+    if (confirmed is! String || waiting is! String || meets is! bool) {
+      throw const AuDiscountError(AuDiscountError.badResponse);
+    }
+    final check = json['check'];
+    return AuBalance(
+      confirmed: confirmed,
+      waiting: waiting,
+      meetsMinimum: meets,
+      blockHeight: check is Map && check['block_height'] is num
+          ? (check['block_height'] as num).toInt()
+          : null,
+    );
   }
 
   /// Removes the link between the AU address and this trading wallet.

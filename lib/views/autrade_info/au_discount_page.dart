@@ -8,8 +8,10 @@ import 'package:web_dex/bloc/auth_bloc/auth_bloc.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
 import 'package:web_dex/services/au_discount/au_discount_keeper.dart';
 import 'package:web_dex/services/au_discount/au_discount_service.dart';
+import 'package:web_dex/services/au_hold/au_sale_service.dart';
 import 'package:web_dex/shared/utils/utils.dart';
 import 'package:web_dex/shared/widgets/autrade_logo.dart';
+import 'package:web_dex/views/autrade_info/au_hold_card.dart';
 import 'package:web_dex/views/autrade_info/info_page_parts.dart';
 
 /// The localized message for an error code from the AU balance relay.
@@ -63,10 +65,14 @@ class AuDiscountPage extends StatefulWidget {
   const AuDiscountPage({
     super.key = const Key('autrade-au-discount-page'),
     this.service,
+    this.saleService,
   });
 
   /// For tests. The app uses the relay at [autradeRelayUrl].
   final AuDiscountService? service;
+
+  /// For tests. The app uses the sale service at [autradeSaleUrl].
+  final AuSaleService? saleService;
 
   @override
   State<AuDiscountPage> createState() => _AuDiscountPageState();
@@ -251,8 +257,17 @@ class _AuDiscountPageState extends State<AuDiscountPage> {
               text: LocaleKeys.auiAuNeedWallet.tr(),
             ),
           )
-        else
+        else ...[
+          // The wallet's own AU address signs by itself; the steps below
+          // are for an address in an AurumCoin wallet.
+          AuHoldAddressSection(service: widget.service),
+          AuSaleSection(service: widget.saleService),
+          InfoSection(
+            title: LocaleKeys.auiHoldOtherTitle.tr(),
+            paragraphs: [LocaleKeys.auiHoldOtherText.tr()],
+          ),
           ..._steps(context),
+        ],
       ],
     );
   }

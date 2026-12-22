@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:komodo_defi_sdk/komodo_defi_sdk.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:web_dex/services/au_discount/au_discount_service.dart';
+import 'package:web_dex/services/au_hold/au_hold_wallet.dart';
 
 /// Remembers which AU address each trading wallet linked, in this browser
 /// only. It holds no secret: the address and the wallet's public taker key.
@@ -120,6 +121,28 @@ class AuDiscountKeeper {
     linkedAddress.value = address;
   }
 
+  /// Proves the wallet's own AU address with no AurumCoin wallet: asks the
+  /// relay for its one-time message, signs it with the wallet's AU key and
+  /// sends the signature. Same rules and limits as a signature pasted by
+  /// hand. Throws [AuDiscountError] or [AuHoldError].
+  Future<AuDiscountProof> linkHoldAddress(KomodoDefiSdk sdk) async {
+    final takerKey = await AuDiscountService.takerKey(sdk);
+    final address = await AuHoldWallet.readAddress(sdk);
+    final challenge = await _service.createChallenge(
+      address: address,
+      takerKey: takerKey,
+    );
+    final signed = await AuHoldWallet.sign(sdk, challenge.message);
+    final proof = await _service.attest(
+      address: signed.address,
+      challengeId: challenge.id,
+      signature: signed.signature,
+      takerKey: takerKey,
+    );
+    await remember(sdk, signed.address, proof);
+    return proof;
+  }
+
   /// Removes the link at the relay and in this browser. The local link is
   /// removed even if the relay cannot be reached.
   Future<void> unlink(KomodoDefiSdk sdk) async {
@@ -139,6 +162,7 @@ class AuDiscountKeeper {
 
   /// On sign-out: forget the proof shown for the previous wallet.
   void clear() {
+    AuHoldWallet.clear();
     auDiscountProof.value = null;
     linkedAddress.value = null;
     lastIssue.value = null;
