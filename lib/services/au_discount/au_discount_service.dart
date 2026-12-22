@@ -14,6 +14,8 @@ class AuDiscountProof {
     required this.eligible,
     required this.expiresAt,
     this.waitForConfirmations = false,
+    this.blockHeight,
+    this.sourceMode,
   });
 
   /// The AU address the user proved. It stays in memory on this device only.
@@ -29,6 +31,13 @@ class AuDiscountProof {
   /// (fewer than 6 confirmations).
   final bool waitForConfirmations;
 
+  /// The AU block height the service checked at, when it says.
+  final int? blockHeight;
+
+  /// How the service counted the coins: full_scan (the node listed them) or
+  /// holder_outpoints (the holder named them and the node checked each).
+  final String? sourceMode;
+
   bool isValidAt(DateTime now) => now.isBefore(expiresAt);
 }
 
@@ -40,9 +49,20 @@ final ValueNotifier<AuDiscountProof?> auDiscountProof =
 /// An error from the relay, by its code. [code] is one of the relay's error
 /// codes, or [AuDiscountError.unreachable] when the relay did not answer.
 class AuDiscountError implements Exception {
-  const AuDiscountError(this.code);
+  const AuDiscountError(this.code, [this.kind]);
 
   final String code;
+
+  /// The relay's kind of error, when it gives one: service_unavailable,
+  /// rate_limited, verification_failed, needs_outpoints or bad_request.
+  /// Every kind means the standard fee; none is ever a discount.
+  final String? kind;
+
+  /// The service is down or busy, so the swap goes on at the standard fee.
+  bool get serviceDown =>
+      kind == 'service_unavailable' ||
+      kind == 'rate_limited' ||
+      (kind == null && isServiceDown(code));
 
   static const String unreachable = 'UNREACHABLE';
   static const String noTakerKey = 'NO_TAKER_KEY';
@@ -154,8 +174,10 @@ class AuDiscountService {
     } catch (_) {}
     if (response.statusCode != 200 || json == null) {
       final code = json?['error'];
+      final kind = json?['kind'];
       throw AuDiscountError(
         code is String ? code : 'HTTP_${response.statusCode}',
+        kind is String ? kind : null,
       );
     }
     return json;
@@ -283,6 +305,7 @@ class AuDiscountService {
     final expiry = DateTime.fromMillisecondsSinceEpoch(
       expiresAt.toInt() * 1000,
     );
+    final check = json['check'];
     if (!DateTime.now().isBefore(expiry)) {
       throw const AuDiscountError(AuDiscountError.expired);
     }
@@ -291,6 +314,12 @@ class AuDiscountService {
       eligible: eligible,
       expiresAt: expiry,
       waitForConfirmations: json['waitForConfirmations'] == true,
+      blockHeight: check is Map && check['block_height'] is num
+          ? (check['block_height'] as num).toInt()
+          : null,
+      sourceMode: check is Map && check['source_mode'] is String
+          ? check['source_mode'] as String
+          : null,
     );
   }
 }

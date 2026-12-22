@@ -239,6 +239,12 @@ function httpJsonRpc(cfg, method, params) {
   });
 }
 
+// Read-only node calls the relay and its local check scripts use.
+export const READ_ONLY_METHODS = new Set([
+  "getblockchaininfo", "getinfo", "getbestblockhash", "getblockhash", "getblockheader",
+  "gettxout", "scantxoutset", "verifymessage", "listunspent", "help"
+]);
+
 class AuRpcClient {
   constructor({
     nodeId,
@@ -273,6 +279,9 @@ class AuRpcClient {
   }
 
   async call(method, params = []) {
+    // The relay only reads from the node. Any other method is refused here,
+    // before it reaches the node, whatever the caller asks for.
+    if (!READ_ONLY_METHODS.has(method)) throw new Error(`RPC method '${method}' is not allowed: the relay only reads from the node.`);
     if (this.rpcCaller) return this.rpcCaller(method, params);
     return httpJsonRpc(this.config, method, params);
   }

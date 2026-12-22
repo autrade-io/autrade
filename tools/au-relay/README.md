@@ -51,6 +51,54 @@ tier is not active yet (it also needs the planned `NegotiationDataMsg::V4`).
    more. It does not free a slot in the 24-hour limit.
 6. `GET /v1/keys` serves the public key in the `/fees/relay-keys.json` format.
 
+## Protection before a public server
+
+- **Limits.** Per IP (IPv6 counted per /64): 30 requests a minute, and 10 a
+  minute for the calls that can reach the AU node (`attest`, `renew`). Per
+  AU address, from all callers together: 12 requests a minute. For everyone
+  together: at most 4 node checks at once (50 may wait) and 120 a minute;
+  beyond that the answer is `BUSY`. So rotating IP addresses or AU
+  addresses cannot overload the node. All of this is in memory, with a
+  one-minute rolling window, under salted hashes that change on every start.
+  Nothing about a discount or an attestation depends on the IP address.
+- **Cache.** A good balance result is reused for 300 seconds, and requests
+  for the same address that arrive while the node is still answering share
+  that one check, so a burst on one address reaches the node once. A failed
+  check is not kept. (A discount may outlast a move of the AU by a few
+  minutes; the cache leans toward protecting the node.)
+- **Read-only node access.** The RPC client refuses every method except
+  `getblockchaininfo`, `getinfo`, `getbestblockhash`, `getblockhash`,
+  `getblockheader`, `gettxout`, `scantxoutset`, `verifymessage`,
+  `listunspent` and `help`, before anything is sent, and it refuses a node
+  that is not on this machine unless TLS is used. On the server the AU
+  node's RPC must listen only on 127.0.0.1 (`rpcbind=127.0.0.1`,
+  `rpcallowip=127.0.0.1`), its port must stay closed in the firewall, and
+  the relay is the only thing in front of it.
+- **Answers.** A good answer has `result` (`eligible`, `not_eligible` or
+  `waiting_for_confirmations`) and `check`: `block_height`,
+  `confirmations` (`required` 6, `required_mined` 100, `lowest_counted`),
+  `source_mode` (`full_scan`: the node listed the address's coins itself;
+  `holder_outpoints`: the holder named the coins and the node checked each
+  one), `cached` and `checked_at`. Only `eligible` with a valid
+  attestation gives 0.05%.
+- **Errors.** Every error has `error`, `kind`, `retryable` and
+  `fallback: "standard_fee"`, and never an attestation:
+  - `service_unavailable` (HTTP 503, `Retry-After`): the relay or its node
+    could not answer (`NODE_UNAVAILABLE`, `BUSY`, `CHAIN_TIP_CHANGED_TRY_AGAIN`, ...).
+    A challenge whose signature was already good can be sent again.
+  - `rate_limited` (429): too many requests.
+  - `verification_failed` (400 or 404): the proof itself is not good
+    (`INVALID_SIGNATURE`, `CHALLENGE_EXPIRED`, `UNKNOWN_OR_USED_CHALLENGE`, `NOT_LINKED`).
+  - `needs_outpoints`, `bad_request`.
+  In every one of these cases, and when the relay does not answer at all,
+  the taker pays the standard 0.10% and the swap goes on. A maker or engine
+  that gets an attestation that fails `verifyAttestation()` (wrong taker
+  key, expired, unknown `kid`, bad signature) treats it the same way: no
+  discount, never "verified".
+- **Logs.** The relay writes no request log. The local test start prints one
+  line per request with no IP and no AU address. The only file is the
+  daily-limit database, which holds hashes and deletes rows after 24 hours.
+
 ## Signature
 
 ES256K: secp256k1 ECDSA over SHA-256 of `"AUTRADE_ATTESTATION_V1\n"` plus the

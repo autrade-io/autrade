@@ -1192,5 +1192,8 @@
   "auiDisclaimerText": "Nichts auf AuTrade stellt eine Finanz- oder Anlageberatung dar. AuTrade ist Software ohne Verwahrung und wird ohne Gewähr bereitgestellt. Recherchiere immer selbst, bevor du technische oder finanzielle Entscheidungen triffst.",
   "auiAuSwapNotVerified": "AU-Rabatt nicht bestätigt: Standardgebühr von 0,10 %",
   "auiAuErrNotVerified": "Die Antwort ließ sich für diese Trading-Wallet nicht bestätigen, daher wird kein Rabatt angezeigt. Es gilt die Standardgebühr von 0,10 %. Signiere die Nachricht erneut, um es noch einmal zu versuchen.",
-  "auiAuOptionalNote": "Der Rabatt von 0,05 % ist freiwillig. Er braucht mindestens 0,001 AU, nachgewiesen mit einer Signatur aus deiner AU-Wallet. Er ist vor allem für Menschen gedacht, die schon AU halten, und für Agenten, die Nachweise automatisch verwalten. Ohne ihn gilt die Standardgebühr von 0,10 %, und alles andere funktioniert genauso."
+  "auiAuOptionalNote": "Der Rabatt von 0,05 % ist freiwillig. Er braucht mindestens 0,001 AU, nachgewiesen mit einer Signatur aus deiner AU-Wallet. Er ist vor allem für Menschen gedacht, die schon AU halten, und für Agenten, die Nachweise automatisch verwalten. Ohne ihn gilt die Standardgebühr von 0,10 %, und alles andere funktioniert genauso.",
+  "auiAuCheckedBlock": "Geprüft bei AU-Block",
+  "auiAuSourceFull": "vollständiger Scan",
+  "auiAuSourceNamed": "von dir genannte Coins"
 }

@@ -16,7 +16,8 @@ import http from "node:http";
 import { readFileSync, statSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { AuRpcClient } from "./au-rpc-client.js";
-import { AuRelay, RelayError } from "./relay.js";
+import { AuRelay, RelayError, errorKind } from "./relay.js";
+import { SlidingWindowLimiter } from "./limits.js";
 import { openSqliteVouchStore } from "./vouch-store.js";
 
 const MAX_BODY = 8 * 1024;
@@ -37,23 +38,33 @@ function readBody(req) {
   });
 }
 
-class RateLimiter {
-  constructor({ perMinute }) { this.perMinute = perMinute; this.hits = new Map(); }
-  allow(ip, nowMs) {
-    const windowStart = nowMs - 60000;
-    const list = (this.hits.get(ip) || []).filter((t) => t > windowStart);
-    if (list.length >= this.perMinute) { this.hits.set(ip, list); return false; }
-    list.push(nowMs);
-    this.hits.set(ip, list);
-    if (this.hits.size > 50000) this.hits.clear();
-    return true;
-  }
+/**
+ * The key a per-IP limit counts by. IPv4 counts per address; IPv6 per /64,
+ * because one home or server usually gets a whole /64 and can rotate inside
+ * it. This only limits load: no discount or attestation is ever tied to an IP.
+ */
+export function ipBucket(ip) {
+  let a = String(ip || "?");
+  if (a.startsWith("::ffff:") && a.includes(".")) return a.slice(7); // IPv4 in IPv6 form
+  if (!a.includes(":")) return a;
+  a = a.split("%")[0];
+  const [head, tail = ""] = a.split("::");
+  const h = head ? head.split(":") : [];
+  const t = tail ? tail.split(":") : [];
+  const groups = [...h, ...Array(Math.max(0, 8 - h.length - t.length)).fill("0"), ...t];
+  return groups.slice(0, 4).map((g) => parseInt(g || "0", 16).toString(16)).join(":") + "::/64";
 }
 
 // healthInfo, if given, adds fields to GET /health (the local test start
 // uses it to report whether the AU node answers).
-export function createRelayServer(relay, { allowedOrigins = [], perMinute = 30, healthInfo = null } = {}) {
-  const limiter = new RateLimiter({ perMinute });
+// Limits per IP (IPv6 per /64), in memory with a one-minute rolling window:
+//   perMinute       all POST requests (default 30)
+//   checksPerMinute requests that may reach the AU node: attest, renew (default 10)
+// The relay adds a limit per AU address and a cap on node checks for all
+// callers together, so changing IP addresses does not get around them.
+export function createRelayServer(relay, { allowedOrigins = [], perMinute = 30, checksPerMinute = 10, healthInfo = null } = {}) {
+  const limiter = new SlidingWindowLimiter({ limit: perMinute, windowMs: 60000 });
+  const checkLimiter = new SlidingWindowLimiter({ limit: checksPerMinute, windowMs: 60000 });
   return http.createServer(async (req, res) => {
     const origin = req.headers.origin;
     const headers = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
@@ -70,7 +81,9 @@ export function createRelayServer(relay, { allowedOrigins = [], perMinute = 30, 
       if (req.method === "GET" && url.pathname === "/health") return send(200, { ok: true, ...(healthInfo ? healthInfo() : {}) });
       if (req.method === "GET" && url.pathname === "/v1/keys") return send(200, relay.keysDocument());
       if (req.method !== "POST" || !["/v1/challenge", "/v1/attest", "/v1/renew", "/v1/unlink"].includes(url.pathname)) return send(404, { error: "NOT_FOUND" });
-      if (!limiter.allow(req.socket.remoteAddress || "?", Date.now())) return send(429, { error: "RATE_LIMITED" });
+      const ip = ipBucket(req.socket.remoteAddress);
+      if (!limiter.allow(`ip:${ip}`, Date.now())) throw new RelayError("RATE_LIMITED", 429);
+      if ((url.pathname === "/v1/attest" || url.pathname === "/v1/renew") && !checkLimiter.allow(`ip:${ip}`, Date.now())) throw new RelayError("RATE_LIMITED", 429);
       if (!String(req.headers["content-type"] || "").startsWith("application/json")) return send(415, { error: "JSON_ONLY" });
       let body;
       try { body = JSON.parse(await readBody(req)); } catch (e) { if (e instanceof RelayError) throw e; return send(400, { error: "BAD_JSON" }); }
@@ -80,13 +93,24 @@ export function createRelayServer(relay, { allowedOrigins = [], perMinute = 30, 
       const out = url.pathname === "/v1/renew"
         ? await relay.renew({ address: body.address, takerKey: body.takerKey, outpoints: body.outpoints ?? null })
         : await relay.attest({ challengeId: body.challengeId, signature: body.signature, outpoints: body.outpoints ?? null });
-      return send(200, { attestation: out.attestation, linked: Boolean(out.linked), ...(out.waitForConfirmations ? { waitForConfirmations: true } : {}) });
+      return send(200, {
+        attestation: out.attestation,
+        // eligible | not_eligible | waiting_for_confirmations. Only "eligible"
+        // with a valid attestation means the 0.05% applies.
+        result: out.result,
+        check: out.check,
+        linked: Boolean(out.linked),
+        ...(out.waitForConfirmations ? { waitForConfirmations: true } : {})
+      });
     } catch (err) {
-      if (err instanceof RelayError) {
-        if (err.status === 413) headers.Connection = "close";
-        return send(err.status, { error: err.code });
-      }
-      return send(502, { error: "NODE_UNAVAILABLE" });
+      const e = err instanceof RelayError ? err : new RelayError("NODE_UNAVAILABLE", 503);
+      if (e.status === 413) headers.Connection = "close";
+      const kind = errorKind(e.code);
+      const retryable = kind === "service_unavailable" || kind === "rate_limited" || kind === "needs_outpoints";
+      if (kind === "service_unavailable" || kind === "rate_limited") headers["Retry-After"] = "30";
+      // An error never carries an attestation or "eligible": the taker pays
+      // the standard 0.10%, and the swap goes on.
+      return send(kind === "service_unavailable" && e.status < 500 ? 503 : e.status, { error: e.code, kind, retryable, fallback: "standard_fee" });
     }
   });
 }

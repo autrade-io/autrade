@@ -40,6 +40,7 @@ String auDiscountErrorText(String code) {
     case 'CHAIN_TIP_CHANGED_TRY_AGAIN':
       return LocaleKeys.auiAuErrNode.tr();
     case 'RATE_LIMITED':
+    case 'ADDRESS_RATE_LIMITED':
     case 'BUSY':
       return LocaleKeys.auiAuErrBusy.tr();
     case AuDiscountError.takerKeyMismatch:
@@ -552,6 +553,17 @@ class AuDiscountStatus extends StatelessWidget {
                       (
                         LocaleKeys.auiAuValidUntil.tr(),
                         DateFormat.Hm().format(proof.expiresAt),
+                      ),
+                    if (valid && proof.blockHeight != null)
+                      (
+                        LocaleKeys.auiAuCheckedBlock.tr(),
+                        proof.sourceMode == 'holder_outpoints'
+                            ? '${proof.blockHeight} '
+                                  '(${LocaleKeys.auiAuSourceNamed.tr()})'
+                            : proof.sourceMode == 'full_scan'
+                            ? '${proof.blockHeight} '
+                                  '(${LocaleKeys.auiAuSourceFull.tr()})'
+                            : '${proof.blockHeight}',
                       ),
                   ],
                 ),

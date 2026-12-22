@@ -44,6 +44,10 @@ class AuDiscountKeeper {
   /// The relay's error code from the last renewal, or null if it worked.
   final ValueNotifier<String?> lastIssue = ValueNotifier<String?>(null);
 
+  /// True when the last renewal failed because the service was down or
+  /// busy, false when the proof itself failed. Either way: standard fee.
+  bool lastIssueWasOutage = false;
+
   Future<void>? _running;
   DateTime? _lastTry;
 
@@ -91,10 +95,12 @@ class AuDiscountKeeper {
         linkedAddress.value = null;
         lastIssue.value = null;
       } else {
+        lastIssueWasOutage = e.serviceDown;
         lastIssue.value = e.code;
       }
     } catch (_) {
       auDiscountProof.value = null;
+      lastIssueWasOutage = true;
       lastIssue.value = AuDiscountError.unreachable;
     }
   }

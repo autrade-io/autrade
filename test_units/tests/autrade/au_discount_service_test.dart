@@ -297,6 +297,59 @@ void testAuDiscountService() {
       );
     });
 
+    test('reads the relay error kind and the check details', () async {
+      Future<AuDiscountError> errorOf(
+        int status,
+        Map<String, Object> body,
+      ) async {
+        try {
+          await _service(
+            (request) async => _json(body, status),
+          ).renew(address: _address, takerKey: _takerKey);
+        } on AuDiscountError catch (e) {
+          return e;
+        }
+        throw StateError('no error');
+      }
+
+      final wrong = await errorOf(400, {
+        'error': 'INVALID_SIGNATURE',
+        'kind': 'verification_failed',
+        'retryable': false,
+        'fallback': 'standard_fee',
+      });
+      expect(wrong.kind, 'verification_failed');
+      expect(wrong.serviceDown, isFalse);
+      final down = await errorOf(503, {
+        'error': 'NODE_UNAVAILABLE',
+        'kind': 'service_unavailable',
+        'retryable': true,
+        'fallback': 'standard_fee',
+      });
+      expect(down.serviceDown, isTrue);
+      final limited = await errorOf(429, {
+        'error': 'ADDRESS_VOUCH_LIMIT',
+        'kind': 'rate_limited',
+        'retryable': true,
+        'fallback': 'standard_fee',
+      });
+      expect(limited.serviceDown, isTrue);
+      final proof = await _service(
+        (request) async => _json({
+          'attestation': {
+            'v': 1,
+            'takerKey': _takerKey,
+            'eligible': true,
+            'expiresAt': 4102444800,
+          },
+          'result': 'eligible',
+          'check': {'block_height': 1350123, 'source_mode': 'full_scan'},
+        }),
+      ).renew(address: _address, takerKey: _takerKey);
+      expect(proof.blockHeight, 1350123);
+      expect(proof.sourceMode, 'full_scan');
+    });
+
     test(
       'a proof for another trading key or an expired one never counts',
       () async {
@@ -346,7 +399,7 @@ void testAuDiscountService() {
       final src = File(
         'lib/views/dex/simple/form/taker/taker_fee_tiers.dart',
       ).readAsStringSync();
-      expect(src, contains('AuDiscountError.isServiceDown(issue)'));
+      expect(src, contains('keeper.lastIssueWasOutage'));
       expect(src, contains('auiAuSwapNotVerified'));
       for (final locale in ['en', 'es', 'fr', 'de', 'ru', 'zh', 'ar', 'he']) {
         final map =

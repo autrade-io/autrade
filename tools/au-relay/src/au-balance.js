@@ -30,7 +30,8 @@ function spkMatches(spk, address) {
 }
 
 /**
- * Returns { ok: true, matureBaseUnits, immatureBaseUnits, height, counts } or
+ * Returns { ok: true, matureBaseUnits, immatureBaseUnits, height, counts,
+ * sourceMode, lowestConfirmations } or
  * { ok: false, reason }. immatureBaseUnits is AU in this address's confirmed
  * coins that do not have enough confirmations yet.
  * outpoints: optional [{txid, vout}] from the holder's own wallet (listunspent),
@@ -41,7 +42,12 @@ export async function checkAuBalance({ rpc, address, outpoints = null, minConfir
   if (start.chain !== expectedChain) return { ok: false, reason: "NODE_NOT_ON_AU_MAINNET" };
 
   let candidates = [];
+  // full_scan: the node lists the address's coins itself (scantxoutset).
+  // holder_outpoints: the holder named the coins; the node checks each one,
+  // but a coin the holder left out is not counted.
+  let sourceMode = "full_scan";
   if (Array.isArray(outpoints) && outpoints.length > 0) {
+    sourceMode = "holder_outpoints";
     if (outpoints.length > MAX_OUTPOINTS) return { ok: false, reason: "TOO_MANY_OUTPOINTS" };
     const seen = new Set();
     for (const op of outpoints) {
@@ -69,6 +75,7 @@ export async function checkAuBalance({ rpc, address, outpoints = null, minConfir
   const counts = { counted: 0, immature: 0, missing: 0, other: 0 };
   let mature = 0n;
   let immature = 0n;
+  let lowestConfirmations = null;
   for (const op of candidates) {
     // Confirmed chain only: mempool outputs never count.
     const txout = await rpc.getTxOut(op.txid, op.vout, false);
@@ -88,9 +95,10 @@ export async function checkAuBalance({ rpc, address, outpoints = null, minConfir
     if (!Number.isInteger(confs) || confs < needed) { counts.immature++; immature += amount; continue; }
     mature += amount;
     counts.counted++;
+    if (lowestConfirmations === null || confs < lowestConfirmations) lowestConfirmations = confs;
   }
 
   const end = await chainState(rpc);
   if (end.tip !== start.tip || end.height !== start.height) return { ok: false, reason: "CHAIN_TIP_CHANGED_TRY_AGAIN" };
-  return { ok: true, matureBaseUnits: mature, immatureBaseUnits: immature, height: end.height, counts };
+  return { ok: true, matureBaseUnits: mature, immatureBaseUnits: immature, height: end.height, counts, sourceMode, lowestConfirmations };
 }

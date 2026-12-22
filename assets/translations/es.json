@@ -1192,5 +1192,8 @@
   "auiDisclaimerText": "Nada en AuTrade constituye asesoramiento financiero ni de inversión. AuTrade es software sin custodia, proporcionado tal cual. Investiga siempre por tu cuenta antes de tomar cualquier decisión técnica o financiera.",
   "auiAuSwapNotVerified": "Descuento AU no verificado: comisión estándar del 0,10%",
   "auiAuErrNotVerified": "No se pudo verificar la respuesta para este monedero de trading, así que no se muestra ningún descuento. Se aplica la comisión estándar del 0,10%. Firma el mensaje de nuevo para reintentarlo.",
-  "auiAuOptionalNote": "El descuento del 0,05% es opcional. Requiere al menos 0,001 AU, demostrados con una firma de tu monedero AU. Está pensado sobre todo para quienes ya tienen AU y para agentes que gestionan pruebas de forma automática. Sin él se aplica la comisión estándar del 0,10% y todo lo demás funciona igual."
+  "auiAuOptionalNote": "El descuento del 0,05% es opcional. Requiere al menos 0,001 AU, demostrados con una firma de tu monedero AU. Está pensado sobre todo para quienes ya tienen AU y para agentes que gestionan pruebas de forma automática. Sin él se aplica la comisión estándar del 0,10% y todo lo demás funciona igual.",
+  "auiAuCheckedBlock": "Comprobado en el bloque AU",
+  "auiAuSourceFull": "escaneo completo",
+  "auiAuSourceNamed": "monedas que indicaste"
 }

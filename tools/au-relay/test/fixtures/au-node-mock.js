@@ -8,7 +8,7 @@ import { verifyMessage } from "./au-wallet.js";
 const h = (s) => createHash("sha256").update(String(s)).digest("hex");
 
 export async function startMockAuNode({ chain = "main", height = 1000, legacy = false, user = "rpcuser", pass = "rpcpass" } = {}) {
-  const state = { chain, height, legacy, utxos: new Map(), onTxOut: null };
+  const state = { chain, height, legacy, utxos: new Map(), onTxOut: null, calls: {} };
   const tip = () => h(`${state.chain}:${state.height}`);
 
   function addUtxo({ address, amount, confirmations = 10, coinbase = false, inMempool = false }) {
@@ -60,6 +60,7 @@ export async function startMockAuNode({ chain = "main", height = 1000, legacy = 
       const auth = req.headers.authorization || "";
       if (auth !== "Basic " + Buffer.from(`${user}:${pass}`).toString("base64")) { res.writeHead(401); res.end(); return; }
       const { id, method, params } = JSON.parse(body);
+      state.calls[method] = (state.calls[method] || 0) + 1;
       let result = null, error = null;
       const legacyMissing = state.legacy && (method === "getblockchaininfo" || method === "scantxoutset");
       if (!methods[method] || legacyMissing) error = { code: -32601, message: "Method not found" };

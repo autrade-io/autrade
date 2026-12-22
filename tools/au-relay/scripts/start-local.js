@@ -137,7 +137,7 @@ export function withLocalWalletCoins(relay, rpc, { log = () => {}, onNodeError =
           : "Signature good, but the address holds less than 0.001 AU, so no discount.");
       return out;
     } catch (err) {
-      const e = err instanceof RelayError ? err : nodeError(err);
+      const e = err instanceof RelayError ? (/^NODE_/.test(err.code) ? (onNodeError(), err) : err) : nodeError(err);
       log(`Verify failed: ${e.code}`);
       throw e;
     }
@@ -160,7 +160,7 @@ export function withLocalWalletCoins(relay, rpc, { log = () => {}, onNodeError =
           : "Renewed: the address now holds less than 0.001 AU, so no discount for now.");
       return out;
     } catch (err) {
-      const e = err instanceof RelayError ? err : nodeError(err);
+      const e = err instanceof RelayError ? (/^NODE_/.test(err.code) ? (onNodeError(), err) : err) : nodeError(err);
       log(`Renew failed: ${e.code}`);
       throw e;
     }

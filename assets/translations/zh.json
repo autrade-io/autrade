@@ -1192,5 +1192,8 @@
   "auiDisclaimerText": "AuTrade 上的任何内容均不构成财务或投资建议。AuTrade 是非托管软件，按“原样”提供。在做出任何技术或财务决定之前，请务必自行研究。",
   "auiAuSwapNotVerified": "AU 折扣未通过验证：按标准 0.10% 收费",
   "auiAuErrNotVerified": "无法为此交易钱包验证该回复，因此不显示折扣。按标准 0.10% 收费。请重新签署消息再试一次。",
-  "auiAuOptionalNote": "0.05% 折扣是可选的。它需要至少 0.001 AU，并用你的 AU 钱包签名证明。它主要面向已经持有 AU 的人，以及自动管理证明的智能体。没有它时按标准 0.10% 收费，其他一切照常。"
+  "auiAuOptionalNote": "0.05% 折扣是可选的。它需要至少 0.001 AU，并用你的 AU 钱包签名证明。它主要面向已经持有 AU 的人，以及自动管理证明的智能体。没有它时按标准 0.10% 收费，其他一切照常。",
+  "auiAuCheckedBlock": "检查时的 AU 区块",
+  "auiAuSourceFull": "完整扫描",
+  "auiAuSourceNamed": "你指定的币"
 }

@@ -136,7 +136,7 @@ class _AuDiscountSwapStatusState extends State<AuDiscountSwapStatus> {
                 } else if (linked != null && issue != null) {
                   // Fail open: a service outage or a failed verification
                   // both mean the standard fee, and the swap goes on.
-                  text = AuDiscountError.isServiceDown(issue)
+                  text = keeper.lastIssueWasOutage
                       ? LocaleKeys.auiAuSwapUnchecked.tr()
                       : LocaleKeys.auiAuSwapNotVerified.tr();
                 } else {

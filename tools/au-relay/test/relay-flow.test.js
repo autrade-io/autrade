@@ -16,8 +16,8 @@ async function setup({ chain = "main", legacy = false, options = {} } = {}) {
   node = await startMockAuNode({ chain, legacy });
   const rpc = new AuRpcClient({ host: "127.0.0.1", port: node.port, user: node.user, pass: node.pass });
   clock = { t: 1_800_000_000 };
-  relay = new AuRelay({ rpc, key: { kid: "test-1", secretKeyHex: bytesToHex(secp256k1.utils.randomSecretKey()) }, options, now: () => clock.t });
-  server = createRelayServer(relay, { allowedOrigins: ["http://localhost:8080"], perMinute: 1000 });
+  relay = new AuRelay({ rpc, key: { kid: "test-1", secretKeyHex: bytesToHex(secp256k1.utils.randomSecretKey()) }, options: { balanceCacheSec: 0, addressRequestsPerMinute: 1000, ...options }, now: () => clock.t });
+  server = createRelayServer(relay, { allowedOrigins: ["http://localhost:8080"], perMinute: 1000, checksPerMinute: 1000 });
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
   base = `http://127.0.0.1:${server.address().port}`;
 }

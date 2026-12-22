@@ -1179,5 +1179,8 @@ abstract class  LocaleKeys {
   static const auiAuSwapNotVerified = 'auiAuSwapNotVerified';
   static const auiAuErrNotVerified = 'auiAuErrNotVerified';
   static const auiAuOptionalNote = 'auiAuOptionalNote';
+  static const auiAuCheckedBlock = 'auiAuCheckedBlock';
+  static const auiAuSourceFull = 'auiAuSourceFull';
+  static const auiAuSourceNamed = 'auiAuSourceNamed';
 
 }

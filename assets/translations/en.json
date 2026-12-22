@@ -1192,5 +1192,8 @@
   "auiDisclaimerText": "Nothing on AuTrade constitutes financial or investment advice. AuTrade is non-custodial software, provided as is. Always do your own research before making any technical or financial decisions.",
   "auiAuSwapNotVerified": "AU discount not verified: standard 0.10% fee",
   "auiAuErrNotVerified": "The answer could not be verified for this trading wallet, so no discount is shown. The standard 0.10% fee applies. Sign the message again to retry.",
-  "auiAuOptionalNote": "The 0.05% discount is optional. It needs at least 0.001 AU, proven with a signature from your AU wallet. It is mainly for people who already hold AU and for agents that manage proofs automatically. Without it, the standard 0.10% fee applies and everything else works the same."
+  "auiAuOptionalNote": "The 0.05% discount is optional. It needs at least 0.001 AU, proven with a signature from your AU wallet. It is mainly for people who already hold AU and for agents that manage proofs automatically. Without it, the standard 0.10% fee applies and everything else works the same.",
+  "auiAuCheckedBlock": "Checked at AU block",
+  "auiAuSourceFull": "full scan",
+  "auiAuSourceNamed": "coins you named"
 }
