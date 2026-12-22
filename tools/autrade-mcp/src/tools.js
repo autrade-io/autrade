@@ -29,7 +29,7 @@ export function tradingStatus() {
     code: TRADING_ENABLED ? "trading_enabled" : "trading_disabled",
     message: TRADING_ENABLED
       ? "Trading is on."
-      : "Preview: trading is off in this build. The engine has no fee address yet and AuTrade's order-book network is not running. Balances, the order book and quotes still work."
+      : "Preview: trading is off in this build. AuTrade's own network (seed1.autrade.io and seed2.autrade.io, netid 7979) is running, but the engine has no fee address yet, so it refuses every swap. Balances, the order book and quotes still work."
   };
 }
 
@@ -102,7 +102,7 @@ export function createTools({ kdf, prices, maxTradeUsd = null, allowedPairs = ["
     const asks = (ob.asks ?? []).map(row).sort((a, b) => Number(a.price) - Number(b.price)).slice(0, d);
     return {
       pair, base, rel, bids, asks,
-      note: bids.length + asks.length === 0 ? "The order book is empty. AuTrade's order-book network is not running yet in this build." : undefined
+      note: bids.length + asks.length === 0 ? "The order book is empty: nobody has posted offers yet. AuTrade's network (netid 7979) is running; trading is off in this build until the engine has a fee address." : undefined
     };
   }
 
