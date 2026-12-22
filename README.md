@@ -7,7 +7,7 @@ and there are no accounts.
 This repository holds the AuTrade web wallet and its swap-engine patch. The
 project's principles are in [CHARTER.md](CHARTER.md).
 
-AuTrade trades three assets: BTC, ETH and USDC. Aurumcoin (AU) is not traded
+AuTrade trades three assets: BTC, ETH and USDC. AurumCoin (AU) is not traded
 here; holding AU is used only as proof for a fee discount. The web app comes
 first and a desktop app follows. There are no mobile apps yet.
 

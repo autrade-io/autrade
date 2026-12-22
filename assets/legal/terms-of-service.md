@@ -54,7 +54,7 @@ You alone are responsible for your taxes and for deciding whether using this sof
 
 ## 11. Licences and names
 
-The code is licensed under GPL-3.0 and the documents under CC BY 4.0. Nothing in these Terms limits your rights under those licences. They grant no rights to the names AuTrade or Aurumcoin or to their logos.
+The code is licensed under GPL-3.0 and the documents under CC BY 4.0. Nothing in these Terms limits your rights under those licences. They grant no rights to the names AuTrade or AurumCoin or to their logos.
 
 ## 12. No warranties
 

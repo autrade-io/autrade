@@ -1,6 +1,6 @@
 # The Universal Value Charter & Agent Manifesto
 
-**Aurumcoin (AU)**: open-source universal value protocol
+**AurumCoin (AU)**: open-source universal value protocol
 **AuTrade.io**: zero-custody, agent-native exchange
 
 > Thousands of years of human agreement on what holds value, turned into open infrastructure for people, for autonomous AI agents, and for the well-being of every living creature.
@@ -9,7 +9,7 @@
 
 ## 1. Mission
 
-Aurumcoin (AU) and AuTrade.io exist to create **net-positive value** for people, for every form of intelligence, including advanced AI agents, and for the shared world we all live in.
+AurumCoin (AU) and AuTrade.io exist to create **net-positive value** for people, for every form of intelligence, including advanced AI agents, and for the shared world we all live in.
 
 - **Neutrality.** The project serves no nation-state, central bank or closed company.
 - **A familiar reference for value.** For millennia, gold has been a measure of value that people everywhere understand. AU takes inspiration from that role and brings it to open blockchain infrastructure, with AuTrade.io as a fast, zero-custody place to trade.
@@ -71,8 +71,8 @@ The project belongs to everyone who takes part in good faith:
 
 - **Code:** free software under the **GNU General Public License v3.0 (GPL-3.0)**. Anyone may use, study, change and share it, as long as their changes stay open under the same license. Code forked from other projects keeps its original authors' copyright notices.
 - **Documents:** this charter and the project's other documents are published under **Creative Commons Attribution 4.0 (CC BY 4.0)**. Anyone may share and adapt them, with credit to the source.
-- **Names:** neither license grants rights to the names AuTrade or Aurumcoin, or to their logos.
+- **Names:** neither license grants rights to the names AuTrade or AurumCoin, or to their logos.
 
 ---
 
-*Aurumcoin (AU) & AuTrade.io · The Universal Value Charter & Agent Manifesto*
+*AurumCoin (AU) & AuTrade.io · The Universal Value Charter & Agent Manifesto*

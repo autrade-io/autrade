@@ -12,10 +12,10 @@ Charter (linked from the website).
 ## Key resources
 
 - AuTrade source code: https://github.com/autrade-io/autrade
-- Aurumcoin source code: https://github.com/aurumcoin-au/Aurumcoin-AU
-- Aurumcoin explorer: https://explorer.aurumcoin-au.com/
-- Aurumcoin wallets: https://www.aurumcoin.com/resources/
-- Aurumcoin website: https://www.aurumcoin.com/
+- AurumCoin source code: https://github.com/aurumcoin-au/Aurumcoin-AU
+- AurumCoin explorer: https://explorer.aurumcoin-au.com/
+- AurumCoin wallets: https://www.aurumcoin.com/resources/
+- AurumCoin website: https://www.aurumcoin.com/
 
 ## Status
 
@@ -47,7 +47,7 @@ The same status is in /fees/fees.json under `trading_status`.
 
 - Assets: BTC (SegWit), ETH, USDC (ERC-20).
 - Pairs: BTC/USDC and ETH/USDC.
-- AU (Aurumcoin) is used only for the fee discount until time-locks
+- AU (AurumCoin) is used only for the fee discount until time-locks
   (CLTV/CSV) are active on AU mainnet. AU is an independent cryptocurrency.
   It is not backed by gold and is not a claim on gold.
 

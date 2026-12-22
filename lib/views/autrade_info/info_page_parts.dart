@@ -348,7 +348,7 @@ class AuTitleBar extends StatelessWidget {
   }
 }
 
-/// Aurumcoin's key links, in the order aurumcoin.com shows them, as a compact
+/// AurumCoin's key links, in the order aurumcoin.com shows them, as a compact
 /// row of gold-outlined chips that open in a new tab. People and agents see
 /// the sources of truth at once.
 class AuKeyResourcesRow extends StatelessWidget {
