@@ -35,21 +35,13 @@ class InfoPageCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Wrap(
-            spacing: 16,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              SelectableText(
-                title,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: autradeHeadingColor(context),
-                ),
-              ),
-              if (titleTrailing != null) titleTrailing!,
-            ],
-          ),
+          // AuTrade: an aurumcoin.com style title bar, a gold line on each
+          // side of the title, drawn in code (no images).
+          AuTitleBar(title: title),
+          if (titleTrailing != null) ...[
+            const SizedBox(height: 8),
+            Center(child: titleTrailing!),
+          ],
           const SizedBox(height: 12),
           ...children,
         ],
@@ -255,6 +247,128 @@ class InfoFullPageLink extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 20),
       child: InfoFileLink(label: LocaleKeys.auiFullPage.tr(), path: path),
+    );
+  }
+}
+
+/// A page title between two gold lines, as on aurumcoin.com. The lines fade
+/// out toward the edges.
+class AuTitleBar extends StatelessWidget {
+  const AuTitleBar({super.key, required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final heading = autradeHeadingColor(context);
+    Widget line(bool leading) {
+      final colors = [autradeGold.withValues(alpha: 0), autradeGold, heading];
+      return Expanded(
+        child: Container(
+          height: 2,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(1),
+            gradient: LinearGradient(
+              colors: leading ? colors : colors.reversed.toList(),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Row(
+      key: const Key('au-title-bar'),
+      children: [
+        line(true),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: SelectableText(
+            title,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: heading,
+            ),
+          ),
+        ),
+        line(false),
+      ],
+    );
+  }
+}
+
+/// Aurumcoin's key links, in the order aurumcoin.com shows them, as a compact
+/// row of gold-outlined chips that open in a new tab. People and agents see
+/// the sources of truth at once.
+class AuKeyResourcesRow extends StatelessWidget {
+  const AuKeyResourcesRow({super.key});
+
+  static const List<(String, String)> links = [
+    (
+      LocaleKeys.auiKeyResSource,
+      'https://github.com/aurumcoin-au/Aurumcoin-AU',
+    ),
+    (LocaleKeys.auiKeyResExplorer, 'https://explorer.aurumcoin-au.com/'),
+    (LocaleKeys.auiKeyResWallets, 'https://www.aurumcoin.com/resources/'),
+    (LocaleKeys.auiKeyResWebsite, 'https://www.aurumcoin.com/'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    EasyLocalization.of(context);
+    final theme = Theme.of(context);
+    final link = autradeLinkColor(context);
+    return Padding(
+      key: const Key('au-key-resources'),
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(
+            LocaleKeys.auiKeyResourcesTitle.tr(),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          for (final (label, url) in links)
+            AuTradePageLink(
+              key: Key('au-key-resource-$url'),
+              path: url,
+              builder: (context, followLink) => InkWell(
+                onTap: followLink,
+                borderRadius: BorderRadius.circular(14),
+                hoverColor: autradeGold.withValues(alpha: 0.12),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: autradeGoldDeep),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        label.tr(),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: link,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Icon(Icons.open_in_new, size: 12, color: link),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

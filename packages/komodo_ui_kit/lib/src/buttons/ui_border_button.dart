@@ -47,7 +47,7 @@ class UiBorderButton extends StatelessWidget {
           height: allowMultiline ? null : height,
         ),
         decoration: BoxDecoration(
-          borderRadius: const BorderRadius.all(Radius.circular(18)),
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
           color: borderColor ?? theme.custom.defaultBorderButtonBorder,
         ),
         child: Padding(

@@ -1163,5 +1163,12 @@
   "auiFiatNotYet": "Todavía no está disponible.",
   "auiFiatToday": "Lo que puedes hacer hoy: intercambiar BTC, ETH o USDC directamente desde tu propia billetera.",
   "auiFiatGoSwap": "Ir a Intercambio",
-  "auiTradingOffShort": "Vista previa: el trading está desactivado."
+  "auiTradingOffShort": "Vista previa: el trading está desactivado.",
+  "auiKeyResourcesTitle": "Recursos clave de Aurumcoin",
+  "auiKeyResSource": "Código fuente",
+  "auiKeyResExplorer": "Explorador",
+  "auiKeyResWallets": "Billeteras",
+  "auiKeyResWebsite": "Sitio web",
+  "auiHelpOpenSource": "AuTrade está construido sobre el Komodo DeFi Framework de código abierto y su tecnología de intercambio atómico, bajo la licencia GPL. El código propio de AuTrade es público en github.com/autrade-io/autrade.",
+  "auiWalletAuTitle": "Descuento de comisión AU"
 }

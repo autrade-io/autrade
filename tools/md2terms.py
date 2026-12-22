@@ -23,6 +23,6 @@ head=open(sys.argv[2],encoding='utf-8').read()
 head=head[:head.index('<main>')+len('<main>')]
 head=head.replace('<title>How AuTrade works</title>','<title>AuTrade Terms of Service</title>')
 head=re.sub(r'<meta name="description" content="[^"]*">','<meta name="description" content="Terms of Service for the AuTrade.io open-source, non-custodial swap software.">',head)
-head=head.replace('</style>','.open{background:#F9DCA4;padding:0 4px;border-radius:3px}\n.legal-box{border:2px solid #A67F1C;border-radius:8px;padding:12px 16px;margin:12px 0;background:#FBF6E8}\n</style>')
+head=head.replace('</style>','.open{background:#F9DCA4;padding:0 4px;border-radius:3px}\n.legal-box{border:2px solid #9C8B27;border-radius:8px;padding:12px 16px;margin:12px 0;background:#FBF6E8}\n</style>')
 foot='<p><a href="/">Open the app</a> · <a href="/help/">How it works</a> · <a href="/fees/">Fees</a> · <a href="/agents/">For AI agents</a> · <a href="/llms.txt">llms.txt</a></p>\n</main>\n</body>\n</html>\n'
 sys.stdout.write(head+'\n<h1>AuTrade Terms of Service</h1>\n'+'\n'.join(out)+'\n\n'+foot)

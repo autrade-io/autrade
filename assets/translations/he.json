@@ -1165,5 +1165,12 @@
   "auiFiatNotYet": "זה עוד לא זמין.",
   "auiFiatToday": "מה אפשר לעשות כבר היום: להחליף BTC,‏ ETH או USDC ישירות מהארנק שלך.",
   "auiFiatGoSwap": "מעבר להחלפה",
-  "auiTradingOffShort": "גרסת תצוגה: המסחר כבוי."
+  "auiTradingOffShort": "גרסת תצוגה: המסחר כבוי.",
+  "auiKeyResourcesTitle": "משאבי מפתח של Aurumcoin",
+  "auiKeyResSource": "קוד מקור",
+  "auiKeyResExplorer": "סייר בלוקים",
+  "auiKeyResWallets": "ארנקים",
+  "auiKeyResWebsite": "האתר",
+  "auiHelpOpenSource": "AuTrade בנויה על Komodo DeFi Framework בקוד פתוח ועל טכנולוגיית ההחלפה האטומית שלו, ברישיון GPL. הקוד של AuTrade עצמה פומבי בכתובת ⁦github.com/autrade-io/autrade⁩.",
+  "auiWalletAuTitle": "הנחת עמלה של AU"
 }

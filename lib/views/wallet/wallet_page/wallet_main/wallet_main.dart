@@ -49,6 +49,7 @@ import 'package:web_dex/views/wallet/wallet_page/wallet_main/wallet_overview.dar
 import 'package:web_dex/views/wallets_manager/wallets_manager_events_factory.dart';
 import 'package:web_dex/views/wallet/wallet_page/common/prices_source_note.dart';
 import 'package:web_dex/views/wallets_manager/wallets_manager_wrapper.dart';
+import 'package:web_dex/views/autrade_info/au_discount_link.dart';
 
 class WalletMain extends StatefulWidget {
   const WalletMain({super.key = const Key('wallet-page')});
@@ -165,6 +166,11 @@ class _WalletMainState extends State<WalletMain> with TickerProviderStateMixin {
                       if (isLoggedIn) ...[
                         if (!isMobile)
                           const SliverToBoxAdapter(child: SizedBox(height: 32)),
+                        // AuTrade: the AU fee discount comes first.
+                        const SliverToBoxAdapter(
+                          child: AuWalletDiscountCard(),
+                        ),
+                        const SliverToBoxAdapter(child: Gap(16)),
                         SliverToBoxAdapter(
                           child: WalletOverview(
                             key: const Key('wallet-overview'),

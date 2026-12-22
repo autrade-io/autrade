@@ -24,7 +24,7 @@ class UIBaseButton extends StatelessWidget {
         child: Container(
           constraints: BoxConstraints.tightFor(width: width, height: height),
           decoration: BoxDecoration(
-            borderRadius: const BorderRadius.all(Radius.circular(18)),
+            borderRadius: const BorderRadius.all(Radius.circular(12)),
             border: border,
           ),
           child: child,

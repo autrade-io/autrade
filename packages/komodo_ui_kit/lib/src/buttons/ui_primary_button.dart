@@ -119,7 +119,7 @@ class _UiPrimaryButtonState extends State<UiPrimaryButton> {
   }
 
   OutlinedBorder get _shape => RoundedRectangleBorder(
-    borderRadius: BorderRadius.all(Radius.circular(widget.borderRadius ?? 18)),
+    borderRadius: BorderRadius.all(Radius.circular(widget.borderRadius ?? 12)),
   );
 }
 

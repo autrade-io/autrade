@@ -15,7 +15,7 @@ class Hyperlink extends StatefulWidget {
 }
 
 class _HyperlinkState extends State<Hyperlink> {
-  Color hyperlinkTextColor = const Color(0xFFA67F1C);
+  Color hyperlinkTextColor = const Color(0xFF7A6C1E);
 
   @override
   Widget build(BuildContext context) {
@@ -24,8 +24,8 @@ class _HyperlinkState extends State<Hyperlink> {
       onHover: (isHover) {
         setState(() {
           hyperlinkTextColor = isHover
-              ? const Color(0xFFC59B27)
-              : const Color(0xFFA67F1C);
+              ? const Color(0xFFC9A227)
+              : const Color(0xFF7A6C1E);
         });
       },
       onTap: widget.onPressed,

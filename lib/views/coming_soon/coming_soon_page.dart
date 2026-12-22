@@ -65,7 +65,7 @@ class _ComingSoonPageState extends State<ComingSoonPage> {
                     LocaleKeys.comingSoon.tr(),
                     textAlign: TextAlign.center,
                     style: theme.textTheme.headlineSmall?.copyWith(
-                      color: const Color(0xFFC59B27),
+                      color: const Color(0xFFC9A227),
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -174,7 +174,7 @@ class _PlanPhases extends StatelessWidget {
               children: [
                 const Padding(
                   padding: EdgeInsets.only(top: 6),
-                  child: Icon(Icons.circle, size: 6, color: Color(0xFFC59B27)),
+                  child: Icon(Icons.circle, size: 6, color: Color(0xFFC9A227)),
                 ),
                 const SizedBox(width: 10),
                 Expanded(child: Text(phase, style: theme.textTheme.bodyMedium)),

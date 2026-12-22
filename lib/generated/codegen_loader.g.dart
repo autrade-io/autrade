@@ -1150,5 +1150,12 @@ abstract class  LocaleKeys {
   static const auiFiatToday = 'auiFiatToday';
   static const auiFiatGoSwap = 'auiFiatGoSwap';
   static const auiTradingOffShort = 'auiTradingOffShort';
+  static const auiKeyResourcesTitle = 'auiKeyResourcesTitle';
+  static const auiKeyResSource = 'auiKeyResSource';
+  static const auiKeyResExplorer = 'auiKeyResExplorer';
+  static const auiKeyResWallets = 'auiKeyResWallets';
+  static const auiKeyResWebsite = 'auiKeyResWebsite';
+  static const auiHelpOpenSource = 'auiHelpOpenSource';
+  static const auiWalletAuTitle = 'auiWalletAuTitle';
 
 }

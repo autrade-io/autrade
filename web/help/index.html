@@ -13,28 +13,32 @@
 @font-face{font-family:Montserrat;font-weight:600;src:url(/assets/assets/fonts/Montserrat-600.ttf)}
 body{margin:0;background:#fff;color:#1A1D20;font:16px/1.6 Montserrat,system-ui,sans-serif}
 main{max-width:720px;margin:0 auto;padding:48px 24px}
-h1{color:#C59B27;font-size:2rem;font-weight:600;margin:0 0 8px}
+h1{display:flex;align-items:center;gap:16px;color:#9C8B27;font-size:2rem;font-weight:600;margin:0 0 8px}
 h2{font-size:1.15rem;font-weight:600;margin:32px 0 8px}
-a{color:#1A1D20}
+a{color:#7A6C1E}
+a:hover{color:#9C8B27}
 code{background:#F7F1E1;padding:1px 5px;border-radius:4px}
-.note{border-left:3px solid #C59B27;padding:8px 14px;background:#FBF8EE}
-.demo{border:2px dashed #C59B27;border-radius:8px;padding:16px;margin:12px 0}
-.badge{display:inline-block;font-size:.8rem;font-weight:600;padding:2px 8px;border-radius:10px;background:#C59B27;color:#fff}
+.note{border-left:3px solid #C9A227;padding:8px 14px;background:#FBF8EE}
+.demo{border:2px dashed #C9A227;border-radius:8px;padding:16px;margin:12px 0}
+.badge{display:inline-block;font-size:.8rem;font-weight:600;padding:2px 8px;border-radius:10px;background:#C9A227;color:#fff}
 .card{border-radius:8px;padding:12px 16px;margin-top:12px;background:#F7F1E1}
 .card.member{background:#1A1D20;color:#F7F1E1}
 .card.member strong{color:#E5C35A}
-button{font:inherit;padding:6px 14px;margin:4px 8px 4px 0;border:1px solid #C59B27;border-radius:6px;background:#fff;cursor:pointer}
+button{font:inherit;padding:6px 14px;margin:4px 8px 4px 0;border:1px solid #C9A227;border-radius:6px;background:#fff;cursor:pointer}
 button:hover{background:#FBF8EE}
 pre{background:#F7F1E1;padding:10px;border-radius:6px;overflow:auto;font-size:.85rem}
 table{border-collapse:collapse;width:100%;margin:8px 0}
 th,td{text-align:left;padding:6px 10px;border-bottom:1px solid #EAE3CF;vertical-align:top}
 th{font-weight:600}
+h1::before,h1::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,transparent,#C9A227 40%,#9C8B27)}
+h1::after{background:linear-gradient(90deg,#9C8B27,#C9A227 60%,transparent)}
 </style>
 </head>
 <body>
 <main>
 <h1>How AuTrade works</h1>
 <p>AuTrade is a wallet with a built-in exchange. You keep your own keys, and swaps go directly between two wallets. Nobody holds your coins in between.</p>
+<p>AuTrade is built on the open-source Komodo DeFi Framework and its atomic swap technology, under the GPL license. AuTrade’s own code is public at <a href="https://github.com/autrade-io/autrade">github.com/autrade-io/autrade</a>.</p>
 <p class="note">Early preview (phase A). Trading is turned off in this build: the swap engine has no fee address set yet, so it refuses every swap. You can create a wallet, see balances, browse the order book and walk through the swap form, but no swap will start.</p>
 
 <h2>1. Create or restore a wallet</h2>

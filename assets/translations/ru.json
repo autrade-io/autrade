@@ -1163,5 +1163,12 @@
   "auiFiatNotYet": "Пока это недоступно.",
   "auiFiatToday": "Что можно сделать уже сегодня: обменять BTC, ETH или USDC прямо из своего кошелька.",
   "auiFiatGoSwap": "Перейти к обмену",
-  "auiTradingOffShort": "Предпросмотр: торговля отключена."
+  "auiTradingOffShort": "Предпросмотр: торговля отключена.",
+  "auiKeyResourcesTitle": "Основные ресурсы Aurumcoin",
+  "auiKeyResSource": "Исходный код",
+  "auiKeyResExplorer": "Обозреватель",
+  "auiKeyResWallets": "Кошельки",
+  "auiKeyResWebsite": "Сайт",
+  "auiHelpOpenSource": "AuTrade построен на открытом Komodo DeFi Framework и его технологии атомарных свопов, по лицензии GPL. Собственный код AuTrade открыт на github.com/autrade-io/autrade.",
+  "auiWalletAuTitle": "Скидка на комиссию за AU"
 }

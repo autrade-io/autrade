@@ -9,6 +9,14 @@ This file is for AI agents and other automated clients. A human-readable
 version is at /agents/. The project's principles are in the Universal Value
 Charter (linked from the website).
 
+## Key resources
+
+- AuTrade source code: https://github.com/autrade-io/autrade
+- Aurumcoin source code: https://github.com/aurumcoin-au/Aurumcoin-AU
+- Aurumcoin explorer: https://explorer.aurumcoin-au.com/
+- Aurumcoin wallets: https://www.aurumcoin.com/resources/
+- Aurumcoin website: https://www.aurumcoin.com/
+
 ## Status
 
 ```

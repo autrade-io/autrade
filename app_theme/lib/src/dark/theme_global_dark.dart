@@ -14,8 +14,8 @@ ThemeData get themeGlobalDark {
   //TODO! Implement all light-theme equivalent properties
   final ColorScheme colorScheme = ColorScheme.fromSeed(
     brightness: Brightness.dark,
-    seedColor: const Color(0xFFC59B27), // AuTrade brand color
-    primary: const Color(0xFFC59B27), // AuTrade brand color
+    seedColor: const Color(0xFFC9A227), // AuTrade brand color
+    primary: const Color(0xFFC9A227), // AuTrade brand color
     onPrimary: const Color(0xFF1A1D20), // charcoal text on gold
     // secondary: const Color(0xFF00C3AA),
     tertiary: const Color(0xFF0A0A0A), // CORRECTED - darker for sidebar/header
@@ -64,7 +64,7 @@ ThemeData get themeGlobalDark {
     elevation: 12.0,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.all(Radius.circular(12)),
-      side: BorderSide(color: Color(0xFFC59B27)),
+      side: BorderSide(color: Color(0xFFC9A227)),
     ),
     behavior: SnackBarBehavior.floating,
     backgroundColor: Color(0xFF1A1D20),
@@ -87,10 +87,15 @@ ThemeData get themeGlobalDark {
     fontFamilyFallback: const ['Heebo', 'NotoSansArabic', 'NotoSansSC'],
     scaffoldBackgroundColor: colorScheme.onSurface,
     cardColor: colorScheme.surface,
+    // AuTrade: cards have rounder corners, a thin gold edge and a soft
+    // shadow, instead of the flat template cards.
     cardTheme: CardThemeData(
       color: colorScheme.surface,
+      elevation: 2,
+      shadowColor: const Color(0x1A000000),
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(12)),
+        side: BorderSide(color: Color(0x40C9A227)),
+        borderRadius: BorderRadius.all(Radius.circular(16)),
       ),
     ),
     colorScheme: colorScheme,
@@ -113,9 +118,9 @@ ThemeData get themeGlobalDark {
     hintColor: const Color.fromRGBO(183, 187, 191, 1),
     snackBarTheme: snackBarThemeLight(),
     textSelectionTheme: TextSelectionThemeData(
-      cursorColor: const Color(0xFFC59B27), // AuTrade brand color
-      selectionColor: const Color(0xFFC59B27).withAlpha(77), // 0.3 * 255
-      selectionHandleColor: const Color(0xFFC59B27), // AuTrade brand color
+      cursorColor: const Color(0xFFC9A227), // AuTrade brand color
+      selectionColor: const Color(0xFFC9A227).withAlpha(77), // 0.3 * 255
+      selectionHandleColor: const Color(0xFFC9A227), // AuTrade brand color
     ),
     inputDecorationTheme: InputDecorationTheme(
       enabledBorder: outlineBorderLight(Colors.transparent),
@@ -159,12 +164,17 @@ ThemeData get themeGlobalDark {
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
       ),
     ),
+    // AuTrade: a thick gold underline under the selected tab, bold label.
     tabBarTheme: TabBarThemeData(
       labelColor: textColor,
-      indicator: UnderlineTabIndicator(
-        borderSide: BorderSide(width: 2.0, color: colorScheme.primary),
-        // Match the card's border radius
-        insets: const EdgeInsets.symmetric(horizontal: 18),
+      unselectedLabelColor: textColor.withAlpha(150),
+      labelStyle: const TextStyle(fontWeight: FontWeight.w700),
+      unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500),
+      dividerColor: Colors.transparent,
+      indicator: const UnderlineTabIndicator(
+        borderSide: BorderSide(width: 3.0, color: Color(0xFFC9A227)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(3)),
+        insets: EdgeInsets.symmetric(horizontal: 12),
       ),
     ),
     // outlinedButtonTheme: OutlinedButtonThemeData(
@@ -192,7 +202,7 @@ ThemeData get themeGlobalDark {
       thumbVisibility: WidgetStateProperty.all<bool>(true),
       thickness: WidgetStateProperty.all<double>(6),
       radius: const Radius.circular(3),
-      thumbColor: WidgetStateProperty.all<Color?>(const Color(0xCCC59B27)),
+      thumbColor: WidgetStateProperty.all<Color?>(const Color(0xCCC9A227)),
     ),
     bottomNavigationBarTheme: BottomNavigationBarThemeData(
       // remove icons shift

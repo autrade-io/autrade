@@ -14,7 +14,7 @@ ThemeData get themeGlobalLight {
   final ColorScheme colorScheme = const ColorScheme.light().copyWith(
     primary: const Color(0xFF1A1D20), // AuTrade brand color
     onPrimary: const Color(0xFFFFFFFF),
-    inversePrimary: const Color(0xFFC59B27), // Lighter purple for gradients
+    inversePrimary: const Color(0xFFC9A227), // Lighter purple for gradients
     secondary: const Color(0xFF666666), // Muted gray for accents
     tertiary: const Color.fromARGB(255, 247, 241, 225), // AuTrade cream
     // ColorScheme.light() would keep Material's purple for these.
@@ -24,7 +24,7 @@ ThemeData get themeGlobalLight {
     onSecondaryContainer: const Color(0xFF1A1D20),
     tertiaryContainer: const Color(0xFFF7F1E1),
     onTertiaryContainer: const Color(0xFF1A1D20),
-    surfaceTint: const Color(0xFFC59B27),
+    surfaceTint: const Color(0xFFC9A227),
     surface: const Color.fromRGBO(255, 255, 255, 1),
     onSurface: const Color.fromRGBO(251, 251, 251, 1),
     error: const Color.fromRGBO(229, 33, 103, 1),
@@ -70,7 +70,7 @@ ThemeData get themeGlobalLight {
     elevation: 12.0,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.all(Radius.circular(12)),
-      side: BorderSide(color: Color(0xFFC59B27)),
+      side: BorderSide(color: Color(0xFFC9A227)),
     ),
     behavior: SnackBarBehavior.floating,
     backgroundColor: Color(0xFF1A1D20),
@@ -93,10 +93,15 @@ ThemeData get themeGlobalLight {
     fontFamilyFallback: const ['Heebo', 'NotoSansArabic', 'NotoSansSC'],
     scaffoldBackgroundColor: colorScheme.onSurface,
     cardColor: colorScheme.surface,
+    // AuTrade: cards have rounder corners, a thin gold edge and a soft
+    // shadow, instead of the flat template cards.
     cardTheme: CardThemeData(
       color: colorScheme.surface,
+      elevation: 2,
+      shadowColor: const Color(0x1A000000),
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(12)),
+        side: BorderSide(color: Color(0x409C8B27)),
+        borderRadius: BorderRadius.all(Radius.circular(16)),
       ),
     ),
     colorScheme: colorScheme,
@@ -166,7 +171,7 @@ ThemeData get themeGlobalLight {
       thumbVisibility: WidgetStateProperty.all<bool>(true),
       thickness: WidgetStateProperty.all<double>(6),
       radius: const Radius.circular(3),
-      thumbColor: WidgetStateProperty.all<Color?>(const Color(0xCCC59B27)),
+      thumbColor: WidgetStateProperty.all<Color?>(const Color(0xCCC9A227)),
     ),
     bottomNavigationBarTheme: BottomNavigationBarThemeData(
       // remove icons shift
@@ -213,12 +218,17 @@ ThemeData get themeGlobalLight {
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
       ),
     ),
+    // AuTrade: a thick gold underline under the selected tab, bold label.
     tabBarTheme: TabBarThemeData(
       labelColor: textColor,
-      indicator: UnderlineTabIndicator(
-        borderSide: BorderSide(width: 2.0, color: colorScheme.primary),
-        // Match the card's border radius
-        insets: const EdgeInsets.symmetric(horizontal: 18),
+      unselectedLabelColor: textColor.withAlpha(150),
+      labelStyle: const TextStyle(fontWeight: FontWeight.w700),
+      unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500),
+      dividerColor: Colors.transparent,
+      indicator: const UnderlineTabIndicator(
+        borderSide: BorderSide(width: 3.0, color: Color(0xFF9C8B27)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(3)),
+        insets: EdgeInsets.symmetric(horizontal: 12),
       ),
     ),
     extensions: [customTheme],

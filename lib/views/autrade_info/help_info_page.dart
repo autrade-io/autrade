@@ -16,6 +16,12 @@ class HelpInfoPage extends StatelessWidget {
       title: LocaleKeys.infoLinkHowItWorks.tr(),
       children: [
         SelectableText(LocaleKeys.auiHelpIntro.tr()),
+        const SizedBox(height: 8),
+        // AuTrade: say openly what it is built on; it builds trust.
+        SelectableText(
+          LocaleKeys.auiHelpOpenSource.tr(),
+          key: const Key('help-open-source'),
+        ),
         const SizedBox(height: 12),
         InfoNote(text: LocaleKeys.auiPreviewNote.tr()),
         InfoSection(

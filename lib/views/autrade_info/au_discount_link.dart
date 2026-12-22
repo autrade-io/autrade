@@ -147,3 +147,69 @@ class _AuCurrentFeeLineState extends State<AuCurrentFeeLine> {
     );
   }
 }
+
+/// The AU fee discount at the top of the Wallet screen: the user's current
+/// fee (gold and 0.05% once verified) and a way to the AU discount screen.
+/// It puts AuTrade's own feature first on the main screen.
+class AuWalletDiscountCard extends StatelessWidget {
+  const AuWalletDiscountCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    EasyLocalization.of(context);
+    final theme = Theme.of(context);
+    return Container(
+      key: const Key('au-wallet-discount-card'),
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: autradeGold.withValues(alpha: 0.8)),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x14000000),
+            blurRadius: 12,
+            offset: Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Wrap(
+        spacing: 16,
+        runSpacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        alignment: WrapAlignment.spaceBetween,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                decoration: BoxDecoration(
+                  color: autradeGold,
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  'AU',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: autradeCharcoal,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                LocaleKeys.auiWalletAuTitle.tr(),
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: autradeHeadingColor(context),
+                ),
+              ),
+            ],
+          ),
+          const AuCurrentFeeLine(),
+        ],
+      ),
+    );
+  }
+}

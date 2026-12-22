@@ -1,22 +1,35 @@
 import 'package:flutter/material.dart';
 import 'package:web_dex/app_config/app_config.dart';
 
-/// AuTrade gold, used for the logo, accents and large headings only.
+/// AuTrade gold, the bright gold of aurumcoin.com (its hover colour), used
+/// for accents, borders, hover and text on dark backgrounds.
 ///
-/// Gold on white has a contrast ratio of about 2.6:1, so it is not used for
-/// regular text on light backgrounds.
-const Color autradeGold = Color(0xFFC59B27);
+/// On white it has a contrast ratio of about 2.4:1, so it is never used for
+/// text on light backgrounds.
+const Color autradeGold = Color(0xFFC9A227);
 
-/// A deeper AuTrade gold for headings on light backgrounds, where the
-/// regular gold is too pale to read comfortably.
-const Color autradeGoldDeep = Color(0xFFA67F1C);
+/// The deep gold of aurumcoin.com headings and links. On white it has a
+/// contrast ratio of about 3.4:1: enough for headings and large text, not
+/// for small text.
+const Color autradeGoldDeep = Color(0xFF9C8B27);
+
+/// A darker AU gold for small gold text, such as links, on light
+/// backgrounds (about 5.3:1 on white, which meets WCAG AA).
+const Color autradeGoldText = Color(0xFF7A6C1E);
 
 /// Colour for the main title of a page: gold in the dark theme and the
-/// deeper gold in the light theme.
+/// deep aurumcoin.com gold in the light theme.
 Color autradeHeadingColor(BuildContext context) =>
     Theme.of(context).brightness == Brightness.dark
     ? autradeGold
     : autradeGoldDeep;
+
+/// Colour for small gold text such as links: gold in the dark theme and the
+/// darker gold in the light theme, so it stays readable.
+Color autradeLinkColor(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+    ? autradeGold
+    : autradeGoldText;
 
 /// AuTrade charcoal, used for regular text and primary buttons.
 const Color autradeCharcoal = Color(0xFF1A1D20);

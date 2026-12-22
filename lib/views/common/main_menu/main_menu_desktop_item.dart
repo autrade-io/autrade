@@ -6,6 +6,7 @@ import 'package:web_dex/common/app_assets.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
 import 'package:web_dex/model/main_menu_value.dart';
 import 'package:web_dex/shared/widgets/need_attention_mark.dart';
+import 'package:web_dex/shared/widgets/autrade_logo.dart';
 
 class DesktopMenuDesktopItem extends StatelessWidget {
   const DesktopMenuDesktopItem({
@@ -47,6 +48,17 @@ class DesktopMenuDesktopItem extends StatelessWidget {
                 : SystemMouseCursors.forbidden,
             child: Row(
               children: [
+                // AuTrade: a short gold bar marks the active item.
+                AnimatedContainer(
+                  key: Key('menu-active-bar-${menu.name}'),
+                  duration: const Duration(milliseconds: 150),
+                  width: isSelected ? 4 : 0,
+                  height: 22,
+                  decoration: BoxDecoration(
+                    color: autradeHeadingColor(context),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
                 NeedAttentionMark(needAttention),
                 Expanded(
                   child: Padding(

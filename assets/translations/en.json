@@ -1163,5 +1163,12 @@
   "auiFiatNotYet": "This is not available yet.",
   "auiFiatToday": "What you can do today: swap BTC, ETH or USDC straight from your own wallet.",
   "auiFiatGoSwap": "Go to Swap",
-  "auiTradingOffShort": "Preview: trading is off."
+  "auiTradingOffShort": "Preview: trading is off.",
+  "auiKeyResourcesTitle": "Aurumcoin key resources",
+  "auiKeyResSource": "Source code",
+  "auiKeyResExplorer": "Explorer",
+  "auiKeyResWallets": "Wallets",
+  "auiKeyResWebsite": "Website",
+  "auiHelpOpenSource": "AuTrade is built on the open-source Komodo DeFi Framework and its atomic swap technology, under the GPL license. AuTrade’s own code is public at github.com/autrade-io/autrade.",
+  "auiWalletAuTitle": "AU fee discount"
 }

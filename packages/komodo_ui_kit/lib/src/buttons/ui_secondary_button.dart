@@ -86,7 +86,7 @@ class _UiSecondaryButtonState extends State<UiSecondaryButton> {
   }
 
   OutlinedBorder get _shape => const RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(18)),
+        borderRadius: BorderRadius.all(Radius.circular(12)),
       );
 }
 

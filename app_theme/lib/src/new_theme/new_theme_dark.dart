@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../../app_theme.dart';
 
 const ColorSchemeExtension _colorSchemeExtension = ColorSchemeExtension(
-  primary: Color(0xFFC59B27), // AuTrade brand color
-  p50: Color(0xFFA67F1C), // Darker purple
+  primary: Color(0xFFC9A227), // AuTrade brand color
+  p50: Color(0xFF9C8B27), // Darker purple
   p40: Color(0xFF7A5E14), // Even darker purple
   p10: Color(0xFF2A2418), // Very dark purple
   secondary: Color(0xFF8790B2), // Muted gray-blue for text/accents on dark
@@ -29,7 +29,7 @@ const ColorSchemeExtension _colorSchemeExtension = ColorSchemeExtension(
   surfContLowest: Color(0xFF0A0A0A), // Darkest
   orange: Color.fromRGBO(237, 170, 70, 1),
   yellow: Color.fromRGBO(230, 188, 65, 1),
-  purple: Color(0xFFC59B27), // AuTrade brand color
+  purple: Color(0xFFC9A227), // AuTrade brand color
 );
 
 final ColorScheme _colorScheme = theme.global.dark.colorScheme.copyWith(

@@ -29,7 +29,7 @@ class ThemeCustomLight extends ThemeExtension<ThemeCustomLight>
   @override
   final Color mainMenuItemColor = const Color(0xFF3A3D42);
   @override
-  final Color mainMenuSelectedItemColor = const Color(0xFF1A1D20);
+  final Color mainMenuSelectedItemColor = const Color(0xFF000000); // AuTrade: black for the active item, as on aurumcoin.com
   @override
   final Color checkCheckboxColor = Colors.white;
   @override
@@ -77,7 +77,7 @@ class ThemeCustomLight extends ThemeExtension<ThemeCustomLight>
     1,
   );
   @override
-  final Color simpleButtonBackgroundColor = const Color(0x33C59B27);
+  final Color simpleButtonBackgroundColor = const Color(0x33C9A227);
   @override
   final Color disabledButtonBackgroundColor = const Color(0x1F1A1D20);
   @override
@@ -184,7 +184,7 @@ class ThemeCustomLight extends ThemeExtension<ThemeCustomLight>
   @override
   final Color subCardBackgroundColor = const Color(0xFFF5F5F3);
   @override
-  final Color lightButtonColor = const Color(0x1FC59B27);
+  final Color lightButtonColor = const Color(0x1FC9A227);
   @override
   final Color filterItemBorderColor = const Color.fromRGBO(239, 239, 239, 1);
   @override

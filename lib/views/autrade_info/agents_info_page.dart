@@ -17,6 +17,7 @@ class AgentsInfoPage extends StatelessWidget {
     return InfoPageCard(
       title: LocaleKeys.infoLinkAgents.tr(),
       children: [
+        const AuKeyResourcesRow(),
         SelectableText(LocaleKeys.auiAgentsIntro.tr()),
         const SizedBox(height: 12),
         InfoNote(text: LocaleKeys.auiPreviewNote.tr()),
