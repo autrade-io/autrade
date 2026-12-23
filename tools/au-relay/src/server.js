@@ -63,7 +63,24 @@ export function ipBucket(ip) {
 //   checksPerMinute requests that may reach the AU node: attest, renew, balance (default 10)
 // The relay adds a limit per AU address and a cap on node checks for all
 // callers together, so changing IP addresses does not get around them.
-export function createRelayServer(relay, { allowedOrigins = [], perMinute = 30, checksPerMinute = 10, healthInfo = null } = {}) {
+// When the relay sits behind a reverse proxy on the same machine (nginx on
+// btc1), every request arrives from 127.0.0.1, so the per-IP limits would
+// count all callers as one. With trustProxy, a request that comes from this
+// machine's loopback address is counted by the X-Real-IP header the proxy
+// sets. A request from anywhere else is always counted by its own address,
+// and a missing or malformed header falls back to the socket address.
+const LOOPBACK = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
+const IP_SHAPE = /^(?:\d{1,3}(?:\.\d{1,3}){3}|[0-9a-fA-F:]{2,39})$/;
+export function clientIp(req, trustProxy) {
+  const sock = req.socket.remoteAddress;
+  if (!trustProxy || !LOOPBACK.has(sock)) return sock;
+  const h = req.headers["x-real-ip"];
+  if (typeof h !== "string") return sock;
+  const v = h.trim();
+  return IP_SHAPE.test(v) ? v : sock;
+}
+
+export function createRelayServer(relay, { allowedOrigins = [], perMinute = 30, checksPerMinute = 10, healthInfo = null, trustProxy = false } = {}) {
   const limiter = new SlidingWindowLimiter({ limit: perMinute, windowMs: 60000 });
   const checkLimiter = new SlidingWindowLimiter({ limit: checksPerMinute, windowMs: 60000 });
   return http.createServer(async (req, res) => {
@@ -82,7 +99,7 @@ export function createRelayServer(relay, { allowedOrigins = [], perMinute = 30, 
       if (req.method === "GET" && url.pathname === "/health") return send(200, { ok: true, ...(healthInfo ? healthInfo() : {}) });
       if (req.method === "GET" && url.pathname === "/v1/keys") return send(200, relay.keysDocument());
       if (req.method !== "POST" || !["/v1/challenge", "/v1/attest", "/v1/renew", "/v1/unlink", "/v1/balance"].includes(url.pathname)) return send(404, { error: "NOT_FOUND" });
-      const ip = ipBucket(req.socket.remoteAddress);
+      const ip = ipBucket(clientIp(req, trustProxy));
       if (!limiter.allow(`ip:${ip}`, Date.now())) throw new RelayError("RATE_LIMITED", 429);
       if ((url.pathname === "/v1/attest" || url.pathname === "/v1/renew" || url.pathname === "/v1/balance") && !checkLimiter.allow(`ip:${ip}`, Date.now())) throw new RelayError("RATE_LIMITED", 429);
       if (!String(req.headers["content-type"] || "").startsWith("application/json")) return send(415, { error: "JSON_ONLY" });
@@ -141,7 +158,8 @@ async function main() {
   const relay = new AuRelay({ rpc, key: loadKeyFile(keyPath), vouchStore });
   const server = createRelayServer(relay, {
     allowedOrigins: (env.AUTRADE_RELAY_ORIGINS || "https://autrade.io,http://localhost:8080").split(",").map((s) => s.trim()).filter(Boolean),
-    perMinute: Number(env.AUTRADE_RELAY_RATE_PER_MIN || 30)
+    perMinute: Number(env.AUTRADE_RELAY_RATE_PER_MIN || 30),
+    trustProxy: env.AUTRADE_RELAY_TRUST_PROXY === "1"
   });
   const host = env.AUTRADE_RELAY_HOST || "127.0.0.1";
   const port = Number(env.AUTRADE_RELAY_PORT || 8787);

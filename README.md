@@ -40,8 +40,9 @@ first and a desktop app follows. There are no mobile apps yet.
   trades.
 - [`tools/au-relay`](tools/au-relay/): the AU balance relay, which checks that
   a taker holds at least 0.001 AU and signs a short-lived discount
-  attestation (secp256k1). It is not running yet, so
-  [`web/fees/relay-keys.json`](web/fees/relay-keys.json) lists no keys.
+  attestation (secp256k1). It runs at https://relay.autrade.io, and its key
+  is in [`web/fees/relay-keys.json`](web/fees/relay-keys.json). The engine
+  does not apply the 0.05% rate yet.
 - [`tools/au-report-worker`](tools/au-report-worker/): the bug report service
   behind the app's Report a bug window, as a Cloudflare Worker at
   report.autrade.io. It emails reports to the developers and keeps nothing.

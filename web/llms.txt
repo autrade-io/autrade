@@ -13,7 +13,7 @@ Charter (linked from the website).
 
 - AuTrade source code: https://github.com/autrade-io/autrade
 - AurumCoin source code: https://github.com/aurumcoin-au/Aurumcoin-AU
-- AurumCoin explorer: https://explorer.aurumcoin-au.com/
+- AurumCoin explorer: https://explorer.autrade.io
 - AurumCoin wallets: https://www.aurumcoin.com/resources/
 - AurumCoin website: https://www.aurumcoin.com/
 
@@ -120,9 +120,9 @@ The same status is in /fees/fees.json under `trading_status`.
   hold funds or keys, block a swap or change the 0.10% fee. If an
   attestation is missing or rejected, the taker simply pays the regular
   0.10%. It has no part in approving, changing or cancelling a trade.
-- The 0.05% tier is not active yet. It turns on once the infrastructure is
-  ready: a swap-protocol update that carries the discount proof between the
-  two sides, and the relay.
+- The relay runs at https://relay.autrade.io (key id relay-btc1). The 0.05%
+  tier is still not applied: it also needs a swap-protocol update that
+  carries the discount proof between the two sides.
 - The proof needs a new negotiation message between the two engines
   (planned NegotiationDataMsg::V4; the engine has V1 to V3 today). Unless
   both the maker's and the taker's engines support V4, the discount is not
@@ -178,8 +178,8 @@ The same status is in /fees/fees.json under `trading_status`.
   automatically and waits for review; nothing is refunded automatically.
 - GET /v1/sale says whether the offer is open. Without the offer the
   standard 0.10% fee applies and everything else works the same.
-- Relay public keys (by kid): /fees/relay-keys.json. Empty for now, because
-  the relay does not run yet.
+- Relay public keys (by kid): /fees/relay-keys.json. One key today,
+  relay-btc1.
 - A maker can check the AU balance against their own AU node instead of
   trusting the relay, and anyone can run their own copy of the relay.
 - The relay sees the IP address and the AU address being checked. It is

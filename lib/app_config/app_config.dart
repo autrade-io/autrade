@@ -28,12 +28,13 @@ const List<Locale> localeList = [
 ];
 const String assetsPath = 'assets';
 
-/// The AU balance relay that checks AU holdings for the 0.05% fee tier.
-/// In the preview it runs on the user's own computer (start-au-relay.cmd).
-/// Set AUTRADE_RELAY_URL at build time to use another relay.
+/// The AU balance relay that checks AU holdings for the 0.05% fee tier,
+/// run by AuTrade at relay.autrade.io (tools/au-relay). Set
+/// AUTRADE_RELAY_URL at build time to use another relay, for example one on
+/// this computer (http://127.0.0.1:8787) for testing.
 const String autradeRelayUrl = String.fromEnvironment(
   'AUTRADE_RELAY_URL',
-  defaultValue: 'http://127.0.0.1:8787',
+  defaultValue: 'https://relay.autrade.io',
 );
 
 /// The one-time AU sale (0.001 AU for 0.001 BTC, once per user). It is

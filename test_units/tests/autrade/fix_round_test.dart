@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:web_dex/app_config/app_config.dart';
 import 'package:web_dex/bloc/version_info/version_info_bloc.dart';
 import 'package:web_dex/services/feedback/app_feedback_wrapper.dart';
 import 'package:web_dex/services/feedback/custom_feedback_form.dart';
@@ -252,5 +253,34 @@ void testFixRound() {
     );
     expect(find.byKey(const Key('autrade-attribution')), findsOneWidget);
     expect(find.text('Based on AuTrade.io and AurumCoin'), findsOneWidget);
+  });
+
+  test('the app uses the hosted relay and its published key', () {
+    expect(autradeRelayUrl, 'https://relay.autrade.io');
+    final keys =
+        jsonDecode(File('web/fees/relay-keys.json').readAsStringSync())
+            as Map<String, dynamic>;
+    expect(keys['live'], isTrue);
+    final list = keys['keys'] as List;
+    expect(list.single['kid'], 'relay-btc1');
+    expect(list.single['alg'], 'ES256K');
+    expect(
+      list.single['public_key'],
+      '03894f3b1a78e17ca608eb21908d06d1f7d12193596b86c51ea1d0880aa09fa331',
+    );
+    for (final lang in ['en', 'es', 'fr', 'de', 'ru', 'zh', 'ar', 'he']) {
+      final texts =
+          jsonDecode(File('assets/translations/$lang.json').readAsStringSync())
+              as Map<String, dynamic>;
+      for (final e in texts.entries) {
+        expect(
+          '${e.value}'.contains('start-au-relay'),
+          isFalse,
+          reason: '$lang ${e.key}',
+        );
+      }
+    }
+    final relay = File('tools/au-relay/src/server.js').readAsStringSync();
+    expect(relay, contains('AUTRADE_RELAY_TRUST_PROXY'));
   });
 }

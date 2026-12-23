@@ -37,7 +37,7 @@ void testOwnLook() {
       final llms = _read('web/llms.txt');
       for (final link in [
         'https://github.com/aurumcoin-au/Aurumcoin-AU',
-        'https://explorer.aurumcoin-au.com/',
+        'https://explorer.autrade.io',
         'https://www.aurumcoin.com/resources/',
         'https://www.aurumcoin.com/',
       ]) {

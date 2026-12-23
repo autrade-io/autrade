@@ -139,7 +139,9 @@ node --disable-warning=ExperimentalWarning src/server.js
 Settings: `AUTRADE_RELAY_HOST` (default 127.0.0.1), `AUTRADE_RELAY_PORT`
 (8787), `AUTRADE_RELAY_ORIGINS` (browser origins allowed, comma separated),
 `AUTRADE_RELAY_RATE_PER_MIN` (30 per IP), `AUTRADE_RELAY_DB` (the SQLite
-file above). Put it behind a TLS reverse proxy.
+file above), `AUTRADE_RELAY_TRUST_PROXY` (`1` when a reverse proxy on the
+same machine sets `X-Real-IP`: only requests from 127.0.0.1 or ::1 are then
+counted by that header). Put it behind a TLS reverse proxy.
 The key file must be mode 600; never commit it. The relay keeps no logs of
 addresses.
 

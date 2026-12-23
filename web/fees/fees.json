@@ -68,7 +68,7 @@
     "attestation_example": "/fees/#attestation",
     "needs_protocol": "a swap-negotiation message that carries the proof between maker and taker (planned NegotiationDataMsg::V4; the engine has V1 to V3 today)",
     "fallback": "the taker pays taker_fee_bps if the attestation is missing, rejected or expired, or if either the maker's or the taker's engine does not support the planned V4 message",
-    "activates_when": "the V4 swap-protocol update and the relay are both ready"
+    "activates_when": "the V4 swap-protocol update is ready (the relay already runs at https://relay.autrade.io)"
   },
   "fee_floor_per_coin": {
     "rule": "if amount x rate is below the coin's floor, the fee is the floor",
@@ -124,7 +124,10 @@
   },
   "balance_relay": {
     "role": "point of trust for the 0.05% discount only",
-    "live": false,
+    "live": true,
+    "url": "https://relay.autrade.io",
+    "keys_url": "/fees/relay-keys.json",
+    "note": "the relay runs; the engine does not apply the 0.05% rate yet, so every swap pays 0.10%",
     "holds_funds_or_keys": false,
     "can_block_a_swap": false,
     "can_change_the_standard_fee": false,

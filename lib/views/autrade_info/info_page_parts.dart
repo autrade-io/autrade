@@ -359,7 +359,7 @@ class AuKeyResourcesRow extends StatelessWidget {
       LocaleKeys.auiKeyResSource,
       'https://github.com/aurumcoin-au/Aurumcoin-AU',
     ),
-    (LocaleKeys.auiKeyResExplorer, 'https://explorer.aurumcoin-au.com/'),
+    (LocaleKeys.auiKeyResExplorer, 'https://explorer.autrade.io'),
     (LocaleKeys.auiKeyResWallets, 'https://www.aurumcoin.com/resources/'),
     (LocaleKeys.auiKeyResWebsite, 'https://www.aurumcoin.com/'),
   ];

@@ -1,6 +1,7 @@
 {
-  "status": "not published: the balance relay does not run yet, so there are no real keys",
-  "live": false,
+  "status": "published: the balance relay runs at https://relay.autrade.io; it proves AU holdings, and the swap engine does not apply the 0.05% rate yet",
+  "live": true,
+  "relay_url": "https://relay.autrade.io",
   "format": {
     "kid": "key id that an attestation names in its kid field",
     "alg": "ES256K (secp256k1 ECDSA over SHA-256)",
@@ -14,7 +15,15 @@
     "lifetime_seconds": 600,
     "au_checks": "signed one-time text naming AuTrade, AU mainnet, the address, takerKey and an expiry; coins with at least 6 confirmations (mined coins at least 100); at least 0.001 AU; one AU address links at most 3 new taker keys in any 24 hours; a linked pair is renewed with no new signature and the balance checked each time"
   },
-  "keys": [],
+  "keys": [
+    {
+      "kid": "relay-btc1",
+      "alg": "ES256K",
+      "public_key": "03894f3b1a78e17ca608eb21908d06d1f7d12193596b86c51ea1d0880aa09fa331",
+      "valid_from": 1798031351,
+      "valid_until": null
+    }
+  ],
   "demo_key_not_real": {
     "kid": "demo-0",
     "note": "used only by the demo box on /fees/; it signs nothing and must never be trusted"

@@ -103,9 +103,9 @@ h1::after{background:linear-gradient(90deg,#9C8B27,#C9A227 60%,transparent)}
 <li>Browsers cannot read the AU chain directly, so a small open-source relay checks the AU balance and signs a short-lived discount attestation.</li>
 <li>The relay is a point of trust for the 0.05% discount only. It can never hold funds or keys, block a swap or change the 0.10% fee. If an attestation is missing or rejected, the taker simply pays the regular 0.10%. It plays no part in approving, changing or cancelling a trade.</li>
 <li>The relay sees the IP address and the AU address being checked. It is configured to keep no lasting logs. A maker can check balances against their own AU node, and anyone can run their own relay.</li>
-<li>The 0.05% tier is not active yet. It turns on once the infrastructure is ready: a swap-protocol update that carries the discount proof between the two sides, and the relay.</li>
+<li>The relay runs at <code>https://relay.autrade.io</code>. The 0.05% tier is still not applied: it also needs a swap-protocol update that carries the discount proof between the two sides.</li>
 <li>That update is a new negotiation message between the two engines (planned <code>NegotiationDataMsg::V4</code>; the engine has V1 to V3 today). Unless both the maker's and the taker's engines support it, the discount is not applied and the taker pays 0.10%.</li>
-<li>Relay public keys will be published at <a href="/fees/relay-keys.json"><code>/fees/relay-keys.json</code></a>, each with a key id (<code>kid</code>). It is empty for now because the relay does not run yet.</li>
+<li>Relay public keys are published at <a href="/fees/relay-keys.json"><code>/fees/relay-keys.json</code></a>, each with a key id (<code>kid</code>). Today there is one, <code>relay-btc1</code>.</li>
 </ul>
 
 <h2 id="fee-address">The fee address</h2>
