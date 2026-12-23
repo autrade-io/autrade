@@ -315,4 +315,34 @@ void testFixRound() {
     expect(steps, lessThan(build.indexOf('AuDiscountStatus()')));
     expect(page, contains('child: Wrap('));
   });
+
+  test('the new AU page texts are in every language', () {
+    for (final lang in ['en', 'es', 'fr', 'de', 'ru', 'zh', 'ar', 'he']) {
+      final t =
+          jsonDecode(File('assets/translations/$lang.json').readAsStringSync())
+              as Map<String, dynamic>;
+      expect(t['auiHoldOtherTitle'], contains('AurumCoin'), reason: lang);
+      expect(t['auiHoldOtherTitle'], contains('1 mAU'), reason: lang);
+      expect(t['auiAuSignOnce'], contains('0.001 AU'), reason: lang);
+      expect(t['auiHoldAlternative'], contains('AurumCoin'), reason: lang);
+      // The sign-once sentence moved out of the Status paragraph.
+      expect(t['auiAuLimit'], contains('10'), reason: lang);
+      expect(t['auiAuLimit'], contains('{}'), reason: lang);
+      expect(t['auiAuLimit'], isNot(contains('0.001')), reason: lang);
+    }
+    final en =
+        jsonDecode(File('assets/translations/en.json').readAsStringSync())
+            as Map<String, dynamic>;
+    expect(
+      en['auiHoldOtherTitle'],
+      'Use an external AurumCoin wallet to prove you hold 1 mAU',
+    );
+    final page = File(
+      'lib/views/autrade_info/au_discount_page.dart',
+    ).readAsStringSync();
+    expect(
+      page.indexOf('auiAuSignOnce'),
+      lessThan(page.indexOf('auiHoldOtherTitle')),
+    );
+  });
 }

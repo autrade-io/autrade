@@ -1184,6 +1184,7 @@ abstract class  LocaleKeys {
   static const auiAuSourceFull = 'auiAuSourceFull';
   static const auiAuSourceNamed = 'auiAuSourceNamed';
   static const auiHoldTitle = 'auiHoldTitle';
+  static const auiHoldAlternative = 'auiHoldAlternative';
   static const auiHoldText = 'auiHoldText';
   static const auiHoldAddress = 'auiHoldAddress';
   static const auiHoldBalance = 'auiHoldBalance';
@@ -1195,6 +1196,7 @@ abstract class  LocaleKeys {
   static const auiHoldRefresh = 'auiHoldRefresh';
   static const auiHoldErrNotHd = 'auiHoldErrNotHd';
   static const auiHoldErrEngine = 'auiHoldErrEngine';
+  static const auiAuSignOnce = 'auiAuSignOnce';
   static const auiHoldOtherTitle = 'auiHoldOtherTitle';
   static const auiHoldOtherText = 'auiHoldOtherText';
   static const auiSaleTitle = 'auiSaleTitle';

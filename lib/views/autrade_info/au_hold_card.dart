@@ -99,10 +99,16 @@ class _AuHoldAddressSectionState extends State<AuHoldAddressSection> {
         valueListenable: AuDiscountKeeper.instance.linkedAddress,
         builder: (context, linked, _) {
           final inUse = address != null && linked == address;
+          // An AurumCoin address is linked already: say this one is only an
+          // alternative.
+          final externalLinked = linked != null && linked != address;
           final balance = _balance;
           return InfoSection(
             title: LocaleKeys.auiHoldTitle.tr(),
-            paragraphs: [LocaleKeys.auiHoldText.tr()],
+            paragraphs: [
+              if (externalLinked) LocaleKeys.auiHoldAlternative.tr(),
+              LocaleKeys.auiHoldText.tr(),
+            ],
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

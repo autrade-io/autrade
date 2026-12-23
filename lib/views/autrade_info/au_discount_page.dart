@@ -245,6 +245,11 @@ class _AuDiscountPageState extends State<AuDiscountPage> {
         // The steps for an address in an AurumCoin wallet come first, so the
         // action is at the top and the explanations and status follow.
         if (signedIn) ...[
+          const SizedBox(height: 8),
+          SelectableText(
+            LocaleKeys.auiAuSignOnce.tr(),
+            key: const Key('au-sign-once'),
+          ),
           InfoSection(
             title: LocaleKeys.auiHoldOtherTitle.tr(),
             paragraphs: [LocaleKeys.auiHoldOtherText.tr()],
