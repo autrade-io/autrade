@@ -82,3 +82,21 @@ the Komodo Wallet, the Komodo DeFi SDK and the Komodo DeFi Framework. See
 [engine/LEGAL/COPYRIGHT](engine/LEGAL/COPYRIGHT) for the copyright notices
 of these projects. The upstream README
 and changelog are kept in [docs/upstream/](docs/upstream/).
+
+### Additional terms (GPL-3.0 section 7)
+
+The material that AuTrade contributors added comes with two additional
+terms, set out in [ADDITIONAL-TERMS](ADDITIONAL-TERMS):
+
+- **Attribution:** if you convey this program or a modified version, keep
+  this line and its links in the source notices and in an About or version
+  screen of the user interface:
+
+  > Based on AuTrade.io and AurumCoin:
+  > [autrade.io](https://autrade.io),
+  > [aurumcoin.com](https://aurumcoin.com),
+  > [github.com/autrade-io/autrade](https://github.com/autrade-io/autrade)
+
+- **Names and marks:** no right is granted to use the names or marks
+  AuTrade, AuTrade.io or AurumCoin or their logos. A modified version must
+  not be called by those names, and must be marked as modified.

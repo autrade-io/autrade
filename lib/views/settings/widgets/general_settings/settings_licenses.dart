@@ -11,6 +11,7 @@ import 'package:web_dex/views/settings/widgets/common/settings_section.dart';
 /// keep, shown on the licenses screen next to every package's own license.
 const _legalNotices = <(String, String)>[
   ('AuTrade', 'assets/legal/AUTRADE-NOTICE.txt'),
+  ('AuTrade (additional terms)', 'assets/legal/AUTRADE-ADDITIONAL-TERMS.txt'),
   ('AuTrade (GPL-3.0)', 'assets/legal/GPL-3.0.txt'),
   ('Copyright notices', 'assets/legal/COPYRIGHT.txt'),
   (

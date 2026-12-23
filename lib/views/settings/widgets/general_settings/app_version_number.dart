@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:web_dex/bloc/version_info/version_info_bloc.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
+import 'package:url_launcher/link.dart';
+import 'package:web_dex/shared/widgets/autrade_logo.dart';
 import 'package:web_dex/shared/widgets/copied_text.dart';
 
 /// The version card at the bottom of the settings menu.
@@ -56,6 +58,7 @@ class _AppVersionCardState extends State<AppVersionCard> {
           key: const Key('app-version-line'),
           style: _textStyle,
         ),
+        const AutradeAttribution(),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: TextButton(
@@ -159,6 +162,51 @@ class _MetadataRow extends StatelessWidget {
               textColor: Theme.of(context).textTheme.bodyMedium?.color,
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The author attribution that ADDITIONAL-TERMS (GPL-3.0 section 7(b))
+/// requires on an About or version screen. Its words and links stay in
+/// English in every language, as written there.
+class AutradeAttribution extends StatelessWidget {
+  const AutradeAttribution({super.key});
+
+  static const String text = 'Based on AuTrade.io and AurumCoin';
+  static const List<(String, String)> links = [
+    ('autrade.io', 'https://autrade.io'),
+    ('aurumcoin.com', 'https://aurumcoin.com'),
+    ('GitHub', 'https://github.com/autrade-io/autrade'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.bodySmall;
+    final linkStyle = style?.copyWith(
+      color: autradeLinkColor(context),
+      decoration: TextDecoration.underline,
+    );
+    return Padding(
+      key: const Key('autrade-attribution'),
+      padding: const EdgeInsets.only(top: 2),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 2,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(text, style: style),
+          for (final (label, url) in links)
+            Link(
+              uri: Uri.parse(url),
+              target: LinkTarget.blank,
+              builder: (context, follow) => InkWell(
+                onTap: follow,
+                mouseCursor: SystemMouseCursors.click,
+                child: Text(label, style: linkStyle),
+              ),
+            ),
         ],
       ),
     );

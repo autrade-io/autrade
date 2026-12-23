@@ -199,4 +199,58 @@ void testFixRound() {
       isTrue,
     );
   });
+
+  test('the GPL section 7 terms and attribution are in every notice', () {
+    const attribution = 'Based on AuTrade.io and AurumCoin';
+    const links = [
+      'https://autrade.io',
+      'https://aurumcoin.com',
+      'https://github.com/autrade-io/autrade',
+    ];
+    final terms = File('ADDITIONAL-TERMS').readAsStringSync();
+    expect(
+      File('assets/legal/AUTRADE-ADDITIONAL-TERMS.txt').readAsStringSync(),
+      terms,
+    );
+    expect(terms, contains('7(b)'));
+    expect(terms, contains('7(e)'));
+    for (final f in [
+      'ADDITIONAL-TERMS',
+      'NOTICE',
+      'assets/legal/AUTRADE-NOTICE.txt',
+      'README.md',
+    ]) {
+      final text = File(f).readAsStringSync();
+      expect(text, contains(attribution), reason: f);
+      for (final l in links) {
+        expect(text, contains(l), reason: '$f $l');
+      }
+    }
+    expect(
+      File('NOTICE').readAsStringSync(),
+      File('assets/legal/AUTRADE-NOTICE.txt').readAsStringSync(),
+    );
+    // No duty to promote anything: that would be a further restriction.
+    for (final f in ['ADDITIONAL-TERMS', 'NOTICE', 'README.md']) {
+      final text = File(f).readAsStringSync().toLowerCase();
+      expect(text, isNot(contains('must list')), reason: f);
+      expect(text, isNot(contains('must promote')), reason: f);
+    }
+    expect(AutradeAttribution.text, attribution);
+    expect(AutradeAttribution.links.map((l) => l.$2), links);
+  });
+
+  testWidgets('the version card always shows the attribution', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: AppVersionCard(
+            state: VersionInfoLoaded(appVersion: '0.1.0', commitHash: 'abc'),
+          ),
+        ),
+      ),
+    );
+    expect(find.byKey(const Key('autrade-attribution')), findsOneWidget);
+    expect(find.text('Based on AuTrade.io and AurumCoin'), findsOneWidget);
+  });
 }
