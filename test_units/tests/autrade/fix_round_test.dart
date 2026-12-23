@@ -12,6 +12,7 @@ import 'package:web_dex/services/feedback/feedback_models.dart';
 import 'package:web_dex/services/feedback/providers/autrade_report_provider.dart';
 import 'package:web_dex/shared/widgets/autrade_logo.dart';
 import 'package:web_dex/shared/widgets/need_attention_mark.dart';
+import 'package:web_dex/views/autrade_info/au_discount_page.dart';
 import 'package:web_dex/views/settings/widgets/general_settings/app_version_number.dart';
 
 void testFixRound() {
@@ -282,5 +283,36 @@ void testFixRound() {
     }
     final relay = File('tools/au-relay/src/server.js').readAsStringSync();
     expect(relay, contains('AUTRADE_RELAY_TRUST_PROXY'));
+  });
+
+  testWidgets('the AU service status is green when running, red otherwise', (
+    tester,
+  ) async {
+    late BuildContext ctx;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) {
+            ctx = context;
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    expect(auServiceStatusColor(ctx, true), const Color(0xFF2E7D32));
+    expect(auServiceStatusColor(ctx, false), Theme.of(ctx).colorScheme.error);
+    expect(auServiceStatusColor(ctx, null), isNull);
+  });
+
+  test('the AurumCoin wallet steps come before the status on the page', () {
+    final page = File(
+      'lib/views/autrade_info/au_discount_page.dart',
+    ).readAsStringSync();
+    final build = page.substring(page.indexOf('return InfoPageCard('));
+    final steps = build.indexOf('LocaleKeys.auiHoldOtherTitle');
+    expect(steps, greaterThan(0));
+    expect(steps, lessThan(build.indexOf('_ServiceStatus(')));
+    expect(steps, lessThan(build.indexOf('AuDiscountStatus()')));
+    expect(page, contains('child: Wrap('));
   });
 }

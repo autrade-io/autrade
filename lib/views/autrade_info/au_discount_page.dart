@@ -242,6 +242,15 @@ class _AuDiscountPageState extends State<AuDiscountPage> {
       title: LocaleKeys.auiAuTitle.tr(),
       children: [
         const AuClubIntro(),
+        // The steps for an address in an AurumCoin wallet come first, so the
+        // action is at the top and the explanations and status follow.
+        if (signedIn) ...[
+          InfoSection(
+            title: LocaleKeys.auiHoldOtherTitle.tr(),
+            paragraphs: [LocaleKeys.auiHoldOtherText.tr()],
+          ),
+          ..._steps(context),
+        ],
         const SizedBox(height: 8),
         SelectableText(
           LocaleKeys.auiAuOptionalNote.tr(),
@@ -275,18 +284,13 @@ class _AuDiscountPageState extends State<AuDiscountPage> {
             ),
           )
         else ...[
-          // The wallet's own AU address signs by itself; the steps below
-          // are for an address in an AurumCoin wallet.
+          // The wallet's own AU address signs by itself; the steps for an
+          // address in an AurumCoin wallet are at the top of the page.
           AuHoldAddressSection(service: widget.service),
           KeyedSubtree(
             key: _saleKey,
             child: AuSaleSection(service: widget.saleService),
           ),
-          InfoSection(
-            title: LocaleKeys.auiHoldOtherTitle.tr(),
-            paragraphs: [LocaleKeys.auiHoldOtherText.tr()],
-          ),
-          ..._steps(context),
         ],
       ],
     );
@@ -451,6 +455,16 @@ class AuClubIntro extends StatelessWidget {
 
 /// Whether the AU discount service runs on this computer and reaches the
 /// AurumCoin wallet, with a button to check again.
+/// Green when the AU discount service runs, red when it does not or reports
+/// a problem, and the normal text colour while it is being checked.
+Color? auServiceStatusColor(BuildContext context, bool? ok) {
+  if (ok == null) return null;
+  if (!ok) return Theme.of(context).colorScheme.error;
+  return Theme.of(context).brightness == Brightness.dark
+      ? const Color(0xFF66BB6A)
+      : const Color(0xFF2E7D32);
+}
+
 class _ServiceStatus extends StatelessWidget {
   const _ServiceStatus({required this.health, required this.onCheck});
 
@@ -462,11 +476,12 @@ class _ServiceStatus extends StatelessWidget {
     final theme = Theme.of(context);
     final h = health?.health;
     final String text;
-    final bool ok;
+    // null while checking: shown in the normal text colour.
+    final bool? ok;
     switch (h) {
       case null:
         text = LocaleKeys.auiAuVerifying.tr();
-        ok = true;
+        ok = null;
       case AuRelayHealth.notRunning:
         text = LocaleKeys.auiAuServiceOff.tr();
         ok = false;
@@ -490,8 +505,9 @@ class _ServiceStatus extends StatelessWidget {
     }
     return InfoSection(
       title: LocaleKeys.auiAuService.tr(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 8,
         children: [
           SelectableText(
             text,
@@ -499,7 +515,7 @@ class _ServiceStatus extends StatelessWidget {
             style: theme.textTheme.bodyMedium?.copyWith(
               height: 1.5,
               fontWeight: FontWeight.w600,
-              color: ok ? null : theme.colorScheme.error,
+              color: auServiceStatusColor(context, ok),
             ),
           ),
           TextButton.icon(
