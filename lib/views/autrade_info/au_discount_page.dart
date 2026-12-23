@@ -248,7 +248,7 @@ class _AuDiscountPageState extends State<AuDiscountPage> {
           key: const Key('au-optional-note'),
         ),
         const SizedBox(height: 12),
-        InfoNote(text: LocaleKeys.auiAuTradingOff.tr()),
+        InfoNote(text: LocaleKeys.auiAuHowApplied.tr()),
         _ServiceStatus(health: _health, onCheck: _checkService),
         const AuDiscountStatus(),
         if (signedIn)
@@ -544,11 +544,9 @@ class AuDiscountStatus extends StatelessWidget {
               } else {
                 holding = LocaleKeys.auiAuStatusBelow.tr();
               }
-              final discounted = valid && proof.eligible;
+              final discounted = valid && proof.discountAt(now);
               final rate = discounted ? '0.05%' : '0.10%';
-              final yourRate = discounted
-                  ? LocaleKeys.auiAuYourRateNotActive.tr(args: [rate])
-                  : rate;
+              final yourRate = rate;
               return InfoSection(
                 title: LocaleKeys.auiAuStatusTitle.tr(),
                 paragraphs: [

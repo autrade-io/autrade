@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:app_theme/app_theme.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -104,14 +106,27 @@ class AuDiscountSwapStatus extends StatefulWidget {
 }
 
 class _AuDiscountSwapStatusState extends State<AuDiscountSwapStatus> {
+  Timer? _timer;
+
+  void _refresh() {
+    if (!mounted) return;
+    if (context.read<AuthBloc>().state.currentUser == null) return;
+    AuDiscountKeeper.instance.refresh(context.read<KomodoDefiSdk>());
+  }
+
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      if (context.read<AuthBloc>().state.currentUser == null) return;
-      AuDiscountKeeper.instance.refresh(context.read<KomodoDefiSdk>());
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _refresh());
+    // While the swap form is open, keep the proof fresh for the engine. The
+    // keeper renews only when less than five minutes are left.
+    _timer = Timer.periodic(const Duration(minutes: 1), (_) => _refresh());
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
   }
 
   @override
@@ -129,7 +144,9 @@ class _AuDiscountSwapStatusState extends State<AuDiscountSwapStatus> {
                 final String? text;
                 if (proof != null && proof.isValidAt(DateTime.now())) {
                   text = proof.eligible
-                      ? LocaleKeys.auiAuSwapVerified.tr()
+                      ? (proof.applied
+                            ? LocaleKeys.auiAuSwapVerified.tr()
+                            : LocaleKeys.auiAuSwapNotVerified.tr())
                       : proof.waitForConfirmations
                       ? LocaleKeys.auiAuSwapRecent.tr()
                       : LocaleKeys.auiAuSwapBelow.tr();
@@ -144,9 +161,7 @@ class _AuDiscountSwapStatusState extends State<AuDiscountSwapStatus> {
                 }
                 if (text == null) return const SizedBox.shrink();
                 final verified =
-                    proof != null &&
-                    proof.eligible &&
-                    proof.isValidAt(DateTime.now());
+                    proof != null && proof.discountAt(DateTime.now());
                 if (!verified) {
                   return Text(
                     text,

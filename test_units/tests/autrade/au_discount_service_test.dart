@@ -251,6 +251,13 @@ void testAuDiscountService() {
       });
       final proof = await service.renew(address: _address, takerKey: _takerKey);
       expect(proof.eligible, isTrue);
+      // The raw attestation is kept for the swap engine. Until the engine
+      // accepts it, the proof is not a discount.
+      expect(proof.attestation?['takerKey'], _takerKey);
+      expect(proof.applied, isFalse);
+      expect(proof.discountAt(DateTime.now()), isFalse);
+      expect(proof.withApplied(true).discountAt(DateTime.now()), isTrue);
+      expect(proof.withApplied(true).address, proof.address);
       await service.unlink(address: _address, takerKey: _takerKey);
       expect(calls, ['/v1/renew', '/v1/unlink']);
       final notLinked = _service(
@@ -472,11 +479,21 @@ void testAuDiscountService() {
       auDiscountProof.value = AuDiscountProof(
         address: _address,
         eligible: true,
+        applied: true,
         expiresAt: DateTime.now().add(const Duration(minutes: 10)),
       );
       await pump();
       expect(find.byKey(const Key('au-discount-holding-gold')), findsOneWidget);
       expect(find.byKey(const Key('au-discount-rate-gold')), findsOneWidget);
+
+      // The relay verified it, but the engine did not accept it: 0.10%.
+      auDiscountProof.value = AuDiscountProof(
+        address: _address,
+        eligible: true,
+        expiresAt: DateTime.now().add(const Duration(minutes: 10)),
+      );
+      await pump();
+      expect(find.byKey(const Key('au-discount-rate-gold')), findsNothing);
 
       auDiscountProof.value = AuDiscountProof(
         address: _address,

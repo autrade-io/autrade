@@ -26,18 +26,25 @@ class AuLinkStore {
 
 /// Keeps the AU discount proof fresh: the user signs once, and after that
 /// the app asks the relay for a new 10-minute proof on sign-in, on the AU
-/// discount screen and on the swap form, with no new signature. The relay
-/// checks the balance each time. If the relay cannot be reached, the proof
-/// is cleared and the standard rate shows; trading is never blocked.
+/// discount screen and while the swap form is open, with no new signature.
+/// The relay checks the balance each time. Each proof goes to the swap
+/// engine, which applies 0.05% to swaps started as a taker. If the relay
+/// cannot be reached, the proof is cleared, the engine drops it and the
+/// standard rate applies; trading is never blocked.
 class AuDiscountKeeper {
-  AuDiscountKeeper({AuDiscountService? service, AuLinkStore? store})
-    : _service = service ?? AuDiscountService(),
-      _store = store ?? const AuLinkStore();
+  AuDiscountKeeper({
+    AuDiscountService? service,
+    AuLinkStore? store,
+    Future<bool> Function(KomodoDefiSdk, Map<String, dynamic>?)? engine,
+  }) : _service = service ?? AuDiscountService(),
+       _store = store ?? const AuLinkStore(),
+       _engine = engine ?? AuDiscountEngine.apply;
 
   static final AuDiscountKeeper instance = AuDiscountKeeper();
 
   final AuDiscountService _service;
   final AuLinkStore _store;
+  final Future<bool> Function(KomodoDefiSdk, Map<String, dynamic>?) _engine;
 
   /// The AU address linked to the signed-in trading wallet, if any.
   final ValueNotifier<String?> linkedAddress = ValueNotifier<String?>(null);
@@ -52,14 +59,17 @@ class AuDiscountKeeper {
   Future<void>? _running;
   DateTime? _lastTry;
 
-  /// Renews the proof unless a valid one has more than a minute left.
+  /// The engine sends a proof only while it has 3 more minutes, so the app
+  /// renews it when less than this is left.
+  static const Duration renewBefore = Duration(minutes: 5);
+
+  /// Renews the proof unless a valid one has more than [renewBefore] left.
   /// Without [force], it tries at most every 30 seconds.
   Future<void> refresh(KomodoDefiSdk sdk, {bool force = false}) {
     final now = DateTime.now();
     final proof = auDiscountProof.value;
     if (!force) {
-      if (proof != null &&
-          proof.isValidAt(now.add(const Duration(minutes: 1)))) {
+      if (proof != null && proof.isValidAt(now.add(renewBefore))) {
         return Future.value();
       }
       final last = _lastTry;
@@ -77,17 +87,17 @@ class AuDiscountKeeper {
       final address = await _store.read(takerKey);
       linkedAddress.value = address;
       if (address == null) {
-        auDiscountProof.value = null;
+        await _setProof(sdk, null);
         lastIssue.value = null;
         return;
       }
-      auDiscountProof.value = await _service.renew(
-        address: address,
-        takerKey: takerKey,
+      await _setProof(
+        sdk,
+        await _service.renew(address: address, takerKey: takerKey),
       );
       lastIssue.value = null;
     } on AuDiscountError catch (e) {
-      auDiscountProof.value = null;
+      await _setProof(sdk, null);
       if (e.code == 'NOT_LINKED') {
         // The relay no longer knows the pair: sign again to link it.
         try {
@@ -100,10 +110,20 @@ class AuDiscountKeeper {
         lastIssue.value = e.code;
       }
     } catch (_) {
-      auDiscountProof.value = null;
+      await _setProof(sdk, null);
       lastIssueWasOutage = true;
       lastIssue.value = AuDiscountError.unreachable;
     }
+  }
+
+  /// Shows [proof] and hands its attestation to the swap engine (or removes
+  /// the engine's one when there is no eligible proof).
+  Future<void> _setProof(KomodoDefiSdk sdk, AuDiscountProof? proof) async {
+    final attestation = proof != null && proof.eligible
+        ? proof.attestation
+        : null;
+    final applied = await _engine(sdk, attestation);
+    auDiscountProof.value = proof?.withApplied(applied && attestation != null);
   }
 
   /// Called after a successful signature on the AU discount screen.
@@ -112,7 +132,7 @@ class AuDiscountKeeper {
     String address,
     AuDiscountProof proof,
   ) async {
-    auDiscountProof.value = proof;
+    await _setProof(sdk, proof);
     lastIssue.value = null;
     final linked = proof.eligible || proof.waitForConfirmations;
     if (!linked) return;
@@ -155,7 +175,7 @@ class AuDiscountKeeper {
     } finally {
       await _store.remove(takerKey);
       linkedAddress.value = null;
-      auDiscountProof.value = null;
+      await _setProof(sdk, null);
       lastIssue.value = null;
     }
   }

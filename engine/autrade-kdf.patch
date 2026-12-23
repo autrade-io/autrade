@@ -1,8 +1,48 @@
 diff --git a/mm2src/coins/lp_coins.rs b/mm2src/coins/lp_coins.rs
-index 63a66a78..df31eb39 100644
+index 63a66a78..490b7036 100644
 --- a/mm2src/coins/lp_coins.rs
 +++ b/mm2src/coins/lp_coins.rs
-@@ -4108,24 +4108,10 @@ impl DexFee {
+@@ -4086,11 +4086,37 @@ impl DexFee {
+         Self::new_from_taker_coin(taker_coin, maker_ticker, trade_amount)
+     }
+ 
++    /// Calculates the DEX fee of one swap. `au_discount` is the decision both
++    /// sides took at negotiation: true means the taker proved AU holdings and
++    /// pays the AU-holder rate (0.05%) instead of the standard 0.10%.
++    pub fn new_for_swap(
++        taker_coin: &dyn MmCoin,
++        maker_ticker: &str,
++        trade_amount: &MmNumber,
++        taker_pubkey: &[u8],
++        au_discount: bool,
++    ) -> DexFee {
++        if !au_discount {
++            return Self::new_with_taker_pubkey(taker_coin, maker_ticker, trade_amount, taker_pubkey);
++        }
++        if !taker_coin.is_privacy() && taker_coin.burn_pubkey() == taker_pubkey {
++            return DexFee::NoFee;
++        }
++        Self::new_with_rate(taker_coin, trade_amount, Self::au_holder_dex_fee_rate())
++    }
++
+     /// Calculates DEX fee with a threshold based on min tx amount of the taker coin.
+     /// With this fn we may calculate the max dex fee amount, when taker_pubkey is not known yet.
+     pub fn new_from_taker_coin(taker_coin: &dyn MmCoin, maker_ticker: &str, trade_amount: &MmNumber) -> DexFee {
+-        // calc dex fee
+-        let rate = Self::dex_fee_rate(taker_coin.ticker(), maker_ticker);
++        Self::new_with_rate(
++            taker_coin,
++            trade_amount,
++            Self::dex_fee_rate(taker_coin.ticker(), maker_ticker),
++        )
++    }
++
++    /// Calculates DEX fee at the given rate, with the min tx amount threshold.
++    pub fn new_with_rate(taker_coin: &dyn MmCoin, trade_amount: &MmNumber, rate: MmNumber) -> DexFee {
+         let dex_fee = trade_amount * &rate;
+         let min_tx_amount = MmNumber::from(taker_coin.min_tx_amount());
+ 
+@@ -4108,24 +4134,15 @@ impl DexFee {
          DexFee::Standard(dex_fee)
      }
  
@@ -15,7 +55,11 @@ index 63a66a78..df31eb39 100644
 -        };
 -        #[cfg(not(any(feature = "for-tests", test)))]
 -        let fee_discount_tickers: &[&str] = &["GLEEC"];
--
++    /// Returns the AuTrade standard DEX fee rate: 0.10% of the amount the
++    /// taker sends, for every pair. Estimates made before a swap is
++    /// negotiated use this rate, so they never show less than the taker pays.
++    pub fn dex_fee_rate(_base: &str, _rel: &str) -> MmNumber { BigRational::new(1.into(), 1000.into()).into() }
+ 
 -        if fee_discount_tickers.contains(&base) || fee_discount_tickers.contains(&rel) {
 -            // 1% fee (50% discount)
 -            BigRational::new(1.into(), 100.into()).into()
@@ -24,14 +68,14 @@ index 63a66a78..df31eb39 100644
 -            BigRational::new(2.into(), 100.into()).into()
 -        }
 -    }
-+    /// Returns the AuTrade DEX fee rate: 0.10% of the amount the taker sends,
-+    /// for every pair. The 0.05% AU-holder tier needs a verified attestation
-+    /// and is not implemented yet.
-+    pub fn dex_fee_rate(_base: &str, _rel: &str) -> MmNumber { BigRational::new(1.into(), 1000.into()).into() }
++    /// Returns the AuTrade AU-holder rate: 0.05% of the amount the taker sends.
++    /// It applies only to a swap whose taker sent a valid relay attestation
++    /// during negotiation (see `lp_swap::au_discount` in mm2_main).
++    pub fn au_holder_dex_fee_rate() -> MmNumber { BigRational::new(1.into(), 2000.into()).into() }
  
      /// Drops the dex fee in KMD by 25%. This cut will be burned during the taker fee payment.
      ///
-@@ -6416,197 +6402,45 @@ mod tests {
+@@ -6416,198 +6433,82 @@ mod tests {
  
      #[test]
      fn test_dex_fee_amount() {
@@ -119,7 +163,13 @@ index 63a66a78..df31eb39 100644
 -        };
 -        assert_eq!(expected_fee, actual_fee);
 -        TestCoin::should_burn_dex_fee.clear_mock();
--
++        let usdc = TestCoin::new("USDC-ERC20");
++        let amount: MmNumber = 100.into();
++        assert_eq!(
++            DexFee::Standard("0.1".into()),
++            DexFee::new_from_taker_coin(&usdc, "BTC-segwit", &amount)
++        );
+ 
 -        // whole dex fee (amount * 0.02) less than min tx amount (0.00001)
 -        let base = "BTC";
 -        let btc = TestCoin::new(base);
@@ -140,7 +190,15 @@ index 63a66a78..df31eb39 100644
 -        TestCoin::min_tx_amount.mock_safe(|_| MockResult::Return(MmNumber::from("0.00001").into()));
 -        let rel = "KMD";
 -        // 2% of 0.001 = 0.00002, fee = 0.000015 > min, burn = 0.000005 < min
--        let amount: MmNumber = "0.001".parse::<BigDecimal>().unwrap().into();
++        let eth = TestCoin::new("ETH");
++        let amount: MmNumber = 2.into();
++        assert_eq!(
++            DexFee::Standard("0.002".into()),
++            DexFee::new_from_taker_coin(&eth, "USDC-ERC20", &amount)
++        );
++
++        // Below the taker coin's minimum transaction amount the fee is raised to that minimum.
+         let amount: MmNumber = "0.001".parse::<BigDecimal>().unwrap().into();
 -        let actual_fee = DexFee::new_from_taker_coin(&btc, rel, &amount);
 -        assert_eq!(DexFee::Standard(amount * "0.02".into()), actual_fee);
 -        TestCoin::should_burn_dex_fee.clear_mock();
@@ -167,8 +225,6 @@ index 63a66a78..df31eb39 100644
 -        let std_fee = amount * "0.02".into();
 -        let fee_amount = std_fee.clone() * "0.75".into();
 -        let burn_amount = std_fee - fee_amount.clone();
-+        let usdc = TestCoin::new("USDC-ERC20");
-+        let amount: MmNumber = 100.into();
          assert_eq!(
 -            DexFee::WithBurn {
 -                fee_amount,
@@ -176,8 +232,8 @@ index 63a66a78..df31eb39 100644
 -                burn_destination: DexFeeBurnDestination::PreBurnAccount,
 -            },
 -            actual_fee
-+            DexFee::Standard("0.1".into()),
-+            DexFee::new_from_taker_coin(&usdc, "BTC-segwit", &amount)
++            DexFee::Standard("0.00001".into()),
++            DexFee::new_from_taker_coin(&btc, "USDC-ERC20", &amount)
          );
 -        TestCoin::should_burn_dex_fee.clear_mock();
  
@@ -206,7 +262,9 @@ index 63a66a78..df31eb39 100644
 -        let amount: MmNumber = 1.into();
 -        let actual_fee = DexFee::new_from_taker_coin(&btc, rel, &amount);
 -        assert_eq!(DexFee::Standard("0.02".into()), actual_fee);
--
++        // The rate does not depend on the pair.
++        assert_eq!(DexFee::dex_fee_rate("BTC-segwit", "USDC-ERC20"), DexFee::dex_fee_rate("GLEEC", "BTC"));
+ 
 -        // Large trade amount
 -        let base = "BTC";
 -        let btc = TestCoin::new(base);
@@ -224,39 +282,57 @@ index 63a66a78..df31eb39 100644
 -        let amount: MmNumber = "0.5".parse::<BigDecimal>().unwrap().into();
 -        let actual_fee = DexFee::new_from_taker_coin(&btc, rel, &amount);
 -        assert_eq!(DexFee::Standard("0.01".into()), actual_fee);
-+        let eth = TestCoin::new("ETH");
-+        let amount: MmNumber = 2.into();
-+        assert_eq!(
-+            DexFee::Standard("0.002".into()),
-+            DexFee::new_from_taker_coin(&eth, "USDC-ERC20", &amount)
-+        );
++        TestCoin::min_tx_amount.clear_mock();
++    }
  
 -        // GLEEC discount test: 1% fee instead of 2%
 -        let gleec = TestCoin::new("GLEEC");
--        TestCoin::min_tx_amount.mock_safe(|_| MockResult::Return(MmNumber::from("0.00001").into()));
++    #[test]
++    fn test_dex_fee_au_holder_rate() {
+         TestCoin::min_tx_amount.mock_safe(|_| MockResult::Return(MmNumber::from("0.00001").into()));
 -        let rel = "BTC";
 -        let amount: MmNumber = 1.into();
 -        let actual_fee = DexFee::new_from_taker_coin(&gleec, rel, &amount);
 -        assert_eq!(DexFee::Standard("0.01".into()), actual_fee);
-+        // Below the taker coin's minimum transaction amount the fee is raised to that minimum.
-+        let amount: MmNumber = "0.001".parse::<BigDecimal>().unwrap().into();
-+        assert_eq!(
-+            DexFee::Standard("0.00001".into()),
-+            DexFee::new_from_taker_coin(&btc, "USDC-ERC20", &amount)
-+        );
++        let taker_pub = [2u8; 33];
  
 -        // GLEEC as maker_ticker also gets discount
 -        let btc = TestCoin::new("BTC");
 -        TestCoin::min_tx_amount.mock_safe(|_| MockResult::Return(MmNumber::from("0.00001").into()));
 -        let rel = "GLEEC";
--        let amount: MmNumber = 1.into();
++        // A swap negotiated with a valid AU attestation pays 0.05%.
++        let btc = TestCoin::new("BTC-segwit");
+         let amount: MmNumber = 1.into();
 -        let actual_fee = DexFee::new_from_taker_coin(&btc, rel, &amount);
 -        assert_eq!(DexFee::Standard("0.01".into()), actual_fee);
-+        // The rate does not depend on the pair.
-+        assert_eq!(DexFee::dex_fee_rate("BTC-segwit", "USDC-ERC20"), DexFee::dex_fee_rate("GLEEC", "BTC"));
++        assert_eq!(
++            DexFee::Standard("0.0005".into()),
++            DexFee::new_for_swap(&btc, "USDC-ERC20", &amount, &taker_pub, true)
++        );
++        let usdc = TestCoin::new("USDC-ERC20");
++        let amount: MmNumber = 100.into();
++        assert_eq!(
++            DexFee::Standard("0.05".into()),
++            DexFee::new_for_swap(&usdc, "BTC-segwit", &amount, &taker_pub, true)
++        );
++
++        // Without it the same swap pays the standard 0.10%.
++        assert_eq!(
++            DexFee::Standard("0.1".into()),
++            DexFee::new_for_swap(&usdc, "BTC-segwit", &amount, &taker_pub, false)
++        );
++
++        // The minimum transaction amount still applies to the AU-holder rate.
++        let amount: MmNumber = "0.01".parse::<BigDecimal>().unwrap().into();
++        assert_eq!(
++            DexFee::Standard("0.00001".into()),
++            DexFee::new_for_swap(&btc, "USDC-ERC20", &amount, &taker_pub, true)
++        );
  
++        assert_eq!(DexFee::au_holder_dex_fee_rate() * MmNumber::from(2), DexFee::dex_fee_rate("BTC", "ETH"));
          TestCoin::min_tx_amount.clear_mock();
      }
+ }
 diff --git a/mm2src/coins/lp_price.rs b/mm2src/coins/lp_price.rs
 index 0ccb939e..015ecadc 100644
 --- a/mm2src/coins/lp_price.rs
@@ -400,3 +476,1115 @@ index 42d6d713..ffc5acc2 100644
      let base_coin: MmCoinEnum = match try_s!(lp_coinfind(ctx, &req.base).await) {
          Some(coin) => coin,
          None => return ERR!("Base coin {} is not found", req.base),
+diff --git a/mm2src/mm2_main/src/lp_swap.rs b/mm2src/mm2_main/src/lp_swap.rs
+index 685aeb86..2f1b09ab 100644
+--- a/mm2src/mm2_main/src/lp_swap.rs
++++ b/mm2src/mm2_main/src/lp_swap.rs
+@@ -100,6 +100,7 @@ use uuid::Uuid;
+ #[cfg(any(feature = "custom-swap-locktime", test, feature = "run-docker-tests"))]
+ use std::sync::atomic::{AtomicU64, Ordering};
+ 
++pub(crate) mod au_discount;
+ mod check_balance;
+ mod maker_swap;
+ pub mod maker_swap_v2;
+@@ -555,6 +556,8 @@ struct SwapsContext {
+     swap_v2_msgs: Mutex<HashMap<Uuid, SwapV2MsgStore>>,
+     taker_swap_watchers: PaMutex<TimedMap<Vec<u8>, ()>>,
+     locked_amounts: Mutex<HashMap<String, Vec<LockedAmountInfo>>>,
++    /// AuTrade: the AU-holder attestation this node uses as a taker.
++    au_attestation: PaMutex<Option<au_discount::AuAttestation>>,
+     #[cfg(target_arch = "wasm32")]
+     swap_db: ConstructibleDb<SwapDb>,
+ }
+@@ -571,6 +574,7 @@ impl SwapsContext {
+                 swap_v2_msgs: Mutex::new(HashMap::new()),
+                 taker_swap_watchers: PaMutex::new(TimedMap::new_with_map_kind(MapKind::FxHashMap)),
+                 locked_amounts: Mutex::new(HashMap::new()),
++                au_attestation: PaMutex::new(None),
+                 #[cfg(target_arch = "wasm32")]
+                 swap_db: ConstructibleDb::new(ctx),
+             })
+@@ -868,11 +872,37 @@ pub struct NegotiationDataV3 {
+     taker_coin_htlc_pub: H264,
+ }
+ 
++/// AuTrade: `NegotiationDataV3` plus the taker's AU-holder attestation (JSON
++/// text). Only a taker sends it, and only when it holds a valid attestation.
++#[derive(Clone, Debug, Eq, Deserialize, PartialEq, Serialize)]
++pub struct NegotiationDataV4 {
++    started_at: u64,
++    payment_locktime: u64,
++    secret_hash: Vec<u8>,
++    maker_coin_swap_contract: Vec<u8>,
++    taker_coin_swap_contract: Vec<u8>,
++    #[serde(
++        deserialize_with = "H264::deserialize_from_bytes",
++        serialize_with = "H264::serialize_to_byte_seq"
++    )]
++    maker_coin_htlc_pub: H264,
++    #[serde(
++        deserialize_with = "H264::deserialize_from_bytes",
++        serialize_with = "H264::serialize_to_byte_seq"
++    )]
++    taker_coin_htlc_pub: H264,
++    au_attestation: String,
++}
++
++// V4 is tried before V3: a V3 message lacks `au_attestation`, so it never
++// matches V4, while a V4 message would otherwise be read as V3 and lose the
++// attestation when fields are encoded by name.
+ #[derive(Clone, Debug, Eq, Deserialize, PartialEq, Serialize)]
+ #[serde(untagged)]
+ pub enum NegotiationDataMsg {
+     V1(NegotiationDataV1),
+     V2(NegotiationDataV2),
++    V4(NegotiationDataV4),
+     V3(NegotiationDataV3),
+ }
+ 
+@@ -882,6 +912,7 @@ impl NegotiationDataMsg {
+             NegotiationDataMsg::V1(v1) => v1.started_at,
+             NegotiationDataMsg::V2(v2) => v2.started_at,
+             NegotiationDataMsg::V3(v3) => v3.started_at,
++            NegotiationDataMsg::V4(v4) => v4.started_at,
+         }
+     }
+ 
+@@ -890,6 +921,7 @@ impl NegotiationDataMsg {
+             NegotiationDataMsg::V1(v1) => v1.payment_locktime,
+             NegotiationDataMsg::V2(v2) => v2.payment_locktime,
+             NegotiationDataMsg::V3(v3) => v3.payment_locktime,
++            NegotiationDataMsg::V4(v4) => v4.payment_locktime,
+         }
+     }
+ 
+@@ -898,6 +930,7 @@ impl NegotiationDataMsg {
+             NegotiationDataMsg::V1(v1) => &v1.secret_hash,
+             NegotiationDataMsg::V2(v2) => &v2.secret_hash,
+             NegotiationDataMsg::V3(v3) => &v3.secret_hash,
++            NegotiationDataMsg::V4(v4) => &v4.secret_hash,
+         }
+     }
+ 
+@@ -906,6 +939,7 @@ impl NegotiationDataMsg {
+             NegotiationDataMsg::V1(v1) => &v1.persistent_pubkey,
+             NegotiationDataMsg::V2(v2) => &v2.persistent_pubkey,
+             NegotiationDataMsg::V3(v3) => &v3.maker_coin_htlc_pub,
++            NegotiationDataMsg::V4(v4) => &v4.maker_coin_htlc_pub,
+         }
+     }
+ 
+@@ -914,6 +948,7 @@ impl NegotiationDataMsg {
+             NegotiationDataMsg::V1(v1) => &v1.persistent_pubkey,
+             NegotiationDataMsg::V2(v2) => &v2.persistent_pubkey,
+             NegotiationDataMsg::V3(v3) => &v3.taker_coin_htlc_pub,
++            NegotiationDataMsg::V4(v4) => &v4.taker_coin_htlc_pub,
+         }
+     }
+ 
+@@ -922,6 +957,7 @@ impl NegotiationDataMsg {
+             NegotiationDataMsg::V1(_) => None,
+             NegotiationDataMsg::V2(v2) => Some(&v2.maker_coin_swap_contract),
+             NegotiationDataMsg::V3(v3) => Some(&v3.maker_coin_swap_contract),
++            NegotiationDataMsg::V4(v4) => Some(&v4.maker_coin_swap_contract),
+         }
+     }
+ 
+@@ -930,8 +966,38 @@ impl NegotiationDataMsg {
+             NegotiationDataMsg::V1(_) => None,
+             NegotiationDataMsg::V2(v2) => Some(&v2.taker_coin_swap_contract),
+             NegotiationDataMsg::V3(v3) => Some(&v3.taker_coin_swap_contract),
++            NegotiationDataMsg::V4(v4) => Some(&v4.taker_coin_swap_contract),
++        }
++    }
++
++    /// AuTrade: the taker's AU-holder attestation, when it sent one.
++    pub fn au_attestation(&self) -> Option<&str> {
++        match self {
++            NegotiationDataMsg::V4(v4) => Some(&v4.au_attestation),
++            _ => None,
+         }
+     }
++
++    /// AuTrade: adds an attestation, turning the message into V4.
++    pub fn with_au_attestation(self, au_attestation: String) -> NegotiationDataMsg {
++        let (started_at, payment_locktime, secret_hash, maker_coin_swap_contract, taker_coin_swap_contract) = (
++            self.started_at(),
++            self.payment_locktime(),
++            self.secret_hash().to_vec(),
++            self.maker_coin_swap_contract().unwrap_or_default().to_vec(),
++            self.taker_coin_swap_contract().unwrap_or_default().to_vec(),
++        );
++        NegotiationDataMsg::V4(NegotiationDataV4 {
++            started_at,
++            payment_locktime,
++            secret_hash,
++            maker_coin_swap_contract,
++            taker_coin_swap_contract,
++            maker_coin_htlc_pub: *self.maker_coin_htlc_pub(),
++            taker_coin_htlc_pub: *self.taker_coin_htlc_pub(),
++            au_attestation,
++        })
++    }
+ }
+ 
+ #[derive(Clone, Debug, Eq, Deserialize, PartialEq, Serialize)]
+@@ -2068,6 +2134,29 @@ mod lp_swap_tests {
+         let deserialized: NegotiationDataMsg = rmp_serde::from_slice(serialized.as_slice()).unwrap();
+ 
+         assert_eq!(deserialized, v3);
++
++        // AuTrade: v3 stays v3 (no attestation), in both encodings.
++        let serialized = rmp_serde::to_vec_named(&v3).unwrap();
++        let deserialized: NegotiationDataMsg = rmp_serde::from_slice(serialized.as_slice()).unwrap();
++        assert_eq!(deserialized, v3);
++        assert_eq!(deserialized.au_attestation(), None);
++
++        // AuTrade: v4 keeps the attestation, in both encodings.
++        let v4 = v3.clone().with_au_attestation("{\"v\":1}".to_owned());
++        assert!(matches!(v4, NegotiationDataMsg::V4(_)));
++        for serialized in [rmp_serde::to_vec(&v4).unwrap(), rmp_serde::to_vec_named(&v4).unwrap()] {
++            let deserialized: NegotiationDataMsg = rmp_serde::from_slice(serialized.as_slice()).unwrap();
++            assert_eq!(deserialized, v4);
++            assert_eq!(deserialized.au_attestation(), Some("{\"v\":1}"));
++            assert_eq!(deserialized.taker_coin_htlc_pub(), v3.taker_coin_htlc_pub());
++            assert_eq!(deserialized.secret_hash(), v3.secret_hash());
++        }
++
++        // AuTrade: a v2 message (persistent pubkey) turned into v4 keeps the same keys.
++        let v4 = v2.clone().with_au_attestation("x".to_owned());
++        assert_eq!(v4.maker_coin_htlc_pub(), v2.maker_coin_htlc_pub());
++        assert_eq!(v4.taker_coin_htlc_pub(), v2.taker_coin_htlc_pub());
++        assert_eq!(v4.taker_coin_swap_contract(), v2.taker_coin_swap_contract());
+     }
+ 
+     #[test]
+diff --git a/mm2src/mm2_main/src/lp_swap/au_discount.rs b/mm2src/mm2_main/src/lp_swap/au_discount.rs
+new file mode 100644
+index 00000000..cac31152
+--- /dev/null
++++ b/mm2src/mm2_main/src/lp_swap/au_discount.rs
+@@ -0,0 +1,664 @@
++//! AuTrade AU-holder fee tier.
++//!
++//! A taker that holds at least 0.001 AU can get a signed attestation from the
++//! AuTrade balance relay. The app hands it to the engine with the
++//! `autrade_set_au_attestation` RPC. When a swap is negotiated, the taker
++//! sends the attestation to the maker inside the negotiation reply
++//! (`NegotiationDataV4`). Both sides then use the 0.05% rate for that swap.
++//!
++//! Rules:
++//! - No attestation, or one that is not valid for this taker right now: the
++//!   taker does not send it and both sides use the standard 0.10%.
++//! - The maker checks the attestation itself (relay key, signature, expiry,
++//!   and that it was issued for the key that signs this taker's swap
++//!   messages). If the check fails, the maker refuses the negotiation, so no
++//!   fee is paid and the taker can start again without the discount.
++//! - The decision is taken once, at negotiation, and stored in the swap's
++//!   `Negotiated` event, so a restarted swap keeps the same rate.
++//!
++//! Attestation format (see `/fees/#attestation` and `relay-keys.json`):
++//! `{ v, kid, takerKey, auRef, eligible, issuedAt, expiresAt, sig }`.
++//! The signature is ES256K: secp256k1 ECDSA over SHA-256 of
++//! `"AUTRADE_ATTESTATION_V1\n"` followed by the JSON of the seven other
++//! fields in exactly this order, with no spaces; 64-byte compact r||s with
++//! low S, hex encoded.
++
++use super::SwapsContext;
++use bitcrypto::sha256;
++use common::{now_sec, HttpStatusCode, StatusCode};
++use derive_more::Display;
++use mm2_core::mm_ctx::MmArc;
++use mm2_err_handle::prelude::*;
++use secp256k1::{Message, PublicKey, Secp256k1, Signature};
++use serde_json::Value as Json;
++
++/// One public key of the AuTrade balance relay, as published in
++/// `/fees/relay-keys.json`.
++pub struct RelayKey {
++    pub kid: &'static str,
++    /// Compressed secp256k1 public key, hex.
++    pub public_key: &'static str,
++    /// Unix seconds. Attestations issued before this time are refused.
++    pub valid_from: u64,
++    /// Unix seconds. Attestations issued after this time are refused.
++    pub valid_until: Option<u64>,
++}
++
++/// Relay keys this engine accepts. Keep in sync with `relay-keys.json`.
++pub const RELAY_KEYS: &[RelayKey] = &[RelayKey {
++    kid: "relay-btc1",
++    public_key: "03894f3b1a78e17ca608eb21908d06d1f7d12193596b86c51ea1d0880aa09fa331",
++    valid_from: 1_798_031_351,
++    valid_until: None,
++}];
++
++pub const ATTESTATION_VERSION: u64 = 1;
++const ATTESTATION_DOMAIN: &str = "AUTRADE_ATTESTATION_V1\n";
++/// Longest lifetime an attestation may have (the relay issues 600 seconds).
++pub const MAX_TTL_SEC: u64 = 900;
++/// How far in the future `issuedAt` may be, to allow for clock differences.
++pub const CLOCK_SKEW_SEC: u64 = 60;
++/// A taker only sends an attestation that stays valid at least this long, so
++/// the maker, whose clock may differ a little, still accepts it.
++pub const TAKER_MIN_REMAINING_SEC: u64 = 180;
++
++#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
++#[serde(deny_unknown_fields)]
++pub struct AuAttestation {
++    pub v: u64,
++    pub kid: String,
++    #[serde(rename = "takerKey")]
++    pub taker_key: String,
++    #[serde(rename = "auRef")]
++    pub au_ref: String,
++    pub eligible: bool,
++    #[serde(rename = "issuedAt")]
++    pub issued_at: u64,
++    #[serde(rename = "expiresAt")]
++    pub expires_at: u64,
++    pub sig: String,
++}
++
++#[derive(Clone, Debug, Display, PartialEq)]
++pub enum AttestationReject {
++    #[display(fmt = "MALFORMED")]
++    Malformed,
++    #[display(fmt = "UNSUPPORTED_VERSION")]
++    UnsupportedVersion,
++    #[display(fmt = "NOT_ELIGIBLE")]
++    NotEligible,
++    #[display(fmt = "TAKER_KEY_MISMATCH")]
++    TakerKeyMismatch,
++    #[display(fmt = "UNKNOWN_KID")]
++    UnknownKid,
++    #[display(fmt = "KEY_NOT_VALID_YET")]
++    KeyNotValidYet,
++    #[display(fmt = "KEY_RETIRED")]
++    KeyRetired,
++    #[display(fmt = "BAD_LIFETIME")]
++    BadLifetime,
++    #[display(fmt = "LIFETIME_TOO_LONG")]
++    LifetimeTooLong,
++    #[display(fmt = "ISSUED_IN_FUTURE")]
++    IssuedInFuture,
++    #[display(fmt = "EXPIRED")]
++    Expired,
++    #[display(fmt = "BAD_SIGNATURE")]
++    BadSignature,
++}
++
++fn is_lower_hex(s: &str, len: usize) -> bool {
++    s.len() == len && s.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
++}
++
++fn is_safe_kid(s: &str) -> bool {
++    !s.is_empty()
++        && s.len() <= 64
++        && s
++            .bytes()
++            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_' || b == b'.')
++}
++
++/// The bytes the relay signs. Matches `canonicalBytes` in the relay:
++/// `JSON.stringify` of the seven fields in order. Every string field is
++/// checked to need no JSON escaping before this is called.
++pub fn canonical_bytes(att: &AuAttestation) -> Vec<u8> {
++    format!(
++        "{}{{\"v\":{},\"kid\":\"{}\",\"takerKey\":\"{}\",\"auRef\":\"{}\",\"eligible\":{},\"issuedAt\":{},\"expiresAt\":{}}}",
++        ATTESTATION_DOMAIN,
++        att.v,
++        att.kid,
++        att.taker_key,
++        att.au_ref,
++        att.eligible,
++        att.issued_at,
++        att.expires_at
++    )
++    .into_bytes()
++}
++
++/// Checks an attestation against the relay keys in `keys`.
++///
++/// `taker_x` is the 32-byte x coordinate of the key that signs the taker's
++/// swap messages (the maker only knows this part). The attestation's
++/// `takerKey` must be a compressed key with this x coordinate.
++pub fn verify_attestation(
++    att: &AuAttestation,
++    keys: &[RelayKey],
++    taker_x: &[u8; 32],
++    now: u64,
++) -> Result<(), AttestationReject> {
++    if att.v != ATTESTATION_VERSION {
++        return Err(AttestationReject::UnsupportedVersion);
++    }
++    if !is_safe_kid(&att.kid)
++        || !is_lower_hex(&att.taker_key, 66)
++        || !(att.taker_key.starts_with("02") || att.taker_key.starts_with("03"))
++        || !is_lower_hex(&att.au_ref, 64)
++        || !is_lower_hex(&att.sig, 128)
++    {
++        return Err(AttestationReject::Malformed);
++    }
++    let taker_key_bytes = hex::decode(&att.taker_key).map_err(|_| AttestationReject::Malformed)?;
++    if PublicKey::from_slice(&taker_key_bytes).is_err() {
++        return Err(AttestationReject::Malformed);
++    }
++    if taker_key_bytes[1..] != taker_x[..] {
++        return Err(AttestationReject::TakerKeyMismatch);
++    }
++
++    let key = keys
++        .iter()
++        .find(|k| k.kid == att.kid)
++        .ok_or(AttestationReject::UnknownKid)?;
++    if att.issued_at < key.valid_from {
++        return Err(AttestationReject::KeyNotValidYet);
++    }
++    if let Some(until) = key.valid_until {
++        if att.issued_at > until {
++            return Err(AttestationReject::KeyRetired);
++        }
++    }
++
++    if att.expires_at <= att.issued_at {
++        return Err(AttestationReject::BadLifetime);
++    }
++    if att.expires_at - att.issued_at > MAX_TTL_SEC {
++        return Err(AttestationReject::LifetimeTooLong);
++    }
++    if att.issued_at > now + CLOCK_SKEW_SEC {
++        return Err(AttestationReject::IssuedInFuture);
++    }
++    if now >= att.expires_at {
++        return Err(AttestationReject::Expired);
++    }
++
++    let relay_key = hex::decode(key.public_key)
++        .ok()
++        .and_then(|b| PublicKey::from_slice(&b).ok())
++        .ok_or(AttestationReject::UnknownKid)?;
++    let sig_bytes = hex::decode(&att.sig).map_err(|_| AttestationReject::Malformed)?;
++    let sig = Signature::from_compact(&sig_bytes).map_err(|_| AttestationReject::BadSignature)?;
++    let digest = sha256(&canonical_bytes(att));
++    let msg = Message::from_slice(digest.as_slice()).map_err(|_| AttestationReject::BadSignature)?;
++    // libsecp256k1 refuses high-S signatures, as the relay's verifier does.
++    Secp256k1::verification_only()
++        .verify(&msg, &sig, &relay_key)
++        .map_err(|_| AttestationReject::BadSignature)?;
++
++    if !att.eligible {
++        return Err(AttestationReject::NotEligible);
++    }
++    Ok(())
++}
++
++/// Parses the attestation text a taker sent and checks it for that taker.
++pub fn verify_attestation_json(json: &str, taker_x: &[u8; 32], now: u64) -> Result<(), AttestationReject> {
++    let att: AuAttestation = serde_json::from_str(json).map_err(|_| AttestationReject::Malformed)?;
++    verify_attestation(&att, RELAY_KEYS, taker_x, now)
++}
++
++fn x_coordinate(compressed: &[u8]) -> Option<[u8; 32]> {
++    if compressed.len() != 33 {
++        return None;
++    }
++    let mut x = [0u8; 32];
++    x.copy_from_slice(&compressed[1..]);
++    Some(x)
++}
++
++/// The attestation this taker should send in a new swap, as JSON text.
++///
++/// `my_p2p_pub` is the compressed key that signs this swap's messages. A swap
++/// that uses a one-off P2P key (privacy coins) gets no discount, because the
++/// attestation is bound to the wallet's own key.
++pub fn taker_attestation_for_swap(ctx: &MmArc, my_p2p_pub: &[u8], uses_one_off_p2p_key: bool) -> Option<String> {
++    attestation_to_send(
++        stored_attestation(ctx).as_ref(),
++        RELAY_KEYS,
++        my_p2p_pub,
++        uses_one_off_p2p_key,
++        now_sec(),
++    )
++}
++
++/// The taker's rule, without the context: send only an attestation that is
++/// valid for this key now and stays valid for `TAKER_MIN_REMAINING_SEC`.
++/// No attestation (for example because the relay could not be reached)
++/// means nothing is sent and the swap pays the standard rate.
++fn attestation_to_send(
++    att: Option<&AuAttestation>,
++    keys: &[RelayKey],
++    my_p2p_pub: &[u8],
++    uses_one_off_p2p_key: bool,
++    now: u64,
++) -> Option<String> {
++    if uses_one_off_p2p_key {
++        return None;
++    }
++    let att = att?;
++    let x = x_coordinate(my_p2p_pub)?;
++    verify_attestation(att, keys, &x, now).ok()?;
++    if att.expires_at < now + TAKER_MIN_REMAINING_SEC {
++        return None;
++    }
++    serde_json::to_string(att).ok()
++}
++
++/// True when this node holds an attestation that a new swap would use now.
++/// Used for fee estimates shown before a swap starts.
++pub fn taker_discount_available(ctx: &MmArc, my_p2p_pub: &[u8]) -> bool {
++    taker_attestation_for_swap(ctx, my_p2p_pub, false).is_some()
++}
++
++fn stored_attestation(ctx: &MmArc) -> Option<AuAttestation> {
++    let swap_ctx = SwapsContext::from_ctx(ctx).ok()?;
++    let guard = swap_ctx.au_attestation.lock();
++    guard.clone()
++}
++
++// ---------------------------------------------------------------------------
++// RPC: autrade_set_au_attestation / autrade_au_discount_status
++// ---------------------------------------------------------------------------
++
++#[derive(Debug, Display, Serialize, SerializeErrorType)]
++#[serde(tag = "error_type", content = "error_data")]
++pub enum AuDiscountRpcError {
++    #[display(fmt = "Invalid request: {}", _0)]
++    InvalidRequest(String),
++    #[display(fmt = "Attestation refused: {}", _0)]
++    AttestationRefused(String),
++    #[display(fmt = "Internal error: {}", _0)]
++    Internal(String),
++}
++
++impl HttpStatusCode for AuDiscountRpcError {
++    fn status_code(&self) -> StatusCode {
++        match self {
++            AuDiscountRpcError::InvalidRequest(_) | AuDiscountRpcError::AttestationRefused(_) => {
++                StatusCode::BAD_REQUEST
++            },
++            AuDiscountRpcError::Internal(_) => StatusCode::INTERNAL_SERVER_ERROR,
++        }
++    }
++}
++
++#[derive(Debug, Serialize)]
++pub struct AuDiscountStatus {
++    /// True when a new swap started now would pay the 0.05% rate.
++    pub active: bool,
++    /// Standard rate when inactive, AU-holder rate when active.
++    pub rate: &'static str,
++    pub kid: Option<String>,
++    pub expires_at: Option<u64>,
++    /// Why the attestation does not apply, when one is held but inactive.
++    pub reason: Option<String>,
++}
++
++fn my_mm2_pubkey(ctx: &MmArc) -> Result<Vec<u8>, MmError<AuDiscountRpcError>> {
++    let crypto_ctx = crypto::CryptoCtx::from_ctx(ctx).map_err(|e| AuDiscountRpcError::Internal(e.to_string()))?;
++    Ok(crypto_ctx.mm2_internal_pubkey().to_vec())
++}
++
++fn status_of(att: Option<&AuAttestation>, my_pub: &[u8]) -> AuDiscountStatus {
++    let inactive = |reason: Option<String>| AuDiscountStatus {
++        active: false,
++        rate: "0.001",
++        kid: att.map(|a| a.kid.clone()),
++        expires_at: att.map(|a| a.expires_at),
++        reason,
++    };
++    let att = match att {
++        Some(a) => a,
++        None => return inactive(None),
++    };
++    let x = match x_coordinate(my_pub) {
++        Some(x) => x,
++        None => return inactive(Some("NO_WALLET_KEY".into())),
++    };
++    let now = now_sec();
++    if let Err(e) = verify_attestation(att, RELAY_KEYS, &x, now) {
++        return inactive(Some(e.to_string()));
++    }
++    if att.expires_at < now + TAKER_MIN_REMAINING_SEC {
++        return inactive(Some("EXPIRES_SOON".into()));
++    }
++    AuDiscountStatus {
++        active: true,
++        rate: "0.0005",
++        kid: Some(att.kid.clone()),
++        expires_at: Some(att.expires_at),
++        reason: None,
++    }
++}
++
++/// `{"attestation": {...}}` stores an attestation for new swaps;
++/// `{"attestation": null}` removes it. The attestation is checked first and
++/// refused if it is not valid for this wallet's key right now.
++pub async fn set_au_attestation_rpc(ctx: MmArc, req: Json) -> MmResult<AuDiscountStatus, AuDiscountRpcError> {
++    let value = req
++        .get("attestation")
++        .ok_or_else(|| AuDiscountRpcError::InvalidRequest("missing field 'attestation'".into()))?;
++    let swap_ctx = SwapsContext::from_ctx(&ctx).map_err(AuDiscountRpcError::Internal)?;
++    if value.is_null() {
++        *swap_ctx.au_attestation.lock() = None;
++        return Ok(status_of(None, &[]));
++    }
++    let att: AuAttestation = serde_json::from_value(value.clone())
++        .map_err(|e| AuDiscountRpcError::InvalidRequest(format!("attestation: {e}")))?;
++    let my_pub = my_mm2_pubkey(&ctx)?;
++    let x = x_coordinate(&my_pub).ok_or_else(|| AuDiscountRpcError::Internal("wallet key unavailable".into()))?;
++    verify_attestation(&att, RELAY_KEYS, &x, now_sec())
++        .map_err(|e| AuDiscountRpcError::AttestationRefused(e.to_string()))?;
++    let status = status_of(Some(&att), &my_pub);
++    *swap_ctx.au_attestation.lock() = Some(att);
++    Ok(status)
++}
++
++pub async fn au_discount_status_rpc(ctx: MmArc, _req: Json) -> MmResult<AuDiscountStatus, AuDiscountRpcError> {
++    let swap_ctx = SwapsContext::from_ctx(&ctx).map_err(AuDiscountRpcError::Internal)?;
++    let att = swap_ctx.au_attestation.lock().clone();
++    let my_pub = match att {
++        Some(_) => my_mm2_pubkey(&ctx)?,
++        None => Vec::new(),
++    };
++    Ok(status_of(att.as_ref(), &my_pub))
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use secp256k1::SecretKey;
++
++    // Test-only relay key (secret 0x11..11). Never used outside these tests.
++    const TEST_RELAY_SECRET: [u8; 32] = [0x11; 32];
++    const TEST_TAKER_SECRET: [u8; 32] = [0x22; 32];
++    const NOW: u64 = 1_900_000_000;
++
++    fn test_relay_pub_hex() -> &'static str {
++        let s = Secp256k1::new();
++        let pk = PublicKey::from_secret_key(&s, &SecretKey::from_slice(&TEST_RELAY_SECRET).unwrap());
++        Box::leak(hex::encode(pk.serialize()).into_boxed_str())
++    }
++
++    fn test_keys() -> Vec<RelayKey> {
++        vec![RelayKey {
++            kid: "relay-test",
++            public_key: test_relay_pub_hex(),
++            valid_from: 1_800_000_000,
++            valid_until: None,
++        }]
++    }
++
++    fn taker_pub() -> [u8; 33] {
++        let s = Secp256k1::new();
++        PublicKey::from_secret_key(&s, &SecretKey::from_slice(&TEST_TAKER_SECRET).unwrap()).serialize()
++    }
++
++    fn taker_x() -> [u8; 32] { x_coordinate(&taker_pub()).unwrap() }
++
++    fn signed(mut att: AuAttestation) -> AuAttestation {
++        let s = Secp256k1::new();
++        let digest = sha256(&canonical_bytes(&att));
++        let msg = Message::from_slice(digest.as_slice()).unwrap();
++        let mut sig = s.sign(&msg, &SecretKey::from_slice(&TEST_RELAY_SECRET).unwrap());
++        sig.normalize_s();
++        att.sig = hex::encode(sig.serialize_compact());
++        att
++    }
++
++    fn base() -> AuAttestation {
++        signed(AuAttestation {
++            v: 1,
++            kid: "relay-test".into(),
++            taker_key: hex::encode(taker_pub()),
++            au_ref: "ab".repeat(32),
++            eligible: true,
++            issued_at: NOW - 30,
++            expires_at: NOW + 570,
++            sig: String::new(),
++        })
++    }
++
++    #[test]
++    fn canonical_bytes_match_relay_format() {
++        let att = AuAttestation {
++            v: 1,
++            kid: "relay-btc1".into(),
++            taker_key: "02".to_string() + &"aa".repeat(32),
++            au_ref: "bb".repeat(32),
++            eligible: true,
++            issued_at: 10,
++            expires_at: 610,
++            sig: String::new(),
++        };
++        let expected = format!(
++            "AUTRADE_ATTESTATION_V1\n{{\"v\":1,\"kid\":\"relay-btc1\",\"takerKey\":\"02{}\",\"auRef\":\"{}\",\"eligible\":true,\"issuedAt\":10,\"expiresAt\":610}}",
++            "aa".repeat(32),
++            "bb".repeat(32)
++        );
++        assert_eq!(canonical_bytes(&att), expected.into_bytes());
++    }
++
++    #[test]
++    fn valid_attestation_gives_discount() {
++        assert_eq!(verify_attestation(&base(), &test_keys(), &taker_x(), NOW), Ok(()));
++    }
++
++    #[test]
++    fn expired_attestation_is_refused() {
++        assert_eq!(
++            verify_attestation(&base(), &test_keys(), &taker_x(), NOW + 570),
++            Err(AttestationReject::Expired)
++        );
++    }
++
++    #[test]
++    fn other_taker_is_refused() {
++        let mut other = taker_x();
++        other[0] ^= 1;
++        assert_eq!(
++            verify_attestation(&base(), &test_keys(), &other, NOW),
++            Err(AttestationReject::TakerKeyMismatch)
++        );
++    }
++
++    #[test]
++    fn tampered_attestation_is_refused() {
++        let mut att = base();
++        att.expires_at += 60;
++        assert_eq!(
++            verify_attestation(&att, &test_keys(), &taker_x(), NOW),
++            Err(AttestationReject::BadSignature)
++        );
++        let mut att = base();
++        att.au_ref = "cd".repeat(32);
++        assert_eq!(
++            verify_attestation(&att, &test_keys(), &taker_x(), NOW),
++            Err(AttestationReject::BadSignature)
++        );
++    }
++
++    #[test]
++    fn unknown_kid_and_real_key_are_refused() {
++        // Signed with the test key but naming the real relay kid.
++        let mut att = base();
++        att.kid = "relay-btc1".into();
++        let att = signed(att);
++        assert_eq!(
++            verify_attestation(&att, &test_keys(), &taker_x(), NOW),
++            Err(AttestationReject::UnknownKid)
++        );
++        assert_eq!(
++            verify_attestation(&att, RELAY_KEYS, &taker_x(), NOW),
++            Err(AttestationReject::BadSignature)
++        );
++    }
++
++    #[test]
++    fn not_eligible_is_refused() {
++        let mut att = base();
++        att.eligible = false;
++        let att = signed(att);
++        assert_eq!(
++            verify_attestation(&att, &test_keys(), &taker_x(), NOW),
++            Err(AttestationReject::NotEligible)
++        );
++    }
++
++    #[test]
++    fn lifetime_rules() {
++        let mut att = base();
++        att.expires_at = att.issued_at + MAX_TTL_SEC + 1;
++        let att = signed(att);
++        assert_eq!(
++            verify_attestation(&att, &test_keys(), &taker_x(), NOW),
++            Err(AttestationReject::LifetimeTooLong)
++        );
++        let mut att = base();
++        att.issued_at = NOW + CLOCK_SKEW_SEC + 1;
++        att.expires_at = att.issued_at + 600;
++        let att = signed(att);
++        assert_eq!(
++            verify_attestation(&att, &test_keys(), &taker_x(), NOW),
++            Err(AttestationReject::IssuedInFuture)
++        );
++        let mut att = base();
++        att.issued_at = 1_700_000_000;
++        att.expires_at = att.issued_at + 600;
++        let att = signed(att);
++        assert_eq!(
++            verify_attestation(&att, &test_keys(), &taker_x(), 1_700_000_100),
++            Err(AttestationReject::KeyNotValidYet)
++        );
++    }
++
++    #[test]
++    fn malformed_and_unknown_fields_are_refused() {
++        let mut att = base();
++        att.taker_key = att.taker_key.to_uppercase();
++        assert_eq!(
++            verify_attestation(&att, &test_keys(), &taker_x(), NOW),
++            Err(AttestationReject::Malformed)
++        );
++        let mut att = base();
++        att.kid = "relay\"x".into();
++        assert_eq!(
++            verify_attestation(&att, &test_keys(), &taker_x(), NOW),
++            Err(AttestationReject::Malformed)
++        );
++        let mut json = serde_json::to_value(base()).unwrap();
++        json["extra"] = 1.into();
++        assert!(serde_json::from_value::<AuAttestation>(json).is_err());
++    }
++
++    #[test]
++    fn json_round_trip_uses_relay_field_names() {
++        let att = base();
++        let text = serde_json::to_string(&att).unwrap();
++        assert!(text.contains("\"takerKey\"") && text.contains("\"expiresAt\""));
++        let back: AuAttestation = serde_json::from_str(&text).unwrap();
++        assert_eq!(back, att);
++    }
++
++    #[test]
++    fn taker_sends_only_a_fresh_valid_attestation() {
++        let att = base();
++        let keys = test_keys();
++        let me = taker_pub();
++        // Relay down or never verified: nothing to send, standard rate.
++        assert_eq!(attestation_to_send(None, &keys, &me, false, NOW), None);
++        // Valid: sent as JSON the maker can read back.
++        let sent = attestation_to_send(Some(&att), &keys, &me, false, NOW).unwrap();
++        assert_eq!(serde_json::from_str::<AuAttestation>(&sent).unwrap(), att);
++        // A one-off P2P key (privacy coins) is not the attested key.
++        assert_eq!(attestation_to_send(Some(&att), &keys, &me, true, NOW), None);
++        // Less than three minutes left: not sent, so the maker never sees it expired.
++        let late = att.expires_at - TAKER_MIN_REMAINING_SEC + 1;
++        assert_eq!(attestation_to_send(Some(&att), &keys, &me, false, late), None);
++        // Another wallet's key: not sent.
++        let s = Secp256k1::new();
++        let other = PublicKey::from_secret_key(&s, &SecretKey::from_slice(&[0x55; 32]).unwrap()).serialize();
++        assert_eq!(attestation_to_send(Some(&att), &keys, &other, false, NOW), None);
++    }
++
++    #[test]
++    fn maker_reads_attestation_text() {
++        let text = serde_json::to_string(&base()).unwrap();
++        // The real relay key did not sign the test attestation.
++        assert_eq!(
++            verify_attestation_json(&text, &taker_x(), NOW),
++            Err(AttestationReject::UnknownKid)
++        );
++        assert_eq!(
++            verify_attestation_json("not json", &taker_x(), NOW),
++            Err(AttestationReject::Malformed)
++        );
++        let mut json = serde_json::to_value(base()).unwrap();
++        json["discount"] = true.into();
++        assert_eq!(
++            verify_attestation_json(&json.to_string(), &taker_x(), NOW),
++            Err(AttestationReject::Malformed)
++        );
++    }
++
++    /// Signed outside this crate (Python `cryptography`, ECDSA SHA-256, low S),
++    /// to check that the engine reads the relay's signature format.
++    #[test]
++    fn verifies_independent_signature_vector() {
++        let keys = [RelayKey {
++            kid: "relay-vector",
++            public_key: "023c72addb4fdf09af94f0c94d7fe92a386a7e70cf8a1d85916386bb2535c7b1b1",
++            valid_from: 1_800_000_000,
++            valid_until: None,
++        }];
++        let att = AuAttestation {
++            v: 1,
++            kid: "relay-vector".into(),
++            taker_key: "032c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991".into(),
++            au_ref: "0f".repeat(32),
++            eligible: true,
++            issued_at: 1_900_000_000,
++            expires_at: 1_900_000_600,
++            sig: "eca09fa7eb5b67fe0c434e2bfd08b240f9cc42e4fc0fcf2121088f339d37f0ea\
++                  7f3181122f8a225cefde7f72a194328e8eb30d503ee47bc4d712995a066449f5"
++                .into(),
++        };
++        let x = x_coordinate(&hex::decode(&att.taker_key).unwrap()).unwrap();
++        assert_eq!(verify_attestation(&att, &keys, &x, 1_900_000_100), Ok(()));
++        let mut forged = att.clone();
++        forged.eligible = false;
++        assert_eq!(
++            verify_attestation(&forged, &keys, &x, 1_900_000_100),
++            Err(AttestationReject::BadSignature)
++        );
++    }
++
++    #[test]
++    fn relay_keys_match_published_key() {
++        assert_eq!(RELAY_KEYS.len(), 1);
++        let key = &RELAY_KEYS[0];
++        assert_eq!(key.kid, "relay-btc1");
++        assert!(PublicKey::from_slice(&hex::decode(key.public_key).unwrap()).is_ok());
++    }
++}
+diff --git a/mm2src/mm2_main/src/lp_swap/maker_swap.rs b/mm2src/mm2_main/src/lp_swap/maker_swap.rs
+index a3fb5e0b..0f9d270d 100644
+--- a/mm2src/mm2_main/src/lp_swap/maker_swap.rs
++++ b/mm2src/mm2_main/src/lp_swap/maker_swap.rs
+@@ -1,6 +1,7 @@
+ use super::check_balance::{
+     check_my_coin_balance_for_swap, check_platform_coin_balance_for_swap, CheckBalanceError, CheckBalanceResult,
+ };
++use super::au_discount;
+ use super::pubkey_banning::ban_pubkey_on_failed_swap;
+ use super::swap_lock::{SwapLock, SwapLockOps};
+ use super::trade_preimage::{TradePreimageRequest, TradePreimageRpcError, TradePreimageRpcResult};
+@@ -140,6 +141,10 @@ pub struct TakerNegotiationData {
+     pub taker_coin_swap_contract_addr: Option<BytesJson>,
+     pub maker_coin_htlc_pubkey: Option<H264Json>,
+     pub taker_coin_htlc_pubkey: Option<H264Json>,
++    /// AuTrade: true when the taker sent an AU-holder attestation that this
++    /// maker checked at negotiation. The taker fee is then 0.05%, not 0.10%.
++    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
++    pub au_discount: bool,
+ }
+ 
+ impl TakerNegotiationData {
+@@ -209,6 +214,8 @@ pub struct MakerSwapMut {
+     maker_payment_refund: Option<TransactionIdentifier>,
+     payment_instructions: Option<PaymentInstructions>,
+     watcher_reward: bool,
++    /// AuTrade: the taker's AU-holder rate was accepted at negotiation.
++    taker_au_discount: bool,
+ }
+ 
+ #[cfg(test)]
+@@ -320,6 +327,7 @@ impl MakerSwap {
+                     .store(data.taker_payment_locktime, Ordering::Relaxed);
+                 self.w().other_maker_coin_htlc_pub = data.other_maker_coin_htlc_pub();
+                 self.w().other_taker_coin_htlc_pub = data.other_taker_coin_htlc_pub();
++                self.w().taker_au_discount = data.au_discount;
+                 if data.maker_coin_swap_contract_addr.is_some() {
+                     self.w().data.maker_coin_swap_contract_address = data.maker_coin_swap_contract_addr;
+                 }
+@@ -424,6 +432,7 @@ impl MakerSwap {
+                 taker_payment_spend_confirmed: false,
+                 payment_instructions: None,
+                 watcher_reward: false,
++                taker_au_discount: false,
+             }),
+             ctx,
+             secret,
+@@ -736,6 +745,25 @@ impl MakerSwap {
+             ));
+         };
+ 
++        // AuTrade: check the taker's AU-holder attestation. It must be issued
++        // by the relay for the key that signs this taker's messages. A bad one
++        // ends the negotiation before any fee is paid.
++        let au_discount = match taker_data.au_attestation() {
++            None => false,
++            Some(att) => match au_discount::verify_attestation_json(att, &self.taker_pubkey.bytes, now_sec()) {
++                Ok(()) => true,
++                Err(reason) => {
++                    self.broadcast_negotiated_false();
++                    return Ok((
++                        Some(MakerSwapCommand::Finish),
++                        vec![MakerSwapEvent::NegotiateFailed(
++                            ERRL!("AU discount attestation refused: {}", reason).into(),
++                        )],
++                    ));
++                },
++            },
++        };
++
+         Ok((
+             Some(MakerSwapCommand::WaitForTakerFee),
+             vec![MakerSwapEvent::Negotiated(TakerNegotiationData {
+@@ -747,6 +775,7 @@ impl MakerSwap {
+                 taker_coin_swap_contract_addr,
+                 maker_coin_htlc_pubkey: Some(*taker_data.maker_coin_htlc_pub()),
+                 taker_coin_htlc_pubkey: Some(*taker_data.taker_coin_htlc_pub()),
++                au_discount,
+             })],
+         ))
+     }
+@@ -807,11 +836,12 @@ impl MakerSwap {
+         swap_events.push(MakerSwapEvent::MakerPaymentInstructionsReceived(instructions));
+ 
+         let taker_amount = MmNumber::from(self.taker_amount.clone());
+-        let dex_fee = DexFee::new_with_taker_pubkey(
++        let dex_fee = DexFee::new_for_swap(
+             self.taker_coin.deref(),
+             &self.r().data.maker_coin,
+             &taker_amount,
+             self.r().other_taker_coin_htlc_pub.to_vec().as_ref(),
++            self.r().taker_au_discount,
+         );
+         debug!(
+             "MakerSwap::wait_taker_fee dex_fee={:?} my_taker_coin_htlc_pub={}",
+diff --git a/mm2src/mm2_main/src/lp_swap/recreate_swap_data.rs b/mm2src/mm2_main/src/lp_swap/recreate_swap_data.rs
+index 30b38232..5c25daa7 100644
+--- a/mm2src/mm2_main/src/lp_swap/recreate_swap_data.rs
++++ b/mm2src/mm2_main/src/lp_swap/recreate_swap_data.rs
+@@ -174,6 +174,7 @@ async fn recreate_maker_swap(ctx: MmArc, taker_swap: TakerSavedSwap) -> Recreate
+         taker_coin_swap_contract_addr: negotiated_event.taker_coin_swap_contract_addr,
+         maker_coin_htlc_pubkey: started_event.maker_coin_htlc_pubkey,
+         taker_coin_htlc_pubkey: started_event.taker_coin_htlc_pubkey,
++        au_discount: negotiated_event.au_discount,
+     });
+     maker_swap.events.push(MakerSavedEvent {
+         timestamp: negotiated_event_timestamp,
+@@ -396,6 +397,7 @@ async fn recreate_taker_swap(ctx: MmArc, maker_swap: MakerSavedSwap) -> Recreate
+         taker_coin_swap_contract_addr: negotiated_event.taker_coin_swap_contract_addr,
+         maker_coin_htlc_pubkey: started_event.maker_coin_htlc_pubkey,
+         taker_coin_htlc_pubkey: started_event.taker_coin_htlc_pubkey,
++        au_discount: negotiated_event.au_discount,
+     });
+     taker_swap.events.push(TakerSavedEvent {
+         timestamp: negotiated_timestamp,
+diff --git a/mm2src/mm2_main/src/lp_swap/taker_swap.rs b/mm2src/mm2_main/src/lp_swap/taker_swap.rs
+index 275745d2..1cd31fd3 100644
+--- a/mm2src/mm2_main/src/lp_swap/taker_swap.rs
++++ b/mm2src/mm2_main/src/lp_swap/taker_swap.rs
+@@ -1,6 +1,7 @@
+ use super::check_balance::{
+     check_my_coin_balance_for_swap, CheckBalanceError, CheckBalanceResult, TakerFeeAdditionalInfo,
+ };
++use super::au_discount;
+ use super::pubkey_banning::ban_pubkey_on_failed_swap;
+ use super::swap_lock::{SwapLock, SwapLockOps};
+ use super::swap_watcher::{watcher_topic, SwapWatcherMsg};
+@@ -598,6 +599,8 @@ pub struct TakerSwapMut {
+     secret: H256Json,
+     pub watcher_reward: bool,
+     payment_instructions: Option<PaymentInstructions>,
++    /// AuTrade: the AU-holder rate was agreed at negotiation.
++    pub au_discount: bool,
+ }
+ 
+ #[cfg(any(test, feature = "run-docker-tests"))]
+@@ -663,6 +666,11 @@ pub struct MakerNegotiationData {
+     pub taker_coin_swap_contract_addr: Option<BytesJson>,
+     pub maker_coin_htlc_pubkey: Option<H264Json>,
+     pub taker_coin_htlc_pubkey: Option<H264Json>,
++    /// AuTrade: true when this taker sent its AU-holder attestation in the
++    /// negotiation reply and the maker accepted it. The taker fee is then
++    /// 0.05%, not 0.10%.
++    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
++    pub au_discount: bool,
+ }
+ 
+ impl MakerNegotiationData {
+@@ -864,6 +872,7 @@ impl TakerSwap {
+                 self.w().other_maker_coin_htlc_pub = data.other_maker_coin_htlc_pub();
+                 self.w().other_taker_coin_htlc_pub = data.other_taker_coin_htlc_pub();
+                 self.w().secret_hash = data.secret_hash;
++                self.w().au_discount = data.au_discount;
+ 
+                 if data.maker_coin_swap_contract_addr.is_some() {
+                     self.w().data.maker_coin_swap_contract_address = data.maker_coin_swap_contract_addr;
+@@ -984,6 +993,7 @@ impl TakerSwap {
+                 secret: H256Json::default(),
+                 watcher_reward: false,
+                 payment_instructions: None,
++                au_discount: false,
+             }),
+             ctx,
+             #[cfg(any(test, feature = "run-docker-tests"))]
+@@ -1334,6 +1344,16 @@ impl TakerSwap {
+             maker_coin_swap_contract_bytes,
+             taker_coin_swap_contract_bytes,
+         );
++        // AuTrade: send the AU-holder attestation when this node holds one
++        // that is valid for the key signing this swap's messages. The maker
++        // checks it and then expects the 0.05% fee.
++        let au_attestation =
++            au_discount::taker_attestation_for_swap(&self.ctx, self.my_persistent_pub.as_slice(), self.p2p_privkey.is_some());
++        let au_discount = au_attestation.is_some();
++        let my_negotiation_data = match au_attestation {
++            Some(att) => my_negotiation_data.with_au_attestation(att),
++            None => my_negotiation_data,
++        };
+ 
+         let (topic, taker_data) = (swap_topic(&self.uuid), SwapMsg::NegotiationReply(my_negotiation_data));
+ 
+@@ -1384,6 +1404,7 @@ impl TakerSwap {
+                 taker_coin_swap_contract_addr,
+                 maker_coin_htlc_pubkey: Some(*maker_data.maker_coin_htlc_pub()),
+                 taker_coin_htlc_pubkey: Some(*maker_data.taker_coin_htlc_pub()),
++                au_discount,
+             })],
+         ))
+     }
+@@ -1399,11 +1420,12 @@ impl TakerSwap {
+                 )],
+             ));
+         }
+-        let dex_fee = DexFee::new_with_taker_pubkey(
++        let dex_fee = DexFee::new_for_swap(
+             self.taker_coin.deref(),
+             &self.r().data.maker_coin,
+             &self.taker_amount,
+             &self.my_taker_coin_htlc_pub().0,
++            self.r().au_discount,
+         );
+         if matches!(dex_fee, DexFee::NoFee) {
+             info!("Taker fee tx not sent for dex taker");
+@@ -2543,11 +2565,12 @@ impl AtomicSwap for TakerSwap {
+         let mut result = Vec::new();
+ 
+         // if taker fee is not sent yet it must be virtually locked
+-        let taker_fee = DexFee::new_with_taker_pubkey(
++        let taker_fee = DexFee::new_for_swap(
+             self.taker_coin.deref(),
+             &self.r().data.maker_coin,
+             &self.taker_amount,
+             &self.my_taker_coin_htlc_pub().0,
++            self.r().au_discount,
+         );
+         let trade_fee = self.r().data.fee_to_send_taker_fee.clone().map(TradeFee::from);
+         if self.r().taker_fee.is_none() {
+@@ -2688,11 +2711,17 @@ pub async fn taker_swap_trade_preimage(
+         TakerAction::Buy => rel_amount.clone(),
+     };
+ 
+-    let dex_fee = DexFee::new_with_taker_pubkey(
++    // AuTrade: show the 0.05% rate when this node holds an AU-holder
++    // attestation that a swap started now would send.
++    let au_discount = CryptoCtx::from_ctx(ctx)
++        .map(|crypto_ctx| au_discount::taker_discount_available(ctx, &crypto_ctx.mm2_internal_pubkey()))
++        .unwrap_or(false);
++    let dex_fee = DexFee::new_for_swap(
+         my_coin.deref(),
+         other_coin_ticker,
+         &my_coin_volume,
+         &my_coin.derive_htlc_pubkey(&[]), // passing empty unique_data because we need only the permanent pubkey here (not derived from the unique data)
++        au_discount,
+     );
+     let taker_fee = TradeFee {
+         coin: my_coin_ticker.to_owned(),
+diff --git a/mm2src/mm2_main/src/rpc/dispatcher/dispatcher.rs b/mm2src/mm2_main/src/rpc/dispatcher/dispatcher.rs
+index d2f46f6d..8b4315b1 100644
+--- a/mm2src/mm2_main/src/rpc/dispatcher/dispatcher.rs
++++ b/mm2src/mm2_main/src/rpc/dispatcher/dispatcher.rs
+@@ -13,6 +13,7 @@ use crate::lp_stats::{
+     stop_version_stat_collection, update_version_stat_collection,
+ };
+ use crate::lp_swap::swap_v2_rpcs::{active_swaps_rpc, my_recent_swaps_rpc, my_swap_status_rpc};
++use crate::lp_swap::au_discount::{au_discount_status_rpc, set_au_attestation_rpc};
+ use crate::lp_swap::{get_locked_amount_rpc, max_maker_vol, recreate_swap_data, trade_preimage_rpc};
+ use crate::lp_wallet::{change_mnemonic_password, delete_wallet_rpc, get_mnemonic_rpc, get_wallet_names_rpc};
+ use crate::rpc::lp_commands::db_id::get_shared_db_id;
+@@ -264,6 +265,8 @@ async fn dispatcher_v2(request: MmRpcRequest, ctx: MmArc) -> DispatcherResult<Re
+         "get_nft_metadata" => handle_mmrpc(ctx, request, get_nft_metadata).await,
+         "get_nft_transfers" => handle_mmrpc(ctx, request, get_nft_transfers).await,
+         "get_public_key" => handle_mmrpc(ctx, request, get_public_key).await,
++        "autrade_au_discount_status" => handle_mmrpc(ctx, request, au_discount_status_rpc).await,
++        "autrade_set_au_attestation" => handle_mmrpc(ctx, request, set_au_attestation_rpc).await,
+         "get_public_key_hash" => handle_mmrpc(ctx, request, get_public_key_hash).await,
+         "get_raw_transaction" => handle_mmrpc(ctx, request, get_raw_transaction).await,
+         "get_shared_db_id" => handle_mmrpc(ctx, request, get_shared_db_id).await,

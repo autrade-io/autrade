@@ -200,7 +200,7 @@ export function createTools({ kdf, prices, maxTradeUsd = null, allowedPairs = ["
       pairs: allowedPairs,
       taker_fee_bps: TAKER_FEE_BPS,
       maker_fee_bps: 0,
-      au_discount: "0.05% for AU holders is not applied yet; every swap pays 0.10% for now",
+      au_discount: "0.05% for a taker whose engine holds a valid AU attestation (autrade_set_au_attestation); otherwise 0.10%",
       price_source: prices.source
     };
   }

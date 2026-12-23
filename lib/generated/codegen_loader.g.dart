@@ -1087,7 +1087,7 @@ abstract class  LocaleKeys {
   static const auiAuCheckAgain = 'auiAuCheckAgain';
   static const auiAuErrNodeAuth = 'auiAuErrNodeAuth';
   static const auiAuIntro = 'auiAuIntro';
-  static const auiAuTradingOff = 'auiAuTradingOff';
+  static const auiAuHowApplied = 'auiAuHowApplied';
   static const auiAuNeedWallet = 'auiAuNeedWallet';
   static const auiAuStatusTitle = 'auiAuStatusTitle';
   static const auiAuLinked = 'auiAuLinked';
@@ -1101,7 +1101,6 @@ abstract class  LocaleKeys {
   static const auiAuRateStandard = 'auiAuRateStandard';
   static const auiAuRateDiscount = 'auiAuRateDiscount';
   static const auiAuYourRate = 'auiAuYourRate';
-  static const auiAuYourRateNotActive = 'auiAuYourRateNotActive';
   static const auiAuValidUntil = 'auiAuValidUntil';
   static const auiAuLimit = 'auiAuLimit';
   static const auiAuStep1 = 'auiAuStep1';

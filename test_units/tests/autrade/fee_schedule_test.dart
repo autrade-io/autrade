@@ -24,7 +24,7 @@ void testFeeSchedule() {
     expect(bpsToPercent(s.takerFeeBps), '0.10%');
     expect(bpsToPercent(s.discountFeeBps), '0.05%');
     expect(bpsToPercent(s.makerFeeBps), '0%');
-    expect(s.discountLive, isFalse);
+    expect(s.discountLive, isTrue);
     expect(s.feeFloorPerCoin['BTC-segwit'], '0.00001');
     expect(s.feeFloorPerCoin.containsKey('rule'), isFalse);
     expect(s.engineMinVolumePerCoin['BTC-segwit'], '0.0001');
@@ -80,14 +80,25 @@ void testFeeSchedule() {
     expect(find.byKey(const Key('au-current-fee')), findsOneWidget);
     expect(find.byKey(const Key('au-current-fee-gold')), findsNothing);
 
+    // Verified by the relay but not accepted by the swap engine: 0.10%.
     auDiscountProof.value = AuDiscountProof(
       address: 'AUtestaddress',
       eligible: true,
       expiresAt: DateTime.now().add(const Duration(minutes: 10)),
     );
     await tester.pumpAndSettle();
+    expect(find.byKey(const Key('au-current-fee-gold')), findsNothing);
+
+    auDiscountProof.value = AuDiscountProof(
+      address: 'AUtestaddress',
+      eligible: true,
+      applied: true,
+      expiresAt: DateTime.now().add(const Duration(minutes: 10)),
+    );
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('au-current-fee-gold')), findsOneWidget);
     expect(find.byKey(const Key('au-current-fee')), findsNothing);
+    expect(find.textContaining('0.05%'), findsWidgets);
 
     auDiscountProof.value = AuDiscountProof(
       address: 'AUtestaddress',

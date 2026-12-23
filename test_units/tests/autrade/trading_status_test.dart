@@ -158,31 +158,63 @@ void testTradingStatus() {
     expect(taps, 1);
   });
 
-  test('the 0.05% tier says it is not applied yet wherever it shows', () {
+  test('the 0.05% tier is applied, and no text says otherwise', () {
     final json =
         jsonDecode(File('web/fees/fees.json').readAsStringSync())
             as Map<String, dynamic>;
     final discount = json['discount'] as Map<String, dynamic>;
-    expect(discount['live'], isFalse);
-    expect(discount['status'], 'not_active');
+    expect(discount['live'], isTrue);
+    expect(discount['status'], 'active');
     expect(discount.containsKey('phase'), isFalse);
     expect(discount['proof_works'], isTrue);
-    expect(discount['applied_to_trades'], isFalse);
+    expect(discount['applied_to_trades'], isTrue);
+    expect(discount['taker_sends_if_valid_for_seconds'], 180);
+    expect(discount.containsKey('activates_when'), isFalse);
+    final status = json['trading_status'] as Map<String, dynamic>;
+    expect(status['works_now'], contains('au_discount'));
+    expect(status['not_running_yet'], isNot(contains('au_discount_applied')));
 
+    for (final lang in ['en', 'es', 'fr', 'de', 'ru', 'zh', 'ar', 'he']) {
+      final texts =
+          jsonDecode(File('assets/translations/$lang.json').readAsStringSync())
+              as Map<String, dynamic>;
+      expect(texts.containsKey('auiAuTradingOff'), isFalse, reason: lang);
+      expect(texts.containsKey('auiAuYourRateNotActive'), isFalse);
+      expect(
+        texts['auiAuHowApplied'],
+        contains(RegExp('0[.,]05')),
+        reason: lang,
+      );
+      expect(
+        texts['auiAuSwapVerified'],
+        contains(RegExp('0[.,]05')),
+        reason: lang,
+      );
+      expect(texts['auiAuSwapVerified'], isNot(contains('0.10')));
+      expect(texts['auiAuSwapVerified'], isNot(contains('0,10')));
+    }
     final en =
         jsonDecode(File('assets/translations/en.json').readAsStringSync())
             as Map<String, dynamic>;
-    expect(en['feeTiersAuProof'], contains('not applied yet'));
-    expect(en['auiFeesNotActive'], contains('not applied yet'));
+    expect(en['feeTiersAuProof'], isNot(contains('not applied')));
 
     for (final page in [
       'web/llms.txt',
       'web/fees/index.html',
       'web/agents/index.html',
+      'web/help/index.html',
+      'web/fees/fees.json',
+      'web/fees/relay-keys.json',
+      'README.md',
     ]) {
       final text = File(page).readAsStringSync();
-      expect(text, contains('not applied'), reason: page);
+      expect(text, isNot(contains('not applied')), reason: page);
+      expect(text, isNot(contains('does not apply the 0.05%')), reason: page);
     }
+    expect(
+      File('web/llms.txt').readAsStringSync(),
+      contains('autrade_set_au_attestation'),
+    );
 
     // The AU proof works now, so no text about the 0.05% rate may call it
     // phase B, in any language.

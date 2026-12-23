@@ -2,7 +2,7 @@
   "schema_version": 1,
   "schema": "/fees/#schema",
   "live": true,
-  "status": "preview on real networks: trading is on and swaps use real funds, so use small amounts only; the 0.05% discount is not applied yet",
+  "status": "preview on real networks: trading is on and swaps use real funds, so use small amounts only; a taker with a valid AU proof pays 0.05%",
   "trading_status": {
     "code": "trading_enabled",
     "trading_enabled": true,
@@ -16,7 +16,8 @@
       "prices",
       "fee_estimates",
       "order_book",
-      "eth_usdc_swaps"
+      "eth_usdc_swaps",
+      "au_discount"
     ],
     "pairs": [
       "BTC/USDC",
@@ -25,14 +26,12 @@
     "not_running_yet": [
       "btc_balances",
       "btc_swaps",
-      "market_maker_bot",
-      "au_discount_applied"
+      "market_maker_bot"
     ],
     "why_not_running": {
       "btc_balances": "AuTrade's own BTC Electrum server is not running yet",
       "btc_swaps": "they need the BTC Electrum server too",
-      "market_maker_bot": "AuTrade's own maker bot is not running yet, so the order book is empty until someone posts an offer",
-      "au_discount_applied": "the engine charges 0.10% to everyone; see discount"
+      "market_maker_bot": "AuTrade's own maker bot is not running yet, so the order book is empty until someone posts an offer"
     },
     "network": "AuTrade seed nodes seed1.autrade.io and seed2.autrade.io (netid 7979, running); no Komodo or Gleec servers"
   },
@@ -48,10 +47,11 @@
   "maker_fee_bps": 0,
   "discount_fee_bps": 5,
   "discount": {
-    "live": false,
-    "status": "not_active",
+    "live": true,
+    "status": "active",
     "proof_works": true,
-    "applied_to_trades": false,
+    "applied_to_trades": true,
+    "applies_to": "swaps where you take an offer (taker); makers pay no exchange fee",
     "screen": "/settings/au-discount",
     "requires": "a relay attestation that the taker holds at least min_au",
     "min_au": "0.001",
@@ -66,9 +66,12 @@
     "limit_counts": "new links only; a pair that is already linked does not count again",
     "relay_keys_url": "/fees/relay-keys.json",
     "attestation_example": "/fees/#attestation",
-    "needs_protocol": "a swap-negotiation message that carries the proof between maker and taker (planned NegotiationDataMsg::V4; the engine has V1 to V3 today)",
-    "fallback": "the taker pays taker_fee_bps if the attestation is missing, rejected or expired, or if either the maker's or the taker's engine does not support the planned V4 message",
-    "activates_when": "the V4 swap-protocol update is ready (the relay already runs at https://relay.autrade.io)"
+    "protocol": "the taker's engine sends the attestation in its swap negotiation reply (NegotiationDataMsg::V4); the maker's engine checks the relay key, signature, expiry and that it was issued for the key that signs the taker's swap messages, and both sides then use discount_fee_bps for that swap",
+    "taker_sends_if_valid_for_seconds": 180,
+    "engine_rpc": "autrade_set_au_attestation {attestation} gives the engine the relay's attestation (null removes it); autrade_au_discount_status shows whether a new swap would pay 0.05%",
+    "fallback": "the taker pays taker_fee_bps when it holds no eligible attestation with at least 180 seconds left, for example when the relay cannot be reached",
+    "maker_refuses": "a maker whose engine finds the attestation invalid ends the negotiation before any fee is paid; the swap can be started again",
+    "older_engines": "a maker on an engine without the V4 message cannot read it, so that swap does not start and nothing is paid; all AuTrade nodes run the V4 engine"
   },
   "fee_floor_per_coin": {
     "rule": "if amount x rate is below the coin's floor, the fee is the floor",
@@ -127,7 +130,7 @@
     "live": true,
     "url": "https://relay.autrade.io",
     "keys_url": "/fees/relay-keys.json",
-    "note": "the relay runs; the engine does not apply the 0.05% rate yet, so every swap pays 0.10%",
+    "note": "the relay runs; the swap engine applies 0.05% to a swap whose taker sent a valid, eligible attestation",
     "holds_funds_or_keys": false,
     "can_block_a_swap": false,
     "can_change_the_standard_fee": false,

@@ -41,8 +41,9 @@ first and a desktop app follows. There are no mobile apps yet.
 - [`tools/au-relay`](tools/au-relay/): the AU balance relay, which checks that
   a taker holds at least 0.001 AU and signs a short-lived discount
   attestation (secp256k1). It runs at https://relay.autrade.io, and its key
-  is in [`web/fees/relay-keys.json`](web/fees/relay-keys.json). The engine
-  does not apply the 0.05% rate yet.
+  is in [`web/fees/relay-keys.json`](web/fees/relay-keys.json). The swap
+  engine checks the attestation and applies the 0.05% rate (see
+  [`engine/README.md`](engine/README.md)).
 - [`tools/au-report-worker`](tools/au-report-worker/): the bug report service
   behind the app's Report a bug window, as a Cloudflare Worker at
   report.autrade.io. It emails reports to the developers and keeps nothing.
@@ -52,8 +53,8 @@ first and a desktop app follows. There are no mobile apps yet.
 ## Fees
 
 The taker pays 0.10% of the amount they send, in that coin. Makers pay no
-exchange fee. A 0.05% tier for holders of at least 0.001 AU is planned and not
-active yet; AU itself is not traded on AuTrade. Network fees are separate. Full rules: [`web/fees/`](web/fees/)
+exchange fee. A taker who proves they hold at least 0.001 AU pays 0.05%; AU
+itself is not traded on AuTrade. Network fees are separate. Full rules: [`web/fees/`](web/fees/)
 and [`web/llms.txt`](web/llms.txt).
 
 ## Build and run

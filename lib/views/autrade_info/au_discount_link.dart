@@ -78,7 +78,7 @@ class AuDiscountBox extends StatelessWidget {
 
 /// "Your current fee: 0.10%" next to the Fees heading. It opens the AU
 /// discount screen. With a verified AU discount it shows 0.05% in AuTrade
-/// gold, noting that the rate is not applied while trading is off.
+/// gold when the swap engine applies it.
 class AuCurrentFeeLine extends StatefulWidget {
   const AuCurrentFeeLine({super.key});
 
@@ -111,15 +111,12 @@ class _AuCurrentFeeLineState extends State<AuCurrentFeeLine> {
     return ValueListenableBuilder<AuDiscountProof?>(
       valueListenable: auDiscountProof,
       builder: (context, proof, _) {
-        final verified =
-            proof != null && proof.eligible && proof.isValidAt(DateTime.now());
+        final verified = proof != null && proof.discountAt(DateTime.now());
         final theme = Theme.of(context);
         final color = verified
             ? autradeHeadingColor(context)
             : theme.colorScheme.primary;
-        final rate = verified
-            ? LocaleKeys.auiAuYourRateNotActive.tr(args: ['0.05%'])
-            : '0.10%';
+        final rate = verified ? '0.05%' : '0.10%';
         return InkWell(
           key: Key(verified ? 'au-current-fee-gold' : 'au-current-fee'),
           onTap: () => openAuTradeInfoScreen(SettingsMenuValue.auDiscount),

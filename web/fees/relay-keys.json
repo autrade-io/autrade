@@ -1,5 +1,5 @@
 {
-  "status": "published: the balance relay runs at https://relay.autrade.io; it proves AU holdings, and the swap engine does not apply the 0.05% rate yet",
+  "status": "published: the balance relay runs at https://relay.autrade.io; it proves AU holdings, and the swap engine applies 0.05% to a taker with a valid attestation",
   "live": true,
   "relay_url": "https://relay.autrade.io",
   "format": {

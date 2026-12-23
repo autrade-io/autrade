@@ -7,8 +7,28 @@ commit `d56a7bc5028f10b9c1bb8370bb2ee16444796a23` plus `autrade-kdf.patch`.
 ## What the patch changes
 
 - **Fee rate.** The taker pays 0.10% of the amount they send, for every pair
-  (upstream: 2%, or 1% when GLEEC is in the pair). Makers pay nothing. The
-  0.05% AU-holder tier is not implemented yet.
+  (upstream: 2%, or 1% when GLEEC is in the pair). Makers pay nothing.
+- **AU-holder rate (0.05%).** New module `mm2_main/src/lp_swap/au_discount.rs`.
+  The app gives the engine the balance relay's attestation with the RPC
+  `autrade_set_au_attestation` (`{"attestation": {...}}`, or `null` to remove
+  it); `autrade_au_discount_status` reports whether a new swap would pay
+  0.05%. The engine checks the attestation itself: relay key by `kid`
+  (`RELAY_KEYS`, kept in sync with `web/fees/relay-keys.json`), ES256K
+  signature over the relay's canonical bytes, lifetime of at most 900
+  seconds, not expired, `eligible`, and issued for the wallet's own key. As a
+  taker, the engine sends it in the negotiation reply as a new message
+  version, `NegotiationDataMsg::V4` (V3 plus the attestation), when it stays
+  valid for 180 more seconds. The maker's engine checks it for the key that
+  signs the taker's swap messages; if it fails, the maker ends the
+  negotiation before any fee is paid. Both sides store the decision in their
+  `Negotiated` event (`au_discount`), so a restarted swap keeps the rate, and
+  both compute the fee with `DexFee::new_for_swap`. Without an attestation
+  the taker sends V3 as before and pays 0.10%. A maker on an older engine
+  cannot read V4, so that swap does not start and nothing is paid. Swaps on
+  the newer state-machine protocol (`use_trading_proto_v2`, off in AuTrade)
+  stay at 0.10%. Fee estimates before a swap (`trade_preimage`) show 0.05%
+  when the engine holds a usable attestation; `max_taker_vol` and the
+  balance check at swap start still allow for 0.10%.
 - **Fee key.** The fee goes to one compressed secp256k1 public key, set at
   build time with `AUTRADE_DEX_FEE_PUBKEY`. Each coin derives its own address
   from that key. BTC and other UTXO coins: a P2PKH output to the key's

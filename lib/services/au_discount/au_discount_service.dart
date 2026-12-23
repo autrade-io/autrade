@@ -16,6 +16,8 @@ class AuDiscountProof {
     this.waitForConfirmations = false,
     this.blockHeight,
     this.sourceMode,
+    this.attestation,
+    this.applied = false,
   });
 
   /// The AU address the user proved. It stays in memory on this device only.
@@ -38,7 +40,56 @@ class AuDiscountProof {
   /// holder_outpoints (the holder named them and the node checked each).
   final String? sourceMode;
 
+  /// The relay's signed attestation, as it came. The app hands it to the
+  /// swap engine, which checks it again and sends it to the maker.
+  final Map<String, dynamic>? attestation;
+
+  /// True when the swap engine accepted the attestation, so a swap started
+  /// now as a taker pays 0.05%.
+  final bool applied;
+
   bool isValidAt(DateTime now) => now.isBefore(expiresAt);
+
+  /// True when a swap started at [now] pays the 0.05% rate.
+  bool discountAt(DateTime now) => eligible && applied && isValidAt(now);
+
+  AuDiscountProof withApplied(bool value) => AuDiscountProof(
+    address: address,
+    eligible: eligible,
+    expiresAt: expiresAt,
+    waitForConfirmations: waitForConfirmations,
+    blockHeight: blockHeight,
+    sourceMode: sourceMode,
+    attestation: attestation,
+    applied: value,
+  );
+}
+
+/// Hands the relay's attestation to the swap engine. The engine checks the
+/// relay key, the signature, the expiry and the wallet key itself. A swap
+/// started as a taker then sends the attestation to the maker, and both
+/// sides use 0.05%. Without it, or if the engine refuses it, swaps pay 0.10%.
+class AuDiscountEngine {
+  const AuDiscountEngine._();
+
+  /// Gives the engine [attestation], or removes the one it holds when null.
+  /// Returns true when the engine will use it for new swaps.
+  static Future<bool> apply(
+    KomodoDefiSdk sdk,
+    Map<String, dynamic>? attestation,
+  ) async {
+    try {
+      final response = await sdk.client.executeRpc(<String, dynamic>{
+        'mmrpc': '2.0',
+        'method': 'autrade_set_au_attestation',
+        'params': <String, dynamic>{'attestation': attestation},
+      });
+      final result = response['result'];
+      return attestation != null && result is Map && result['active'] == true;
+    } catch (_) {
+      return false;
+    }
+  }
 }
 
 /// The proof from this session, so the fees and swap screens can show it.
@@ -364,6 +415,7 @@ class AuDiscountService {
       sourceMode: check is Map && check['source_mode'] is String
           ? check['source_mode'] as String
           : null,
+      attestation: Map<String, dynamic>.from(attestation),
     );
   }
 }

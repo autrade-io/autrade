@@ -24,8 +24,8 @@ status: trading_enabled
 stage: preview_real_funds
 trading_enabled: true
 real_funds: true
-works_now: wallet, prices, fee_estimates, order_book, eth_usdc_swaps
-not_running_yet: btc_balances, btc_swaps, market_maker_bot, au_discount_applied
+works_now: wallet, prices, fee_estimates, order_book, eth_usdc_swaps, au_discount
+not_running_yet: btc_balances, btc_swaps, market_maker_bot
 pairs: BTC/USDC, ETH/USDC
 ```
 
@@ -69,15 +69,15 @@ The same status is in /fees/fees.json under `trading_status`.
 - Standard exchange fee: 0.10% of the amount the taker sends, paid by the
   taker only, in the coin the taker sends. Same rate on every pair.
 - Rates in /fees/fees.json are in basis points: taker_fee_bps 10 (0.10%),
-  discount_fee_bps 5 (0.05%, not active yet), maker_fee_bps 0. Amounts are decimal strings
+  discount_fee_bps 5 (0.05%), maker_fee_bps 0. Amounts are decimal strings
   in whole coins.
 - Fee floor: on BTC the fee is never below 0.00001 BTC. ETH and USDC have
   no floor.
 - Discounted fee: 0.05% for a taker who proves they hold at least 0.001 AU,
   at the wallet's own AU address or in an AurumCoin wallet.
-  The proof works now (app: Settings > AU fee discount; sign once). The
-  rate is not applied to trades yet: applying it needs the swap-protocol
-  update below. Today every taker pays 0.10%.
+  The proof works now (app: Settings > AU fee discount; sign once), and the
+  swap engine applies the 0.05% rate to swaps where you take an offer, as
+  described below.
 - The 0.05% discount is optional. It needs at least 0.001 AU, proven with
   a signature: the AuTrade wallet's own AU address signs for you, or you
   sign with an AurumCoin wallet (or any AU P2PKH key). It is mainly for people who already hold
@@ -120,13 +120,23 @@ The same status is in /fees/fees.json under `trading_status`.
   hold funds or keys, block a swap or change the 0.10% fee. If an
   attestation is missing or rejected, the taker simply pays the regular
   0.10%. It has no part in approving, changing or cancelling a trade.
-- The relay runs at https://relay.autrade.io (key id relay-btc1). The 0.05%
-  tier is still not applied: it also needs a swap-protocol update that
-  carries the discount proof between the two sides.
-- The proof needs a new negotiation message between the two engines
-  (planned NegotiationDataMsg::V4; the engine has V1 to V3 today). Unless
-  both the maker's and the taker's engines support V4, the discount is not
-  applied and the taker pays 0.10%.
+- The relay runs at https://relay.autrade.io (key id relay-btc1).
+- How the discount reaches a swap: give your engine the relay's attestation
+  with the RPC autrade_set_au_attestation {"attestation": {...}} (null
+  removes it; autrade_au_discount_status shows whether a new swap would pay
+  0.05%). The engine checks it itself and refuses one that is not valid for
+  its wallet key.
+- When you take an offer, your engine sends the attestation in its swap
+  negotiation reply (NegotiationDataMsg::V4), but only if it stays valid
+  for 180 more seconds. The maker's engine checks the relay key, the
+  signature, the expiry and that it was issued for the key that signs your
+  swap messages. Both sides then use 0.05% for that swap, and a restarted
+  swap keeps the same rate.
+- No attestation (relay unreachable, proof expired, not linked): nothing is
+  sent and the swap pays 0.10%. A maker that finds the attestation invalid
+  ends the negotiation before any fee is paid; start the swap again. A maker
+  on an engine without V4 cannot read the message, so that swap does not
+  start and nothing is paid. All AuTrade nodes run the V4 engine.
 - Attestation fields: v, kid, takerKey, auRef, eligible, issuedAt,
   expiresAt, sig. A made-up example is at /fees/#attestation.
 - Signature: ES256K (secp256k1 ECDSA over SHA-256) of
@@ -221,7 +231,14 @@ this build does not return them.
   be checked and the trade is blocked. Retry when prices load.
 - missing_attestation (planned): no valid AU attestation. The trade can go
   ahead at 0.10%. Do not hold a trade open to wait for one. To get 0.05%,
-  fetch a fresh attestation before the next quote.
+  fetch a fresh attestation and give it to the engine
+  (autrade_set_au_attestation) before the next trade.
+- "Maker sent negotiated = false" (NegotiateFailed) after your engine sent
+  an attestation: the maker's engine may have refused it (its own log says
+  "AU discount attestation refused: <reason>", for example EXPIRED). No fee
+  was paid. Fetch a fresh attestation, or remove it
+  (autrade_set_au_attestation with null) to trade at 0.10%, then start the
+  swap again.
 - swap_timeout (planned name; the engine already does this): a step did not
   happen before its deadline. The engine stops the swap and refunds the
   locked funds after the time-lock expires, as long as it is running. The

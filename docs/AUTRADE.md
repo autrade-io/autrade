@@ -157,8 +157,10 @@ amounts. Each part passes only if the client and the bot show no errors.
 1. Base fee. Make a small swap at the standard 0.10% fee with no AU proof.
    The bot must check that the fee was paid to the fixed fee address.
 2. AU discount. Link an AU address that holds at least 0.001 AU (with 6
-   confirmations) and make a small swap. The quote and the swap must use
-   0.05%, and the bot must accept the proof.
+   confirmations) and make a small swap as the taker. The swap form must
+   say "AU discount: verified. This swap pays 0.05%.", the fee transaction
+   must be 0.05% of the amount sent, and the bot (running the V4 engine)
+   must accept the proof and the fee.
 3. Fail-open. Stop or block the AU discount service, or make it time out,
    and make a small swap with the same linked address. The swap must go
    on at 0.10% with no error in the client or the bot. The app shows
