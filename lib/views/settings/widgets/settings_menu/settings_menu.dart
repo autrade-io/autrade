@@ -29,19 +29,23 @@ class SettingsMenu extends StatelessWidget {
     return BlocBuilder<AuthBloc, AuthBlocState>(
       builder: (context, state) {
         final showSecurity = state.currentUser?.wallet.isHW == false;
+        // The side menu with Help and info shows on a computer only.
+        final noSideMenu = !isDesktop;
 
         final Set<SettingsMenuValue> menuItems = <SettingsMenuValue>{
           SettingsMenuValue.general,
           if (showSecurity) SettingsMenuValue.security,
           SettingsMenuValue.privacy,
-          SettingsMenuValue.terms,
-          // On a phone only: on a computer the side menu next to this list
-          // already has Report a bug. Without a report service it says so.
-          if (isMobile) SettingsMenuValue.feedback,
-          SettingsMenuValue.help,
-          SettingsMenuValue.fees,
+          // Only where there is no side menu (phone and tablet): on a
+          // computer the side menu next to this list already has Terms of
+          // Service, Report a bug, How it works, Fees and For AI agents.
+          // Without a report service Report says so.
+          if (noSideMenu) SettingsMenuValue.terms,
+          if (noSideMenu) SettingsMenuValue.feedback,
+          if (noSideMenu) SettingsMenuValue.help,
+          if (noSideMenu) SettingsMenuValue.fees,
           SettingsMenuValue.auDiscount,
-          SettingsMenuValue.agents,
+          if (noSideMenu) SettingsMenuValue.agents,
         };
         final items = menuItems
             .map((item) => _buildItem(item, isMobile, context))

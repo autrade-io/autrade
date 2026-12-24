@@ -276,12 +276,30 @@ void testUiBatch1224() {
       expect(src, contains('abbr2Ticker(swap.buyCoin)'));
     });
 
-    test('Report a bug shows once on a computer', () {
+    test('help rows and Report a bug show once on a computer', () {
       final settings = _read(
         'lib/views/settings/widgets/settings_menu/settings_menu.dart',
       );
-      expect(settings, contains('if (isMobile) SettingsMenuValue.feedback'));
       final side = _read('lib/views/common/main_menu/info_links.dart');
+      expect(settings, contains('final noSideMenu = !isDesktop;'));
+      for (final item in ['feedback', 'terms', 'help', 'fees', 'agents']) {
+        expect(
+          settings,
+          contains('if (noSideMenu) SettingsMenuValue.$item,'),
+          reason: item,
+        );
+      }
+      // The AU discount page is not in the side menu, so it stays listed.
+      expect(settings, contains('          SettingsMenuValue.auDiscount,'));
+      // Every row taken out of the list on a computer is in the side menu.
+      for (final key in [
+        'info-link-help',
+        'info-link-fees',
+        'info-link-agents',
+        'info-link-terms',
+      ]) {
+        expect("'$key'".allMatches(side).length, 1, reason: key);
+      }
       expect("'info-link-report'".allMatches(side).length, 1);
     });
   });
