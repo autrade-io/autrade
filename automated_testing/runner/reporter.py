@@ -15,7 +15,7 @@ REPORT_TEMPLATE = Template("""\
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gleec QA Report — {{ run.timestamp }}</title>
+<title>AuTrade QA Report — {{ run.timestamp }}</title>
 <style>
   :root {
     --bg: #1a1a2e; --surface: #16213e; --card: #0f3460;
@@ -79,7 +79,7 @@ REPORT_TEMPLATE = Template("""\
 </style>
 </head>
 <body>
-<h1>Gleec Wallet QA Report</h1>
+<h1>AuTrade QA Report</h1>
 <div class="meta">
   {{ run.timestamp }} &middot; {{ run.base_url }} &middot;
   Engine: {{ run.engine }} &middot; Model: {{ run.model }} &middot;

@@ -1,8 +1,8 @@
 # =============================================================================
-# Gleec Wallet — Skyvern Automated Test Matrix (Web Only)
+# AuTrade — Skyvern Automated Test Matrix (Web Only)
 # =============================================================================
 #
-# Converted from GLEEC_WALLET_MANUAL_TEST_CASES.md for the Skyvern + Ollama
+# Converted from the upstream manual test cases for the Skyvern + Ollama
 # vision-based QA runner. Only Grade-A (fully automatable) and Grade-B
 # (partially automatable UI steps) tests are included.
 #
@@ -15,7 +15,7 @@
 # =============================================================================
 
 config:
-  base_url: "https://app.gleecwallet.com"     # Or your QA staging URL
+  base_url: "http://localhost:8080"     # Or your QA staging URL
   default_engine: "skyvern-2.0"
   max_steps_per_test: 30
   timeout_per_test: 180
@@ -115,7 +115,7 @@ tests:
     max_steps: 30
     timeout: 300
     prompt: |
-      You are completing the wallet creation flow for a Gleec Wallet.
+      You are completing the wallet creation flow for an AuTrade.
       If you see a seed confirmation challenge (asking you to select or enter specific seed words
       in a certain order), complete it by clicking the correct words in the correct order.
       The words should be visible on screen as clickable chips or buttons.

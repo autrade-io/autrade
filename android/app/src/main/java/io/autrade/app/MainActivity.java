@@ -1,4 +1,4 @@
-package com.gleec.gleecdex;
+package io.autrade.app;
 
 import android.app.Activity;
 import android.content.Intent;

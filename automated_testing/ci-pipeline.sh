@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # =============================================================================
-# Gleec QA Automation — CI Pipeline
+# AuTrade QA Automation — CI Pipeline
 # =============================================================================
 # Exit codes:
 #   0 = all tests passed
@@ -17,7 +17,7 @@ cd "$SCRIPT_DIR"
 MATRIX="${MATRIX:-test_matrix.yaml}"
 ARTIFACTS_DIR="${CI_ARTIFACTS_DIR:-results}"
 
-echo "=== Gleec QA CI Pipeline ==="
+echo "=== AuTrade QA CI Pipeline ==="
 mkdir -p "$ARTIFACTS_DIR"
 
 # ---------------------------------------------------------------------------

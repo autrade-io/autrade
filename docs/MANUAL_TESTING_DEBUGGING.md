@@ -117,7 +117,7 @@ At the time of writing used branch [gen-recoverable-swap](https://github.com/GLE
    ```
 
 5. Copy swap with for your seedphrase to 'assets/debug_data.json', see [Debug Login](#debug-login)
-6. Run Gleec Wallet in debug mode and click 'Debug Login' button in the top right corner
+6. Run AuTrade in debug mode and click 'Debug Login' button in the top right corner
 7. Imported swaps should appear in history on the DEX page
 
 Explanation for env variables:
@@ -129,7 +129,7 @@ Explanation for env variables:
 
 ### iOS Crash Logs
 
-Look for entries starting with or containing "Runner" or "GLEEC"
+Look for entries starting with or containing "Runner" or "AuTrade"
 
 - On a real device: Go to Settings -> Privacy -> Analytics & Improvements -> Analytics Data
 - In Simulator: ~/Library/Logs/DiagnosticReports/

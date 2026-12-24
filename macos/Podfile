@@ -54,7 +54,9 @@ post_install do |installer|
     end
   end
 
-  team_id = 'B52ZCS7TMQ'
+  # AuTrade: set this to your own Apple developer team id before a signed
+  # release build (it was the upstream project's team).
+  team_id = ENV.fetch('AUTRADE_APPLE_TEAM_ID', '')
   installer.pods_project.targets.each do |t|
     t.build_configurations.each do |cfg|
       next unless cfg.name == 'Release-production'

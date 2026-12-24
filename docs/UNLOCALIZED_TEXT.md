@@ -22,7 +22,6 @@ Generated: 2026-02-04
 ## Settings & support
 - `lib/views/settings/widgets/general_settings/app_version_number.dart:49` — "Error: ${state.message}"
 - `lib/views/settings/widgets/general_settings/app_version_number.dart:101` — "$label:" (localized label + colon)
-- `lib/views/settings/widgets/support_page/support_page.dart:101` — "https://www.gleec.com/contact"
 
 ## Fiat
 - `lib/views/fiat/fiat_tab_bar.dart:44` — "Form"

@@ -2,8 +2,8 @@
 Version=1.0
 Type=Application
 Name=AuTrade
-Exec=./GleecDEX
-Icon=./GleecDEX.png
+Exec=./AuTrade
+Icon=./AuTrade.png
 Categories=Office;Finance;
 Terminal=false
 StartupNotify=true

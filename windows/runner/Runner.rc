@@ -92,9 +92,9 @@ BEGIN
             VALUE "CompanyName", "AuTrade" "\0"
             VALUE "FileDescription", "AuTrade" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "gleecdex" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2025 GLEEC. All rights reserved." "\0"
-            VALUE "OriginalFilename", "gleecdex.exe" "\0"
+            VALUE "InternalName", "autrade" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2025 GLEEC; (C) 2027 AuTrade.io contributors. GPL-3.0." "\0"
+            VALUE "OriginalFilename", "autrade.exe" "\0"
             VALUE "ProductName", "AuTrade" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END

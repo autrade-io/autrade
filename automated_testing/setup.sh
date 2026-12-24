@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "=== Gleec QA Automation Setup ==="
+echo "=== AuTrade QA Automation Setup ==="
 
 # ---------------------------------------------------------------------------
 # Platform detection

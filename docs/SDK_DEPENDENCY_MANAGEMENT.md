@@ -1,10 +1,10 @@
 # SDK Dependency Management
 
-This document describes how to manage SDK dependencies in the Gleec Wallet project.
+This document describes how to manage SDK dependencies in the AuTrade project.
 
 ## SDK Dependencies
 
-The Gleec Wallet relies on several SDK packages maintained in the [komodo-defi-sdk-flutter](https://github.com/GLEECBTC/komodo-defi-sdk-flutter) repository. These packages include:
+AuTrade relies on several SDK packages maintained in the [komodo-defi-sdk-flutter](https://github.com/GLEECBTC/komodo-defi-sdk-flutter) repository. These packages include:
 
 - `komodo_cex_market_data`
 - `komodo_defi_sdk`
@@ -24,7 +24,7 @@ We have an automated process to update these SDK dependencies using a GitHub Act
 
 To manually trigger the SDK roll workflow:
 
-1. Go to the [GitHub Actions tab](https://github.com/GLEECBTC/gleec-wallet/actions)
+1. Go to the [GitHub Actions tab](https://github.com/autrade-io/autrade/actions)
 2. Select the "Roll SDK Packages" workflow
 3. Click "Run workflow"
 4. Configure options:
@@ -47,7 +47,7 @@ For development or testing purposes, you can run the SDK roll script manually on
 1. Clone the repository if you haven't already:
 
    ```bash
-   git clone https://github.com/GLEECBTC/gleec-wallet.git
+   git clone https://github.com/autrade-io/autrade.git
    cd komodo-wallet
    ```
 

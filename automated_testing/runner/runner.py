@@ -1,4 +1,4 @@
-"""Hardened test runner — main orchestration for Gleec QA automation.
+"""Hardened test runner — main orchestration for AuTrade QA automation.
 
 Usage:
     python -m runner.runner [--matrix PATH] [--tag TAG] [--single]
@@ -540,7 +540,7 @@ async def main(
 
 def cli() -> None:
     parser = argparse.ArgumentParser(
-        description="Gleec Wallet QA Automation Runner"
+        description="AuTrade QA Automation Runner"
     )
     parser.add_argument(
         "--matrix",

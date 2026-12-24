@@ -48,7 +48,7 @@ if (flutterVersionName == null) {
 def supportedReleaseAbis = ['armeabi-v7a', 'arm64-v8a']
 
 android {
-    namespace 'com.gleec.gleecdex'
+    namespace 'io.autrade.app'
 
     compileSdk 36
     compileOptions {
@@ -63,7 +63,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.gleec.gleecdex"
+        applicationId "io.autrade.app"
         minSdkVersion 28
         targetSdkVersion 36
         versionCode flutterVersionCode.toInteger()

@@ -1,4 +1,4 @@
-"""Pydantic data models for the Gleec QA test runner."""
+"""Pydantic data models for the AuTrade QA test runner."""
 
 from __future__ import annotations
 
