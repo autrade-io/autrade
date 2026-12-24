@@ -5,8 +5,9 @@ taker can get the 0.05% fee tier. Discount proof only: the relay holds no
 funds and no user keys, cannot block a swap and cannot change the 0.10% fee.
 If an attestation is missing or rejected, the taker pays 0.10%.
 
-**Status:** tested locally against a mock AU node. Not deployed. The 0.05%
-tier is not active yet (it also needs the planned `NegotiationDataMsg::V4`).
+**Status:** deployed at https://relay.autrade.io (key id `relay-btc1`),
+reading AuTrade's own AurumCoin node. The 0.05% tier is active: the swap
+engine carries the attestation in `NegotiationDataMsg::V4` and applies it.
 
 ## Flow
 

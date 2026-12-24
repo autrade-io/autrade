@@ -4,11 +4,11 @@ Sells **0.001 AU for 0.001 BTC, once per user**, so someone with no AU can
 get the 0.05% fee tier. It is a small separate service, not part of the
 exchange: the exchange never holds funds, and AU is not a trading pair.
 
-**Status:** built and tested locally with mocks and a test network. Not
-deployed. **Closed by default:** it takes no order unless
-`AUTRADE_SALE_OPEN=true`, and it sends no AU unless `AUTRADE_SALE_SEND=live`.
-Turning real sales on waits for the project owner, after an accountant and
-a lawyer.
+**Status:** built and tested locally with mocks and a test network. The
+project owner has approved the sale; it is not deployed yet and stays off
+until launch (it also needs AuTrade's own Bitcoin Electrum server).
+**Closed by default:** it takes no order unless `AUTRADE_SALE_OPEN=true`,
+and it sends no AU unless `AUTRADE_SALE_SEND=live`.
 
 ## How it works
 
