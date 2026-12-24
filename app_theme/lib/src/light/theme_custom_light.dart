@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../common/price_trend_colors.dart';
 import '../common/theme_custom_base.dart';
 
 class ThemeCustomLight extends ThemeExtension<ThemeCustomLight>
@@ -60,9 +62,9 @@ class ThemeCustomLight extends ThemeExtension<ThemeCustomLight>
   @override
   final Color noColor = Colors.transparent;
   @override
-  final Color increaseColor = const Color(0xFF00C3AA);
+  final Color increaseColor = PriceTrendColors.up;
   @override
-  final Color decreaseColor = const Color.fromRGBO(229, 33, 103, 1);
+  final Color decreaseColor = PriceTrendColors.down;
   @override
   final Color zebraDarkColor = const Color.fromRGBO(251, 251, 251, 1);
   @override
@@ -154,9 +156,9 @@ class ThemeCustomLight extends ThemeExtension<ThemeCustomLight>
     expandMore: Color.fromRGBO(58, 61, 66, 1),
   );
   @override
-  final Color asksColor = const Color(0xffe52167);
+  final Color asksColor = PriceTrendColors.down;
   @override
-  final Color bidsColor = const Color(0xFF00C3AA);
+  final Color bidsColor = PriceTrendColors.up;
   @override
   final Color targetColor = Colors.orange;
   @override

@@ -9,6 +9,7 @@ import 'src/new_theme/new_theme_dark.dart';
 import 'src/new_theme/new_theme_light.dart';
 import 'src/theme_global.dart';
 
+export 'src/common/price_trend_colors.dart';
 export 'src/dark/theme_custom_dark.dart';
 export 'src/light/theme_custom_light.dart';
 export 'src/new_theme/extensions/color_scheme_extension.dart';

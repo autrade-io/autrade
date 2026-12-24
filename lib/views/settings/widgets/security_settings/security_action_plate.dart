@@ -291,7 +291,7 @@ class _ActionTitle extends StatelessWidget {
           width: 7,
           height: 7,
           decoration: BoxDecoration(
-            color: warningIndicatorColor ?? theme.custom.decreaseColor,
+            color: warningIndicatorColor ?? theme.custom.warningColor,
             borderRadius: BorderRadius.circular(7 / 2),
           ),
         ),

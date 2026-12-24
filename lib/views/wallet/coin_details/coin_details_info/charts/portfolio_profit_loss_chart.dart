@@ -1,3 +1,4 @@
+import 'package:app_theme/app_theme.dart';
 import 'package:dragon_charts_flutter/dragon_charts_flutter.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -278,8 +279,8 @@ class _PortfolioProfitLossTooltip extends StatelessWidget {
             '$adjective${NumberFormat.currency(symbol: '\$', decimalDigits: 2).format(portfolioValue.abs())}',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: portfolioValue > 0
-                  ? Colors.green
-                  : Theme.of(context).colorScheme.error,
+                  ? theme.custom.increaseColor
+                  : theme.custom.decreaseColor,
               fontWeight: FontWeight.w600,
             ),
           ),

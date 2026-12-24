@@ -1,3 +1,4 @@
+import 'package:app_theme/app_theme.dart';
 import 'package:dragon_charts_flutter/dragon_charts_flutter.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -32,8 +33,8 @@ class CoinSparkline extends StatelessWidget {
               maxHeight: 35,
               child: SparklineChart(
                 data: snapshot.data!,
-                positiveLineColor: Colors.green,
-                negativeLineColor: Colors.red,
+                positiveLineColor: theme.custom.increaseColor,
+                negativeLineColor: theme.custom.decreaseColor,
                 lineThickness: 1.0,
                 isCurved: true,
               ),

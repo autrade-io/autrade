@@ -105,7 +105,7 @@ class _StatesOfPage extends StatelessWidget {
       final bool isDenied = localState.response.status == FaucetStatus.denied;
       return _FaucetResult(
         color: isDenied
-            ? theme.custom.decreaseColor
+            ? theme.custom.warningColor
             : theme.custom.headerFloatBoxColor,
         icon: isDenied ? Icons.close_rounded : Icons.check_rounded,
         message: localState.response.message,
@@ -113,7 +113,7 @@ class _StatesOfPage extends StatelessWidget {
       );
     } else if (localState is FaucetRequestError) {
       return _FaucetResult(
-        color: theme.custom.decreaseColor,
+        color: theme.custom.warningColor,
         icon: Icons.close_rounded,
         message: localState.message,
         onClose: onClose,

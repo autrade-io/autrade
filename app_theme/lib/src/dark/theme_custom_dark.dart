@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../common/price_trend_colors.dart';
 import '../common/theme_custom_base.dart';
 
 class ThemeCustomDark extends ThemeExtension<ThemeCustomDark>
@@ -62,9 +63,9 @@ class ThemeCustomDark extends ThemeExtension<ThemeCustomDark>
   @override
   final Color noColor = Colors.transparent;
   @override
-  final Color increaseColor = const Color(0xFF00C058); // OK color
+  final Color increaseColor = PriceTrendColors.up;
   @override
-  final Color decreaseColor = const Color(0xFFE52167); // Warning color
+  final Color decreaseColor = PriceTrendColors.down;
   @override
   final Color zebraDarkColor = const Color(0xFF0F0F0F);
   @override
@@ -142,10 +143,7 @@ class ThemeCustomDark extends ThemeExtension<ThemeCustomDark>
     activeOrderFormTab: Color.fromRGBO(255, 255, 255, 1),
     inactiveOrderFormTab: Color.fromRGBO(152, 155, 182, 1),
     formPlateGradient: LinearGradient(
-      colors: [
-        Color.fromRGBO(42, 34, 16, 1),
-        Color.fromRGBO(20, 20, 20, 1),
-      ],
+      colors: [Color.fromRGBO(42, 34, 16, 1), Color.fromRGBO(20, 20, 20, 1)],
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
     ),
@@ -165,9 +163,9 @@ class ThemeCustomDark extends ThemeExtension<ThemeCustomDark>
     expandMore: Color.fromRGBO(153, 168, 181, 1),
   );
   @override
-  final Color asksColor = const Color(0xFFE52167); // Warning
+  final Color asksColor = PriceTrendColors.down;
   @override
-  final Color bidsColor = const Color(0xFF00C058); // OK color
+  final Color bidsColor = PriceTrendColors.up;
   @override
   final Color targetColor = Colors.orange;
   @override
