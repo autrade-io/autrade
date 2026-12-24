@@ -1,0 +1,178 @@
+#!/usr/bin/env bash
+# AuTrade btc1 backup: one encrypted file with everything that cannot be
+# downloaded again (bot wallet, relay keys, passwords and settings).
+#
+#   sudo autrade-btc1-backup            make a new encrypted backup
+#   sudo autrade-btc1-backup --verify FILE
+#                                       restore test: decrypt FILE into a
+#                                       throwaway folder, check every file
+#                                       against its sha256 and against the
+#                                       live server, then delete the folder
+#
+# The backup is a tar archive encrypted with gpg (AES-256) using a passphrase
+# typed on this server only. The unencrypted archive is never written to
+# disk: tar streams straight into gpg. Chain data (Bitcoin, Fulcrum,
+# AurumCoin, the explorer database) is left out, because it can be
+# downloaded or rebuilt again.
+# Backups go to ~ubuntu/autrade-backups (mode 600, owned by ubuntu) so they
+# can be copied to a PC with scp. The newest 6 are kept on the server.
+set -euo pipefail
+
+OUT_USER="${SUDO_USER:-ubuntu}"
+OUT_DIR="$(getent passwd "$OUT_USER" | cut -d: -f6)/autrade-backups"
+KEEP=6
+
+# Files and folders that go into the backup. Missing ones are skipped and
+# listed in the manifest, so a backup on a server without AU still works.
+PATHS=(
+  /etc/autrade-bot                       # bot wallet (kdf.json holds the private key), bot settings
+  /var/lib/autrade-bot/db                # bot swap records, needed to finish or refund running swaps
+  /etc/au-relay                          # relay signing key, its public part, relay settings
+  /var/lib/au-relay/autrade-relay.db.hashkey   # key that hashes AU addresses in the relay database
+  /etc/autrade-btc1                      # AurumCoin RPC and MongoDB passwords, certificate hook
+  /etc/bitcoin/bitcoin.conf              # Bitcoin Core settings (rpcauth for Fulcrum)
+  /etc/fulcrum/fulcrum.conf              # Fulcrum settings
+  /etc/fulcrum/rpc.secret                # Fulcrum's Bitcoin RPC password
+  /etc/aurumcoin/aurumcoin.conf          # AurumCoin node settings
+  /opt/autrade-explorer/settings.json    # explorer settings
+)
+
+# say TEXT: prints a step heading.
+say()  { printf '\n==> %s\n' "$*"; }
+# fail TEXT: prints "STOPPED: TEXT" to stderr and exits 1.
+fail() { printf '\nSTOPPED: %s\n' "$*" >&2; exit 1; }
+
+[ "$(id -u)" -eq 0 ] || fail "Run with sudo: sudo autrade-btc1-backup"
+command -v gpg >/dev/null || fail "gpg is not installed."
+
+# make_snapshot DIR
+#   Copies everything in PATHS into DIR, keeping owners and modes, and writes
+#   DIR/MANIFEST.sha256 (sha256 of every file) and DIR/INFO.txt. The relay
+#   database is copied with SQLite's backup API, so the copy is consistent
+#   while the relay keeps running. DIR must be a private folder (mode 700).
+make_snapshot() {
+  local dir="$1" p
+  : > "$dir/MISSING.txt"
+  for p in "${PATHS[@]}"; do
+    if [ -e "$p" ]; then
+      cp -a --parents "$p" "$dir/"
+    else
+      echo "$p" >> "$dir/MISSING.txt"
+    fi
+  done
+  if [ -f /var/lib/au-relay/autrade-relay.db ]; then
+    install -d -m 0700 "$dir/var/lib/au-relay"
+    python3 -I - /var/lib/au-relay/autrade-relay.db "$dir/var/lib/au-relay/autrade-relay.db" <<'PY'
+# Consistent copy of a live SQLite database (WAL included) with the backup API.
+import sqlite3, sys
+src = sqlite3.connect(f"file:{sys.argv[1]}?mode=ro", uri=True)
+dst = sqlite3.connect(sys.argv[2])
+src.backup(dst)
+dst.close(); src.close()
+PY
+    chown --reference=/var/lib/au-relay/autrade-relay.db "$dir/var/lib/au-relay/autrade-relay.db"
+    chmod 0600 "$dir/var/lib/au-relay/autrade-relay.db"
+  fi
+  {
+    echo "AuTrade btc1 backup"
+    echo "made:     $(date -u '+%Y-%m-%d %H:%M:%S UTC')"
+    echo "server:   $(hostname -f 2>/dev/null || hostname)"
+  } > "$dir/INFO.txt"
+  (cd "$dir" && find . -type f ! -name MANIFEST.sha256 -print0 | sort -z | xargs -0 sha256sum > MANIFEST.sha256)
+}
+
+# ask_new_passphrase
+#   Asks for a new backup passphrase twice, without showing it, and sets PASS.
+#   Refuses one shorter than 12 characters or two entries that differ, so a
+#   typo cannot lock the backup. PASS is unset right after use.
+ask_new_passphrase() {
+  local again
+  while true; do
+    read -r -s -p "New backup passphrase (12 characters or more): " PASS; echo
+    read -r -s -p "Type it again: " again; echo
+    if [ "${#PASS}" -lt 12 ]; then echo "    Too short, try again."; continue; fi
+    if [ "$PASS" != "$again" ]; then echo "    The two did not match, try again."; continue; fi
+    break
+  done
+  unset again
+}
+
+# make_backup
+#   Builds a snapshot in a private temporary folder, streams it through tar
+#   into gpg (the person types the passphrase twice), writes the encrypted
+#   file to OUT_DIR, deletes the snapshot, keeps the newest KEEP backups and
+#   prints the file name and its sha256 for checking the copy on the PC.
+make_backup() {
+  local tmp out
+  tmp="$(mktemp -d /root/autrade-backup.XXXXXX)"
+  chmod 0700 "$tmp"
+  trap 'rm -rf "${tmp:?}"' EXIT
+  say "Collecting the files"
+  make_snapshot "$tmp"
+  if [ -s "$tmp/MISSING.txt" ]; then
+    echo "    Not on this server (skipped):"; sed 's/^/      /' "$tmp/MISSING.txt"
+  fi
+  install -d -m 0700 -o "$OUT_USER" -g "$OUT_USER" "$OUT_DIR"
+  out="$OUT_DIR/btc1-backup-$(date -u +%Y%m%d-%H%M).tar.gz.gpg"
+  say "Encrypting. Choose a passphrase you will remember and write it on paper; without it the backup cannot be opened."
+  ask_new_passphrase
+  # printf is a shell builtin, so the passphrase reaches gpg through a pipe
+  # and never appears in a command line, a file or the process list.
+  tar -C "$tmp" -czf - . | gpg --batch --pinentry-mode loopback --passphrase-fd 3 \
+      --symmetric --cipher-algo AES256 --s2k-mode 3 --s2k-count 65011712 --s2k-digest-algo SHA512 \
+      --no-symkey-cache -o "$out" 3< <(printf '%s\n' "$PASS") \
+    || { unset PASS; rm -f -- "$out"; fail "Encryption failed; no backup was written."; }
+  unset PASS
+  chown "$OUT_USER:$OUT_USER" "$out"; chmod 0600 "$out"
+  rm -rf "${tmp:?}"; trap - EXIT
+  # Keep the newest KEEP backups on the server.
+  find "$OUT_DIR" -maxdepth 1 -name 'btc1-backup-*.tar.gz.gpg' -printf '%T@ %p\n' | sort -rn \
+    | awk -v k="$KEEP" 'NR>k{print $2}' | while read -r old; do rm -f -- "$old"; done
+  say "Done"
+  echo "    file:   $out"
+  echo "    sha256: $(sha256sum "$out" | cut -d' ' -f1)"
+  echo "    Next: copy it to your PC (see INSTRUCTIONS-backup.md) and check that the sha256 matches."
+}
+
+# verify_backup FILE
+#   Restore test. Decrypts FILE (asks for the passphrase) into a throwaway
+#   folder under /root, checks MANIFEST.sha256, compares each file with the
+#   live one on this server, prints a summary, and deletes the folder.
+#   Changes nothing on the server.
+verify_backup() {
+  local file="$1" tmp bad=0 diffcount=0 f
+  [ -f "$file" ] || fail "No such file: $file"
+  tmp="$(mktemp -d /root/autrade-restore-test.XXXXXX)"
+  chmod 0700 "$tmp"
+  trap 'rm -rf "${tmp:?}"' EXIT
+  say "Decrypting into a throwaway folder ($tmp)"
+  read -r -s -p "Backup passphrase: " PASS; echo
+  { gpg --batch --pinentry-mode loopback --passphrase-fd 3 --no-symkey-cache -d "$file" 3< <(printf '%s\n' "$PASS") 2>/dev/null; } \
+    | tar -C "$tmp" -xzf - \
+    || { unset PASS; fail "Could not decrypt or unpack. Wrong passphrase or a damaged file."; }
+  unset PASS
+  say "Checking every file against the backup's own list"
+  (cd "$tmp" && sha256sum -c --quiet MANIFEST.sha256) || bad=1
+  [ "$bad" = 0 ] || fail "Some files do not match their sha256: the backup is damaged."
+  echo "    $(wc -l < "$tmp/MANIFEST.sha256") files, all sha256 OK"
+  [ -f "$tmp/etc/autrade-bot/kdf.json" ] && echo "    bot wallet: present" || echo "    bot wallet: MISSING"
+  [ -f "$tmp/etc/au-relay/relay-key.json" ] && echo "    relay signing key: present" || echo "    relay signing key: MISSING"
+  [ -f "$tmp/var/lib/au-relay/autrade-relay.db.hashkey" ] && echo "    relay hash key: present" || echo "    relay hash key: MISSING"
+  say "Comparing with the live server (a difference means something changed since this backup)"
+  while read -r _ f; do
+    f="${f#./}"
+    case "$f" in MANIFEST.sha256|INFO.txt|MISSING.txt|var/lib/autrade-bot/db/*|var/lib/au-relay/autrade-relay.db) continue ;; esac
+    if [ ! -f "/$f" ]; then echo "    not on server now: /$f"; diffcount=$((diffcount+1))
+    elif ! cmp -s "$tmp/$f" "/$f"; then echo "    changed since backup: /$f"; diffcount=$((diffcount+1)); fi
+  done < "$tmp/MANIFEST.sha256"
+  [ "$diffcount" = 0 ] && echo "    keys and settings are the same as on the server"
+  rm -rf "${tmp:?}"; trap - EXIT
+  say "Restore test passed. The throwaway folder is deleted."
+  [ "$diffcount" = 0 ] || echo "    $diffcount file(s) changed since this backup: make a new backup."
+}
+
+case "${1:-}" in
+  "") make_backup ;;
+  --verify) [ -n "${2:-}" ] || fail "Use: sudo autrade-btc1-backup --verify FILE"; verify_backup "$2" ;;
+  *) sed -n '2,10p' "$0"; exit 1 ;;
+esac

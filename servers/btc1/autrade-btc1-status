@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Shows how far btc1 is. Prints no passwords.
+set -u
+echo "== Bitcoin Core"
+runuser -u bitcoin -- /opt/bitcoin/bin/bitcoin-cli -conf=/etc/bitcoin/bitcoin.conf -datadir=/var/lib/bitcoind getblockchaininfo 2>/dev/null \
+  | python3 -I -c 'import json,sys;d=json.load(sys.stdin);print("  blocks %s of %s, %.2f%% verified" % (d["blocks"],d["headers"],100*d["verificationprogress"]))' \
+  || echo "  not answering yet ($(systemctl is-active bitcoind))"
+echo "== Fulcrum: $(systemctl is-active fulcrum)"
+journalctl -u fulcrum -n 2 --no-pager -o cat 2>/dev/null | sed 's/^/  /'
+if systemctl list-unit-files aurumcoind.service >/dev/null 2>&1; then
+  echo "== AurumCoin node: $(systemctl is-active aurumcoind)"
+  . /etc/autrade-btc1/au-rpc.secret 2>/dev/null
+  port="$(sed -n 's/^rpcport=//p' /etc/aurumcoin/aurumcoin.conf)"
+  curl -s --max-time 5 -u "autrade:${AU_RPC_PW:-}" -H 'content-type: text/plain' \
+    --data '{"jsonrpc":"1.0","id":"s","method":"getblockcount","params":[]}' "http://127.0.0.1:$port/" \
+    | python3 -I -c 'import json,sys;print("  blocks", json.load(sys.stdin)["result"])' 2>/dev/null || echo "  not answering yet"
+  unset AU_RPC_PW
+  echo "== AU relay: $(systemctl is-active au-relay) $(curl -s --max-time 5 http://127.0.0.1:8787/health)"
+  # The relay's secret files: signing key, and the key that hashes AU addresses
+  # in its daily-limit database. Both must stay mode 600, owned by au-relay.
+  for f in /etc/au-relay/relay-key.json /var/lib/au-relay/autrade-relay.db.hashkey; do
+    if [ -f "$f" ]; then echo "  $(stat -c '%a %U' "$f") $f"; else echo "  missing: $f"; fi
+  done
+  echo "== Explorer: $(systemctl is-active autrade-explorer), last sync ended $(systemctl show -p InactiveEnterTimestamp --value autrade-explorer-sync.service)"
+fi
+if systemctl list-unit-files autrade-bot-engine.service >/dev/null 2>&1; then
+  echo "== Bot engine: $(systemctl is-active autrade-bot-engine)  (quoting starts only with: sudo autrade-bot start)"
+  # The guard's last check: quoting, one side, paused for gas, or OUT OF FUNDS.
+  python3 -I -c 'import json,sys;s=json.load(open(sys.argv[1]));print("  guard:", s.get("summary","?"), "(checked", s.get("checked","?") + ")")' \
+    /var/lib/autrade-bot/guard-state.json 2>/dev/null || echo "  guard: not run yet"
+fi
+echo "== Disk"; df -h /var/lib | tail -1 | sed 's/^/  /'
+[ -r /proc/mdstat ] && grep -o '\[[U_]*\]' /proc/mdstat | sed 's/^/  RAID disks: /'
+echo "== Certificate ends: $(openssl x509 -enddate -noout -in /etc/letsencrypt/live/autrade-btc1/cert.pem 2>/dev/null | cut -d= -f2)"

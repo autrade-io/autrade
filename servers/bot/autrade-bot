@@ -1,0 +1,150 @@
+#!/usr/bin/env bash
+# AuTrade market maker bot control. Run with sudo.
+#   sudo autrade-bot status     what the bot holds and quotes now
+#   sudo autrade-bot start      connect ETH/USDC and start quoting (the guard sizes the offers)
+#   sudo autrade-bot stop       stop quoting and cancel all orders
+#   sudo autrade-bot address    the bot's deposit address (public)
+#   sudo autrade-bot backup     show the bot wallet's private key (write on paper, never send)
+#   sudo autrade-bot autostart on|off   start quoting by itself after a reboot
+set -euo pipefail
+ETC=/etc/autrade-bot
+CONF="$ETC/kdf.json"
+COINS="$ETC/coins-eth-usdc.json"
+GUARD=/usr/local/sbin/autrade-bot-guard
+WANT=/run/autrade-bot/quoting
+GSTATE=/var/lib/autrade-bot/guard-state.json
+
+[ "$(id -u)" -eq 0 ] || { echo "Run with sudo: sudo autrade-bot $*"; exit 1; }
+PORT="$(python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1]))["rpcport"])' "$CONF")"
+URL="http://127.0.0.1:$PORT/"
+
+# rpc REQUEST_JSON
+#   Sends one request to this server's swap engine (127.0.0.1 only) and prints
+#   the engine's JSON answer. The RPC password is read from kdf.json inside
+#   Python and added there, so it never appears on a command line or in ps.
+#   Args: $1 = the request as JSON, without "userpass".
+#   Output: the engine's answer, or {"error": "engine not reachable: ..."}.
+#   Returns 0 even on engine errors; callers look for "result" in the output.
+rpc() {
+  python3 -I - "$CONF" "$1" "$URL" <<'PY'
+import json, sys, urllib.request
+conf = json.load(open(sys.argv[1])); req = json.loads(sys.argv[2])
+req["userpass"] = conf["rpc_password"]
+r = urllib.request.Request(sys.argv[3], data=json.dumps(req).encode(), headers={"Content-Type": "application/json"})
+try:
+    with urllib.request.urlopen(r, timeout=120) as resp: print(resp.read().decode())
+except urllib.error.HTTPError as e: print(e.read().decode())
+except Exception as e: print(json.dumps({"error": f"engine not reachable: {type(e).__name__}"}))
+PY
+}
+
+# wait_engine
+#   Waits up to about 2 minutes for the engine to answer "version".
+#   Exits the script with a hint if it never answers.
+wait_engine() {
+  for _ in $(seq 1 60); do
+    if grep -q '"result"' <<<"$(rpc '{"method":"version"}')"; then return 0; fi
+    sleep 2
+  done
+  echo "The engine is not answering. Check: sudo systemctl status autrade-bot-engine"; exit 1
+}
+
+# enable_coins
+#   Connects ETH and USDC in the engine: Ethereum RPC nodes publicnode, drpc and
+#   1rpc (the project's list), the AuTrade swap contracts, 3 confirmations.
+#   Already connected counts as success. Exits with the engine's message on
+#   any other error. Sends nothing on chain and moves no money.
+enable_coins() {
+  local req
+  req="$(python3 -I - "$COINS" <<'PY'
+import json, sys
+nodes = [{"url": "https://ethereum-rpc.publicnode.com"}, {"url": "https://eth.drpc.org"}, {"url": "https://1rpc.io/eth"}]
+print(json.dumps({"mmrpc": "2.0", "method": "enable_eth_with_tokens", "params": {
+    "ticker": "ETH", "nodes": nodes,
+    "swap_contract_address": "0x61EEC68Cf64d1b31e41EA713356De2563fB6D3F1",
+    "fallback_swap_contract": "0x24ABE4c71FC658C91313b6552cd40cD808b3Ea80",
+    "required_confirmations": 3,
+    "erc20_tokens_requests": [{"ticker": "USDC-ERC20", "required_confirmations": 3}],
+    "get_balances": True}}))
+PY
+)"
+  local out; out="$(rpc "$req")"
+  if grep -q '"result"' <<<"$out"; then echo "ETH and USDC connected."
+  elif grep -q 'already activated\|PlatformIsAlreadyActivated' <<<"$out"; then echo "ETH and USDC already connected."
+  else echo "Could not connect ETH/USDC:"; echo "$out" | head -c 600; echo; exit 1; fi
+}
+
+# balances
+#   Prints the bot's ETH and USDC balances and how much is locked in running
+#   swaps. Read only.
+balances() {
+  for c in ETH USDC-ERC20; do
+    rpc "{\"method\":\"my_balance\",\"coin\":\"$c\"}" | python3 -I -c '
+import json,sys
+d=json.load(sys.stdin)
+print("  {:11} balance {}  (locked in swaps {})".format(d.get("coin","?"), d.get("balance","?"), d.get("unspendable_balance","0")) if "balance" in d else "  "+json.dumps(d)[:200])'
+  done
+}
+
+case "${1:-status}" in
+  start)
+    wait_engine
+    curl -sf http://127.0.0.1:8079/prices >/dev/null || { echo "The price feed has no fresh price yet. Check: sudo systemctl status autrade-prices"; exit 1; }
+    enable_coins
+    # Quoting is wanted from now until "stop" or a reboot. The guard (also
+    # every 5 minutes) sizes the offers for gas, keeps ETH for gas, and
+    # starts the engine's bot with those offers from /etc/autrade-bot/bot.json.
+    install -d -m 0755 /run/autrade-bot; : > "$WANT"
+    echo "guard: $("$GUARD")"
+    ;;
+  stop)
+    rm -f "$WANT"
+    wait_engine
+    rpc '{"mmrpc":"2.0","method":"stop_simple_market_maker_bot","params":{}}' >/dev/null || true
+    rpc '{"method":"cancel_all_orders","cancel_by":{"type":"All"}}' >/dev/null || true
+    "$GUARD" >/dev/null 2>&1 || true
+    echo "Bot stopped and all its orders cancelled. Swaps already running finish by themselves."
+    ;;
+  status)
+    wait_engine
+    echo "engine:     $(rpc '{"method":"version"}' | python3 -I -c 'import json,sys;print(json.load(sys.stdin).get("result","?"))')"
+    echo "price feed: $(curl -s http://127.0.0.1:8079/status || echo 'not running')"
+    echo "guard:      $(python3 -I -c 'import json,sys;s=json.load(open(sys.argv[1]));print(s.get("summary","?"),"(checked",s.get("checked","?")+")")' "$GSTATE" 2>/dev/null || echo 'not run yet')"
+    echo "balances:"; balances 2>/dev/null || echo "  (ETH/USDC not connected yet: run start)"
+    echo "open orders:"
+    rpc '{"method":"my_orders"}' | python3 -I -c '
+import json,sys
+d=json.load(sys.stdin).get("result",{})
+m=d.get("maker_orders",{})
+if not m: print("  none")
+for o in m.values(): print("  sell {} {} at {} {}".format(o.get("max_base_vol"), o.get("base"), o.get("price"), o.get("rel")))'
+    echo "recent swaps:"
+    rpc '{"method":"my_recent_swaps","limit":5}' | python3 -I -c '
+import json,sys
+d=json.load(sys.stdin).get("result",{})
+s=d.get("swaps",[])
+if not s: print("  none")
+for x in s:
+  ev=[e["event"]["type"] for e in x.get("events",[])]
+  mi=x.get("my_info") or {}
+  print("  {} {}->{} last: {}".format(x.get("uuid","?")[:8], mi.get("my_coin"), mi.get("other_coin"), ev[-1] if ev else "?"))'
+    ;;
+  address)
+    wait_engine; enable_coins >/dev/null
+    rpc '{"method":"my_balance","coin":"ETH"}' | python3 -I -c 'import json,sys;print("ETH and USDC deposit address:",json.load(sys.stdin).get("address","?"))'
+    ;;
+  backup)
+    echo "This is the bot wallet's private key. Write it on paper. Never photograph it, type it into a website or send it to anyone, Claude included."
+    echo "With it you can open the same ETH/USDC address in MetaMask (Import account > private key)."
+    read -r -p "Show it now? Type YES: " ans; [ "$ans" = "YES" ] || exit 0
+    python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1]))["passphrase"])' "$CONF"
+    ;;
+  autostart)
+    case "${2:-}" in
+      on) systemctl enable autrade-bot-autostart.service >/dev/null 2>&1; echo "After a reboot the bot starts quoting by itself." ;;
+      off) systemctl disable autrade-bot-autostart.service >/dev/null 2>&1; echo "After a reboot the bot waits for: sudo autrade-bot start" ;;
+      *) echo "Use: sudo autrade-bot autostart on|off"; exit 1 ;;
+    esac
+    ;;
+  *) sed -n '2,9p' "$0"; exit 1 ;;
+esac
