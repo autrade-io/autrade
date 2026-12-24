@@ -1,5 +1,5 @@
 name: komodo_ui_kit
-description: Gleec Wallet's UI Kit Flutter package.
+description: AuTrade's UI kit Flutter package (from the upstream wallet's UI kit).
 publish_to: none
 
 environment:

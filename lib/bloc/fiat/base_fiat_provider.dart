@@ -162,7 +162,7 @@ abstract class BaseFiatProvider {
     // These exist in coin config but not in CoinType structure yet:
     // ARBITRUM
 
-    // These chain IDs are not supported yet by Gleec Wallet:
+    // These chain IDs are not supported yet by the app:
     // ADA / CARDANO
     // AVAX-X
     // ALGO
@@ -268,16 +268,16 @@ abstract class BaseFiatProvider {
   }
 
   /// Provides the URL to the checkout handler HTML page that posts the payment
-  /// status received from the fiat provider to the Gleec Wallet app. The
+  /// status received from the fiat provider to the app. The
   /// `window.opener.postMessage` function is used for this purpose, and should
-  /// be handled by the Gleec Wallet app.
+  /// be handled by the app.
   static String checkoutCallbackUrl() {
     const pagePath = 'assets/assets/web_pages/checkout_status_redirect.html';
     return '${getOriginUrl()}/$pagePath';
   }
 
   /// Provides the URL to the checkout handler HTML page that posts the payment
-  /// status received from the fiat provider to the Gleec Wallet app.
+  /// status received from the fiat provider to the app.
   static String successUrl(String accountReference) {
     final baseUrl = checkoutCallbackUrl();
 
