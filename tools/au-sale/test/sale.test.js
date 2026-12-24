@@ -77,7 +77,7 @@ test("happy path: AU goes out only after 2 BTC confirmations, once", async () =>
   assert.throws(() => sale.createOrder({ auAddress: a }), { code: "ALREADY_USED" });
 });
 
-test("once per paying BTC address: a second order paid from the same address waits for a person", async () => {
+test("two buyers paying from the same address (one exchange): both get their AU", async () => {
   const { sale, chain, wallet } = setup();
   const o1 = sale.createOrder({ auAddress: auAddr() });
   const o2 = sale.createOrder({ auAddress: auAddr() });
@@ -86,10 +86,9 @@ test("once per paying BTC address: a second order paid from the same address wai
   chain.pay(o2.pay.btc_address, "0.001", { from: "tb1qsamepayer", confirmations: 3 });
   await sale.tick();
   assert.equal(sale.getOrder(o1.orderId).state, STATES.delivered);
-  const r = sale.getOrder(o2.orderId);
-  assert.equal(r.state, STATES.review);
-  assert.equal(r.reason, "REPEAT_PAYER");
-  assert.equal(wallet.sends.length, 1);
+  assert.equal(sale.getOrder(o2.orderId).state, STATES.delivered);
+  assert.equal(wallet.sends.length, 2);
+  assert.equal(sale.status().rules.once_per_paying_btc_address, undefined);
 });
 
 test("too little, too late, or nothing: no AU, and the order says why", async () => {

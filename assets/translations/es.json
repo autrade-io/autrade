@@ -1216,7 +1216,7 @@
   "auiSaleTitle": "¿No tienes AU?",
   "auiSaleWhy": "AU todavía no se negocia en AuTrade. Los intercambios atómicos seguros necesitan bloqueos de tiempo (CLTV/CSV) en la cadena de AU, y aún no están activos en AU. Hasta entonces, AU solo se usa para el descuento en la comisión.",
   "auiSaleOptions": "Puedes minar AU tú mismo o comprarlo en otro sitio. También hay una oferta única: 0,001 AU por 0,001 BTC, una vez por usuario. Es opcional, y sin ella todo funciona igual con la comisión estándar del 0,10%.",
-  "auiSaleRules": "Una vez por dirección AU y una vez por dirección BTC que paga. Los AU se envían a la dirección AU de tu monedero cuando tu pago tiene {} confirmaciones BTC. Paga el importe exacto en {} minutos. Un pago que no cumpla estas reglas no recibe AU automáticamente y queda pendiente de revisión.",
+  "auiSaleRules": "Una vez por dirección AU. Los AU se envían a la dirección AU de tu monedero cuando tu pago tiene {} confirmaciones BTC. Paga el importe exacto en {} minutos. Un pago que no cumpla estas reglas no recibe AU automáticamente y queda pendiente de revisión.",
   "auiSaleNotOpen": "Esta oferta aún no está abierta.",
   "auiSaleUnreachable": "No se puede contactar con el servicio de la oferta ahora mismo. No se pierde nada; puedes volver a intentarlo más tarde.",
   "auiSaleDemo": "Modo de prueba: no se usan BTC ni AU reales.",

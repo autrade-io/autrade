@@ -1216,7 +1216,7 @@
   "auiSaleTitle": "Kein AU?",
   "auiSaleWhy": "AU wird auf AuTrade noch nicht gehandelt. Sichere Atomic Swaps brauchen Zeitsperren (CLTV/CSV) auf der AU-Chain, und die sind auf AU noch nicht aktiv. Bis dahin dient AU nur dem Gebührenrabatt.",
   "auiSaleOptions": "Du kannst AU selbst minen oder anderswo kaufen. Es gibt auch ein einmaliges Angebot: 0,001 AU für 0,001 BTC, einmal pro Nutzer. Es ist freiwillig, und ohne es funktioniert alles genauso zur Standardgebühr von 0,10 %.",
-  "auiSaleRules": "Einmal pro AU-Adresse und einmal pro zahlender BTC-Adresse. Die AU gehen an die AU-Adresse deiner Wallet, sobald deine Zahlung {} BTC-Bestätigungen hat. Zahle den genauen Betrag innerhalb von {} Minuten. Eine Zahlung, die nicht zu diesen Regeln passt, bekommt nicht automatisch AU und wartet auf eine Prüfung.",
+  "auiSaleRules": "Einmal pro AU-Adresse. Die AU gehen an die AU-Adresse deiner Wallet, sobald deine Zahlung {} BTC-Bestätigungen hat. Zahle den genauen Betrag innerhalb von {} Minuten. Eine Zahlung, die nicht zu diesen Regeln passt, bekommt nicht automatisch AU und wartet auf eine Prüfung.",
   "auiSaleNotOpen": "Dieses Angebot ist noch nicht geöffnet.",
   "auiSaleUnreachable": "Der Dienst für das Angebot ist gerade nicht erreichbar. Es geht nichts verloren; Sie können es später erneut versuchen.",
   "auiSaleDemo": "Testmodus: Es werden keine echten BTC oder AU verwendet.",

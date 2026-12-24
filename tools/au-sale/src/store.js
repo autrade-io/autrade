@@ -1,9 +1,9 @@
 // The sale's records, in one SQLite file (Node's built-in node:sqlite).
-// Kept: orders (AU address, BTC deposit address, payments, AU txid, times) and
-// the BTC addresses that already paid for an order (recorded as soon as its
-// payment is confirmed, before the AU is sent, so a second order paid from
-// the same address cannot also qualify). These are needed
-// for the once-per-user rule and for the books. No IP address is stored.
+// Kept: orders (AU address, BTC deposit address, payments with the paying
+// BTC addresses, AU txid, times), for the once-per-AU-address rule and for
+// the books. The used_payers table is from an earlier rule (once per paying
+// BTC address, removed Dec 24) and is no longer written. No IP address is
+// stored.
 import { DatabaseSync } from "node:sqlite";
 import { chmodSync, existsSync } from "node:fs";
 

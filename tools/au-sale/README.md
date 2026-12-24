@@ -30,13 +30,14 @@ CLTV/CSV.
 
 ## Rules and limits
 
-- **Once per AU address**, and **once per paying BTC address** (every input
-  address of the payment). A repeat goes to `needs_review` and gets no AU.
-  Payments from an exchange share its addresses, so a second customer paying
-  from the same exchange address is also held for review.
+- **Once per AU address**, and at most 50 deliveries a day. (A rule of once
+  per paying BTC address was removed on Dec 24: buyers who pay from an
+  exchange share its sending addresses and were held for review, while
+  anyone could pass it with a new BTC address. The paying addresses are
+  still kept for the books.)
 - **No automatic refunds.** Underpaid (`UNDERPAID`), paid after the order
-  expired plus 30 minutes (`LATE_PAYMENT`), repeat payer (`REPEAT_PAYER`):
-  all wait for a person. Overpaid: AU is sent, with `OVERPAID_NOTE`.
+  expired plus 30 minutes (`LATE_PAYMENT`), still unconfirmed after a day
+  (`UNCONFIRMED_TOO_LONG`): all wait for a person. Overpaid: AU is sent, with `OVERPAID_NOTE`.
   The server has no BTC private key (watch-only `zpub`), so it cannot refund
   by itself even by mistake.
 - **Never sends twice.** An order is marked `sending` before the send call.

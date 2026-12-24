@@ -1216,7 +1216,7 @@
   "auiSaleTitle": "Don't have AU?",
   "auiSaleWhy": "AU is not traded on AuTrade yet. Safe atomic swaps need time-locks (CLTV/CSV) on the AU chain, and these are not active on AU yet. Until they are, AU is used only for the fee discount.",
   "auiSaleOptions": "You can mine AU yourself or buy it elsewhere. There is also a one-time offer: 0.001 AU for 0.001 BTC, once per user. It is optional, and without it everything works the same at the standard 0.10% fee.",
-  "auiSaleRules": "Once per AU address and once per paying BTC address. The AU is sent to your wallet's AU address after your payment has {} BTC confirmations. Pay the exact amount within {} minutes. A payment that does not fit these rules gets no AU automatically and waits for review.",
+  "auiSaleRules": "Once per AU address. The AU is sent to your wallet's AU address after your payment has {} BTC confirmations. Pay the exact amount within {} minutes. A payment that does not fit these rules gets no AU automatically and waits for review.",
   "auiSaleNotOpen": "This offer is not open yet.",
   "auiSaleUnreachable": "The offer service can't be reached right now. Nothing is lost; you can try again later.",
   "auiSaleDemo": "Test mode: no real BTC or AU is used.",

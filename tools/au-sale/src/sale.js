@@ -2,8 +2,8 @@
 //
 // Flow: a user names an AU address and gets a fresh BTC address of ours.
 // When 0.001 BTC to that address has enough confirmations, 0.001 AU is sent
-// to the AU address from a small hot wallet. Once per AU address and once
-// per paying BTC address. The buyer carries the timing risk, never us: AU
+// to the AU address from a small hot wallet. Once per AU address, at most
+// maxDeliveriesPerDay a day. The buyer carries the timing risk, never us: AU
 // goes out only after the BTC is confirmed. Nothing is refunded by this
 // code; any payment that does not fit the rules waits for a person.
 import { randomBytes } from "node:crypto";
@@ -26,7 +26,6 @@ export const DEFAULTS = Object.freeze({
   unconfirmedMaxSec: 86400, // a payment still unconfirmed after a day goes to review
   maxOpenOrders: 200,
   maxDeliveriesPerDay: 50,
-  onePerPayerAddress: true,
   auP2pkhVersion: 0x00
 });
 
@@ -106,7 +105,6 @@ export class AuSale {
       offer: { pay_btc: btcText(this.opt.priceSats), get_au: this.opt.auAmount },
       rules: {
         once_per_au_address: true,
-        once_per_paying_btc_address: Boolean(this.opt.onePerPayerAddress),
         btc_confirmations: this.opt.btcConfirmations,
         order_minutes: Math.round(this.opt.orderTtlSec / 60),
         au_sent_after_btc_confirmed: true,
@@ -233,8 +231,8 @@ export class AuSale {
   /**
    * Reads payments to every open order and moves it on: expired when nothing
    * came in time, payment_seen while too little is confirmed, needs_review for
-   * an underpaid, late or repeat payment or an AU address already served, or
-   * paid. A paid order's payer addresses are claimed at once.
+   * an underpaid or late payment or an AU address already served, or
+   * paid. Payer addresses are kept for the books only.
    * Stops the round at the first backend error (tried again next round).
    * @returns {Promise<void>}
    */
@@ -277,7 +275,6 @@ export class AuSale {
       }
       let reason = null;
       if (firstSeen > lateAfter) reason = "LATE_PAYMENT";
-      else if (this.opt.onePerPayerAddress && payers.some((a) => this.store.usedPayer(a))) reason = "REPEAT_PAYER";
       else if (this.store.byAuAddress(o.auAddress).some((x) => x.id !== o.id && [STATES.paid, STATES.sending, STATES.delivered].includes(x.state))) reason = "AU_ADDRESS_ALREADY_SERVED";
       if (reason) {
         this.store.update(o.id, { ...fields, state: STATES.review, reviewReason: reason }, now);
@@ -287,7 +284,6 @@ export class AuSale {
       this.store.update(o.id, { ...fields, state: STATES.paid, ...(confirmed > need ? { reviewReason: "OVERPAID_NOTE" } : {}) }, now);
       // Claim the paying addresses now, so a second order paid from the
       // same address cannot also qualify before this one is sent.
-      this.store.markPayersUsed(payers, o.id, now);
     }
   }
 
