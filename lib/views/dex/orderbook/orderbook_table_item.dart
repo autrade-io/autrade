@@ -5,18 +5,25 @@ import 'package:web_dex/bloc/coins_bloc/coins_repo.dart';
 import 'package:web_dex/model/orderbook/order.dart';
 import 'package:web_dex/shared/utils/formatters.dart';
 import 'package:komodo_ui_kit/komodo_ui_kit.dart';
+import 'package:rational/rational.dart';
+import 'package:web_dex/views/dex/orderbook/orderbook_table.dart';
 
 class OrderbookTableItem extends StatefulWidget {
   const OrderbookTableItem(
     this.order, {
     Key? key,
     required this.volumeFraction,
+    this.total,
     this.isSelected = false,
     this.onClick,
   }) : super(key: key);
 
   final Order order;
   final double volumeFraction;
+
+  /// Amount that can be traded from the best price down to this offer.
+  /// Null for your own order preview.
+  final Rational? total;
   final bool isSelected;
   final Function(Order)? onClick;
 
@@ -35,14 +42,15 @@ class _OrderbookTableItemState extends State<OrderbookTableItem> {
   void initState() {
     final coinsRepository = RepositoryProvider.of<CoinsRepo>(context);
     _isPreview = widget.order.uuid == orderPreviewUuid;
-    _isTradeWithSelf = widget.order.address ==
+    _isTradeWithSelf =
+        widget.order.address ==
         coinsRepository.getCoin(widget.order.rel)?.address;
     _style = const TextStyle(fontSize: 11, fontWeight: FontWeight.w500);
     _color = _isPreview
         ? theme.custom.targetColor
         : widget.order.direction == OrderDirection.ask
-            ? theme.custom.asksColor
-            : theme.custom.bidsColor;
+        ? theme.custom.asksColor
+        : theme.custom.bidsColor;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       setState(() {
@@ -93,22 +101,14 @@ class _OrderbookTableItemState extends State<OrderbookTableItem> {
     if (_isTradeWithSelf) {
       return Positioned(
         left: 2,
-        child: Icon(
-          Icons.circle,
-          size: 4,
-          color: _color,
-        ),
+        child: Icon(Icons.circle, size: 4, color: _color),
       );
     }
 
     if (_isPreview || widget.isSelected) {
       return Positioned(
         left: 0,
-        child: Icon(
-          Icons.forward,
-          size: 8,
-          color: _color,
-        ),
+        child: Icon(Icons.forward, size: 8, color: _color),
       );
     }
 
@@ -120,9 +120,7 @@ class _OrderbookTableItemState extends State<OrderbookTableItem> {
       widthFactor: widget.volumeFraction,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 21),
-        child: Container(
-          color: _color.withValues(alpha: 0.1),
-        ),
+        child: Container(color: _color.withValues(alpha: 0.1)),
       ),
     );
   }
@@ -153,11 +151,27 @@ class _OrderbookTableItemState extends State<OrderbookTableItem> {
               style: _style.copyWith(color: _color),
             ),
           ),
-          const SizedBox(width: 10),
-          Text(formatAmt(widget.order.maxVolume.toDouble()),
-              style: _style.copyWith(
-                color: _isPreview ? _color : null,
-              )),
+          SizedBox(
+            width: orderbookAmountColumnWidth,
+            child: Text(
+              formatAmt(widget.order.maxVolume.toDouble()),
+              textAlign: TextAlign.end,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: _style.copyWith(color: _isPreview ? _color : null),
+            ),
+          ),
+          SizedBox(
+            width: orderbookTotalColumnWidth,
+            child: Text(
+              widget.total == null ? '' : formatAmt(widget.total!.toDouble()),
+              key: Key('orderbook-total-${widget.order.uuid}'),
+              textAlign: TextAlign.end,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: _style.copyWith(color: dexPageColors.inactiveText),
+            ),
+          ),
           const SizedBox(width: 4),
         ],
       ),

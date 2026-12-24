@@ -1257,5 +1257,12 @@
   "auiReportErrBusy": "Сервис сообщений занят. Попробуйте позже.",
   "auiComparedToCexInfo": "Сравнивает этот курс с рыночными ценами Binance, а при недоступности — CoinGecko. Это ориентир, а не обещание.",
   "auiOrderBookEmpty": "Для этой пары пока нет предложений. Они появятся здесь, как только кто-то опубликует предложение.",
+  "auiMarketPrice": "Рыночная цена",
+  "auiMarketChange24h": "Изменение за 24 ч",
+  "auiMarketBestBuy": "Лучшее предложение покупки",
+  "auiMarketBestSell": "Лучшее предложение продажи",
+  "auiOrderBookAmount": "Количество",
+  "auiOrderBookTotal": "Итого",
+  "auiOrderBookSpread": "Спред",
   "auiReportErrUnreachable": "Сервис сообщений сейчас недоступен. Попробуйте позже."
 }

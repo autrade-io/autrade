@@ -1257,5 +1257,12 @@
   "auiReportErrBusy": "The report service is busy. Try again later.",
   "auiComparedToCexInfo": "Compares this rate with market prices from Binance, with CoinGecko as a backup. It is a guide, not a promise.",
   "auiOrderBookEmpty": "No offers yet for this pair. They show here as soon as someone posts one.",
+  "auiMarketPrice": "Market price",
+  "auiMarketChange24h": "24h change",
+  "auiMarketBestBuy": "Best buy offer",
+  "auiMarketBestSell": "Best sell offer",
+  "auiOrderBookAmount": "Amount",
+  "auiOrderBookTotal": "Total",
+  "auiOrderBookSpread": "Spread",
   "auiReportErrUnreachable": "The report service can't be reached right now. Please try again later."
 }

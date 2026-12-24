@@ -1257,5 +1257,12 @@
   "auiReportErrBusy": "报告服务繁忙。请稍后再试。",
   "auiComparedToCexInfo": "将此汇率与 Binance 的市场价格比较，CoinGecko 作为备用。仅供参考，不作承诺。",
   "auiOrderBookEmpty": "此交易对还没有报价。有人发布报价后会立即显示在这里。",
+  "auiMarketPrice": "市场价格",
+  "auiMarketChange24h": "24小时涨跌",
+  "auiMarketBestBuy": "最佳买入报价",
+  "auiMarketBestSell": "最佳卖出报价",
+  "auiOrderBookAmount": "数量",
+  "auiOrderBookTotal": "累计",
+  "auiOrderBookSpread": "价差",
   "auiReportErrUnreachable": "目前无法连接报告服务。请稍后再试。"
 }

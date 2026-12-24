@@ -11,6 +11,7 @@ import 'package:web_dex/model/coin.dart';
 import 'package:web_dex/model/orderbook/order.dart';
 import 'package:web_dex/model/orderbook/orderbook.dart';
 import 'package:web_dex/shared/utils/formatters.dart';
+import 'package:web_dex/views/dex/market_strip/market_strip_data.dart';
 import 'package:web_dex/views/dex/orderbook/orderbook_table_item.dart';
 import 'package:web_dex/views/dex/orderbook/orderbook_table_title.dart';
 
@@ -44,10 +45,14 @@ class OrderbookTable extends StatelessWidget {
           children: [
             _buildHeader(),
             Flexible(child: _buildAsks(highestVolume)),
-            Container(
+            SizedBox(
               height: 30,
-              alignment: Alignment.centerLeft,
-              child: _buildSpotPrice(context),
+              child: Row(
+                children: [
+                  Expanded(child: _buildSpotPrice(context)),
+                  _buildSpread(),
+                ],
+              ),
             ),
             Flexible(child: _buildBids(highestVolume)),
           ],
@@ -82,25 +87,77 @@ class OrderbookTable extends StatelessWidget {
           style: style.copyWith(fontWeight: FontWeight.w500),
         ),
         const Text(' ≈ ', style: style),
-        Text('\$$baseUsdPrice', style: style)
+        Text('\$$baseUsdPrice', style: style),
       ],
+    );
+  }
+
+  /// The gap between the best sell and the best buy offer, in percent.
+  Widget _buildSpread() {
+    final spread = spreadPercent(
+      bestAsk(orderbook.asks),
+      bestBid(orderbook.bids),
+    );
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: 4),
+      child: Text(
+        '${LocaleKeys.auiOrderBookSpread.tr()} '
+        '${spread == null ? orderbookNoValue : '${spread.toStringAsFixed(2)}%'}',
+        key: const Key('orderbook-spread'),
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w500,
+          color: dexPageColors.inactiveText,
+        ),
+      ),
     );
   }
 
   Widget _buildHeader() {
     return Container(
-      padding: const EdgeInsets.fromLTRB(12, 10, 0, 0),
+      padding: const EdgeInsets.fromLTRB(10, 10, 4, 0),
       child: Column(
         children: [
           Row(
+            key: const Key('orderbook-header'),
             mainAxisSize: MainAxisSize.max,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              OrderbookTableTitle(LocaleKeys.price.tr(),
-                  suffix: Coin.normalizeAbbr(orderbook.rel)),
-              OrderbookTableTitle(LocaleKeys.volume.tr(),
-                  suffix: Coin.normalizeAbbr(orderbook.base)),
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: OrderbookTableTitle(
+                    LocaleKeys.price.tr(),
+                    suffix: Coin.normalizeAbbr(orderbook.rel),
+                  ),
+                ),
+              ),
+              SizedBox(
+                width: orderbookAmountColumnWidth,
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: OrderbookTableTitle(
+                      LocaleKeys.auiOrderBookAmount.tr(),
+                      suffix: Coin.normalizeAbbr(orderbook.base),
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(
+                width: orderbookTotalColumnWidth,
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: OrderbookTableTitle(
+                      LocaleKeys.auiOrderBookTotal.tr(),
+                      suffix: Coin.normalizeAbbr(orderbook.base),
+                    ),
+                  ),
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 1),
@@ -133,14 +190,12 @@ class OrderbookTable extends StatelessWidget {
           const SizedBox(width: 4),
           Text(
             LocaleKeys.orderBookNoAsks.tr(),
-            style: TextStyle(
-              fontSize: 11,
-              color: theme.custom.asksColor,
-            ),
+            style: TextStyle(fontSize: 11, color: theme.custom.asksColor),
           ),
         ],
       );
     }
+    final askTotals = _runningTotals(asks);
     final scrollController = ScrollController();
     return DexScrollbar(
       isMobile: isMobile,
@@ -165,6 +220,7 @@ class OrderbookTable extends StatelessWidget {
             ask,
             key: Key('orderbook-ask-item-${ask.uuid ?? 'target'}'),
             volumeFraction: volFraction,
+            total: askTotals[i],
             onClick: onAskClick,
             isSelected: ask.uuid == selectedOrderUuid,
           );
@@ -195,14 +251,12 @@ class OrderbookTable extends StatelessWidget {
           const SizedBox(width: 4),
           Text(
             LocaleKeys.orderBookNoBids.tr(),
-            style: TextStyle(
-              fontSize: 11,
-              color: theme.custom.bidsColor,
-            ),
+            style: TextStyle(fontSize: 11, color: theme.custom.bidsColor),
           ),
         ],
       );
     }
+    final bidTotals = _runningTotals(bids);
     final scrollController = ScrollController();
     return DexScrollbar(
       isMobile: isMobile,
@@ -226,6 +280,7 @@ class OrderbookTable extends StatelessWidget {
             bid,
             key: Key('orderbook-bid-item-${bid.uuid}'),
             volumeFraction: volFraction,
+            total: bidTotals[i],
             onClick: onBidClick,
             isSelected: bid.uuid == selectedOrderUuid,
           );
@@ -234,11 +289,23 @@ class OrderbookTable extends StatelessWidget {
     );
   }
 
-  Rational _getHighestVolume() {
-    final List<Order> allOrders = [
-      ...orderbook.asks,
-      ...orderbook.bids,
+  /// Running totals for [fromBest] (sorted from the best price outward).
+  /// Your own order preview is not part of the book, so it adds nothing and
+  /// shows no total.
+  List<Rational?> _runningTotals(List<Order> fromBest) {
+    final real = [
+      for (final o in fromBest)
+        if (o.uuid != orderPreviewUuid) o,
     ];
+    final sums = cumulativeVolumes(real);
+    var k = 0;
+    return [
+      for (final o in fromBest) o.uuid == orderPreviewUuid ? null : sums[k++],
+    ];
+  }
+
+  Rational _getHighestVolume() {
+    final List<Order> allOrders = [...orderbook.asks, ...orderbook.bids];
     Rational highest = Rational.zero;
 
     for (Order order in allOrders) {
@@ -248,3 +315,10 @@ class OrderbookTable extends StatelessWidget {
     return highest;
   }
 }
+
+/// Width of the amount and total columns of the order book.
+const double orderbookAmountColumnWidth = 84;
+const double orderbookTotalColumnWidth = 84;
+
+/// Shown in place of a value that is not known.
+const String orderbookNoValue = '--';

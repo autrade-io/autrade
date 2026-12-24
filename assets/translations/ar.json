@@ -1257,5 +1257,12 @@
   "auiReportErrBusy": "خدمة البلاغات مشغولة. حاول لاحقًا.",
   "auiComparedToCexInfo": "يقارن هذا السعر بأسعار السوق من Binance، ومن CoinGecko كبديل. إنه دليل وليس وعدًا.",
   "auiOrderBookEmpty": "لا توجد عروض لهذا الزوج بعد. ستظهر هنا فور أن ينشر أحد عرضًا.",
+  "auiMarketPrice": "سعر السوق",
+  "auiMarketChange24h": "تغير 24 ساعة",
+  "auiMarketBestBuy": "أفضل عرض شراء",
+  "auiMarketBestSell": "أفضل عرض بيع",
+  "auiOrderBookAmount": "الكمية",
+  "auiOrderBookTotal": "الإجمالي",
+  "auiOrderBookSpread": "الفارق",
   "auiReportErrUnreachable": "لا يمكن الوصول إلى خدمة البلاغات الآن. حاول مرة أخرى لاحقًا."
 }

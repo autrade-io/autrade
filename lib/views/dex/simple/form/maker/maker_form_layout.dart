@@ -10,6 +10,7 @@ import 'package:web_dex/common/screen.dart';
 import 'package:web_dex/model/authorize_mode.dart';
 import 'package:web_dex/model/coin.dart';
 import 'package:web_dex/router/state/routing_state.dart';
+import 'package:web_dex/views/dex/market_strip/market_strip.dart';
 import 'package:web_dex/views/dex/simple/confirm/maker_order_confirmation.dart';
 import 'package:web_dex/views/dex/simple/form/maker/maker_form_buy_coin_table.dart';
 import 'package:web_dex/views/dex/simple/form/maker/maker_form_content.dart';
@@ -160,6 +161,7 @@ class _MakerFormDesktopLayoutState extends State<_MakerFormDesktopLayout> {
         ],
       ),
       orderbook: const MakerFormOrderbook(),
+      marketStrip: const MakerMarketStrip(),
     );
   }
 }
@@ -207,6 +209,8 @@ class _MakerFormMobileLayoutState extends State<_MakerFormMobileLayout> {
               children: [
                 MakerFormContent(),
                 SizedBox(height: 22),
+                MakerMarketStrip(),
+                SizedBox(height: 16),
                 MakerFormOrderbook(),
               ],
             ),

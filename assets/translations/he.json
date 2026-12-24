@@ -1259,5 +1259,12 @@
   "auiReportErrBusy": "שירות הדיווחים עמוס. אפשר לנסות שוב מאוחר יותר.",
   "auiComparedToCexInfo": "משווה את השער הזה למחירי השוק מ-⁦Binance⁩, ו-⁦CoinGecko⁩ כגיבוי. זו הערכה, לא התחייבות.",
   "auiOrderBookEmpty": "עוד אין הצעות לצמד הזה. הן יופיעו כאן ברגע שמישהו יפרסם הצעה.",
+  "auiMarketPrice": "מחיר השוק",
+  "auiMarketChange24h": "שינוי יומי",
+  "auiMarketBestBuy": "הצעת קנייה הכי טובה",
+  "auiMarketBestSell": "הצעת מכירה הכי טובה",
+  "auiOrderBookAmount": "כמות",
+  "auiOrderBookTotal": "מצטבר",
+  "auiOrderBookSpread": "פער",
   "auiReportErrUnreachable": "אי אפשר להגיע כרגע לשירות הדיווחים. אפשר לנסות שוב מאוחר יותר."
 }

@@ -1257,5 +1257,12 @@
   "auiReportErrBusy": "Der Meldedienst ist ausgelastet. Versuchen Sie es später erneut.",
   "auiComparedToCexInfo": "Vergleicht diesen Kurs mit Marktpreisen von Binance, mit CoinGecko als Ersatz. Ein Richtwert, keine Zusage.",
   "auiOrderBookEmpty": "Noch keine Angebote für dieses Paar. Sie erscheinen hier, sobald jemand eines einstellt.",
+  "auiMarketPrice": "Marktpreis",
+  "auiMarketChange24h": "24-Std.-Änderung",
+  "auiMarketBestBuy": "Bestes Kaufangebot",
+  "auiMarketBestSell": "Bestes Verkaufsangebot",
+  "auiOrderBookAmount": "Menge",
+  "auiOrderBookTotal": "Summe",
+  "auiOrderBookSpread": "Spanne",
   "auiReportErrUnreachable": "Der Meldedienst ist gerade nicht erreichbar. Versuchen Sie es später erneut."
 }

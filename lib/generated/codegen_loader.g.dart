@@ -1243,6 +1243,13 @@ abstract class  LocaleKeys {
   static const auiReportErrBusy = 'auiReportErrBusy';
   static const auiComparedToCexInfo = 'auiComparedToCexInfo';
   static const auiOrderBookEmpty = 'auiOrderBookEmpty';
+  static const auiMarketPrice = 'auiMarketPrice';
+  static const auiMarketChange24h = 'auiMarketChange24h';
+  static const auiMarketBestBuy = 'auiMarketBestBuy';
+  static const auiMarketBestSell = 'auiMarketBestSell';
+  static const auiOrderBookAmount = 'auiOrderBookAmount';
+  static const auiOrderBookTotal = 'auiOrderBookTotal';
+  static const auiOrderBookSpread = 'auiOrderBookSpread';
   static const auiReportErrUnreachable = 'auiReportErrUnreachable';
 
 }

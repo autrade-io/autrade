@@ -64,6 +64,7 @@ import 'tests/autrade/unmirrored_icons_test.dart';
 import 'tests/autrade/translation_loader_test.dart';
 import 'tests/autrade/trend_colors_test.dart';
 import 'tests/autrade/menu_no_bar_test.dart';
+import 'tests/autrade/market_strip_test.dart';
 import 'tests/wallet/coin_details/withdraw_form_bloc_test.dart';
 import 'tests/wallet/coin_details/withdraw_form_fill_section_test.dart';
 import 'tests/utils/convert_double_to_string_tests.dart';
@@ -90,6 +91,7 @@ void main() {
     testFeedbackToolbarSide();
     testTrendColors();
     testMenuNoBar();
+    testMarketStrip();
     testAppIdentity();
     testAuHold();
     testUnmirroredIcons();

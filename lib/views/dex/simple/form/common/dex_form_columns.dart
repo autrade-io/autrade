@@ -51,6 +51,7 @@ class DexFormColumns extends StatefulWidget {
     required this.orderbookScrollController,
     required this.formScrollKey,
     this.formScrollbar,
+    this.marketStrip,
   });
 
   /// The card, with any overlay tables stacked on it.
@@ -59,6 +60,10 @@ class DexFormColumns extends StatefulWidget {
   final ScrollController formScrollController;
   final ScrollController orderbookScrollController;
   final Key formScrollKey;
+
+  /// Shown above the card and the order book, across both (AuTrade market
+  /// strip). Optional.
+  final Widget? marketStrip;
 
   /// Kept for callers; the page now scrolls as one, so it is not used.
   final Widget Function(Widget child)? formScrollbar;
@@ -105,6 +110,7 @@ class _DexFormColumnsState extends State<DexFormColumns> {
     final form = widget.form;
     final orderbook = widget.orderbook;
     final formScrollKey = widget.formScrollKey;
+    final strip = widget.marketStrip;
     return LayoutBuilder(
       builder: (context, constraints) {
         if (!DexFormColumns.isSideBySide(constraints.maxWidth)) {
@@ -119,6 +125,7 @@ class _DexFormColumnsState extends State<DexFormColumns> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (strip != null) ...[strip, const SizedBox(height: 12)],
                     Align(
                       alignment: AlignmentDirectional.centerEnd,
                       child: TextButton.icon(
@@ -140,20 +147,30 @@ class _DexFormColumnsState extends State<DexFormColumns> {
         final (formWidth, bookWidth) = DexFormColumns.sideBySideWidths(
           constraints.maxWidth,
         );
+        final row = Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: formWidth,
+              child: KeyedSubtree(key: formScrollKey, child: form),
+            ),
+            const SizedBox(width: _gap),
+            SizedBox(width: bookWidth, child: orderbook),
+          ],
+        );
         return Align(
           alignment: Alignment.topCenter,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(
-                width: formWidth,
-                child: KeyedSubtree(key: formScrollKey, child: form),
-              ),
-              const SizedBox(width: _gap),
-              SizedBox(width: bookWidth, child: orderbook),
-            ],
-          ),
+          child: strip == null
+              ? row
+              : SizedBox(
+                  width: formWidth + _gap + bookWidth,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [strip, const SizedBox(height: 16), row],
+                  ),
+                ),
         );
       },
     );

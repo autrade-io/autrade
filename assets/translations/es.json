@@ -1257,5 +1257,12 @@
   "auiReportErrBusy": "El servicio de informes está ocupado. Inténtalo más tarde.",
   "auiComparedToCexInfo": "Compara esta tasa con los precios de mercado de Binance, con CoinGecko como respaldo. Es una orientación, no una promesa.",
   "auiOrderBookEmpty": "Aún no hay ofertas para este par. Aparecerán aquí en cuanto alguien publique una.",
+  "auiMarketPrice": "Precio de mercado",
+  "auiMarketChange24h": "Cambio 24 h",
+  "auiMarketBestBuy": "Mejor oferta de compra",
+  "auiMarketBestSell": "Mejor oferta de venta",
+  "auiOrderBookAmount": "Cantidad",
+  "auiOrderBookTotal": "Total",
+  "auiOrderBookSpread": "Diferencial",
   "auiReportErrUnreachable": "No se puede contactar con el servicio de informes ahora mismo. Inténtalo de nuevo más tarde."
 }

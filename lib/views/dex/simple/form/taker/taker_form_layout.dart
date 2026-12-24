@@ -4,6 +4,7 @@ import 'package:komodo_ui_kit/komodo_ui_kit.dart';
 import 'package:web_dex/bloc/taker_form/taker_bloc.dart';
 import 'package:web_dex/bloc/taker_form/taker_state.dart';
 import 'package:web_dex/common/screen.dart';
+import 'package:web_dex/views/dex/market_strip/market_strip.dart';
 import 'package:web_dex/views/dex/simple/confirm/taker_order_confirmation.dart';
 import 'package:web_dex/views/dex/simple/form/common/dex_form_columns.dart';
 import 'package:web_dex/views/dex/simple/form/tables/coins_table/taker_sell_coins_table.dart';
@@ -88,6 +89,7 @@ class _TakerFormDesktopLayoutState extends State<_TakerFormDesktopLayout> {
         ],
       ),
       orderbook: const TakerOrderbook(),
+      marketStrip: const TakerMarketStrip(),
     );
   }
 }
@@ -134,6 +136,8 @@ class _TakerFormMobileLayoutState extends State<_TakerFormMobileLayout> {
               children: [
                 TakerFormContent(),
                 SizedBox(height: 22),
+                TakerMarketStrip(),
+                SizedBox(height: 16),
                 TakerOrderbook(),
               ],
             ),
