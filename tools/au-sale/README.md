@@ -36,7 +36,9 @@ CLTV/CSV.
   anyone could pass it with a new BTC address. The paying addresses are
   still kept for the books.)
 - **No automatic refunds.** Underpaid (`UNDERPAID`), paid after the order
-  expired plus 30 minutes (`LATE_PAYMENT`), still unconfirmed after a day
+  expired plus 30 minutes (`LATE_PAYMENT`, also when it comes after the
+  order already shows `expired`: expired orders are watched for a week),
+  still unconfirmed after a day
   (`UNCONFIRMED_TOO_LONG`): all wait for a person. Overpaid: AU is sent, with `OVERPAID_NOTE`.
   The server has no BTC private key (watch-only `zpub`), so it cannot refund
   by itself even by mistake.

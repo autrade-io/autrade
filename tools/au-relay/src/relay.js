@@ -287,9 +287,11 @@ export class AuRelay {
     // Link the pair when the address holds enough AU (or will, once its
     // newest coins have enough confirmations). Check and record in one
     // step: another request for the same address may have finished while
-    // this one waited for the node.
-    const linked = alreadyLinked || out.attestation.eligible || out.waitForConfirmations;
-    if (!alreadyLinked && linked) {
+    // this one waited for the node, and may have replaced this pair's link,
+    // so look again: a pair that lost its link counts as new.
+    const stillLinked = alreadyLinked && this.vouchStore.hasLink({ address, takerKey });
+    const linked = stillLinked || out.attestation.eligible || out.waitForConfirmations;
+    if (!stillLinked && linked) {
       if (!this.vouchStore.tryRecord({ address, takerKey, limit, nowSec })) throw new RelayError("ADDRESS_VOUCH_LIMIT", 429);
     }
     if (!linked) return { ...out, linked: false };
@@ -324,8 +326,13 @@ export class AuRelay {
     if (tokenState === "not_linked" || tokenState === "bad_token") throw new RelayError("NOT_LINKED", 404);
     const bal = await this.#balance({ address, outpoints });
     if (!bal.ok) throw new RelayError(bal.reason, errorKind(bal.reason) === "service_unavailable" ? 503 : 400);
+    // Look again: while this request waited for the node, a new signature
+    // may have replaced this link, or another renew may have given it a
+    // token. Never bring back a replaced link.
+    const nowState = this.vouchStore.checkToken({ address, takerKey: tk, token: linkToken });
+    if (nowState === "not_linked") throw new RelayError("NOT_LINKED", 404);
     const out = { ...this.#issue({ address, takerKey: tk, bal, nowSec }), linked: true };
-    if (tokenState === "no_token") {
+    if (nowState === "no_token") {
       out.linkToken = randomBytes(16).toString("hex");
       this.vouchStore.addLink({ address, takerKey: tk, nowSec, token: out.linkToken });
     }

@@ -102,7 +102,7 @@ for (const kind of ["memory", "sqlite"]) {
   });
 }
 
-test("a link from before link tokens, renewed while a new wallet signs, does not make a fourth link", { todo: "found Dec 24: renew() re-adds the old link after the new signature replaced it" }, async () => {
+test("a link from before link tokens, renewed while a new wallet signs, does not make a fourth link", async () => {
   let slow = 1;
   const rpc = {
     async getBlockchainInfo() { return { chain: "main", blocks: 1000, bestblockhash: "f".repeat(64) }; },
@@ -125,6 +125,36 @@ test("a link from before link tokens, renewed while a new wallet signs, does not
   await sleep(5);
   slow = 1;
   await link(3, [{ txid: "a".repeat(64), vout: 0 }]);
-  await late;
-  assert.ok(store.links.size <= 3, `links: ${store.links.size}`);
+  await assert.rejects(late, { code: "NOT_LINKED" });
+  assert.equal(store.links.size, 3);
+  assert.equal(store.hasLink({ address: ADDR, takerKey: tk(0) }), false);
+});
+
+test("a wallet that signs again while its link is being replaced counts as a new link for the day", async () => {
+  let slow = 1;
+  const rpc = {
+    async getBlockchainInfo() { return { chain: "main", blocks: 1000, bestblockhash: "f".repeat(64) }; },
+    async scanTxOutsetStart() { await sleep(slow); return { success: true, unspents: [{ txid: "a".repeat(64), vout: 0, amount: "0.002" }] }; },
+    async getTxOut() { await sleep(slow); return { confirmations: 50, value: "0.002", scriptPubKey: { type: "pubkeyhash", address: ADDR } }; },
+    async verifyMessage() { await sleep(1); return true; }
+  };
+  const store = new MemoryVouchStore();
+  const clock = { t: 1_900_000_000 };
+  const relay = new AuRelay({ rpc, key: KEY, now: () => clock.t, vouchStore: store, options: { addressRequestsPerMinute: 10000, balanceCacheSec: 0 } });
+  const link = (n, outpoints) => {
+    const ch = relay.createChallenge({ address: ADDR, takerKey: tk(n) });
+    return relay.attest({ challengeId: ch.challengeId, signature: "x".repeat(88), ...(outpoints ? { outpoints } : {}) });
+  };
+  await link(0); clock.t += 1; await link(1); clock.t += 1; await link(2);
+  clock.t += 86400 + 1;
+  slow = 40;
+  const again = link(0); // already linked when it starts
+  await sleep(5);
+  slow = 1;
+  await link(3, [{ txid: "a".repeat(64), vout: 0 }]); // replaces the oldest link, wallet 0
+  assert.equal((await again).linked, true);
+  assert.ok(store.links.size <= 3);
+  clock.t += 1;
+  assert.equal((await link(4)).linked, true); // the third new key today
+  await assert.rejects(link(5), { code: "ADDRESS_VOUCH_LIMIT" });
 });

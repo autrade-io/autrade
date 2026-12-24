@@ -24,6 +24,8 @@ export const DEFAULTS = Object.freeze({
   orderTtlSec: 3600,        // the user has an hour to pay
   lateGraceSec: 1800,       // a payment first seen up to 30 minutes late still counts
   unconfirmedMaxSec: 86400, // a payment still unconfirmed after a day goes to review
+  lateWatchSec: 604800,     // expired orders are still watched for a week, so a late payment reaches a person
+  lateCheckEverySec: 600,   // and checked every 10 minutes, to spare the BTC backend
   maxOpenOrders: 200,
   maxDeliveriesPerDay: 50,
   auP2pkhVersion: 0x00
@@ -199,6 +201,7 @@ export class AuSale {
     try {
       await this.syncBtc();
       await this.checkPayments();
+      await this.checkLatePayments();
       await this.deliver();
     } finally {
       this.busy = false;
@@ -284,6 +287,37 @@ export class AuSale {
       this.store.update(o.id, { ...fields, state: STATES.paid, ...(confirmed > need ? { reviewReason: "OVERPAID_NOTE" } : {}) }, now);
       // Claim the paying addresses now, so a second order paid from the
       // same address cannot also qualify before this one is sent.
+    }
+  }
+
+  /**
+   * Looks for payments to orders that already expired with nothing paid, for
+   * lateWatchSec after they expired. Any such payment moves the order to
+   * review (LATE_PAYMENT): no AU goes out, and a person decides on a refund.
+   * Runs at most every lateCheckEverySec; stops the round at the first
+   * backend error.
+   * @returns {Promise<void>}
+   */
+  async checkLatePayments() {
+    const start = this.now();
+    if (this.lastLateCheck != null && start - this.lastLateCheck < this.opt.lateCheckEverySec) return;
+    this.lastLateCheck = start;
+    for (const o of this.store.inStates([STATES.expired])) {
+      const now = this.now();
+      if (now - o.expiresAt > this.opt.lateWatchSec) continue;
+      let pays;
+      try {
+        pays = await paymentsTo(this.btc, { address: o.btcAddress, scriptHash: o.scriptHash });
+      } catch (err) {
+        this.log(`btc backend: ${err.message}`);
+        return; // try again next time
+      }
+      if (o.btcTipAtCreate != null) pays = pays.filter((p) => p.height === 0 || p.height > o.btcTipAtCreate);
+      const total = pays.reduce((s, p) => s + p.sats, 0n);
+      if (total === 0n) continue;
+      const payers = [...new Set(pays.flatMap((p) => p.payerAddresses))];
+      this.store.update(o.id, { paidSats: total, payTxids: pays.map((p) => p.txid), payerAddresses: payers, firstSeenAt: now, state: STATES.review, reviewReason: "LATE_PAYMENT" }, now);
+      this.log(`order ${o.id}: payment after the order expired, waits for review`);
     }
   }
 
