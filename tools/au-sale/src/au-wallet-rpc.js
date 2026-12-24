@@ -7,6 +7,39 @@ import https from "node:https";
 const ALLOWED = new Set(["getblockchaininfo", "getbalances", "getbalance", "getwalletinfo", "validateaddress", "sendtoaddress", "gettransaction", "listtransactions"]);
 
 /** Error the AU wallet node returned, with its JSON-RPC code in rpcCode. */
+/**
+ * An AU amount that goes into the request as a JSON number written exactly
+ * as its decimal text (such as 0.001), never through a float.
+ */
+export class ExactAmount {
+  /**
+   * @param {string} decimal Up to 8 decimals, such as "0.001".
+   * @throws {Error} When it is not a positive decimal with at most 8 decimals.
+   */
+  constructor(decimal) {
+    const text = String(decimal).trim();
+    if (!/^(?:0|[1-9]\d{0,15})(?:\.\d{1,8})?$/.test(text) || !/[1-9]/.test(text)) throw new Error(`Bad AU amount: ${text}`);
+    this.text = text;
+  }
+}
+
+/**
+ * The JSON-RPC 1.0 request body. Each ExactAmount is written as a bare JSON
+ * number with its own digits.
+ * @param {number} id Request id.
+ * @param {string} method
+ * @param {Array} params
+ * @returns {string}
+ */
+export function encodeRequest(id, method, params) {
+  const marks = [];
+  const json = JSON.stringify({ jsonrpc: "1.0", id, method, params }, (_k, v) => {
+    if (v instanceof ExactAmount) { marks.push(v.text); return `__AUTRADE_EXACT_${marks.length - 1}__`; }
+    return v;
+  });
+  return json.replace(/"__AUTRADE_EXACT_(\d+)__"/g, (_m, i) => marks[Number(i)]);
+}
+
 export class RpcError extends Error {
   /**
    * @param {string} method RPC method that failed.
@@ -43,7 +76,7 @@ export class AuWalletRpc {
   call(method, params = []) {
     if (!ALLOWED.has(method)) return Promise.reject(new Error(`AU wallet method not allowed: ${method}`));
     const { host, port, user, pass, wallet, useTls, timeoutMs } = this.opt;
-    const body = JSON.stringify({ jsonrpc: "1.0", id: this.id++, method, params });
+    const body = encodeRequest(this.id++, method, params);
     const path = wallet ? `/wallet/${encodeURIComponent(wallet)}` : "/";
     return new Promise((resolve, reject) => {
       const req = (useTls ? https : http).request({
@@ -88,12 +121,14 @@ export class AuWalletRpc {
   /**
    * Sends exactly `amount` (decimal string). The fee is paid on top, from the hot wallet.
    * @param {string} address AU address to pay.
-   * @param {string} amount AU amount as a decimal string (sent as a JSON number).
+   * @param {string} amount AU amount as a decimal string, at most 8 decimals.
+   *   It goes into the request as a JSON number with exactly these digits.
    * @param {string} comment Wallet comment, used to find the send again.
    * @returns {Promise<string>} txid.
-   * @throws {Error} On any RPC failure. A timeout may mean the coins were sent.
+   * @throws {Error} For an amount that is not a positive decimal with at most
+   *   8 decimals, or any RPC failure. A timeout may mean the coins were sent.
    */
-  send(address, amount, comment) { return this.call("sendtoaddress", [address, Number(amount), comment, "", false]); }
+  send(address, amount, comment) { return this.call("sendtoaddress", [address, new ExactAmount(amount), comment, "", false]); }
 
   /**
    * Finds earlier sends with this wallet comment, to check whether a send

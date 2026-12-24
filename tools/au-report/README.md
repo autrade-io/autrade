@@ -38,7 +38,9 @@ sensitive (the recovery phrase) are never captured.
 
 ## Settings
 
-See the top of `src/server.js`. It listens on 127.0.0.1 only; put a TLS
+See the top of `src/server.js`. It listens on 127.0.0.1 only, on port 8789
+by default (`AUTRADE_REPORT_PORT`; the AU relay uses 8787 and the AU sale
+8788, so all three can run on one machine); put a TLS
 reverse proxy (Caddy or nginx) in front, at for example
 `https://report.autrade.io`, and set `AUTRADE_REPORT_TRUST_PROXY=1` so the
 rate limit sees the client rather than the proxy.

@@ -10,7 +10,9 @@
 //   GET  /health
 //
 // Settings: see README.md. AUTRADE_RELAY_DB is the SQLite file for the daily
-// per-address limit (default ./autrade-relay.db, mode 600, hashes only).
+// per-address limit (default ./autrade-relay.db, mode 600, keyed hashes only).
+// AUTRADE_RELAY_HASH_KEY_FILE is the secret key for those hashes (default
+// the database path plus ".hashkey", made on first start, mode 600).
 //
 // The relay holds no funds and no user keys. It keeps no logs of addresses.
 import http from "node:http";
@@ -194,7 +196,14 @@ async function main() {
     timeoutMs: 15000
   });
   // The daily per-address limit is kept in SQLite so it survives restarts.
-  const vouchStore = await openSqliteVouchStore({ path: env.AUTRADE_RELAY_DB || "autrade-relay.db" });
+  // The hash key lives in its own file (AUTRADE_RELAY_HASH_KEY_FILE, or the
+  // database path plus ".hashkey"), made with mode 600 on first start.
+  const vouchStore = await openSqliteVouchStore({
+    path: env.AUTRADE_RELAY_DB || "autrade-relay.db",
+    hashKeyPath: env.AUTRADE_RELAY_HASH_KEY_FILE || undefined
+  });
+  const legacy = vouchStore.legacyCounts();
+  if (legacy.vouches || legacy.links) console.log(`Vouch store: ${legacy.links} links and ${legacy.vouches} vouches still use the old unkeyed hash; each moves to the keyed hash when it is next used.`);
   const relay = new AuRelay({ rpc, key: loadKeyFile(keyPath), vouchStore });
   const server = createRelayServer(relay, {
     allowedOrigins: (env.AUTRADE_RELAY_ORIGINS || "https://autrade.io,http://localhost:8080").split(",").map((s) => s.trim()).filter(Boolean),

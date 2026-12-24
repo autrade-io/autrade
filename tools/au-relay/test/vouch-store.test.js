@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, statSync, readFileSync } from "node:fs";
+import { mkdtempSync, rmSync, statSync, readFileSync, writeFileSync, chmodSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { secp256k1 } from "@noble/curves/secp256k1.js";
@@ -111,4 +112,84 @@ test("relay: two requests racing for the last slot cannot both get it", async ()
     store.close();
     await node.close();
   }
+});
+
+const legacyHashOf = (s) => createHash("sha256").update(`autrade-vouch:${s}`).digest("hex");
+
+test("sqlite: hashes are keyed with a secret in its own file, not plain sha256", async () => {
+  const dir = tmp();
+  const path = join(dir, "relay.db");
+  const taker = randomTakerKey();
+  let s = await openSqliteVouchStore({ path });
+  const keyFile = `${path}.hashkey`;
+  assert.equal(statSync(keyFile).mode & 0o777, 0o600, "key file is mode 600");
+  const key = readFileSync(keyFile, "utf8").trim();
+  assert.match(key, /^[0-9a-f]{64}$/);
+  assert.equal(s.tryRecord({ address: ADDR, takerKey: taker, limit: 3, nowSec: 5000 }), true);
+  s.addLink({ address: ADDR, takerKey: taker, nowSec: 5000 });
+  s.close();
+  for (const f of ["relay.db", "relay.db-wal"]) {
+    let raw = "";
+    try { raw = readFileSync(join(dir, f), "latin1"); } catch { continue; }
+    assert.ok(!raw.includes(legacyHashOf(ADDR)), `${f} must not hold the plain sha256 of the address`);
+    assert.ok(!raw.includes(legacyHashOf(taker)), `${f} must not hold the plain sha256 of the taker key`);
+    assert.ok(!raw.includes(key), `${f} must not hold the hash key`);
+  }
+  s = await openSqliteVouchStore({ path }); // restart: same key file, same hashes
+  assert.equal(s.hasLink({ address: ADDR, takerKey: taker }), true);
+  s.close();
+  // Another key cannot find the link.
+  s = await openSqliteVouchStore({ path, hashKey: Buffer.alloc(32, 7) });
+  assert.equal(s.hasLink({ address: ADDR, takerKey: taker }), false);
+  s.close();
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test("sqlite: a hash key file readable by others is refused", async () => {
+  if (process.platform === "win32") return;
+  const dir = tmp();
+  const path = join(dir, "relay.db");
+  writeFileSync(`${path}.hashkey`, "ab".repeat(32) + "\n", { mode: 0o644 });
+  chmodSync(`${path}.hashkey`, 0o644);
+  await assert.rejects(openSqliteVouchStore({ path }), /chmod 600/);
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test("sqlite: an older database with plain sha256 rows still works and moves to keyed hashes", async () => {
+  const dir = tmp();
+  const path = join(dir, "relay.db");
+  const [t1, t2, t3, t4] = [randomTakerKey(), randomTakerKey(), randomTakerKey(), randomTakerKey()];
+  // The schema and hashes of the previous version.
+  const { DatabaseSync } = await import("node:sqlite");
+  const old = new DatabaseSync(path);
+  old.exec(`
+    CREATE TABLE vouches (addr_hash TEXT NOT NULL, taker_hash TEXT NOT NULL, last_at INTEGER NOT NULL, PRIMARY KEY (addr_hash, taker_hash)) WITHOUT ROWID;
+    CREATE INDEX vouches_last_at ON vouches (last_at);
+    CREATE TABLE links (addr_hash TEXT NOT NULL, taker_hash TEXT NOT NULL, linked_at INTEGER NOT NULL, PRIMARY KEY (addr_hash, taker_hash)) WITHOUT ROWID;
+  `);
+  const ins = old.prepare("INSERT INTO vouches VALUES (?, ?, ?)");
+  for (const t of [t1, t2]) ins.run(legacyHashOf(ADDR), legacyHashOf(t), 5000);
+  old.prepare("INSERT INTO links VALUES (?, ?, ?)").run(legacyHashOf(ADDR), legacyHashOf(t1), 5000);
+  old.prepare("INSERT INTO links VALUES (?, ?, ?)").run(legacyHashOf("AnotherAddr1234567890abcdefgh"), legacyHashOf(t2), 5000);
+  old.close();
+  chmodSync(path, 0o600);
+
+  const s = await openSqliteVouchStore({ path });
+  assert.deepEqual(s.legacyCounts(), { vouches: 2, links: 2 });
+  // The two old vouches still count: one more new taker fits, then the limit.
+  assert.equal(s.tryRecord({ address: ADDR, takerKey: t1, limit: 3, nowSec: 5010 }), true, "renewal of an old vouch");
+  assert.equal(s.rowCount(), 2, "the old row of that pair was replaced, not added to");
+  assert.equal(s.tryRecord({ address: ADDR, takerKey: t3, limit: 3, nowSec: 5010 }), true);
+  assert.equal(s.tryRecord({ address: ADDR, takerKey: t4, limit: 3, nowSec: 5010 }), false, "t2's old vouch still counts");
+  // An old link is found and moved to the keyed hash.
+  assert.equal(s.hasLink({ address: ADDR, takerKey: t1 }), true);
+  assert.deepEqual(s.legacyCounts(), { vouches: 1, links: 1 });
+  assert.equal(s.hasLink({ address: ADDR, takerKey: t1 }), true, "found again under the keyed hash");
+  // Old links that were never used again can be dropped.
+  assert.equal(s.dropLegacyLinks(), 1);
+  assert.equal(s.hasLink({ address: "AnotherAddr1234567890abcdefgh", takerKey: t2 }), false);
+  assert.equal(s.removeLink({ address: ADDR, takerKey: t1 }), true);
+  assert.equal(s.hasLink({ address: ADDR, takerKey: t1 }), false);
+  s.close();
+  rmSync(dir, { recursive: true, force: true });
 });

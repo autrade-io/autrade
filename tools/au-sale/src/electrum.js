@@ -123,7 +123,9 @@ const addrOf = (spk) => (spk && (spk.address || (Array.isArray(spk.addresses) &&
 /**
  * Payments to one deposit address, in a shape the sale logic uses with any
  * backend: [{txid, sats, confirmations, payerAddresses}].
- * Reads at most the first 20 history entries and 50 inputs per transaction.
+ * Reads every history entry of the address and every input of each paying
+ * transaction, so no payment and no paying address is missed. (Electrum
+ * returns the whole history in one answer; there is no paging.)
  * payerAddresses are the addresses of the paying transaction's inputs.
  * @param {object} backend tipHeight(), history() and transaction() (an
  *   ElectrumClient or a test mock).
@@ -135,13 +137,13 @@ export async function paymentsTo(backend, { address, scriptHash }) {
   const tip = await backend.tipHeight();
   const hist = await backend.history(scriptHash);
   const out = [];
-  for (const h of Array.isArray(hist) ? hist.slice(0, 20) : []) {
+  for (const h of Array.isArray(hist) ? hist : []) {
     const tx = await backend.transaction(h.tx_hash);
     let sats = 0n;
     for (const o of tx.vout || []) if (addrOf(o.scriptPubKey) === address) sats += satsOf(o.value);
     if (sats === 0n) continue; // a spend from this address, not a payment to it
     const payers = new Set();
-    for (const i of (tx.vin || []).slice(0, 50)) {
+    for (const i of tx.vin || []) {
       if (!i.txid) continue;
       const prev = await backend.transaction(i.txid);
       const a = addrOf(prev.vout?.[i.vout]?.scriptPubKey);

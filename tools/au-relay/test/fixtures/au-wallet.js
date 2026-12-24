@@ -1,7 +1,10 @@
 // TEST ONLY: a tiny AU-style wallet that signs messages the way Bitcoin-family
 // wallets do (signmessage: compact recoverable secp256k1 signature, base64).
-// The magic string and address version byte are placeholders for the mock;
-// the real relay never needs them, because the real AU node checks signatures.
+// The address version byte (0x17) is a placeholder for the mock, not AU
+// mainnet's 0. So the relay's own offline check (src/message-sig.js, which
+// expects version 0) does not match these addresses, and the relay falls
+// back to the mock node's verifymessage, which also uses real crypto. Tests
+// of the offline check itself build version-0 addresses.
 import { secp256k1 } from "@noble/curves/secp256k1.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { ripemd160 } from "@noble/hashes/legacy.js";

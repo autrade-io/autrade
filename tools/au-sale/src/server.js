@@ -5,6 +5,7 @@
 //   POST /v1/orders  {auAddress} -> order (same open order again for the same AU address)
 //   GET  /v1/orders/<id>         -> order
 import http from "node:http";
+import { pathToFileURL } from "node:url";
 import { createHash, randomBytes } from "node:crypto";
 import { AuSale, SaleError } from "./sale.js";
 import { SaleStore } from "./store.js";
@@ -152,4 +153,4 @@ async function main() {
   loop();
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) main().catch((e) => { console.error(e.message); process.exit(1); });
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main().catch((e) => { console.error(e.message); process.exit(1); });

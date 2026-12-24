@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // AuTrade bug report service. Settings come from the environment:
-//   AUTRADE_REPORT_PORT     port on 127.0.0.1 (default 8787); put a TLS
+//   AUTRADE_REPORT_PORT     port on 127.0.0.1 (default 8789; the AU relay uses 8787 and the AU sale 8788); put a TLS
 //                           reverse proxy such as Caddy or nginx in front
 //   AUTRADE_REPORT_TO       recipient (default dev@autrade.io)
 //   AUTRADE_REPORT_FROM     sender header (default reports@autrade.io)
@@ -27,6 +27,6 @@ const handler = createHandler({
   allowedOrigins: (env.AUTRADE_REPORT_ORIGINS ?? "https://autrade.io").split(",").map((s) => s.trim()).filter(Boolean),
   trustProxy: env.AUTRADE_REPORT_TRUST_PROXY === "1"
 });
-const port = Number(env.AUTRADE_REPORT_PORT ?? 8787);
+const port = Number(env.AUTRADE_REPORT_PORT ?? 8789);
 const server = createServer({ requestTimeout: 30_000, headersTimeout: 10_000 }, handler);
 server.listen(port, "127.0.0.1", () => console.log(`report service on 127.0.0.1:${port}, sender ${mode}`));

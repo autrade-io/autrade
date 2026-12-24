@@ -275,7 +275,13 @@ void testAuDiscountService() {
         'HTTP_503',
         'HTTP_429',
         'NODE_UNAVAILABLE',
+        'NODE_AUTH_FAILED',
+        'NODE_NOT_ON_AU_MAINNET',
+        'CHAIN_TIP_CHANGED_TRY_AGAIN',
+        'SCAN_FAILED',
         'RATE_LIMITED',
+        'ADDRESS_RATE_LIMITED',
+        'ADDRESS_VOUCH_LIMIT',
         'BUSY',
       ]) {
         expect(AuDiscountError.isServiceDown(code), isTrue, reason: code);

@@ -4,43 +4,104 @@
 // signed once. A linked pair is renewed without a new signature, with the
 // balance checked each time, until the owner unlinks it.
 //
-// Privacy: only hashes are stored (sha256 of the AU address and of the taker
-// key) with a time, and rows older than the window are deleted. Nothing else
-// about a request is kept.
-import { createHash } from "node:crypto";
-import { chmodSync, existsSync } from "node:fs";
+// Privacy: only keyed hashes are stored (HMAC-SHA256 of the AU address and of
+// the taker key, with a secret key kept in its own file, not in the database)
+// with a time, and vouch rows older than the window are deleted. Nothing else
+// about a request is kept. Without the key file, the database does not show
+// whether a given AU address is in it.
+//
+// Older databases used a plain sha256 with a fixed prefix. Their rows are
+// marked keyed = 0 when the database is first opened with this version and
+// are still honoured: a legacy vouch counts until it leaves the 24-hour
+// window, and a legacy link is rewritten with the keyed hash the first time
+// it is used (renew, a new signature or unlink). dropLegacyLinks() removes
+// the legacy links that were never used again; those owners sign once more.
+import { createHash, createHmac, randomBytes } from "node:crypto";
+import { chmodSync, existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 
-/** sha256 of a value with a fixed "autrade-vouch:" prefix, hex. */
-const hash = (s) => createHash("sha256").update(`autrade-vouch:${s}`).digest("hex");
+const HASH_PREFIX = "autrade-vouch:";
+
+/** Plain sha256 of a value with the fixed prefix, hex. Read only, for rows written by older versions. */
+const legacyHash = (s) => createHash("sha256").update(`${HASH_PREFIX}${s}`).digest("hex");
+
+/**
+ * HMAC-SHA256 of a value with the fixed prefix, hex.
+ * @param {Uint8Array} key 32-byte secret hash key.
+ * @param {string} s Value (AU address or taker key).
+ * @returns {string} 64 hex characters.
+ */
+const keyedHash = (key, s) => createHmac("sha256", key).update(`${HASH_PREFIX}${s}`).digest("hex");
+
+/**
+ * Loads the secret hash key from its file, or creates the file (mode 600,
+ * 32 random bytes as hex) when it does not exist yet.
+ * @param {string} path Key file path.
+ * @returns {Buffer} The 32-byte key.
+ * @throws {Error} When the file is readable by group or others (outside
+ *   Windows), is not 64 hex characters, or cannot be read or written.
+ * Security: the key is never printed. Losing it only means every owner signs
+ * once more; copying it together with the database undoes the protection.
+ */
+export function loadOrCreateHashKey(path) {
+  if (!existsSync(path)) {
+    writeFileSync(path, randomBytes(32).toString("hex") + "\n", { mode: 0o600, flag: "wx" });
+  }
+  if (process.platform !== "win32" && (statSync(path).mode & 0o077) !== 0) {
+    throw new Error(`Hash key file ${path} must not be readable by group or others (chmod 600).`);
+  }
+  const hex = readFileSync(path, "utf8").trim();
+  if (!/^[0-9a-f]{64}$/.test(hex)) throw new Error(`Hash key file ${path} must hold 64 lower-case hex characters.`);
+  return Buffer.from(hex, "hex");
+}
+
+/**
+ * Checks a hash key given by the caller.
+ * @param {Uint8Array|string} key 32 bytes, or 64 hex characters.
+ * @returns {Buffer}
+ * @throws {Error} When the key is not 32 bytes.
+ */
+function toKey(key) {
+  const k = typeof key === "string" ? Buffer.from(key, "hex") : Buffer.from(key);
+  if (k.length !== 32) throw new Error("The hash key must be 32 bytes.");
+  return k;
+}
 
 /**
  * A taker the address already vouched for may renew; a new one only below the limit.
  * @param {object} q takers (set or map of taker hashes seen in the window),
- *   takerHash and limit.
+ *   takerHashes (every hash the taker may be stored under) and limit.
  * @returns {boolean}
  */
-function decide({ takers, takerHash, limit }) {
-  return takers.has(takerHash) || takers.size < limit;
+function decide({ takers, takerHashes, limit }) {
+  return takerHashes.some((h) => takers.has(h)) || takers.size < limit;
 }
 
 /** In-memory store, for tests and one-off runs. Forgets everything on restart. */
 export class MemoryVouchStore {
-  /** @param {object} [opts] windowSec: length of the daily window (default 86400). */
-  constructor({ windowSec = 86400 } = {}) {
+  /**
+   * @param {object} [opts] windowSec: length of the daily window (default
+   *   86400); hashKey: 32-byte key (default a random key for this run).
+   */
+  constructor({ windowSec = 86400, hashKey = randomBytes(32) } = {}) {
     this.windowSec = windowSec;
+    this.key = toKey(hashKey);
     this.rows = new Map(); // addrHash -> Map(takerHash -> lastSec)
     this.links = new Set(); // `${addrHash}:${takerHash}`
+  }
+  /** Keyed hash of a value with this store's key. */
+  #h(s) {
+    return keyedHash(this.key, s);
   }
   /**
    * @param {object} pair address and takerKey.
    * @returns {boolean} True when the pair is linked.
    */
   hasLink({ address, takerKey }) {
-    return this.links.has(`${hash(address)}:${hash(takerKey)}`);
+    return this.links.has(`${this.#h(address)}:${this.#h(takerKey)}`);
   }
   /** Links an address to a taker key. @param {object} pair address and takerKey. */
   addLink({ address, takerKey }) {
-    this.links.add(`${hash(address)}:${hash(takerKey)}`);
+    this.links.add(`${this.#h(address)}:${this.#h(takerKey)}`);
   }
   /**
    * Removes a link.
@@ -48,7 +109,7 @@ export class MemoryVouchStore {
    * @returns {boolean} True when a link was removed.
    */
   removeLink({ address, takerKey }) {
-    return this.links.delete(`${hash(address)}:${hash(takerKey)}`);
+    return this.links.delete(`${this.#h(address)}:${this.#h(takerKey)}`);
   }
   /**
    * Taker hashes this address vouched for inside the window; drops older ones.
@@ -67,7 +128,7 @@ export class MemoryVouchStore {
    * @returns {boolean}
    */
   wouldAllow({ address, takerKey, limit, nowSec }) {
-    return decide({ takers: this.#takers(hash(address), nowSec), takerHash: hash(takerKey), limit });
+    return decide({ takers: this.#takers(this.#h(address), nowSec), takerHashes: [this.#h(takerKey)], limit });
   }
   /**
    * Checks the limit and records in one step. False if the address is at its limit.
@@ -75,10 +136,10 @@ export class MemoryVouchStore {
    * @returns {boolean}
    */
   tryRecord({ address, takerKey, limit, nowSec }) {
-    const a = hash(address);
-    const t = hash(takerKey);
+    const a = this.#h(address);
+    const t = this.#h(takerKey);
     const m = this.#takers(a, nowSec);
-    if (!decide({ takers: m, takerHash: t, limit })) return false;
+    if (!decide({ takers: m, takerHashes: [t], limit })) return false;
     m.set(t, nowSec);
     this.rows.set(a, m);
     return true;
@@ -91,12 +152,17 @@ export class MemoryVouchStore {
 export class SqliteVouchStore {
   /**
    * Opens or creates the database (mode 600 when new, WAL, secure_delete on).
-   * Use openSqliteVouchStore, which loads node:sqlite first.
-   * @param {object} opts path (file or ":memory:") and windowSec (default 86400).
-   * @throws {Error} When path is missing or the database cannot be opened.
+   * Rows from an older database are marked as legacy (see the note at the
+   * top). Use openSqliteVouchStore, which loads node:sqlite and the hash key.
+   * @param {object} opts path (file or ":memory:"), hashKey (32 bytes or 64
+   *   hex; required for a file, random for ":memory:") and windowSec
+   *   (default 86400).
+   * @throws {Error} When path or hashKey is missing or the database cannot be opened.
    */
-  constructor({ path, windowSec = 86400 }) {
+  constructor({ path, hashKey = null, windowSec = 86400 }) {
     if (!path) throw new Error("A database path is required.");
+    if (!hashKey && path !== ":memory:") throw new Error("A hash key is required (see openSqliteVouchStore).");
+    this.key = toKey(hashKey || randomBytes(32));
     this.windowSec = windowSec;
     // Loaded lazily so the rest of the relay runs on Node versions without it.
     const { DatabaseSync } = SqliteVouchStore.sqlite;
@@ -110,6 +176,7 @@ export class SqliteVouchStore {
         addr_hash  TEXT NOT NULL,
         taker_hash TEXT NOT NULL,
         last_at    INTEGER NOT NULL,
+        keyed      INTEGER NOT NULL DEFAULT 1,
         PRIMARY KEY (addr_hash, taker_hash)
       ) WITHOUT ROWID;
       CREATE INDEX IF NOT EXISTS vouches_last_at ON vouches (last_at);
@@ -117,51 +184,96 @@ export class SqliteVouchStore {
         addr_hash  TEXT NOT NULL,
         taker_hash TEXT NOT NULL,
         linked_at  INTEGER NOT NULL,
+        keyed      INTEGER NOT NULL DEFAULT 1,
         PRIMARY KEY (addr_hash, taker_hash)
       ) WITHOUT ROWID;
     `);
+    // A database from an older version has no keyed column: its rows are
+    // plain sha256 hashes, so they get keyed = 0.
+    for (const table of ["vouches", "links"]) {
+      const cols = this.db.prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name);
+      if (!cols.includes("keyed")) this.db.exec(`ALTER TABLE ${table} ADD COLUMN keyed INTEGER NOT NULL DEFAULT 0`);
+    }
     this.q = {
       prune: this.db.prepare("DELETE FROM vouches WHERE last_at <= ?"),
-      takers: this.db.prepare("SELECT taker_hash FROM vouches WHERE addr_hash = ? AND last_at > ?"),
-      upsert: this.db.prepare("INSERT INTO vouches (addr_hash, taker_hash, last_at) VALUES (?, ?, ?) ON CONFLICT (addr_hash, taker_hash) DO UPDATE SET last_at = excluded.last_at"),
+      takers: this.db.prepare("SELECT taker_hash FROM vouches WHERE addr_hash IN (?, ?) AND last_at > ?"),
+      upsert: this.db.prepare("INSERT INTO vouches (addr_hash, taker_hash, last_at, keyed) VALUES (?, ?, ?, 1) ON CONFLICT (addr_hash, taker_hash) DO UPDATE SET last_at = excluded.last_at, keyed = 1"),
+      dropLegacyVouch: this.db.prepare("DELETE FROM vouches WHERE addr_hash = ? AND taker_hash = ? AND keyed = 0"),
       count: this.db.prepare("SELECT COUNT(*) AS n FROM vouches"),
-      hasLink: this.db.prepare("SELECT 1 AS x FROM links WHERE addr_hash = ? AND taker_hash = ?"),
-      addLink: this.db.prepare("INSERT INTO links (addr_hash, taker_hash, linked_at) VALUES (?, ?, ?) ON CONFLICT (addr_hash, taker_hash) DO NOTHING"),
-      removeLink: this.db.prepare("DELETE FROM links WHERE addr_hash = ? AND taker_hash = ?")
+      hasLink: this.db.prepare("SELECT 1 AS x FROM links WHERE addr_hash = ? AND taker_hash = ? AND keyed = 1"),
+      legacyLink: this.db.prepare("SELECT linked_at FROM links WHERE addr_hash = ? AND taker_hash = ? AND keyed = 0"),
+      addLink: this.db.prepare("INSERT INTO links (addr_hash, taker_hash, linked_at, keyed) VALUES (?, ?, ?, 1) ON CONFLICT (addr_hash, taker_hash) DO NOTHING"),
+      removeLink: this.db.prepare("DELETE FROM links WHERE addr_hash = ? AND taker_hash = ? AND keyed = 1"),
+      dropLegacyLink: this.db.prepare("DELETE FROM links WHERE addr_hash = ? AND taker_hash = ? AND keyed = 0"),
+      legacyCount: this.db.prepare("SELECT (SELECT COUNT(*) FROM vouches WHERE keyed = 0) AS v, (SELECT COUNT(*) FROM links WHERE keyed = 0) AS l"),
+      dropAllLegacyLinks: this.db.prepare("DELETE FROM links WHERE keyed = 0")
     };
+  }
+  /** Keyed hash of a value with this store's key. */
+  #h(s) {
+    return keyedHash(this.key, s);
+  }
+  /**
+   * Moves a legacy link of this pair to the keyed hash, if there is one.
+   * @param {string} address
+   * @param {string} takerKey
+   * @returns {boolean} True when a legacy link was found and moved.
+   */
+  #migrateLink(address, takerKey) {
+    const la = legacyHash(address);
+    const lt = legacyHash(takerKey);
+    const row = this.q.legacyLink.get(la, lt);
+    if (!row) return false;
+    this.db.exec("BEGIN IMMEDIATE");
+    try {
+      this.q.addLink.run(this.#h(address), this.#h(takerKey), Number(row.linked_at));
+      this.q.dropLegacyLink.run(la, lt);
+      this.db.exec("COMMIT");
+    } catch (err) {
+      this.db.exec("ROLLBACK");
+      throw err;
+    }
+    return true;
   }
   /**
    * @param {object} pair address and takerKey.
-   * @returns {boolean} True when the pair is linked.
+   * @returns {boolean} True when the pair is linked. A legacy link is moved
+   *   to the keyed hash on the way.
    */
   hasLink({ address, takerKey }) {
-    return this.q.hasLink.get(hash(address), hash(takerKey)) !== undefined;
+    if (this.q.hasLink.get(this.#h(address), this.#h(takerKey)) !== undefined) return true;
+    return this.#migrateLink(address, takerKey);
   }
   /**
-   * Links an address to a taker key; does nothing if already linked.
+   * Links an address to a taker key; does nothing if already linked. Removes
+   * a legacy link of the same pair.
    * @param {object} pair address, takerKey and nowSec (defaults to now).
    */
   addLink({ address, takerKey, nowSec = Math.floor(Date.now() / 1000) }) {
-    this.q.addLink.run(hash(address), hash(takerKey), nowSec);
+    this.q.addLink.run(this.#h(address), this.#h(takerKey), nowSec);
+    this.q.dropLegacyLink.run(legacyHash(address), legacyHash(takerKey));
   }
   /**
-   * Removes a link.
+   * Removes a link, keyed or legacy.
    * @param {object} pair address and takerKey.
    * @returns {boolean} True when a row was deleted.
    */
   removeLink({ address, takerKey }) {
-    return Number(this.q.removeLink.run(hash(address), hash(takerKey)).changes) > 0;
+    const keyed = Number(this.q.removeLink.run(this.#h(address), this.#h(takerKey)).changes);
+    const legacy = Number(this.q.dropLegacyLink.run(legacyHash(address), legacyHash(takerKey)).changes);
+    return keyed + legacy > 0;
   }
   /**
-   * Deletes vouches older than the window, then lists this address's takers.
-   * @param {string} addrHash Hashed address.
+   * Deletes vouches older than the window, then lists this address's takers,
+   * keyed and legacy rows together.
+   * @param {string} address AU address.
    * @param {number} nowSec Current unix time.
    * @returns {Set<string>} Taker hashes.
    */
-  #takers(addrHash, nowSec) {
+  #takers(address, nowSec) {
     const cutoff = nowSec - this.windowSec;
     this.q.prune.run(cutoff);
-    return new Set(this.q.takers.all(addrHash, cutoff).map((r) => r.taker_hash));
+    return new Set(this.q.takers.all(this.#h(address), legacyHash(address), cutoff).map((r) => r.taker_hash));
   }
   /**
    * Tells whether a vouch would stay under the limit, without recording it.
@@ -169,10 +281,11 @@ export class SqliteVouchStore {
    * @returns {boolean}
    */
   wouldAllow({ address, takerKey, limit, nowSec }) {
-    return decide({ takers: this.#takers(hash(address), nowSec), takerHash: hash(takerKey), limit });
+    return decide({ takers: this.#takers(address, nowSec), takerHashes: [this.#h(takerKey), legacyHash(takerKey)], limit });
   }
   /**
-   * Checks the limit and records the vouch in one transaction.
+   * Checks the limit and records the vouch in one transaction. A legacy row
+   * for the same pair is replaced by the keyed one.
    * @param {object} q address, takerKey, limit and nowSec.
    * @returns {boolean} False if the address is at its limit.
    * @throws {Error} Database errors (the transaction is rolled back).
@@ -180,15 +293,14 @@ export class SqliteVouchStore {
   tryRecord({ address, takerKey, limit, nowSec }) {
     // node:sqlite is synchronous, so the check and the write run with no
     // other request in between.
-    const a = hash(address);
-    const t = hash(takerKey);
     this.db.exec("BEGIN IMMEDIATE");
     try {
-      if (!decide({ takers: this.#takers(a, nowSec), takerHash: t, limit })) {
+      if (!decide({ takers: this.#takers(address, nowSec), takerHashes: [this.#h(takerKey), legacyHash(takerKey)], limit })) {
         this.db.exec("ROLLBACK");
         return false;
       }
-      this.q.upsert.run(a, t, nowSec);
+      this.q.upsert.run(this.#h(address), this.#h(takerKey), nowSec);
+      this.q.dropLegacyVouch.run(legacyHash(address), legacyHash(takerKey));
       this.db.exec("COMMIT");
       return true;
     } catch (err) {
@@ -200,6 +312,19 @@ export class SqliteVouchStore {
   rowCount() {
     return Number(this.q.count.get().n);
   }
+  /** @returns {{vouches: number, links: number}} Rows still in the old, unkeyed form. */
+  legacyCounts() {
+    const r = this.q.legacyCount.get();
+    return { vouches: Number(r.v), links: Number(r.l) };
+  }
+  /**
+   * Deletes every link still in the old, unkeyed form. Their owners sign once
+   * more to link again.
+   * @returns {number} Links deleted.
+   */
+  dropLegacyLinks() {
+    return Number(this.q.dropAllLegacyLinks.run().changes);
+  }
   /** Closes the database. */
   close() {
     this.db.close();
@@ -207,12 +332,17 @@ export class SqliteVouchStore {
 }
 
 /**
- * Loads node:sqlite (Node 22+) and opens a SqliteVouchStore.
- * @param {object} opts Same as the SqliteVouchStore constructor.
+ * Loads node:sqlite (Node 22+) and the hash key, and opens a SqliteVouchStore.
+ * @param {object} opts path (file or ":memory:"), hashKey (optional 32 bytes),
+ *   hashKeyPath (key file; default the database path plus ".hashkey", made
+ *   on first use) and windowSec.
  * @returns {Promise<SqliteVouchStore>}
- * @throws {Error} When node:sqlite is not available or the database fails.
+ * @throws {Error} When node:sqlite is not available, or the key file or the
+ *   database cannot be used.
  */
 export async function openSqliteVouchStore(opts) {
   if (!SqliteVouchStore.sqlite) SqliteVouchStore.sqlite = await import("node:sqlite");
-  return new SqliteVouchStore(opts);
+  let hashKey = opts.hashKey ?? null;
+  if (!hashKey && opts.path && opts.path !== ":memory:") hashKey = loadOrCreateHashKey(opts.hashKeyPath || `${opts.path}.hashkey`);
+  return new SqliteVouchStore({ ...opts, hashKey });
 }

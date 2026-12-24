@@ -6,7 +6,8 @@ import 'package:komodo_defi_sdk/komodo_defi_sdk.dart';
 import 'package:web_dex/app_config/app_config.dart';
 
 /// The proof a user gets after signing the relay's message with their AU
-/// wallet. It only shows here; trading is off, so no swap uses it yet.
+/// wallet. The app shows it on the fees and swap screens; the swap engine
+/// does not apply the 0.05% rate yet, so every swap still pays 0.10%.
 @immutable
 class AuDiscountProof {
   const AuDiscountProof({
@@ -126,12 +127,28 @@ class AuDiscountError implements Exception {
   /// server error, its AU node unavailable, rate limited). The swap then
   /// goes on at the standard fee. Anything else is a failed verification:
   /// the proof is not valid, and the standard fee applies too.
+  ///
+  /// Used when the relay's answer gives no [kind]. The codes match the
+  /// relay's service_unavailable and rate_limited kinds (tools/au-relay,
+  /// src/relay.js).
   static bool isServiceDown(String code) =>
       code == unreachable ||
-      code == 'NODE_UNAVAILABLE' ||
-      code == 'RATE_LIMITED' ||
-      code == 'BUSY' ||
+      _serviceDownCodes.contains(code) ||
       RegExp(r'^HTTP_(5\d\d|429)$').hasMatch(code);
+
+  static const Set<String> _serviceDownCodes = {
+    // service_unavailable
+    'NODE_UNAVAILABLE',
+    'NODE_AUTH_FAILED',
+    'NODE_NOT_ON_AU_MAINNET',
+    'BUSY',
+    'CHAIN_TIP_CHANGED_TRY_AGAIN',
+    'SCAN_FAILED',
+    // rate_limited
+    'RATE_LIMITED',
+    'ADDRESS_RATE_LIMITED',
+    'ADDRESS_VOUCH_LIMIT',
+  };
 
   /// Shows the error code, for logs and tests.
   @override

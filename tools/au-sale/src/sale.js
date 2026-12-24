@@ -9,7 +9,7 @@
 import { randomBytes } from "node:crypto";
 import { base58checkDecode, electrumScriptHash, parseExtendedPublicKey, receiveAddress } from "./btc-watch.js";
 import { paymentsTo } from "./electrum.js";
-import { RpcError } from "./au-wallet-rpc.js";
+import { ExactAmount, RpcError } from "./au-wallet-rpc.js";
 import { STATES } from "./store.js";
 
 export const DEFAULTS = Object.freeze({
@@ -75,8 +75,8 @@ export class AuSale {
    * @param {object} deps store (SaleStore), btc (Electrum-style backend),
    *   auWallet (AuWalletRpc; needed for live sending), xpub (zpub on mainnet,
    *   vpub on test networks), options (overrides for DEFAULTS), now and log.
-   * @throws {Error} For a bad sendMode, live mode without a wallet, a bad
-   *   extended key, or a key for the wrong network.
+   * @throws {Error} For a bad sendMode, live mode without a wallet, a bad AU
+   *   amount, a bad extended key, or a key for the wrong network.
    */
   constructor({ store, btc, auWallet = null, xpub, options = {}, now = () => Math.floor(Date.now() / 1000), log = () => {} }) {
     this.store = store;
@@ -85,6 +85,7 @@ export class AuSale {
     this.opt = { ...DEFAULTS, ...options };
     if (!["off", "dry_run", "live"].includes(this.opt.sendMode)) throw new Error("sendMode must be off, dry_run or live.");
     if (this.opt.sendMode === "live" && !auWallet) throw new Error("live sending needs the AU hot wallet.");
+    new ExactAmount(this.opt.auAmount); // throws for a bad amount, before any order
     this.account = parseExtendedPublicKey(xpub);
     if (this.opt.btcNetwork === "main" && this.account.net !== "main") throw new Error("Mainnet needs a zpub.");
     if (this.opt.btcNetwork !== "main" && this.account.net === "main") throw new Error("Test networks need a vpub, so no real address is ever shown.");

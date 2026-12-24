@@ -24,16 +24,18 @@ tier is not active yet (it also needs the planned `NegotiationDataMsg::V4`).
    - lets one AU address link at most 3 new taker keys in any 24 hours
      (a pair that is already linked does not count again). The count is kept in a
      small SQLite file (`AUTRADE_RELAY_DB`, default `./autrade-relay.db`,
-     mode 600) so it survives restarts. It holds only sha256 hashes of the
-     address and the taker key, with a time, and rows older than 24 hours
-     are deleted (a hash does not hide an address someone already knows, so
-     the 24-hour deletion is what limits what the file can tell). It uses
-     Node's built-in `node:sqlite`, so no extra package;
+     mode 600) so it survives restarts. It holds only keyed hashes
+     (HMAC-SHA256) of the address and the taker key, with a time, and rows
+     older than 24 hours are deleted. The hash key is a separate file
+     (`AUTRADE_RELAY_HASH_KEY_FILE`, default the database path plus
+     `.hashkey`, mode 600), made on first start, so without it the database
+     does not show whether a known address is in it. It uses Node's
+     built-in `node:sqlite`, so no extra package;
    - signs `{v, kid, takerKey, auRef, eligible, issuedAt, expiresAt, sig}`,
      valid for 10 minutes. `eligible` is true at 0.001 AU or more;
    - links the address and the taker key when the address holds 0.001 AU
      (or will, once its newest coins have enough confirmations). The link
-     is kept with no expiry, as two sha256 hashes in the same SQLite file,
+     is kept with no expiry, as two keyed hashes in the same SQLite file,
      until it is unlinked.
    `outpoints` (`[{txid, vout}]` from the holder's own `listunspent`) is
    needed only if the node has no `scantxoutset`; the relay answers
@@ -114,7 +116,18 @@ own AU address signs with the v32 prefix.
   discount, never "verified".
 - **Logs.** The relay writes no request log. The local test start prints one
   line per request with no IP and no AU address. The only file is the
-  daily-limit database, which holds hashes and deletes rows after 24 hours.
+  daily-limit database, which holds keyed hashes and deletes vouch rows
+  after 24 hours, next to its hash key file.
+
+## Upgrading an older database
+
+A database made before keyed hashes holds plain sha256 hashes. On the first
+start with this version its rows are marked as old (`keyed = 0`) and still
+work: an old vouch counts until it leaves the 24-hour window, and an old
+link is rewritten with the keyed hash the first time it is used. The relay
+prints how many old rows are left at start. `dropLegacyLinks()` in
+`src/vouch-store.js` deletes old links that were never used again; those
+owners then sign once more.
 
 ## Signature
 
@@ -139,7 +152,9 @@ node --disable-warning=ExperimentalWarning src/server.js
 Settings: `AUTRADE_RELAY_HOST` (default 127.0.0.1), `AUTRADE_RELAY_PORT`
 (8787), `AUTRADE_RELAY_ORIGINS` (browser origins allowed, comma separated),
 `AUTRADE_RELAY_RATE_PER_MIN` (30 per IP), `AUTRADE_RELAY_DB` (the SQLite
-file above), `AUTRADE_RELAY_TRUST_PROXY` (`1` when a reverse proxy on the
+file above), `AUTRADE_RELAY_HASH_KEY_FILE` (the hash key file above; keep
+it with the database's backups, but never in the same public place),
+`AUTRADE_RELAY_TRUST_PROXY` (`1` when a reverse proxy on the
 same machine sets `X-Real-IP`: only requests from 127.0.0.1 or ::1 are then
 counted by that header). Put it behind a TLS reverse proxy.
 The key file must be mode 600; never commit it. The relay keeps no logs of
