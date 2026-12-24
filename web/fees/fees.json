@@ -73,8 +73,8 @@
     "taker_sends_if_valid_for_seconds": 180,
     "engine_rpc": "autrade_set_au_attestation {attestation} gives the engine the relay's attestation (null removes it); autrade_au_discount_status shows whether a new swap would pay 0.05%",
     "fallback": "the taker pays taker_fee_bps when it holds no eligible attestation with at least 180 seconds left, for example when the relay cannot be reached",
-    "maker_refuses": "a maker whose engine finds the attestation invalid ends the negotiation before any fee is paid; the swap can be started again",
-    "older_engines": "a maker on an engine without the V4 message cannot read it, so that swap does not start and nothing is paid; all AuTrade nodes run the V4 engine"
+    "maker_refuses": "a maker whose engine finds the attestation invalid ends the negotiation before any fee is paid; the taker then leaves the attestation out with that maker for an hour, so starting the swap again goes at taker_fee_bps",
+    "older_engines": "a maker on an engine without the V4 message cannot read it, so that swap does not start and nothing is paid; the next try with that maker goes without the attestation"
   },
   "fee_floor_per_coin": {
     "rule": "if amount x rate is below the coin's floor, the fee is the floor",

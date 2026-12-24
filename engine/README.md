@@ -24,7 +24,11 @@ commit `d56a7bc5028f10b9c1bb8370bb2ee16444796a23` plus `autrade-kdf.patch`.
   `Negotiated` event (`au_discount`), so a restarted swap keeps the rate, and
   both compute the fee with `DexFee::new_for_swap`. Without an attestation
   the taker sends V3 as before and pays 0.10%. A maker on an older engine
-  cannot read V4, so that swap does not start and nothing is paid. Swaps on
+  cannot read V4, so that swap does not start and nothing is paid. After a
+  maker refuses the attestation, or does not answer a negotiation that
+  carried it, the taker leaves the attestation out with that maker for an
+  hour (`au_refused_by`), so the next swap with it goes at 0.10% instead of
+  failing again. Swaps on
   the newer state-machine protocol (`use_trading_proto_v2`, off in AuTrade)
   stay at 0.10%. Fee estimates before a swap (`trade_preimage`) show 0.05%
   when the engine holds a usable attestation; `max_taker_vol` and the
