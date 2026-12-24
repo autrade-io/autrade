@@ -1,5 +1,5 @@
 diff --git a/mm2src/coins/lp_coins.rs b/mm2src/coins/lp_coins.rs
-index 63a66a78..490b7036 100644
+index 63a66a782..490b70364 100644
 --- a/mm2src/coins/lp_coins.rs
 +++ b/mm2src/coins/lp_coins.rs
 @@ -4086,11 +4086,37 @@ impl DexFee {
@@ -334,7 +334,7 @@ index 63a66a78..490b7036 100644
      }
  }
 diff --git a/mm2src/coins/lp_price.rs b/mm2src/coins/lp_price.rs
-index 0ccb939e..015ecadc 100644
+index 0ccb939e0..015ecadcd 100644
 --- a/mm2src/coins/lp_price.rs
 +++ b/mm2src/coins/lp_price.rs
 @@ -11,11 +11,10 @@ use std::collections::HashMap;
@@ -354,7 +354,7 @@ index 0ccb939e..015ecadc 100644
  #[derive(Debug)]
  pub enum PriceServiceRequestError {
 diff --git a/mm2src/coins/utxo/rpc_clients/electrum_rpc/connection_manager/manager.rs b/mm2src/coins/utxo/rpc_clients/electrum_rpc/connection_manager/manager.rs
-index 6e035fe1..8e781046 100644
+index 6e035fe1f..8e781046e 100644
 --- a/mm2src/coins/utxo/rpc_clients/electrum_rpc/connection_manager/manager.rs
 +++ b/mm2src/coins/utxo/rpc_clients/electrum_rpc/connection_manager/manager.rs
 @@ -357,16 +357,28 @@ impl ConnectionManager {
@@ -392,7 +392,7 @@ index 6e035fe1..8e781046 100644
      ///
      /// Also returns a flag indicating whether covering `min_connected` connections is even possible: not possible when
 diff --git a/mm2src/common/common.rs b/mm2src/common/common.rs
-index 40ec76b3..d7f3b00f 100644
+index 40ec76b3a..d7f3b00f1 100644
 --- a/mm2src/common/common.rs
 +++ b/mm2src/common/common.rs
 @@ -219,11 +219,29 @@ pub const APPLICATION_GRPC_WEB_TEXT_PROTO: &str = "application/grpc-web-text+pro
@@ -431,7 +431,7 @@ index 40ec76b3..d7f3b00f 100644
  // TODO: Update ED25519 pubkey for Sia when GUI support is added
  pub const DEX_FEE_PUBKEY_ED25519: &str = "77b0936728f63257b074c7b3fb2c4fad98df345f57de1ec418fc42619e4e29f8";
 diff --git a/mm2src/mm2_main/src/lp_ordermatch.rs b/mm2src/mm2_main/src/lp_ordermatch.rs
-index 42d6d713..ffc5acc2 100644
+index 42d6d713c..ffc5acc2f 100644
 --- a/mm2src/mm2_main/src/lp_ordermatch.rs
 +++ b/mm2src/mm2_main/src/lp_ordermatch.rs
 @@ -3448,6 +3448,10 @@ struct StateMachineParams<'a> {
@@ -477,7 +477,7 @@ index 42d6d713..ffc5acc2 100644
          Some(coin) => coin,
          None => return ERR!("Base coin {} is not found", req.base),
 diff --git a/mm2src/mm2_main/src/lp_swap.rs b/mm2src/mm2_main/src/lp_swap.rs
-index 685aeb86..2f1b09ab 100644
+index 685aeb867..1e856987b 100644
 --- a/mm2src/mm2_main/src/lp_swap.rs
 +++ b/mm2src/mm2_main/src/lp_swap.rs
 @@ -100,6 +100,7 @@ use uuid::Uuid;
@@ -488,24 +488,29 @@ index 685aeb86..2f1b09ab 100644
  mod check_balance;
  mod maker_swap;
  pub mod maker_swap_v2;
-@@ -555,6 +556,8 @@ struct SwapsContext {
+@@ -555,6 +556,12 @@ struct SwapsContext {
      swap_v2_msgs: Mutex<HashMap<Uuid, SwapV2MsgStore>>,
      taker_swap_watchers: PaMutex<TimedMap<Vec<u8>, ()>>,
      locked_amounts: Mutex<HashMap<String, Vec<LockedAmountInfo>>>,
 +    /// AuTrade: the AU-holder attestation this node uses as a taker.
 +    au_attestation: PaMutex<Option<au_discount::AuAttestation>>,
++    /// AuTrade: makers (by pubkey) that refused this taker's attestation or
++    /// never answered a negotiation that carried one, with the time. New
++    /// swaps with them go without the attestation for a while.
++    au_refused_by: PaMutex<HashMap<[u8; 32], u64>>,
      #[cfg(target_arch = "wasm32")]
      swap_db: ConstructibleDb<SwapDb>,
  }
-@@ -571,6 +574,7 @@ impl SwapsContext {
+@@ -571,6 +578,8 @@ impl SwapsContext {
                  swap_v2_msgs: Mutex::new(HashMap::new()),
                  taker_swap_watchers: PaMutex::new(TimedMap::new_with_map_kind(MapKind::FxHashMap)),
                  locked_amounts: Mutex::new(HashMap::new()),
 +                au_attestation: PaMutex::new(None),
++                au_refused_by: PaMutex::new(HashMap::new()),
                  #[cfg(target_arch = "wasm32")]
                  swap_db: ConstructibleDb::new(ctx),
              })
-@@ -868,11 +872,37 @@ pub struct NegotiationDataV3 {
+@@ -868,11 +877,37 @@ pub struct NegotiationDataV3 {
      taker_coin_htlc_pub: H264,
  }
  
@@ -543,7 +548,7 @@ index 685aeb86..2f1b09ab 100644
      V3(NegotiationDataV3),
  }
  
-@@ -882,6 +912,7 @@ impl NegotiationDataMsg {
+@@ -882,6 +917,7 @@ impl NegotiationDataMsg {
              NegotiationDataMsg::V1(v1) => v1.started_at,
              NegotiationDataMsg::V2(v2) => v2.started_at,
              NegotiationDataMsg::V3(v3) => v3.started_at,
@@ -551,7 +556,7 @@ index 685aeb86..2f1b09ab 100644
          }
      }
  
-@@ -890,6 +921,7 @@ impl NegotiationDataMsg {
+@@ -890,6 +926,7 @@ impl NegotiationDataMsg {
              NegotiationDataMsg::V1(v1) => v1.payment_locktime,
              NegotiationDataMsg::V2(v2) => v2.payment_locktime,
              NegotiationDataMsg::V3(v3) => v3.payment_locktime,
@@ -559,7 +564,7 @@ index 685aeb86..2f1b09ab 100644
          }
      }
  
-@@ -898,6 +930,7 @@ impl NegotiationDataMsg {
+@@ -898,6 +935,7 @@ impl NegotiationDataMsg {
              NegotiationDataMsg::V1(v1) => &v1.secret_hash,
              NegotiationDataMsg::V2(v2) => &v2.secret_hash,
              NegotiationDataMsg::V3(v3) => &v3.secret_hash,
@@ -567,7 +572,7 @@ index 685aeb86..2f1b09ab 100644
          }
      }
  
-@@ -906,6 +939,7 @@ impl NegotiationDataMsg {
+@@ -906,6 +944,7 @@ impl NegotiationDataMsg {
              NegotiationDataMsg::V1(v1) => &v1.persistent_pubkey,
              NegotiationDataMsg::V2(v2) => &v2.persistent_pubkey,
              NegotiationDataMsg::V3(v3) => &v3.maker_coin_htlc_pub,
@@ -575,7 +580,7 @@ index 685aeb86..2f1b09ab 100644
          }
      }
  
-@@ -914,6 +948,7 @@ impl NegotiationDataMsg {
+@@ -914,6 +953,7 @@ impl NegotiationDataMsg {
              NegotiationDataMsg::V1(v1) => &v1.persistent_pubkey,
              NegotiationDataMsg::V2(v2) => &v2.persistent_pubkey,
              NegotiationDataMsg::V3(v3) => &v3.taker_coin_htlc_pub,
@@ -583,7 +588,7 @@ index 685aeb86..2f1b09ab 100644
          }
      }
  
-@@ -922,6 +957,7 @@ impl NegotiationDataMsg {
+@@ -922,6 +962,7 @@ impl NegotiationDataMsg {
              NegotiationDataMsg::V1(_) => None,
              NegotiationDataMsg::V2(v2) => Some(&v2.maker_coin_swap_contract),
              NegotiationDataMsg::V3(v3) => Some(&v3.maker_coin_swap_contract),
@@ -591,7 +596,7 @@ index 685aeb86..2f1b09ab 100644
          }
      }
  
-@@ -930,8 +966,38 @@ impl NegotiationDataMsg {
+@@ -930,8 +971,38 @@ impl NegotiationDataMsg {
              NegotiationDataMsg::V1(_) => None,
              NegotiationDataMsg::V2(v2) => Some(&v2.taker_coin_swap_contract),
              NegotiationDataMsg::V3(v3) => Some(&v3.taker_coin_swap_contract),
@@ -630,7 +635,7 @@ index 685aeb86..2f1b09ab 100644
  }
  
  #[derive(Clone, Debug, Eq, Deserialize, PartialEq, Serialize)]
-@@ -2068,6 +2134,29 @@ mod lp_swap_tests {
+@@ -2068,6 +2139,29 @@ mod lp_swap_tests {
          let deserialized: NegotiationDataMsg = rmp_serde::from_slice(serialized.as_slice()).unwrap();
  
          assert_eq!(deserialized, v3);
@@ -662,10 +667,10 @@ index 685aeb86..2f1b09ab 100644
      #[test]
 diff --git a/mm2src/mm2_main/src/lp_swap/au_discount.rs b/mm2src/mm2_main/src/lp_swap/au_discount.rs
 new file mode 100644
-index 00000000..cac31152
+index 000000000..3a72f353c
 --- /dev/null
 +++ b/mm2src/mm2_main/src/lp_swap/au_discount.rs
-@@ -0,0 +1,664 @@
+@@ -0,0 +1,711 @@
 +//! AuTrade AU-holder fee tier.
 +//!
 +//! A taker that holds at least 0.001 AU can get a signed attestation from the
@@ -895,12 +900,27 @@ index 00000000..cac31152
 +    Some(x)
 +}
 +
-+/// The attestation this taker should send in a new swap, as JSON text.
++/// How long a taker leaves out its attestation with a maker that refused it
++/// (or did not answer a negotiation that carried it): one hour.
++pub const REFUSAL_MEMORY_SEC: u64 = 3600;
++
++/// The attestation this taker should send in a new swap with `maker_pub`, as
++/// JSON text.
 +///
 +/// `my_p2p_pub` is the compressed key that signs this swap's messages. A swap
 +/// that uses a one-off P2P key (privacy coins) gets no discount, because the
-+/// attestation is bound to the wallet's own key.
-+pub fn taker_attestation_for_swap(ctx: &MmArc, my_p2p_pub: &[u8], uses_one_off_p2p_key: bool) -> Option<String> {
++/// attestation is bound to the wallet's own key. A maker that refused the
++/// attestation in the last hour gets none either, so the swap can go ahead at
++/// the standard rate instead of failing again.
++pub fn taker_attestation_for_swap(
++    ctx: &MmArc,
++    my_p2p_pub: &[u8],
++    uses_one_off_p2p_key: bool,
++    maker_pub: &[u8; 32],
++) -> Option<String> {
++    if maker_refused_recently(ctx, maker_pub, now_sec()) {
++        return None;
++    }
 +    attestation_to_send(
 +        stored_attestation(ctx).as_ref(),
 +        RELAY_KEYS,
@@ -908,6 +928,30 @@ index 00000000..cac31152
 +        uses_one_off_p2p_key,
 +        now_sec(),
 +    )
++}
++
++/// Notes that `maker_pub` refused this taker's attestation, or did not answer
++/// a negotiation that carried it (for example an engine without V4).
++pub fn record_maker_refusal(ctx: &MmArc, maker_pub: &[u8; 32]) {
++    if let Ok(swap_ctx) = SwapsContext::from_ctx(ctx) {
++        let now = now_sec();
++        let mut map = swap_ctx.au_refused_by.lock();
++        map.retain(|_, at| refusal_active(*at, now));
++        map.insert(*maker_pub, now);
++    }
++}
++
++fn refusal_active(at: u64, now: u64) -> bool { now < at.saturating_add(REFUSAL_MEMORY_SEC) }
++
++fn maker_refused_recently(ctx: &MmArc, maker_pub: &[u8; 32], now: u64) -> bool {
++    match SwapsContext::from_ctx(ctx) {
++        Ok(swap_ctx) => swap_ctx
++            .au_refused_by
++            .lock()
++            .get(maker_pub)
++            .map_or(false, |at| refusal_active(*at, now)),
++        Err(_) => false,
++    }
 +}
 +
 +/// The taker's rule, without the context: send only an attestation that is
@@ -936,7 +980,7 @@ index 00000000..cac31152
 +/// True when this node holds an attestation that a new swap would use now.
 +/// Used for fee estimates shown before a swap starts.
 +pub fn taker_discount_available(ctx: &MmArc, my_p2p_pub: &[u8]) -> bool {
-+    taker_attestation_for_swap(ctx, my_p2p_pub, false).is_some()
++    attestation_to_send(stored_attestation(ctx).as_ref(), RELAY_KEYS, my_p2p_pub, false, now_sec()).is_some()
 +}
 +
 +fn stored_attestation(ctx: &MmArc) -> Option<AuAttestation> {
@@ -1106,6 +1150,14 @@ index 00000000..cac31152
 +            expires_at: NOW + 570,
 +            sig: String::new(),
 +        })
++    }
++
++    #[test]
++    fn refusal_lasts_one_hour() {
++        assert!(refusal_active(1000, 1000));
++        assert!(refusal_active(1000, 1000 + REFUSAL_MEMORY_SEC - 1));
++        assert!(!refusal_active(1000, 1000 + REFUSAL_MEMORY_SEC));
++        assert!(refusal_active(u64::MAX, 0), "no overflow");
 +    }
 +
 +    #[test]
@@ -1331,7 +1383,7 @@ index 00000000..cac31152
 +    }
 +}
 diff --git a/mm2src/mm2_main/src/lp_swap/maker_swap.rs b/mm2src/mm2_main/src/lp_swap/maker_swap.rs
-index a3fb5e0b..0f9d270d 100644
+index a3fb5e0b6..0f9d270d2 100644
 --- a/mm2src/mm2_main/src/lp_swap/maker_swap.rs
 +++ b/mm2src/mm2_main/src/lp_swap/maker_swap.rs
 @@ -1,6 +1,7 @@
@@ -1427,7 +1479,7 @@ index a3fb5e0b..0f9d270d 100644
          debug!(
              "MakerSwap::wait_taker_fee dex_fee={:?} my_taker_coin_htlc_pub={}",
 diff --git a/mm2src/mm2_main/src/lp_swap/recreate_swap_data.rs b/mm2src/mm2_main/src/lp_swap/recreate_swap_data.rs
-index 30b38232..5c25daa7 100644
+index 30b382320..5c25daa7f 100644
 --- a/mm2src/mm2_main/src/lp_swap/recreate_swap_data.rs
 +++ b/mm2src/mm2_main/src/lp_swap/recreate_swap_data.rs
 @@ -174,6 +174,7 @@ async fn recreate_maker_swap(ctx: MmArc, taker_swap: TakerSavedSwap) -> Recreate
@@ -1447,7 +1499,7 @@ index 30b38232..5c25daa7 100644
      taker_swap.events.push(TakerSavedEvent {
          timestamp: negotiated_timestamp,
 diff --git a/mm2src/mm2_main/src/lp_swap/taker_swap.rs b/mm2src/mm2_main/src/lp_swap/taker_swap.rs
-index 275745d2..1cd31fd3 100644
+index 275745d26..f9c66dc57 100644
 --- a/mm2src/mm2_main/src/lp_swap/taker_swap.rs
 +++ b/mm2src/mm2_main/src/lp_swap/taker_swap.rs
 @@ -1,6 +1,7 @@
@@ -1495,15 +1547,19 @@ index 275745d2..1cd31fd3 100644
              }),
              ctx,
              #[cfg(any(test, feature = "run-docker-tests"))]
-@@ -1334,6 +1344,16 @@ impl TakerSwap {
+@@ -1334,6 +1344,20 @@ impl TakerSwap {
              maker_coin_swap_contract_bytes,
              taker_coin_swap_contract_bytes,
          );
 +        // AuTrade: send the AU-holder attestation when this node holds one
 +        // that is valid for the key signing this swap's messages. The maker
 +        // checks it and then expects the 0.05% fee.
-+        let au_attestation =
-+            au_discount::taker_attestation_for_swap(&self.ctx, self.my_persistent_pub.as_slice(), self.p2p_privkey.is_some());
++        let au_attestation = au_discount::taker_attestation_for_swap(
++            &self.ctx,
++            self.my_persistent_pub.as_slice(),
++            self.p2p_privkey.is_some(),
++            &self.maker_pubkey.bytes,
++        );
 +        let au_discount = au_attestation.is_some();
 +        let my_negotiation_data = match au_attestation {
 +            Some(att) => my_negotiation_data.with_au_attestation(att),
@@ -1512,7 +1568,31 @@ index 275745d2..1cd31fd3 100644
  
          let (topic, taker_data) = (swap_topic(&self.uuid), SwapMsg::NegotiationReply(my_negotiation_data));
  
-@@ -1384,6 +1404,7 @@ impl TakerSwap {
+@@ -1355,6 +1379,11 @@ impl TakerSwap {
+         let negotiated = match recv_fut.await {
+             Ok(d) => d,
+             Err(e) => {
++                // AuTrade: a maker on an engine without V4 cannot read the
++                // attestation and never answers; leave it out next time.
++                if au_discount {
++                    au_discount::record_maker_refusal(&self.ctx, &self.maker_pubkey.bytes);
++                }
+                 return Ok((
+                     Some(TakerSwapCommand::Finish),
+                     vec![TakerSwapEvent::NegotiateFailed(ERRL!("{:?}", e).into())],
+@@ -1364,6 +1393,11 @@ impl TakerSwap {
+         drop(send_abort_handle);
+ 
+         if !negotiated {
++            // AuTrade: the maker refused the attestation (or the swap). The
++            // next swap with this maker goes at the standard rate.
++            if au_discount {
++                au_discount::record_maker_refusal(&self.ctx, &self.maker_pubkey.bytes);
++            }
+             return Ok((
+                 Some(TakerSwapCommand::Finish),
+                 vec![TakerSwapEvent::NegotiateFailed(
+@@ -1384,6 +1418,7 @@ impl TakerSwap {
                  taker_coin_swap_contract_addr,
                  maker_coin_htlc_pubkey: Some(*maker_data.maker_coin_htlc_pub()),
                  taker_coin_htlc_pubkey: Some(*maker_data.taker_coin_htlc_pub()),
@@ -1520,7 +1600,7 @@ index 275745d2..1cd31fd3 100644
              })],
          ))
      }
-@@ -1399,11 +1420,12 @@ impl TakerSwap {
+@@ -1399,11 +1434,12 @@ impl TakerSwap {
                  )],
              ));
          }
@@ -1534,7 +1614,7 @@ index 275745d2..1cd31fd3 100644
          );
          if matches!(dex_fee, DexFee::NoFee) {
              info!("Taker fee tx not sent for dex taker");
-@@ -2543,11 +2565,12 @@ impl AtomicSwap for TakerSwap {
+@@ -2543,11 +2579,12 @@ impl AtomicSwap for TakerSwap {
          let mut result = Vec::new();
  
          // if taker fee is not sent yet it must be virtually locked
@@ -1548,7 +1628,7 @@ index 275745d2..1cd31fd3 100644
          );
          let trade_fee = self.r().data.fee_to_send_taker_fee.clone().map(TradeFee::from);
          if self.r().taker_fee.is_none() {
-@@ -2688,11 +2711,17 @@ pub async fn taker_swap_trade_preimage(
+@@ -2688,11 +2725,17 @@ pub async fn taker_swap_trade_preimage(
          TakerAction::Buy => rel_amount.clone(),
      };
  
@@ -1568,7 +1648,7 @@ index 275745d2..1cd31fd3 100644
      let taker_fee = TradeFee {
          coin: my_coin_ticker.to_owned(),
 diff --git a/mm2src/mm2_main/src/rpc/dispatcher/dispatcher.rs b/mm2src/mm2_main/src/rpc/dispatcher/dispatcher.rs
-index d2f46f6d..8b4315b1 100644
+index d2f46f6d8..8b4315b10 100644
 --- a/mm2src/mm2_main/src/rpc/dispatcher/dispatcher.rs
 +++ b/mm2src/mm2_main/src/rpc/dispatcher/dispatcher.rs
 @@ -13,6 +13,7 @@ use crate::lp_stats::{

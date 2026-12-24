@@ -148,12 +148,15 @@ The same status is in /fees/fees.json under `trading_status`.
   an expiry. The text can be used once, within 5 minutes. Only coins with
   6+ confirmations count (mined coins 100+); mempool coins never count.
 - Sign once. After a valid signature the relay links the AU address to the
-  taker key. POST /v1/renew {address, takerKey} then returns a fresh
+  taker key and returns a linkToken; keep it. POST /v1/renew
+  {address, takerKey, linkToken} then returns a fresh
   10-minute attestation with no new signature, checking the balance again
   each time with the same rules. The discount stays while the address
-  holds 0.001 AU. POST /v1/unlink {address, takerKey} removes the link.
+  holds 0.001 AU. POST /v1/unlink {address, takerKey, linkToken} removes
+  the link.
 - One AU address can link at most 3 new taker keys in any 24 hours; a pair
-  that is already linked does not count again.
+  that is already linked does not count again. It holds at most 3 links at
+  once: a new signed link replaces the oldest.
 - Two kinds of AurumCoin wallet sign differently: the 0.12 wallets prefix
   "Aurumcoin Signed Message:\n", the v32 wallets "Bitcoin Signed
   Message:\n". The relay accepts both (P2PKH, version 0, addresses start

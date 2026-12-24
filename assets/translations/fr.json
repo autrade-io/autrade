@@ -1116,7 +1116,7 @@
   "auiAuRateDiscount": "Frais avec preuve AU",
   "auiAuYourRate": "Vos frais",
   "auiAuValidUntil": "Preuve valable jusqu'à",
-  "auiAuLimit": "Chaque vérification donne une preuve valable 10 minutes. Une adresse AU peut lier jusqu'à {} nouveaux portefeuilles de trading en 24 heures. Vous pouvez la dissocier à tout moment.",
+  "auiAuLimit": "Chaque vérification donne une preuve valable 10 minutes. Une adresse AU peut lier jusqu'à {} nouveaux portefeuilles de trading en 24 heures, et 3 au plus en même temps : un nouveau lien remplace le plus ancien. Vous pouvez la dissocier à tout moment.",
   "auiAuStep1": "1. Votre adresse AurumCoin (AU) externe",
   "auiAuAddressHint": "Collez votre adresse AU",
   "auiAuCreateMessage": "Créer le message",

@@ -1116,7 +1116,7 @@
   "auiAuRateDiscount": "Rate with AU proof",
   "auiAuYourRate": "Your rate",
   "auiAuValidUntil": "Proof valid until",
-  "auiAuLimit": "Each check gives a proof that lasts 10 minutes. One AU address can link up to {} new trading wallets in 24 hours. You can unlink at any time.",
+  "auiAuLimit": "Each check gives a proof that lasts 10 minutes. One AU address can link up to {} new trading wallets in 24 hours, and at most 3 at once: a new link replaces the oldest. You can unlink at any time.",
   "auiAuStep1": "1. Your external AurumCoin (AU) address",
   "auiAuAddressHint": "Paste your AU address",
   "auiAuCreateMessage": "Create message",

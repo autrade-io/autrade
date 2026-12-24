@@ -36,26 +36,33 @@ tier is not active yet (it also needs the planned `NegotiationDataMsg::V4`).
    - links the address and the taker key when the address holds 0.001 AU
      (or will, once its newest coins have enough confirmations). The link
      is kept with no expiry, as two keyed hashes in the same SQLite file,
-     until it is unlinked.
+     until it is unlinked. The answer carries `linkToken`, a random value
+     the app keeps with the link and shows to renew or unlink (only its
+     keyed hash is stored). One AU address links at most 3 taker keys at
+     once (`maxLinkedWalletsPerAddress`): a new signed link replaces the
+     oldest, so one 0.001 AU cannot keep a discount going for ever more
+     wallets. `auRef` is HMAC-SHA256 of the address with a key derived from
+     the relay key, so a maker who sees it cannot find the address by
+     hashing known AU addresses.
    `outpoints` (`[{txid, vout}]` from the holder's own `listunspent`) is
    needed only if the node has no `scantxoutset`; the relay answers
    `NEED_OUTPOINTS`, and the same signature can be sent again with them.
-4. `POST /v1/renew` `{address, takerKey, outpoints?}` returns a fresh
+4. `POST /v1/renew` `{address, takerKey, linkToken, outpoints?}` returns a fresh
    10-minute attestation for a linked pair with no new signature. The
    balance is checked again each time with the same rules, so the discount
    stays while the address holds 0.001 AU and stops when it does not (the
-   link stays, so it works again when the AU is back). An unknown pair gets
-   `NOT_LINKED`. The attestation is bound to the taker key, so it helps
+   link stays, so it works again when the AU is back). An unknown pair, or
+   a wrong `linkToken`, gets `NOT_LINKED`. A link made before link tokens
+   existed renews once without one and gets a `linkToken` in the answer. The attestation is bound to the taker key, so it helps
    nobody else.
-5. `POST /v1/unlink` `{address, takerKey}` removes the link. Only someone
-   who knows which AU address belongs to which taker key can call it; the
-   worst a stranger who knew both could do is make the owner sign once
-   more. It does not free a slot in the 24-hour limit.
+5. `POST /v1/unlink` `{address, takerKey, linkToken}` removes the link.
+   Without the right `linkToken` it answers `{unlinked: false}`, so nobody
+   else can remove it. It does not free a slot in the 24-hour limit.
 6. `POST /v1/balance` `{address, outpoints?}` returns the address's AU for a
    wallet screen: `confirmed_au` (6 confirmations, mined coins 100),
    `waiting_au` (confirmed but too new), `meets_minimum`, `minimum_au` and
-   `check`. Read only: no signature, no attestation, no link. Same limits and
-   cache as `renew`.
+   `check`. Read only: no signature, no attestation, no link. Same cache as
+   `renew`, and a tighter limit of its own: 4 a minute per IP.
 7. `GET /v1/keys` serves the public key in the `/fees/relay-keys.json` format.
 
 ## Two kinds of AurumCoin wallet sign differently
@@ -73,10 +80,14 @@ own AU address signs with the v32 prefix.
 ## Protection before a public server
 
 - **Limits.** Per IP (IPv6 counted per /64): 30 requests a minute, and 10 a
-  minute for the calls that can reach the AU node (`attest`, `renew`). Per
+  minute for the calls that can reach the AU node (`attest`, `renew`,
+  `balance`), of which `balance` may use 4. Per
   AU address, from all callers together: 12 requests a minute. For everyone
   together: at most 4 node checks at once (50 may wait) and 120 a minute;
-  beyond that the answer is `BUSY`. So rotating IP addresses or AU
+  beyond that the answer is `BUSY`. The node runs one `scantxoutset` at a
+  time and refuses a second, so the relay queues scans one by one; a full
+  scan checks the 100 largest outputs of the address, so many tiny
+  outputs sent to it cannot hide the real coins. So rotating IP addresses or AU
   addresses cannot overload the node. All of this is in memory, with a
   one-minute rolling window, under salted hashes that change on every start.
   Nothing about a discount or an attestation depends on the IP address.

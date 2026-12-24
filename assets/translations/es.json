@@ -1116,7 +1116,7 @@
   "auiAuRateDiscount": "Comisión con prueba AU",
   "auiAuYourRate": "Tu comisión",
   "auiAuValidUntil": "Prueba válida hasta",
-  "auiAuLimit": "Cada comprobación da una prueba que dura 10 minutos. Una dirección AU puede vincular hasta {} monederos de trading nuevos en 24 horas. Puedes desvincularla cuando quieras.",
+  "auiAuLimit": "Cada comprobación da una prueba que dura 10 minutos. Una dirección AU puede vincular hasta {} monederos de trading nuevos en 24 horas, y como máximo 3 a la vez: un vínculo nuevo sustituye al más antiguo. Puedes desvincularla cuando quieras.",
   "auiAuStep1": "1. Tu dirección AurumCoin (AU) externa",
   "auiAuAddressHint": "Pega tu dirección AU",
   "auiAuCreateMessage": "Crear mensaje",

@@ -1116,7 +1116,7 @@
   "auiAuRateDiscount": "Gebühr mit AU-Nachweis",
   "auiAuYourRate": "Deine Gebühr",
   "auiAuValidUntil": "Nachweis gültig bis",
-  "auiAuLimit": "Jede Prüfung ergibt einen Nachweis, der 10 Minuten gilt. Eine AU-Adresse kann in 24 Stunden bis zu {} neue Trading-Wallets verbinden. Du kannst sie jederzeit trennen.",
+  "auiAuLimit": "Jede Prüfung ergibt einen Nachweis, der 10 Minuten gilt. Eine AU-Adresse kann in 24 Stunden bis zu {} neue Trading-Wallets verbinden, höchstens 3 gleichzeitig: Eine neue Verbindung ersetzt die älteste. Du kannst sie jederzeit trennen.",
   "auiAuStep1": "1. Ihre externe AurumCoin-Adresse (AU)",
   "auiAuAddressHint": "AU-Adresse einfügen",
   "auiAuCreateMessage": "Nachricht erstellen",

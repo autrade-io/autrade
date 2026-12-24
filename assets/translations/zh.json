@@ -1116,7 +1116,7 @@
   "auiAuRateDiscount": "AU 证明费率",
   "auiAuYourRate": "您的费率",
   "auiAuValidUntil": "证明有效期至",
-  "auiAuLimit": "每次检查得到的证明有效 10 分钟。一个 AU 地址在 24 小时内最多可绑定 {} 个新的交易钱包。你可以随时解除绑定。",
+  "auiAuLimit": "每次检查得到的证明有效 10 分钟。一个 AU 地址在 24 小时内最多可绑定 {} 个新的交易钱包，同时最多绑定 3 个：新的绑定会替换最早的一个。你可以随时解除绑定。",
   "auiAuStep1": "1. 你的外部 AurumCoin（AU）地址",
   "auiAuAddressHint": "粘贴您的 AU 地址",
   "auiAuCreateMessage": "生成消息",
