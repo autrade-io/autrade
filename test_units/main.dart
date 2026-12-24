@@ -44,6 +44,7 @@ import 'tests/autrade/fix_round_test.dart';
 import 'tests/autrade/au_discount_service_test.dart';
 import 'tests/autrade/au_link_token_test.dart';
 import 'tests/autrade/ui_batch_1224_test.dart';
+import 'tests/autrade/feedback_toolbar_side_test.dart';
 import 'tests/autrade/au_hold_test.dart';
 import 'tests/autrade/dynamic_minimum_test.dart';
 import 'tests/autrade/fee_schedule_test.dart';
@@ -83,6 +84,7 @@ void main() {
     testAuDiscountService();
     testAuLinkToken();
     testUiBatch1224();
+    testFeedbackToolbarSide();
     testAuHold();
     testUnmirroredIcons();
     testTermsConsent();

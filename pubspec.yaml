@@ -185,7 +185,11 @@ dependencies:
     #   ref: dev
     # ^0.1.0 # Option 3: Pub.dev dependency
 
-  feedback: ^3.2.0
+  # feedback 3.2.0 (Apache-2.0), kept in packages/feedback with one change:
+  # the drawing toolbar sits on the reading-start side (left in left-to-right
+  # languages). See packages/feedback/AUTRADE-CHANGES.md.
+  feedback:
+    path: packages/feedback
   ntp: ^2.0.0
   flutter_window_close: ^1.3.0
 
