@@ -35,7 +35,7 @@ To work, the app has to talk to public networks:
   captured), your email address if you give one, and the app version,
   platform and language. It holds no wallet name, address, balance, key or
   log. It goes to AuTrade's own report service, which emails it to the
-  developers at dev@autrade.io and keeps no copy and no IP address.
+  developers and keeps no copy and no IP address.
 
 Like any internet service, these third parties can see your IP address. You
 can use a VPN or Tor if you want to hide it.

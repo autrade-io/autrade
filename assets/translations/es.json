@@ -1250,12 +1250,12 @@
   "auiReportSeedWarning": "Nunca envíes tu frase de recuperación ni tus claves. Nadie de AuTrade te las pedirá.",
   "auiReportCoinsHelp": "¿Faltan monedas? Tus fondos siguen en sus propias redes, aunque la app no muestre nada. Comprueba que la moneda está activada en tu monedero y que restauraste la misma frase de recuperación. Los saldos de BTC necesitan el servidor Bitcoin propio de AuTrade, que aún no funciona.",
   "auiReportPrivacy": "Qué se envía: tu texto, la captura (antes puedes dibujar encima de lo privado), tu email si lo das, y la versión de la app, la plataforma y el idioma. Ningún nombre de monedero, dirección, saldo ni clave. Los informes llegan por email a los desarrolladores de AuTrade.",
-  "auiReportNotAvailable": "Esta versión aún no puede enviar informes. Puedes escribir a los desarrolladores a dev@autrade.io.",
+  "auiReportNotAvailable": "Esta versión aún no puede enviar informes. Inténtalo de nuevo más tarde.",
   "auiReportSent": "Gracias. Tu informe se ha enviado a los desarrolladores de AuTrade.",
   "auiReportErrRateLimited": "Se han enviado demasiados informes desde esta conexión. Inténtalo de nuevo dentro de una hora.",
   "auiReportErrSecret": "El texto parece una frase de recuperación o una clave privada, así que no se ha enviado. Bórralo: nadie lo necesita para arreglar un error.",
   "auiReportErrBusy": "El servicio de informes está ocupado. Inténtalo más tarde.",
   "auiComparedToCexInfo": "Compara esta tasa con los precios de mercado de Binance, con CoinGecko como respaldo. Es una orientación, no una promesa.",
   "auiOrderBookEmpty": "Aún no hay ofertas para este par. Aparecerán aquí en cuanto alguien publique una.",
-  "auiReportErrUnreachable": "No se puede contactar con el servicio de informes ahora mismo. Inténtalo más tarde o escribe a los desarrolladores a dev@autrade.io."
+  "auiReportErrUnreachable": "No se puede contactar con el servicio de informes ahora mismo. Inténtalo de nuevo más tarde."
 }

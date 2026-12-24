@@ -162,7 +162,20 @@ void testFixRound() {
         jsonDecode(File('assets/translations/en.json').readAsStringSync())
             as Map<String, dynamic>;
     expect(en['auiComparedToCexInfo'], contains('Binance'));
-    expect(en['auiReportNotAvailable'], contains('dev@autrade.io'));
+    // No email address in what the site shows (Dec 24): only "try again".
+    for (final lang in ['en', 'es', 'fr', 'de', 'ru', 'zh', 'ar', 'he']) {
+      final texts =
+          jsonDecode(File('assets/translations/$lang.json').readAsStringSync())
+              as Map<String, dynamic>;
+      for (final key in ['auiReportNotAvailable', 'auiReportErrUnreachable']) {
+        expect(texts[key], isNot(contains('@')), reason: '$lang $key');
+      }
+    }
+    expect(en['auiReportErrUnreachable'], contains('try again later'));
+    expect(
+      File('assets/legal/privacy-notice.md').readAsStringSync(),
+      isNot(contains('@autrade.io')),
+    );
     expect(
       File('assets/legal/privacy-notice.md').readAsStringSync(),
       contains('Bug reports'),

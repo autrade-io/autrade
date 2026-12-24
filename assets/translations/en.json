@@ -1250,12 +1250,12 @@
   "auiReportSeedWarning": "Never send your recovery phrase or keys. Nobody at AuTrade will ask for them.",
   "auiReportCoinsHelp": "Coins missing? Your funds stay on their own networks, even when the app shows nothing. Check that the coin is turned on in your wallet and that you restored the same recovery phrase. BTC balances need AuTrade's own Bitcoin server, which is not running yet.",
   "auiReportPrivacy": "What is sent: your text, the screenshot (you can draw over anything private first), your email if you give one, and the app version, platform and language. No wallet name, address, balance or key. Reports go by email to the AuTrade developers.",
-  "auiReportNotAvailable": "Reports can't be sent from this build yet. You can email the developers at dev@autrade.io instead.",
+  "auiReportNotAvailable": "Reports can't be sent from this build yet. Please try again later.",
   "auiReportSent": "Thank you. Your report was sent to the AuTrade developers.",
   "auiReportErrRateLimited": "Too many reports were sent from this connection. Try again in an hour.",
   "auiReportErrSecret": "The text looks like a recovery phrase or a private key, so it was not sent. Remove it: nobody needs it to fix a bug.",
   "auiReportErrBusy": "The report service is busy. Try again later.",
   "auiComparedToCexInfo": "Compares this rate with market prices from Binance, with CoinGecko as a backup. It is a guide, not a promise.",
   "auiOrderBookEmpty": "No offers yet for this pair. They show here as soon as someone posts one.",
-  "auiReportErrUnreachable": "The report service can't be reached right now. Try again later, or email the developers at dev@autrade.io."
+  "auiReportErrUnreachable": "The report service can't be reached right now. Please try again later."
 }
