@@ -10,6 +10,9 @@ import 'package:web_dex/shared/constants.dart';
 /// always shows the same addresses. Only a seed that is not BIP39 (an old
 /// single-address wallet) logs in as single-address, because it cannot be HD.
 /// While the seed type is not yet known, the wallet's saved type is used.
+///
+/// [isBip39Seed] is null while unknown. Returns [WalletType.hdwallet],
+/// [WalletType.iguana] or [savedType].
 WalletType loginWalletType({
   required bool? isBip39Seed,
   required WalletType savedType,
@@ -21,6 +24,9 @@ WalletType loginWalletType({
 
 /// Whether Quick Login currently remembers the wallet with this name, so the
 /// login switch can start on and a login does not forget it by accident.
+///
+/// Reads the stored Quick Login entry, in its map, JSON text or plain name
+/// form. Never throws: any read error counts as not remembered.
 Future<bool> isRememberedWallet(String walletName) async {
   try {
     final stored = await getStorage().read(lastLoggedInWalletKey);

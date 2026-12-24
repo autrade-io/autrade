@@ -32,26 +32,52 @@ export const DEFAULTS = Object.freeze({
 const OPEN = [STATES.awaiting, STATES.seen];
 const CLAIMED = [STATES.paid, STATES.sending, STATES.delivered, STATES.review];
 
+/** Error with a fixed code and HTTP status, sent back to the buyer as is. */
 export class SaleError extends Error {
+  /**
+   * @param {string} code Fixed error code (also the message).
+   * @param {number} [status] HTTP status (default 400).
+   */
   constructor(code, status = 400) { super(code); this.code = code; this.status = status; }
 }
 
+/** AU or BTC decimal string -> base units (8 decimals) as a BigInt. */
 const toBase = (dec) => {
   const [i, f = ""] = String(dec).split(".");
   return BigInt(i) * 100000000n + BigInt((f + "00000000").slice(0, 8));
 };
+/** Base units -> decimal text with 8 decimals, such as "0.00100000". */
 const btcText = (sats) => {
   const s = String(sats).padStart(9, "0");
   return `${s.slice(0, -8)}.${s.slice(-8)}`;
 };
 
+/**
+ * Checks that an address is a valid AU P2PKH address (base58check, version byte).
+ * @param {string} address
+ * @param {number} [version] Version byte (default 0, AU mainnet).
+ * @returns {boolean}
+ */
 export function isAuP2pkh(address, version = 0x00) {
   if (typeof address !== "string" || !/^[1-9A-HJ-NP-Za-km-z]{25,40}$/.test(address)) return false;
   const p = base58checkDecode(address);
   return Boolean(p && p.length === 21 && p[0] === version);
 }
 
+/**
+ * Sale logic over a store, a BTC backend (watch-only) and the AU hot wallet.
+ * Closed by default (saleOpen false, sendMode off).
+ */
 export class AuSale {
+  /**
+   * Sets up the sale. Orders left in "sending" by a crash or restart are moved
+   * to review (SEND_UNCERTAIN), so they are never sent twice.
+   * @param {object} deps store (SaleStore), btc (Electrum-style backend),
+   *   auWallet (AuWalletRpc; needed for live sending), xpub (zpub on mainnet,
+   *   vpub on test networks), options (overrides for DEFAULTS), now and log.
+   * @throws {Error} For a bad sendMode, live mode without a wallet, a bad
+   *   extended key, or a key for the wrong network.
+   */
   constructor({ store, btc, auWallet = null, xpub, options = {}, now = () => Math.floor(Date.now() / 1000), log = () => {} }) {
     this.store = store;
     this.btc = btc;
@@ -70,6 +96,7 @@ export class AuSale {
     for (const o of store.inStates([STATES.sending])) store.update(o.id, { state: STATES.review, reviewReason: "SEND_UNCERTAIN" }, this.now());
   }
 
+  /** @returns {object} Whether the sale is open, the offer, the rules, stock and network. */
   status() {
     return {
       open: Boolean(this.opt.saleOpen),
@@ -87,6 +114,12 @@ export class AuSale {
     };
   }
 
+  /**
+   * What the buyer sees of an order: where and how much to pay, state,
+   * confirmations needed, BTC received and the AU txid once sent.
+   * @param {object} o Stored order.
+   * @returns {object}
+   */
   view(o) {
     const amount = btcText(o.priceSats);
     return {
@@ -103,6 +136,14 @@ export class AuSale {
     };
   }
 
+  /**
+   * Makes an order with a new BTC deposit address, or returns the open order
+   * this AU address already has.
+   * @param {object} req auAddress.
+   * @returns {object} Order view.
+   * @throws {SaleError} SALE_NOT_OPEN (503), BAD_AU_ADDRESS, ALREADY_USED (409)
+   *   or BUSY (503) when too many orders are open.
+   */
   createOrder({ auAddress }) {
     if (!this.opt.saleOpen) throw new SaleError("SALE_NOT_OPEN", 503);
     const addr = typeof auAddress === "string" ? auAddress.trim() : "";
@@ -132,13 +173,22 @@ export class AuSale {
     });
   }
 
+  /**
+   * @param {string} id Order id (ord_ plus 24 hex).
+   * @returns {object} Order view.
+   * @throws {SaleError} NOT_FOUND (404).
+   */
   getOrder(id) {
     const o = typeof id === "string" && /^ord_[0-9a-f]{24}$/.test(id) ? this.store.get(id) : null;
     if (!o) throw new SaleError("NOT_FOUND", 404);
     return this.view(o);
   }
 
-  /** One round: look for payments, then send what is due. Never runs twice at once. */
+  /**
+   * One round: look for payments, then send what is due. Never runs twice at once.
+   * @returns {Promise<void>}
+   * @throws Errors from the store; backend and wallet errors are logged instead.
+   */
   async tick() {
     if (this.busy) return;
     this.busy = true;
@@ -150,6 +200,14 @@ export class AuSale {
     }
   }
 
+  /**
+   * Reads payments to every open order and moves it on: expired when nothing
+   * came in time, payment_seen while too little is confirmed, needs_review for
+   * an underpaid, late or repeat payment or an AU address already served, or
+   * paid. A paid order's payer addresses are claimed at once.
+   * Stops the round at the first backend error (tried again next round).
+   * @returns {Promise<void>}
+   */
   async checkPayments() {
     const need = BigInt(this.opt.priceSats);
     for (const o of this.store.inStates(OPEN)) {
@@ -195,6 +253,14 @@ export class AuSale {
     }
   }
 
+  /**
+   * Sends AU for paid orders, within the daily limit. In live mode it checks
+   * the wallet's chain and stock first. Each order is marked "sending" before
+   * the send call and is never retried by itself; any send error moves it to
+   * review for a person to check the wallet. dry_run marks orders delivered
+   * without sending; off does nothing.
+   * @returns {Promise<void>}
+   */
   async deliver() {
     const due = this.store.inStates([STATES.paid]);
     if (due.length === 0 || this.opt.sendMode === "off") return;

@@ -31,6 +31,7 @@ class TakerFeeTiers extends StatelessWidget {
       height: 1.4,
     );
     final linkColor = themeData.colorScheme.primary;
+    // One line of fee text with the shared style.
     Widget line(String text) => Padding(
       padding: const EdgeInsets.only(top: 4),
       child: Text(text, style: lineStyle),

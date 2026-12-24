@@ -10,7 +10,10 @@ import { bytesToHex, concatBytes, hexToBytes } from "@noble/hashes/utils.js";
 import { base58check } from "../../src/btc-watch.js";
 import { RpcError } from "../../src/au-wallet-rpc.js";
 
-/** vpub for m/84'/1'/0' of the BIP39 "abandon … about" test phrase. Testnet only. */
+/**
+ * vpub for m/84'/1'/0' of the BIP39 "abandon … about" test phrase. Testnet only.
+ * @returns {string} vpub text.
+ */
 export function testVpub() {
   const mnemonic = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
   const seed = pbkdf2(sha512, new TextEncoder().encode(mnemonic), new TextEncoder().encode("mnemonic"), { c: 2048, dkLen: 64 });
@@ -35,6 +38,7 @@ export function mockChain() {
   const txs = new Map();
   const byAddr = new Map();
   const state = { height: 100, fail: false };
+  /** Adds an unconfirmed transaction and indexes its outputs by address; returns its txid. */
   function addTx(vout, vin = []) {
     const txid = randomBytes(32).toString("hex");
     txs.set(txid, { txid, vin, vout, height: 0 });
@@ -47,6 +51,10 @@ export function mockChain() {
   }
   const chain = {
     state,
+    /**
+     * Pays btc to address from a made-up funding transaction.
+     * @returns {string} txid of the payment.
+     */
     pay(address, btc, { from = "tb1qpayerxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", confirmations = 0 } = {}) {
       const funding = addTx([{ value: 1, n: 0, scriptPubKey: { address: from } }]);
       txs.get(funding).height = state.height;
@@ -54,6 +62,7 @@ export function mockChain() {
       if (confirmations > 0) txs.get(txid).height = state.height - confirmations + 1;
       return txid;
     },
+    /** Adds n blocks; unconfirmed transactions confirm in the first new block. */
     mine(n = 1) {
       state.height += n;
       for (const t of txs.values()) if (t.height === 0) t.height = state.height - n + 1;
@@ -71,7 +80,11 @@ export function mockChain() {
   return chain;
 }
 
-/** Electrum server over a mockChain (newline JSON-RPC over plain TCP). */
+/**
+ * Electrum server over a mockChain (newline JSON-RPC over plain TCP).
+ * @param {object} chain A mockChain.
+ * @returns {Promise<{port: number, close: function(): Promise<void>}>}
+ */
 export async function startMockElectrum(chain) {
   const server = net.createServer((sock) => {
     let buf = "";
@@ -95,7 +108,11 @@ export async function startMockElectrum(chain) {
   return { port: server.address().port, close: () => new Promise((r) => server.close(r)) };
 }
 
-/** A fake AU hot wallet with the AuWalletRpc methods the sale uses. */
+/**
+ * A fake AU hot wallet with the AuWalletRpc methods the sale uses.
+ * @param {object} [opts] balance (AU, default 1) and chain (default "main").
+ * @returns {object} Wallet with sends (list) and failNext ("timeout" or "rpc").
+ */
 export function mockAuWallet({ balance = 1, chain = "main" } = {}) {
   const w = {
     balance, chainName: chain, sends: [], failNext: null,

@@ -63,6 +63,7 @@ class DexFormColumns extends StatefulWidget {
   /// Kept for callers; the page now scrolls as one, so it is not used.
   final Widget Function(Widget child)? formScrollbar;
 
+  /// True when [width] is wide enough for the form and order book side by side.
   static bool isSideBySide(double width) => width >= _minWidth;
 
   /// Card and order book widths for a side-by-side [width]: full size from
@@ -85,6 +86,7 @@ class DexFormColumns extends StatefulWidget {
 class _DexFormColumnsState extends State<DexFormColumns> {
   final GlobalKey _orderbookKey = GlobalKey();
 
+  /// Scrolls the order book into view (used on narrow screens).
   void _showOrderbook() {
     final target = _orderbookKey.currentContext;
     if (target == null) return;

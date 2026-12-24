@@ -11,8 +11,14 @@ export const MOCK_MESSAGE_MAGIC = "Aurumcoin Signed Message:\n"; // assumption, 
 export const MOCK_P2PKH_VERSION = 0x17; // assumption, mock only
 
 const ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+/** Double SHA-256. */
 const sha256d = (b) => sha256(sha256(b));
 
+/**
+ * Base58check encoding (payload plus 4-byte checksum).
+ * @param {Uint8Array} payload
+ * @returns {string}
+ */
 export function base58check(payload) {
   const full = concatBytes(payload, sha256d(payload).slice(0, 4));
   let n = BigInt("0x" + bytesToHex(full));
@@ -22,11 +28,18 @@ export function base58check(payload) {
   return out;
 }
 
+/** Compact-size length prefix (lengths up to 65535). */
 function varint(n) {
   if (n < 0xfd) return Uint8Array.of(n);
   return Uint8Array.of(0xfd, n & 0xff, n >> 8);
 }
 
+/**
+ * Hash that signmessage signs.
+ * @param {string} message
+ * @param {string} [magic] Prefix (default the mock magic).
+ * @returns {Uint8Array} 32 bytes.
+ */
 export function messageHash(message, magic = MOCK_MESSAGE_MAGIC) {
   const enc = new TextEncoder();
   const m = enc.encode(magic);
@@ -34,16 +47,28 @@ export function messageHash(message, magic = MOCK_MESSAGE_MAGIC) {
   return sha256d(concatBytes(varint(m.length), m, varint(t.length), t));
 }
 
+/**
+ * P2PKH address for a public key.
+ * @param {Uint8Array} pubkeyCompressed
+ * @param {number} [version] Version byte (default the mock version 0x17).
+ * @returns {string}
+ */
 export function p2pkhAddress(pubkeyCompressed, version = MOCK_P2PKH_VERSION) {
   return base58check(concatBytes(Uint8Array.of(version), ripemd160(sha256(pubkeyCompressed))));
 }
 
+/**
+ * TEST ONLY. A wallet with a random key that can sign messages.
+ * @param {number} [version] Address version byte.
+ * @returns {{address: string, pubkeyHex: string, signMessage: function(string): string}}
+ */
 export function makeWallet(version = MOCK_P2PKH_VERSION) {
   const sk = secp256k1.utils.randomSecretKey();
   const pk = secp256k1.getPublicKey(sk, true);
   return {
     address: p2pkhAddress(pk, version),
     pubkeyHex: bytesToHex(pk),
+    /** Signs a message; returns a 65-byte compact signature in base64. */
     signMessage(message) {
       const rec = secp256k1.sign(messageHash(message), sk, { prehash: false, format: "recovered" });
       const out = new Uint8Array(65);
@@ -54,7 +79,15 @@ export function makeWallet(version = MOCK_P2PKH_VERSION) {
   };
 }
 
-/** Same check a Bitcoin-family node does in verifymessage. */
+/**
+ * Same check a Bitcoin-family node does in verifymessage.
+ * @param {string} address
+ * @param {string} signatureB64
+ * @param {string} message
+ * @param {number} [version]
+ * @returns {boolean}
+ * @throws {Error} When the signature is not 65 bytes ("Malformed base64 encoding").
+ */
 export function verifyMessage(address, signatureB64, message, version = MOCK_P2PKH_VERSION) {
   const raw = Buffer.from(signatureB64, "base64");
   if (raw.length !== 65) throw new Error("Malformed base64 encoding");
@@ -75,7 +108,10 @@ export function verifyMessage(address, signatureB64, message, version = MOCK_P2P
   return p2pkhAddress(pt.toBytes(compressed), version) === address;
 }
 
-/** A random valid compressed secp256k1 key, for use as a takerKey. */
+/**
+ * A random valid compressed secp256k1 key, for use as a takerKey.
+ * @returns {string} 66 hex characters.
+ */
 export function randomTakerKey() {
   return bytesToHex(secp256k1.getPublicKey(secp256k1.utils.randomSecretKey(), true));
 }

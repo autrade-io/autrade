@@ -17,10 +17,19 @@ export const STANDARD_CONFIG = Object.freeze({
   engineMinVolumeByTicker: { BTC: 0.0001, ETH: 0.000000000000000001, USDC: 0.000001 }
 });
 
-/** `BTC-segwit` -> `BTC`, `USDC-ERC20` -> `USDC`. */
+/**
+ * `BTC-segwit` -> `BTC`, `USDC-ERC20` -> `USDC`.
+ * @param {string} abbr Coin abbreviation.
+ * @returns {string} Upper-case base ticker.
+ */
 export const baseTicker = (abbr) => String(abbr).split("-")[0].toUpperCase();
 
-/** Pair name with USDC as the quote coin, as in fees.json. */
+/**
+ * Pair name with USDC as the quote coin, as in fees.json.
+ * @param {string} a One coin.
+ * @param {string} b The other coin.
+ * @returns {string} Such as "BTC/USDC"; without USDC the tickers are sorted.
+ */
 export function pairKey(a, b) {
   const x = baseTicker(a);
   const y = baseTicker(b);
@@ -29,6 +38,13 @@ export function pairKey(a, b) {
   return [x, y].sort().join("/");
 }
 
+/**
+ * The fixed USD floor for a pair ($50 BTC/USDC, $10 ETH/USDC, else the default).
+ * @param {string} sell Coin sold.
+ * @param {string} buy Coin bought.
+ * @param {object} [config] Minimum settings (default STANDARD_CONFIG).
+ * @returns {number} Floor in USD.
+ */
 export function floorUsdFor(sell, buy, config = STANDARD_CONFIG) {
   return config.floorUsdByPair[pairKey(sell, buy)] ?? config.defaultFloorUsd;
 }
@@ -37,6 +53,13 @@ export function floorUsdFor(sell, buy, config = STANDARD_CONFIG) {
  * networkFees: every network fee in the quote ({coin, amount}): sending the
  * coin, receiving the other coin, and the transaction that pays the exchange fee.
  * usdPrice(coin) returns a number or null.
+ * Minimum = max(engine minimum, pair floor, network fees x buffer / max share).
+ * @param {object} q sellCoin, buyCoin, sellAmount, networkFees, usdPrice,
+ *   exchangeFee ({coin, amount} or null) and config.
+ * @returns {object} status (ok, fee_too_high, below_dynamic_minimum or
+ *   price_unavailable), the USD figures used, and allowsTrade. Without a
+ *   price for the sold coin or any fee coin, the trade is not allowed.
+ * Never throws for missing prices.
  */
 export function evaluateDynamicMinimum({ sellCoin, buyCoin, sellAmount, networkFees, usdPrice, exchangeFee = null, config = STANDARD_CONFIG }) {
   const floorUsd = floorUsdFor(sellCoin, buyCoin, config);

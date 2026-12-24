@@ -31,6 +31,12 @@ import { readConf } from "./real-node-check.js";
 const PORT = Number(process.env.AUTRADE_RELAY_PORT || 8787);
 const ORIGINS = ["http://localhost:8080", "http://127.0.0.1:8080"];
 
+/**
+ * Places to look for aurumcoin.conf, in order (see the note at the top).
+ * @param {object} [env] Environment (default process.env).
+ * @param {string} [home] Home folder (default the user's).
+ * @returns {string[]} Paths; they may not exist.
+ */
 export function confCandidates(env = process.env, home = homedir()) {
   const list = [];
   if (env.AURUMCOIN_CONF) list.push(env.AURUMCOIN_CONF);
@@ -42,6 +48,10 @@ export function confCandidates(env = process.env, home = homedir()) {
   return list;
 }
 
+/**
+ * Folder for the local test key and database; created if missing.
+ * @returns {string} %LOCALAPPDATA%\AuTrade or ~/.local/share/AuTrade.
+ */
 function dataDir() {
   const base = process.env.LOCALAPPDATA || join(homedir(), ".local", "share");
   const dir = join(base, "AuTrade");
@@ -49,6 +59,12 @@ function dataDir() {
   return dir;
 }
 
+/**
+ * Loads the local test signing key, or creates one (mode 600) on first run.
+ * @param {string} path Key file path.
+ * @returns {{kid: string, secretKeyHex: string, validFrom: number}}
+ * @throws {Error} When the file cannot be read or written, or is not JSON.
+ */
 function loadOrCreateKey(path) {
   if (!existsSync(path)) {
     const sk = secp256k1.utils.randomSecretKey();
@@ -59,10 +75,17 @@ function loadOrCreateKey(path) {
   return { kid: k.kid, secretKeyHex: k.secret_key_hex, validFrom: k.valid_from ?? 0 };
 }
 
+/** Current local time as HH:MM:SS, for log lines. */
 const stamp = () => new Date().toTimeString().slice(0, 8);
+/** Prints one log line with a time stamp. */
 const say = (line) => console.log(`[${stamp()}] ${line}`);
 
-/** Asks the AU node for its chain and height. Never throws. */
+/**
+ * Asks the AU node for its chain and height. Never throws.
+ * @param {AuRpcClient} rpc Read-only client.
+ * @returns {Promise<{node: string, chain?: string, blocks?: number}>} node is
+ *   connected, wrong_chain, auth_failed or not_answering.
+ */
 export async function checkNode(rpc) {
   try {
     let info;
@@ -81,6 +104,13 @@ export async function checkNode(rpc) {
   }
 }
 
+/**
+ * One plain-English status line for the console.
+ * @param {object} st Result of checkNode.
+ * @param {number} port AU node RPC port.
+ * @param {string} confPath Path of aurumcoin.conf (shown in hints).
+ * @returns {string}
+ */
 export function describeNode(st, port, confPath) {
   switch (st.node) {
     case "connected": return `AU wallet: connected (AU main network, ${st.blocks} blocks).`;
@@ -95,6 +125,12 @@ export function describeNode(st, port, confPath) {
  * used (the address's coins come from the wallet's listunspent), node
  * failures get a clear code, and each request prints one line without the
  * address.
+ * Replaces createChallenge, attest, renew and unlink on the given relay.
+ * @param {AuRelay} relay Relay to wrap (changed in place).
+ * @param {AuRpcClient} rpc Read-only client, used for listunspent.
+ * @param {object} [hooks] log(line) and onNodeError().
+ * @returns {AuRelay} The same relay object.
+ * Security: log lines never include the AU address or the signature.
  */
 export function withLocalWalletCoins(relay, rpc, { log = () => {}, onNodeError = () => {} } = {}) {
   const addressByChallenge = new Map();
@@ -174,6 +210,12 @@ export function withLocalWalletCoins(relay, rpc, { log = () => {}, onNodeError =
   return relay;
 }
 
+/**
+ * Command-line entry: finds aurumcoin.conf, starts the relay on
+ * 127.0.0.1:8787 for the local preview, and re-checks the node every 20 s.
+ * Exits with a message when the conf file, its RPC settings or the port is
+ * missing or taken. The RPC password is read but never printed.
+ */
 async function main() {
   const confPath = confCandidates().find((p) => existsSync(p));
   if (!confPath) {

@@ -42,6 +42,10 @@ class AuSaleOrder {
     this.reason,
   });
 
+  /// Reads an order from the service's answer.
+  ///
+  /// Throws [AuSaleError] with code BAD_RESPONSE when a required field
+  /// (orderId, state, pay.btc_address, pay.btc_amount, expiresAt) is missing.
   factory AuSaleOrder.fromJson(Map<String, dynamic> j) {
     final pay = j['pay'];
     if (j['orderId'] is! String ||
@@ -82,10 +86,13 @@ class AuSaleOrder {
   final String? auTxid;
   final String? reason;
 
+  /// True once the order will not change by itself: delivered, expired or
+  /// waiting for a person (needs_review).
   bool get finished =>
       state == 'delivered' || state == 'expired' || state == 'needs_review';
 }
 
+/// An error from the sale service by its code, or UNREACHABLE.
 class AuSaleError implements Exception {
   const AuSaleError(this.code);
 
@@ -93,6 +100,7 @@ class AuSaleError implements Exception {
 
   static const String unreachable = 'UNREACHABLE';
 
+  /// Shows the error code, for logs and tests.
   @override
   String toString() => 'AuSaleError($code)';
 }
@@ -100,6 +108,8 @@ class AuSaleError implements Exception {
 /// Talks to the one-time AU sale service. It never pays: the user pays the
 /// BTC address it shows from any wallet they choose.
 class AuSaleService {
+  /// Uses [client] (a new [http.Client] by default) and [saleUrl] (default
+  /// [autradeSaleUrl], trailing slashes removed).
   AuSaleService({http.Client? client, String? saleUrl})
     : _client = client ?? http.Client(),
       _base = (saleUrl ?? autradeSaleUrl).replaceAll(RegExp(r'/+$'), '');
@@ -107,6 +117,10 @@ class AuSaleService {
   final http.Client _client;
   final String _base;
 
+  /// Runs one request with a 15-second limit and returns the decoded answer.
+  ///
+  /// Throws [AuSaleError]: UNREACHABLE when no answer came, or the service's
+  /// error code, or `HTTP_<status>` when the answer has no code.
   Future<Map<String, dynamic>> _send(
     Future<http.Response> Function() call,
   ) async {
@@ -129,6 +143,8 @@ class AuSaleService {
   }
 
   /// Null when the service cannot be reached.
+  /// Missing offer or rule fields fall back to 0.001 BTC, 0.001 AU,
+  /// 2 confirmations and 60 minutes. Never throws.
   Future<AuSaleStatus?> status() async {
     try {
       final j = await _send(() => _client.get(Uri.parse('$_base/v1/sale')));
@@ -155,6 +171,10 @@ class AuSaleService {
     }
   }
 
+  /// Asks for an order for [auAddress], or gets back the open one it has.
+  ///
+  /// Throws [AuSaleError] with the service's code (such as SALE_NOT_OPEN,
+  /// BAD_AU_ADDRESS or ALREADY_USED), UNREACHABLE or BAD_RESPONSE.
   Future<AuSaleOrder> createOrder(String auAddress) async {
     final j = await _send(
       () => _client.post(
@@ -166,6 +186,9 @@ class AuSaleService {
     return AuSaleOrder.fromJson(j);
   }
 
+  /// The current state of order [id].
+  ///
+  /// Throws [AuSaleError] (NOT_FOUND, UNREACHABLE or BAD_RESPONSE).
   Future<AuSaleOrder> order(String id) async {
     final j = await _send(
       () => _client.get(Uri.parse('$_base/v1/orders/${Uri.encodeComponent(id)}')),

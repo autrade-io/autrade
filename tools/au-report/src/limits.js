@@ -1,7 +1,11 @@
 // In-memory rate limits. Nothing is written to disk and the client address
 // is used only as a map key while its window is open, then forgotten.
 
-/** The part of an address a limit counts: IPv4 as is, IPv6 by its /64. */
+/**
+ * The part of an address a limit counts: IPv4 as is, IPv6 by its /64.
+ * @param {string} address Client IP address.
+ * @returns {string} The key, or "unknown" when there is no address.
+ */
 export function clientKey(address) {
   if (typeof address !== "string" || address === "") return "unknown";
   let a = address.trim().toLowerCase();
@@ -19,6 +23,7 @@ export function clientKey(address) {
 
 /** A fixed-window counter: at most `max` hits per key per `windowMs`. */
 export class WindowLimit {
+  /** @param {object} opts max (hits per window), windowMs and now (clock, for tests). */
   constructor({ max, windowMs, now = () => Date.now() }) {
     this.max = max;
     this.windowMs = windowMs;
@@ -26,7 +31,11 @@ export class WindowLimit {
     this.hits = new Map();
   }
 
-  /** Counts one hit; true if it is within the limit. */
+  /**
+   * Counts one hit; true if it is within the limit.
+   * @param {string} key Client key.
+   * @returns {boolean}
+   */
   take(key) {
     const t = this.now();
     const e = this.hits.get(key);
@@ -40,6 +49,10 @@ export class WindowLimit {
     return true;
   }
 
+  /**
+   * Drops finished windows once 1000 or more keys are held.
+   * @param {number} t Current time in milliseconds.
+   */
   sweep(t) {
     if (this.hits.size < 1000) return;
     for (const [k, e] of this.hits) if (t - e.start >= this.windowMs) this.hits.delete(k);

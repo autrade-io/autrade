@@ -23,6 +23,13 @@ import { openSqliteVouchStore } from "./vouch-store.js";
 
 const MAX_BODY = 8 * 1024;
 
+/**
+ * Reads a request body as UTF-8, up to MAX_BODY (8 KiB).
+ * @param {http.IncomingMessage} req
+ * @returns {Promise<string>} The body text.
+ * @throws {RelayError} BODY_TOO_LARGE (413) when the body is larger than the
+ *   limit; the connection is cut when it is far larger.
+ */
 function readBody(req) {
   return new Promise((resolve, reject) => {
     let size = 0;
@@ -43,6 +50,8 @@ function readBody(req) {
  * The key a per-IP limit counts by. IPv4 counts per address; IPv6 per /64,
  * because one home or server usually gets a whole /64 and can rotate inside
  * it. This only limits load: no discount or attestation is ever tied to an IP.
+ * @param {string} ip Client IP address.
+ * @returns {string} IPv4 address, or the IPv6 /64 prefix such as "2001:db8:0:1::/64".
  */
 export function ipBucket(ip) {
   let a = String(ip || "?");
@@ -71,6 +80,12 @@ export function ipBucket(ip) {
 // and a missing or malformed header falls back to the socket address.
 const LOOPBACK = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
 const IP_SHAPE = /^(?:\d{1,3}(?:\.\d{1,3}){3}|[0-9a-fA-F:]{2,39})$/;
+/**
+ * The client address a request is counted by (see the note above).
+ * @param {http.IncomingMessage} req
+ * @param {boolean} trustProxy Read X-Real-IP for requests from loopback.
+ * @returns {string} IP address. Used only for in-memory rate limits; never logged.
+ */
 export function clientIp(req, trustProxy) {
   const sock = req.socket.remoteAddress;
   if (!trustProxy || !LOOPBACK.has(sock)) return sock;
@@ -80,6 +95,17 @@ export function clientIp(req, trustProxy) {
   return IP_SHAPE.test(v) ? v : sock;
 }
 
+/**
+ * Builds the HTTP server for the relay routes listed at the top of this file.
+ * Adds CORS headers only for allowedOrigins and limits POST requests per IP.
+ * Every error answer names a code, its kind, whether to retry, and
+ * fallback "standard_fee"; it never carries an attestation.
+ * @param {AuRelay} relay Relay logic.
+ * @param {object} [opts] allowedOrigins, perMinute (default 30),
+ *   checksPerMinute (default 10), healthInfo (function adding /health
+ *   fields) and trustProxy (default false).
+ * @returns {http.Server} Not yet listening.
+ */
 export function createRelayServer(relay, { allowedOrigins = [], perMinute = 30, checksPerMinute = 10, healthInfo = null, trustProxy = false } = {}) {
   const limiter = new SlidingWindowLimiter({ limit: perMinute, windowMs: 60000 });
   const checkLimiter = new SlidingWindowLimiter({ limit: checksPerMinute, windowMs: 60000 });
@@ -134,6 +160,13 @@ export function createRelayServer(relay, { allowedOrigins = [], perMinute = 30, 
   });
 }
 
+/**
+ * Loads the relay signing key from a JSON file.
+ * @param {string} path Key file with kid, secret_key_hex and optional valid_from.
+ * @returns {{kid: string, secretKeyHex: string, validFrom: number}}
+ * @throws {Error} When the file can be read by group or others (needs chmod
+ *   600), or lacks kid or a 64-hex secret. The secret is never printed.
+ */
 export function loadKeyFile(path) {
   const st = statSync(path);
   if ((st.mode & 0o077) !== 0) throw new Error(`Key file ${path} must not be readable by group or others (chmod 600).`);
@@ -142,6 +175,13 @@ export function loadKeyFile(path) {
   return { kid: k.kid, secretKeyHex: k.secret_key_hex, validFrom: k.valid_from ?? 0 };
 }
 
+/**
+ * Starts the relay from environment settings (see README.md): key file, AU
+ * node RPC, SQLite path, allowed origins, rate and proxy settings.
+ * @returns {Promise<void>}
+ * @throws {Error} When AUTRADE_RELAY_KEY_FILE is not set or the key or
+ *   database cannot be opened.
+ */
 async function main() {
   const env = process.env;
   const keyPath = env.AUTRADE_RELAY_KEY_FILE;

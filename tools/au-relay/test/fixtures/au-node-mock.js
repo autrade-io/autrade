@@ -5,18 +5,31 @@ import http from "node:http";
 import { createHash, randomBytes } from "node:crypto";
 import { verifyMessage } from "./au-wallet.js";
 
+/** sha256 hex of a string (mock block hashes and scripts). */
 const h = (s) => createHash("sha256").update(String(s)).digest("hex");
 
+/**
+ * TEST ONLY. Starts a mock AU node on a random local port.
+ * @param {object} [opts] chain, height, legacy (true hides getblockchaininfo
+ *   and scantxoutset, like an old node), user and pass.
+ * @returns {Promise<object>} state, port, user, pass, addUtxo(), mine(n) and close().
+ */
 export async function startMockAuNode({ chain = "main", height = 1000, legacy = false, user = "rpcuser", pass = "rpcpass" } = {}) {
   const state = { chain, height, legacy, utxos: new Map(), onTxOut: null, calls: {} };
   const tip = () => h(`${state.chain}:${state.height}`);
 
+  /**
+   * Adds one coin for an address.
+   * @param {object} u address, amount, confirmations (default 10), coinbase, inMempool.
+   * @returns {{txid: string, vout: number}}
+   */
   function addUtxo({ address, amount, confirmations = 10, coinbase = false, inMempool = false }) {
     const txid = randomBytes(32).toString("hex");
     const u = { txid, vout: 0, address, amount: String(amount), coinbase, inMempool, height: inMempool ? null : state.height - confirmations + 1 };
     state.utxos.set(`${txid}:0`, u);
     return { txid, vout: 0 };
   }
+  /** Confirmations of a mock coin at the current height (0 in mempool). */
   const confs = (u) => (u.height === null ? 0 : state.height - u.height + 1);
 
   const methods = {

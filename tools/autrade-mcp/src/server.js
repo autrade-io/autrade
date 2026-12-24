@@ -6,6 +6,13 @@ import { ToolError } from "./tools.js";
 const ticker = z.string().min(1).max(32).regex(/^[A-Za-z0-9-]+$/);
 const decimal = z.string().max(40);
 
+/**
+ * Turns a tool function into an MCP handler: the result is sent as JSON text
+ * and structured content; an error becomes an isError reply with a code and
+ * message instead of a thrown exception.
+ * @param {function(object): Promise<object>} fn Tool function.
+ * @returns {function(object): Promise<object>} MCP tool handler.
+ */
 function wrap(fn) {
   return async (args) => {
     try {
@@ -18,6 +25,13 @@ function wrap(fn) {
   };
 }
 
+/**
+ * Registers the five AuTrade tools (get_status, get_balances, get_orderbook,
+ * get_quote, open_trade) with input checks. All are marked read-only.
+ * @param {object} tools Result of createTools().
+ * @param {object} [opts] version reported to clients (default "0.1.0").
+ * @returns {McpServer} Not yet connected to a transport.
+ */
 export function buildMcpServer(tools, { version = "0.1.0" } = {}) {
   const mcp = new McpServer({ name: "autrade-local", version });
   const ro = { readOnlyHint: true, openWorldHint: false };

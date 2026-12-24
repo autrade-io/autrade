@@ -3,8 +3,15 @@
 // get_enabled_coins, task::account_balance).
 import http from "node:http";
 
+/**
+ * TEST ONLY. Starts a mock swap engine RPC on a random local port.
+ * @param {object} [opts] userpass, bids and asks (prices), spike (multiplies
+ *   network fees, to test high-fee cases).
+ * @returns {Promise<{state: object, url: string, userpass: string, close: function(): Promise<void>}>}
+ */
 export async function startMockKdf({ userpass = "test-pass", bids = [], asks = [], spike = 1 } = {}) {
   const state = { bids, asks, spike, calls: [] };
+  /** Fee object in the engine's trade_preimage format. */
   const fee = (coin, amount) => ({ coin, amount: String(amount), amount_fraction: { numer: "1", denom: "1" }, paid_from_trading_vol: false });
   const handlers = {
     version: () => ({ result: "autrade-test", datetime: "2026-12-21" }),

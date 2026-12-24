@@ -9,17 +9,21 @@ import 'package:web_dex/services/au_hold/au_hold_wallet.dart';
 class AuLinkStore {
   const AuLinkStore();
 
+  /// Storage key for the link of [takerKey].
   static String _key(String takerKey) => 'autrade.auLink.$takerKey';
 
+  /// The AU address linked to [takerKey], or null.
   Future<String?> read(String takerKey) async =>
       (await SharedPreferences.getInstance()).getString(_key(takerKey));
 
+  /// Stores [address] as the link of [takerKey].
   Future<void> write(String takerKey, String address) async =>
       (await SharedPreferences.getInstance()).setString(
         _key(takerKey),
         address,
       );
 
+  /// Forgets the link of [takerKey].
   Future<void> remove(String takerKey) async =>
       (await SharedPreferences.getInstance()).remove(_key(takerKey));
 }
@@ -32,6 +36,8 @@ class AuLinkStore {
 /// cannot be reached, the proof is cleared, the engine drops it and the
 /// standard rate applies; trading is never blocked.
 class AuDiscountKeeper {
+  /// Uses [service], [store] and [engine] when given (for tests), else the
+  /// defaults.
   AuDiscountKeeper({
     AuDiscountService? service,
     AuLinkStore? store,
@@ -40,6 +46,7 @@ class AuDiscountKeeper {
        _store = store ?? const AuLinkStore(),
        _engine = engine ?? AuDiscountEngine.apply;
 
+  /// The keeper the app uses.
   static final AuDiscountKeeper instance = AuDiscountKeeper();
 
   final AuDiscountService _service;
@@ -65,6 +72,9 @@ class AuDiscountKeeper {
 
   /// Renews the proof unless a valid one has more than [renewBefore] left.
   /// Without [force], it tries at most every 30 seconds.
+  ///
+  /// Calls that arrive while a renewal runs share it. Never throws: failures
+  /// end up in [lastIssue] and clear the proof.
   Future<void> refresh(KomodoDefiSdk sdk, {bool force = false}) {
     final now = DateTime.now();
     final proof = auDiscountProof.value;
@@ -80,6 +90,10 @@ class AuDiscountKeeper {
     return _running ??= _renew(sdk).whenComplete(() => _running = null);
   }
 
+  /// Reads the link for the current wallet and asks the relay for a new proof.
+  ///
+  /// Clears the proof on any failure. On NOT_LINKED the local link is removed
+  /// too, so the user signs again. Never throws.
   Future<void> _renew(KomodoDefiSdk sdk) async {
     _lastTry = DateTime.now();
     try {
@@ -127,6 +141,10 @@ class AuDiscountKeeper {
   }
 
   /// Called after a successful signature on the AU discount screen.
+  ///
+  /// Shows [proof] at once, and links [address] to this wallet's taker key
+  /// when the proof is eligible or waits only for confirmations. Throws
+  /// [AuDiscountError] when the taker key cannot be read.
   Future<void> remember(
     KomodoDefiSdk sdk,
     String address,
@@ -165,6 +183,7 @@ class AuDiscountKeeper {
 
   /// Removes the link at the relay and in this browser. The local link is
   /// removed even if the relay cannot be reached.
+  /// Rethrows the relay's [AuDiscountError] after the local cleanup.
   Future<void> unlink(KomodoDefiSdk sdk) async {
     final takerKey = await AuDiscountService.takerKey(sdk);
     final address = linkedAddress.value ?? await _store.read(takerKey);

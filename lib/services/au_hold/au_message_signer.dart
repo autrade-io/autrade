@@ -26,6 +26,11 @@ class AuMessageSigner {
   static final ECDomainParameters _curve = ECCurve_secp256k1();
 
   /// Base64 signature of [message] with the key in [wif].
+  ///
+  /// Uses deterministic RFC 6979 nonces and low-S signatures. [magic] is the
+  /// prefix (default [bitcoinMagic]). Throws [FormatException] for a bad WIF
+  /// and [StateError] in the unlikely case no recovery id fits.
+  /// Security: [wif] is used for this call only and is never stored.
   static String sign(String wif, String message, {String magic = bitcoinMagic}) {
     final key = decodeWif(wif);
     final d = _bigFrom(key.secret);
@@ -82,17 +87,21 @@ class AuMessageSigner {
   }
 
   /// The AU P2PKH address of the key in [wif].
+  /// Throws [FormatException] for a bad WIF.
   static String addressFromWif(String wif) {
     final key = decodeWif(wif);
     final pub = (_curve.G * _bigFrom(key.secret))!;
     return p2pkhAddress(pub.getEncoded(key.compressed));
   }
 
+  /// The AU P2PKH address (version 0) of [publicKey], compressed or not.
   static String p2pkhAddress(Uint8List publicKey) {
     final h = RIPEMD160Digest().process(SHA256Digest().process(publicKey));
     return base58CheckEncode(Uint8List.fromList([p2pkhVersion, ...h]));
   }
 
+  /// The 32-byte hash that "Sign message" signs: double SHA-256 of the
+  /// length-prefixed [magic] followed by the length-prefixed [message].
   static Uint8List messageHash(String message, String magic) {
     final m = utf8.encode(magic);
     final t = utf8.encode(message);
@@ -101,6 +110,9 @@ class AuMessageSigner {
     return SHA256Digest().process(once);
   }
 
+  /// Decodes an AU private key in WIF (version 128, compressed or not).
+  ///
+  /// Throws [FormatException] when [wif] is not such a key.
   static ({Uint8List secret, bool compressed}) decodeWif(String wif) {
     final p = base58CheckDecode(wif.trim());
     if (p == null || p.isEmpty || p[0] != wifVersion) {
@@ -115,6 +127,8 @@ class AuMessageSigner {
     throw const FormatException('Not an AU private key.');
   }
 
+  /// Recovers the public key from signature ([r], [s]) and [hash] for
+  /// recovery id [recId], or null when there is none.
   // SEC 1, 4.1.6: the public key a signature was made with.
   static ECPoint? _recover(int recId, BigInt r, BigInt s, Uint8List hash) {
     final n = _curve.n;
@@ -147,6 +161,7 @@ class AuMessageSigner {
     radix: 16,
   );
 
+  /// True when [a] and [b] hold the same bytes.
   static bool _sameBytes(List<int> a, List<int> b) {
     if (a.length != b.length) return false;
     for (var i = 0; i < a.length; i++) {
@@ -155,11 +170,13 @@ class AuMessageSigner {
     return true;
   }
 
+  /// Compact-size length prefix (lengths up to 65535).
   static List<int> _varint(int n) {
     if (n < 0xfd) return [n];
     return [0xfd, n & 0xff, (n >> 8) & 0xff];
   }
 
+  /// Big-endian bytes to a non-negative [BigInt].
   static BigInt _bigFrom(List<int> bytes) {
     var v = BigInt.zero;
     for (final b in bytes) {
@@ -168,6 +185,7 @@ class AuMessageSigner {
     return v;
   }
 
+  /// [v] as 32 big-endian bytes.
   static Uint8List _bytes32(BigInt v) {
     final out = Uint8List(32);
     var x = v;
@@ -181,6 +199,7 @@ class AuMessageSigner {
   static const String _alphabet =
       '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 
+  /// Base58check encoding of [payload] (adds a 4-byte double-SHA-256 checksum).
   static String base58CheckEncode(Uint8List payload) {
     final check = SHA256Digest().process(SHA256Digest().process(payload));
     final full = [...payload, ...check.sublist(0, 4)];
@@ -200,6 +219,8 @@ class AuMessageSigner {
     return out.toString();
   }
 
+  /// Decodes base58check [text] (at most 64 characters) and returns the
+  /// payload without its checksum, or null when it is not valid.
   static Uint8List? base58CheckDecode(String text) {
     if (text.isEmpty || text.length > 64) return null;
     var n = BigInt.zero;

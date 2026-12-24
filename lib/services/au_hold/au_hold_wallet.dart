@@ -18,6 +18,13 @@ class AuHoldWallet {
   /// The address of the signed-in wallet, once read. Not secret.
   static final ValueNotifier<String?> address = ValueNotifier<String?>(null);
 
+  /// Asks the engine for the AU key at index 0 and checks that the engine's
+  /// address matches the one this signer derives from the key.
+  ///
+  /// Throws [AuHoldError]: [AuHoldError.notHd] for a non-HD wallet,
+  /// [AuHoldError.mismatch] when the addresses differ, or
+  /// [AuHoldError.engine] for any other engine failure.
+  /// Security: the returned WIF is used at once and never stored or logged.
   static Future<({String address, String wif})> _key(KomodoDefiSdk sdk) async {
     final Map<String, dynamic> response;
     try {
@@ -61,6 +68,7 @@ class AuHoldWallet {
   }
 
   /// Reads the wallet's AU address (no key leaves this call).
+  /// Also sets [address]. Throws [AuHoldError].
   static Future<String> readAddress(KomodoDefiSdk sdk) async {
     final k = await _key(sdk);
     address.value = k.address;
@@ -69,6 +77,7 @@ class AuHoldWallet {
 
   /// Signs [message] with the wallet's AU key and returns the address and
   /// the base64 signature. The key is used for this one signature only.
+  /// Also sets [address]. Throws [AuHoldError].
   static Future<({String address, String signature})> sign(
     KomodoDefiSdk sdk,
     String message,
@@ -82,9 +91,11 @@ class AuHoldWallet {
   }
 
   /// On sign-out.
+  /// Forgets the address shown for the previous wallet.
   static void clear() => address.value = null;
 }
 
+/// Why the wallet's own AU address could not be read or used.
 class AuHoldError implements Exception {
   const AuHoldError(this.code);
 
@@ -99,6 +110,7 @@ class AuHoldError implements Exception {
   /// The engine's address and the signer's do not match.
   static const String mismatch = 'AU_HOLD_MISMATCH';
 
+  /// Shows the error code, for logs and tests.
   @override
   String toString() => 'AuHoldError($code)';
 }

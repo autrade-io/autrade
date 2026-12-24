@@ -23,7 +23,13 @@ class FeeSchedule {
     this.feeAddressEth,
   });
 
+  /// Reads the schedule from the decoded fees.json object.
+  ///
+  /// Missing optional sections give empty maps, null or false. Throws a
+  /// [TypeError] when `taker_fee_bps`, `maker_fee_bps` or `discount_fee_bps`
+  /// is missing or not a number.
   factory FeeSchedule.fromJson(Map<String, dynamic> json) {
+    // Coin -> decimal string map; skips the "rule" text and non-string values.
     Map<String, String> coinAmounts(Object? value) {
       if (value is! Map) return const {};
       return {
@@ -33,6 +39,7 @@ class FeeSchedule {
       };
     }
 
+    // Pair -> dollar floor map; skips non-number values.
     Map<String, double> pairFloors(Object? value) {
       if (value is! Map) return const {};
       return {
@@ -109,8 +116,11 @@ String shareToPercent(double share) {
       : '${percent.toStringAsFixed(2)}%';
 }
 
+/// Fetches the text at [uri]; replaceable in tests.
 typedef FeeScheduleFetcher = Future<String> Function(Uri uri);
 
+/// Default fetcher: HTTP GET of [uri]. Throws an [Exception] for any status
+/// other than 200.
 Future<String> _httpFetch(Uri uri) async {
   final response = await http.get(uri);
   if (response.statusCode != 200) {
@@ -120,6 +130,10 @@ Future<String> _httpFetch(Uri uri) async {
 }
 
 /// Loads fees.json from the same site the app is served from.
+///
+/// [uri] defaults to `/fees/fees.json` on the current origin; [fetch]
+/// defaults to an HTTP GET. Throws when the fetch fails or the file is not
+/// valid fees.json.
 Future<FeeSchedule> loadFeeSchedule({
   FeeScheduleFetcher fetch = _httpFetch,
   Uri? uri,

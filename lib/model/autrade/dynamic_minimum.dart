@@ -33,6 +33,7 @@ enum DynamicMinimumStatus {
   final String code;
 }
 
+/// The numbers behind the dynamic minimum. [standard] holds AuTrade's values.
 class DynamicMinimumConfig {
   const DynamicMinimumConfig({
     this.bufferMultiplier = 2.0,
@@ -63,6 +64,8 @@ class DynamicMinimumConfig {
 
   static const DynamicMinimumConfig standard = DynamicMinimumConfig();
 
+  /// The dollar floor for the pair of [sellTicker] and [buyTicker], or
+  /// [defaultFloorUsd] when the pair is not listed.
   double floorUsdFor(String sellTicker, String buyTicker) {
     final pair = pairKey(sellTicker, buyTicker);
     return floorUsdByPair[pair] ?? defaultFloorUsd;
@@ -91,6 +94,8 @@ class NetworkFeeItem {
   final double amount;
 }
 
+/// The outcome of [evaluateDynamicMinimum]: the status and the USD figures
+/// used. The USD figures are null when a price was missing.
 class DynamicMinimumResult {
   const DynamicMinimumResult({
     required this.status,
@@ -122,6 +127,7 @@ class DynamicMinimumResult {
   final double? engineMinUsd;
   final double? minByFeeUsd;
 
+  /// True only when [status] is [DynamicMinimumStatus.ok].
   bool get allowsTrade => status == DynamicMinimumStatus.ok;
 }
 
@@ -131,6 +137,11 @@ class DynamicMinimumResult {
 /// it is unknown. [networkFees] are every network fee in the quote: sending
 /// the coin, receiving the other coin, and the separate transaction that
 /// pays the exchange fee.
+///
+/// [sellAmount] is in whole coins of [sellCoin]. [exchangeFee] is shown in
+/// the cost but does not change the minimum. Returns
+/// [DynamicMinimumStatus.priceUnavailable] (trade blocked) when the sold
+/// coin or any fee coin has no price. Never throws.
 DynamicMinimumResult evaluateDynamicMinimum({
   required String sellCoin,
   required String buyCoin,

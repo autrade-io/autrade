@@ -82,6 +82,8 @@ class AuDiscountPage extends StatefulWidget {
 /// one-time AU offer, as the Wallet page's AU card does.
 final ValueNotifier<bool> auScrollToSale = ValueNotifier<bool>(false);
 
+/// Holds the two-step proof flow (create message, paste signature) and the
+/// service status shown on the screen.
 class _AuDiscountPageState extends State<AuDiscountPage> {
   late final AuDiscountService _service = widget.service ?? AuDiscountService();
   final _saleKey = GlobalKey();
@@ -120,6 +122,8 @@ class _AuDiscountPageState extends State<AuDiscountPage> {
     }
   }
 
+  /// Removes the link between the AU address and this wallet, then shows a
+  /// notice or the error.
   Future<void> _unlink() async {
     setState(() {
       _busy = true;
@@ -144,6 +148,7 @@ class _AuDiscountPageState extends State<AuDiscountPage> {
     }
   }
 
+  /// Asks the discount service whether it runs and reaches its AU node.
   Future<void> _checkService() async {
     setState(() => _health = null);
     final health = await _service.health();
@@ -157,6 +162,8 @@ class _AuDiscountPageState extends State<AuDiscountPage> {
     super.dispose();
   }
 
+  /// Asks the relay for a one-time message for the typed AU address and this
+  /// wallet's taker key. Errors show on the screen and re-check the service.
   Future<void> _createMessage() async {
     final address = _address.text.trim();
     if (address.isEmpty) return;
@@ -189,6 +196,8 @@ class _AuDiscountPageState extends State<AuDiscountPage> {
     }
   }
 
+  /// Sends the pasted signature, stores the proof (and the link when it
+  /// qualifies) and shows the result. Errors show on the screen.
   Future<void> _verify() async {
     final challenge = _challenge;
     final address = _challengeAddress;
@@ -301,6 +310,8 @@ class _AuDiscountPageState extends State<AuDiscountPage> {
     );
   }
 
+  /// The steps for an address in an AurumCoin wallet: type the address,
+  /// copy the message, sign it there, and paste the signature back.
   List<Widget> _steps(BuildContext context) {
     final theme = Theme.of(context);
     final body = theme.textTheme.bodyMedium?.copyWith(height: 1.5);

@@ -19,6 +19,7 @@ const Map<String, String> kLanguageNativeNames = {
   'he': '\u05e2\u05d1\u05e8\u05d9\u05ea', // Hebrew
 };
 
+/// The language's own name for [code] (such as "Deutsch"), or the code itself.
 String languageNativeName(String code) => kLanguageNativeNames[code] ?? code;
 
 /// Opens a menu of the available languages and applies the choice.

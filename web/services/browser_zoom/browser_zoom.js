@@ -8,6 +8,12 @@
   var zoomCodes = {
     Equal: 1, Minus: 1, Digit0: 1, NumpadAdd: 1, NumpadSubtract: 1, Numpad0: 1
   };
+  /**
+   * Tells whether a key event is a browser zoom shortcut: Ctrl or Cmd (without
+   * Alt) with +, =, -, _ or 0, on the main keys or the number pad.
+   * @param {KeyboardEvent} e
+   * @returns {boolean}
+   */
   function isZoomKey(e) {
     if (!(e.ctrlKey || e.metaKey) || e.altKey) return false;
     return zoomKeys[e.key] === 1 || zoomCodes[e.code] === 1;

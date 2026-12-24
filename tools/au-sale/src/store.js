@@ -15,7 +15,13 @@ export const STATES = Object.freeze({
   review: "needs_review"        // a person has to look (reason in review_reason)
 });
 
+/** SQLite store for sale orders and used payer addresses. */
 export class SaleStore {
+  /**
+   * Opens or creates the database (mode 600 when new, where the system allows).
+   * @param {string} [path] File path, or ":memory:" (default) for tests.
+   * @throws {Error} When the database cannot be opened.
+   */
   constructor(path = ":memory:") {
     const fresh = path !== ":memory:" && !existsSync(path);
     this.db = new DatabaseSync(path);
@@ -50,11 +56,23 @@ export class SaleStore {
     `);
   }
 
+  /**
+   * Runs fn inside one transaction (BEGIN IMMEDIATE ... COMMIT).
+   * @param {function(): T} fn Work to run; must be synchronous.
+   * @returns {T} fn's result.
+   * @throws Whatever fn throws, after a rollback.
+   * @template T
+   */
   tx(fn) {
     this.db.exec("BEGIN IMMEDIATE");
     try { const r = fn(); this.db.exec("COMMIT"); return r; } catch (e) { this.db.exec("ROLLBACK"); throw e; }
   }
 
+  /**
+   * Takes the next unused BTC address index and moves the counter on.
+   * Call inside tx() so two orders never get the same index.
+   * @returns {number}
+   */
   nextIndex() {
     const row = this.db.prepare("SELECT v FROM meta WHERE k = 'next_btc_index'").get();
     const n = row ? Number(row.v) : 0;
@@ -62,26 +80,52 @@ export class SaleStore {
     return n;
   }
 
+  /**
+   * Adds a new order in the awaiting_payment state.
+   * @param {object} o id, auAddress, btcIndex, btcAddress, scriptHash,
+   *   priceSats, auAmount, createdAt and expiresAt.
+   * @throws {Error} On a duplicate id, index or BTC address.
+   */
   insert(o) {
     this.db.prepare(`INSERT INTO orders(id, au_address, btc_index, btc_address, btc_script_hash, price_sats, au_amount, created_at, expires_at, state, updated_at)
       VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(o.id, o.auAddress, o.btcIndex, o.btcAddress, o.scriptHash, o.priceSats, o.auAmount, o.createdAt, o.expiresAt, STATES.awaiting, o.createdAt);
   }
 
+  /** @param {string} id Order id. @returns {object|null} The order, or null. */
   get(id) { return this.#row(this.db.prepare("SELECT * FROM orders WHERE id = ?").get(id)); }
 
+  /** @param {string} addr AU address. @returns {object[]} Its orders, oldest first. */
   byAuAddress(addr) { return this.db.prepare("SELECT * FROM orders WHERE au_address = ? ORDER BY created_at").all(addr).map((r) => this.#row(r)); }
 
+  /** @param {string[]} states Order states. @returns {object[]} Orders in them, oldest first. */
   inStates(states) {
     const q = `SELECT * FROM orders WHERE state IN (${states.map(() => "?").join(",")}) ORDER BY created_at`;
     return this.db.prepare(q).all(...states).map((r) => this.#row(r));
   }
 
+  /** @returns {number} Orders still waiting for payment or confirmations. */
   countOpen() { return Number(this.db.prepare("SELECT COUNT(*) AS n FROM orders WHERE state IN (?, ?)").get(STATES.awaiting, STATES.seen).n); }
 
+  /**
+   * @param {number} t Unix seconds.
+   * @returns {number} Orders delivered or being sent, updated at or after t.
+   */
   countDeliveredSince(t) { return Number(this.db.prepare("SELECT COUNT(*) AS n FROM orders WHERE state IN (?, ?) AND updated_at >= ?").get(STATES.delivered, STATES.sending, t).n); }
 
+  /**
+   * @param {string} address BTC address.
+   * @returns {{order_id: string}|null} The delivered order this address already paid for.
+   */
   usedPayer(address) { return this.db.prepare("SELECT order_id FROM used_payers WHERE address = ?").get(address) || null; }
 
+  /**
+   * Changes some fields of an order and sets updated_at.
+   * @param {string} id Order id.
+   * @param {object} fields Any of state, firstSeenAt, paidSats, payTxids,
+   *   payerAddresses, auTxid, deliveredAt, reviewReason. Arrays are stored as JSON.
+   * @param {number} now Unix seconds.
+   * @throws {Error} For an unknown field.
+   */
   update(id, fields, now) {
     const cols = { state: "state", firstSeenAt: "first_seen_at", paidSats: "paid_sats", payTxids: "pay_txids", payerAddresses: "payer_addresses", auTxid: "au_txid", deliveredAt: "delivered_at", reviewReason: "review_reason" };
     const sets = [];
@@ -96,13 +140,21 @@ export class SaleStore {
     this.db.prepare(`UPDATE orders SET ${sets.join(", ")} WHERE id = ?`).run(...vals, id);
   }
 
+  /**
+   * Records BTC payer addresses as used, so they cannot buy again.
+   * @param {string[]} addresses
+   * @param {string} orderId
+   * @param {number} now Unix seconds.
+   */
   markPayersUsed(addresses, orderId, now) {
     const st = this.db.prepare("INSERT OR IGNORE INTO used_payers(address, order_id, at) VALUES(?, ?, ?)");
     for (const a of addresses) st.run(a, orderId, now);
   }
 
+  /** @returns {object[]} Every order, oldest first (for export and review). */
   all() { return this.db.prepare("SELECT * FROM orders ORDER BY created_at").all().map((r) => this.#row(r)); }
 
+  /** Database row -> order object with camelCase fields; null stays null. */
   #row(r) {
     if (!r) return null;
     return {
@@ -114,5 +166,6 @@ export class SaleStore {
     };
   }
 
+  /** Closes the database. */
   close() { this.db.close(); }
 }

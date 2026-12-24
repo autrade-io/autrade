@@ -17,6 +17,12 @@ const FIELDS = ["v", "kid", "takerKey", "auRef", "eligible", "issuedAt", "expire
 const ALL_FIELDS = new Set([...FIELDS, "sig"]);
 const HEX_RE = /^[0-9a-f]+$/;
 
+/**
+ * Checks that a value is a compressed secp256k1 public key in hex.
+ * @param {unknown} hex Candidate key (66 hex characters, prefix 02 or 03).
+ * @returns {boolean} True only when the string has the right shape and decodes
+ *   to a point on the curve. Never throws.
+ */
 export function isCompressedPubkeyHex(hex) {
   if (typeof hex !== "string" || hex.length !== 66 || !/^0[23][0-9a-fA-F]{64}$/.test(hex)) return false;
   try {
@@ -27,26 +33,60 @@ export function isCompressedPubkeyHex(hex) {
   }
 }
 
+/**
+ * Validates a taker public key and returns it in lower case.
+ * @param {string} hex Compressed secp256k1 public key in hex.
+ * @returns {string} The same key in lower-case hex.
+ * @throws {Error} When the key is not a valid compressed public key.
+ */
 export function normalizeTakerKey(hex) {
   if (!isCompressedPubkeyHex(hex)) throw new Error("takerKey must be a compressed secp256k1 public key (66 hex characters).");
   return hex.toLowerCase();
 }
 
-/** sha256 of the AU address as UTF-8, hex. The attestation carries this, not the address. */
+/**
+ * sha256 of the AU address as UTF-8, hex. The attestation carries this, not the address.
+ * @param {string} address AU address (any value is turned into a string).
+ * @returns {string} 64 lower-case hex characters.
+ */
 export function auRefFor(address) {
   return bytesToHex(sha256(new TextEncoder().encode(String(address))));
 }
 
+/**
+ * Builds the exact bytes that are signed and verified: the domain line
+ * followed by the JSON of the seven signed fields in fixed order. Extra
+ * fields on the input (such as sig) are ignored.
+ * @param {object} att Attestation or its unsigned fields.
+ * @returns {Uint8Array} UTF-8 bytes of the canonical message.
+ */
 export function canonicalBytes(att) {
   const ordered = {};
   for (const f of FIELDS) ordered[f] = att[f];
   return new TextEncoder().encode(ATTESTATION_DOMAIN + JSON.stringify(ordered));
 }
 
+/**
+ * Derives the compressed public key for a relay signing key.
+ * @param {string} secretKeyHex 32-byte secret key in hex.
+ * @returns {string} Compressed public key, 66 hex characters.
+ * @throws {Error} When the secret key is not valid hex or not a valid scalar.
+ */
 export function publicKeyHexFromSecret(secretKeyHex) {
   return bytesToHex(secp256k1.getPublicKey(hexToBytes(secretKeyHex), true));
 }
 
+/**
+ * Builds and signs an attestation with the relay key (ES256K, compact low-S).
+ * @param {object} fields Unsigned fields: takerKey, auRef, eligible,
+ *   issuedAt and expiresAt (unix seconds). eligible counts as true only when it
+ *   is exactly true.
+ * @param {{kid: string, secretKeyHex: string}} signer Key id and secret key.
+ * @returns {object} The attestation with all signed fields plus sig (hex).
+ * @throws {Error} When takerKey is invalid, auRef is not 64 lower-case hex, or
+ *   the times are not integers with expiresAt after issuedAt.
+ * Security: the AU address is never part of the attestation, only its hash.
+ */
 export function signAttestation(fields, { kid, secretKeyHex }) {
   const att = {
     v: ATTESTATION_VERSION,
@@ -72,6 +112,13 @@ export function signAttestation(fields, { kid, secretKeyHex }) {
  * Returns { ok, reason, eligible, discount }. discount is true only when the
  * attestation is valid AND eligible. Anything else means the taker pays the
  * standard rate.
+ * @param {object} att Attestation received from the relay or the taker.
+ * @param {object} opts keys, takerKey (the taker the swap is with), nowSec
+ *   (current unix time), maxTtlSec (longest allowed lifetime, default 900)
+ *   and clockSkewSec (allowed issue time in the future, default 60).
+ * @returns {{ok: boolean, reason: string, eligible: boolean, discount: boolean}}
+ *   reason is "OK" or a fixed error code such as EXPIRED or BAD_SIGNATURE.
+ * Never throws: every failure comes back as ok false.
  */
 export function verifyAttestation(att, { keys, takerKey, nowSec, maxTtlSec = 900, clockSkewSec = 60 }) {
   const fail = (reason) => ({ ok: false, reason, eligible: false, discount: false });

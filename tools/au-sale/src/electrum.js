@@ -4,7 +4,13 @@
 import net from "node:net";
 import tls from "node:tls";
 
+/** Read-only Electrum client over one persistent TCP or TLS connection. */
 export class ElectrumClient {
+  /**
+   * @param {object} opts host, port, useTls (default true), timeoutMs (default
+   *   15000 per request) and rejectUnauthorized (default true: check the TLS certificate).
+   * @throws {Error} When host or port is missing.
+   */
   constructor({ host, port, useTls = true, timeoutMs = 15000, rejectUnauthorized = true } = {}) {
     if (!host || !port) throw new Error("Electrum host and port are required.");
     this.opt = { host, port: Number(port), useTls, timeoutMs, rejectUnauthorized };
@@ -14,6 +20,11 @@ export class ElectrumClient {
     this.pending = new Map();
   }
 
+  /**
+   * Opens the connection if it is not open yet.
+   * @returns {Promise<void>}
+   * @throws {Error} The socket error when the connection fails.
+   */
   #connect() {
     if (this.sock && !this.sock.destroyed) return Promise.resolve();
     return new Promise((resolve, reject) => {
@@ -30,11 +41,16 @@ export class ElectrumClient {
     });
   }
 
+  /** Rejects every pending request with err (used when the socket fails or closes). */
   #failAll(err) {
     for (const { reject, timer } of this.pending.values()) { clearTimeout(timer); reject(err); }
     this.pending.clear();
   }
 
+  /**
+   * Splits incoming text into JSON lines and settles the matching requests.
+   * Cuts the connection if more than 8 MiB arrives without a newline.
+   */
   #onData(chunk) {
     this.buf += chunk;
     if (this.buf.length > 8 * 1024 * 1024) { this.sock.destroy(); return; }
@@ -53,6 +69,13 @@ export class ElectrumClient {
     }
   }
 
+  /**
+   * Sends one Electrum request.
+   * @param {string} method Electrum method name.
+   * @param {Array} [params]
+   * @returns {Promise<unknown>} The result.
+   * @throws {Error} ELECTRUM_TIMEOUT, ELECTRUM_CLOSED, ELECTRUM_ERROR or a socket error.
+   */
   async request(method, params = []) {
     await this.#connect();
     const id = this.nextId++;
@@ -63,31 +86,50 @@ export class ElectrumClient {
     });
   }
 
+  /** @returns {Promise<number>} Current block height of the server's chain. */
   async tipHeight() {
     const h = await this.request("blockchain.headers.subscribe", []);
     return Number(h.height);
   }
 
-  /** [{tx_hash, height}] with height 0 or -1 for the mempool. */
+  /**
+   * [{tx_hash, height}] with height 0 or -1 for the mempool.
+   * @param {string} scriptHash Electrum script hash.
+   * @returns {Promise<Array<{tx_hash: string, height: number}>>}
+   */
   history(scriptHash) { return this.request("blockchain.scripthash.get_history", [scriptHash]); }
 
-  /** Decoded transaction (vin with txid/vout, vout with value and scriptPubKey). */
+  /**
+   * Decoded transaction (vin with txid/vout, vout with value and scriptPubKey).
+   * @param {string} txid
+   * @returns {Promise<object>}
+   */
   transaction(txid) { return this.request("blockchain.transaction.get", [txid, true]); }
 
+  /** Closes the connection. */
   close() { if (this.sock) this.sock.destroy(); }
 }
 
+/** BTC amount (JSON number or string) -> exact satoshis as a BigInt. */
 const satsOf = (value) => {
   // value is BTC as a JSON number; turn it into exact satoshis via its text.
   const s = typeof value === "string" ? value : value.toFixed(8);
   const [i, f = ""] = s.split(".");
   return BigInt(i) * 100000000n + BigInt((f + "00000000").slice(0, 8));
 };
+/** The single address an output script pays, or null. */
 const addrOf = (spk) => (spk && (spk.address || (Array.isArray(spk.addresses) && spk.addresses.length === 1 ? spk.addresses[0] : null))) || null;
 
 /**
  * Payments to one deposit address, in a shape the sale logic uses with any
  * backend: [{txid, sats, confirmations, payerAddresses}].
+ * Reads at most the first 20 history entries and 50 inputs per transaction.
+ * payerAddresses are the addresses of the paying transaction's inputs.
+ * @param {object} backend tipHeight(), history() and transaction() (an
+ *   ElectrumClient or a test mock).
+ * @param {object} target address and scriptHash of the deposit address.
+ * @returns {Promise<Array<{txid: string, sats: bigint, confirmations: number, payerAddresses: string[]}>>}
+ * @throws {Error} Backend errors.
  */
 export async function paymentsTo(backend, { address, scriptHash }) {
   const tip = await backend.tipHeight();

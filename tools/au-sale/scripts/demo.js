@@ -16,6 +16,12 @@ const sale = new AuSale({
   options: { saleOpen: true, sendMode: "dry_run", btcNetwork: "test", btcConfirmations: 2 },
   log: (m) => console.log(m)
 });
+/**
+ * Pretends a buyer paid an order on the in-memory test chain, mines 2
+ * blocks and runs one sale round.
+ * @param {object} req orderId and btc (amount, default "0.001").
+ * @returns {Promise<object>} The order view after the round.
+ */
 const demoPay = async ({ orderId, btc = "0.001" }) => {
   const o = sale.getOrder(orderId);
   chain.pay(o.pay.btc_address, String(btc), { from: `tb1qdemo${orderId.slice(-6)}` });

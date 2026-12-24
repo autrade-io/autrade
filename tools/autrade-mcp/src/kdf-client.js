@@ -4,7 +4,12 @@
 
 const LOOPBACK = new Set(["127.0.0.1", "localhost", "[::1]", "::1"]);
 
+/** Error from the swap engine RPC, with the engine's error type and data. */
 export class KdfError extends Error {
+  /**
+   * @param {string} message Error text (the RPC password is masked).
+   * @param {object} [extra] errorType and data from the engine reply.
+   */
   constructor(message, { errorType = null, data = null } = {}) {
     super(message);
     this.errorType = errorType;
@@ -12,7 +17,14 @@ export class KdfError extends Error {
   }
 }
 
+/** Minimal client for the owner's local swap engine RPC (loopback only). */
 export class KdfClient {
+  /**
+   * @param {object} opts url (default http://127.0.0.1:7783), userpass (engine
+   *   RPC password), timeoutMs (default 30000) and fetchImpl.
+   * @throws {Error} When the URL is not http(s), is not on this machine, or
+   *   userpass is missing.
+   */
   constructor({ url = "http://127.0.0.1:7783", userpass, timeoutMs = 30000, fetchImpl = globalThis.fetch } = {}) {
     const u = new URL(url);
     if (u.protocol !== "http:" && u.protocol !== "https:") throw new Error("Engine RPC URL must be http(s).");
@@ -24,6 +36,13 @@ export class KdfClient {
     this.fetch = fetchImpl;
   }
 
+  /**
+   * Posts one request to the engine, adding the RPC password.
+   * @param {object} payload Request body without userpass.
+   * @returns {Promise<object>} Parsed JSON reply.
+   * @throws {KdfError} EngineUnreachable, BadResponse, or the engine's own
+   *   error (with the password replaced by ***).
+   */
   async #post(payload) {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), this.timeoutMs);
@@ -51,10 +70,24 @@ export class KdfClient {
     return json;
   }
 
+  /**
+   * Calls an mmrpc 2.0 method.
+   * @param {string} method
+   * @param {object} [params]
+   * @returns {Promise<unknown>} The result field.
+   * @throws {KdfError}
+   */
   v2(method, params = {}) {
     return this.#post({ mmrpc: "2.0", method, params }).then((j) => j.result);
   }
 
+  /**
+   * Calls a legacy (v1) method; fields go at the top level of the request.
+   * @param {string} method
+   * @param {object} [fields]
+   * @returns {Promise<object>} The whole reply.
+   * @throws {KdfError}
+   */
   legacy(method, fields = {}) {
     return this.#post({ method, ...fields });
   }

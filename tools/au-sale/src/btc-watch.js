@@ -10,9 +10,15 @@ import { ripemd160 } from "@noble/hashes/legacy.js";
 import { bytesToHex, concatBytes, hexToBytes } from "@noble/hashes/utils.js";
 
 const ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+/** Double SHA-256. */
 const sha256d = (b) => sha256(sha256(b));
 const N = secp256k1.Point.CURVE().n;
 
+/**
+ * Decodes base58check text.
+ * @param {string} str At most 120 characters.
+ * @returns {Uint8Array|null} Payload without the checksum, or null when invalid.
+ */
 export function base58checkDecode(str) {
   if (typeof str !== "string" || str.length === 0 || str.length > 120) return null;
   let n = 0n;
@@ -33,6 +39,11 @@ export function base58checkDecode(str) {
   return payload;
 }
 
+/**
+ * Base58check encoding (payload plus 4-byte checksum).
+ * @param {Uint8Array} payload
+ * @returns {string}
+ */
 export function base58check(payload) {
   const full = concatBytes(payload, sha256d(payload).slice(0, 4));
   let n = BigInt("0x" + bytesToHex(full));
@@ -44,6 +55,7 @@ export function base58check(payload) {
 
 // ---- bech32 (BIP173), segwit v0 only -------------------------------------
 const CHARSET = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
+/** Bech32 checksum function (BIP173). */
 function polymod(values) {
   const GEN = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3];
   let chk = 1;
@@ -54,7 +66,16 @@ function polymod(values) {
   }
   return chk;
 }
+/** Bech32 human-readable-part expansion (BIP173). */
 const hrpExpand = (hrp) => [...[...hrp].map((c) => c.charCodeAt(0) >> 5), 0, ...[...hrp].map((c) => c.charCodeAt(0) & 31)];
+/**
+ * Regroups bits, such as 8-bit bytes into 5-bit bech32 words.
+ * @param {Iterable<number>} data
+ * @param {number} from Bits per input value.
+ * @param {number} to Bits per output value.
+ * @param {boolean} pad Pad the last group with zeros.
+ * @returns {number[]}
+ */
 function convertBits(data, from, to, pad) {
   let acc = 0, bits = 0;
   const out = [];
@@ -67,6 +88,12 @@ function convertBits(data, from, to, pad) {
   if (pad && bits > 0) out.push((acc << (to - bits)) & maxv);
   return out;
 }
+/**
+ * Bech32 address for a segwit v0 program (P2WPKH).
+ * @param {string} hrp "bc", "tb" or "bcrt".
+ * @param {Uint8Array} program20 20-byte public key hash.
+ * @returns {string}
+ */
 export function segwitV0Address(hrp, program20) {
   const data = [0, ...convertBits(program20, 8, 5, true)];
   const mod = polymod([...hrpExpand(hrp), ...data, 0, 0, 0, 0, 0, 0]) ^ 1;
@@ -85,6 +112,14 @@ const VERSIONS = {
 };
 export const HRP = { main: "bc", test: "tb", regtest: "bcrt" };
 
+/**
+ * Parses a zpub, xpub, vpub or tpub (account-level public key).
+ * @param {string} str Extended public key text.
+ * @returns {{net: string, kind: string, depth: number, chainCode: Uint8Array, key: Uint8Array}}
+ * @throws {Error} When it is not a valid extended public key, uses an unknown
+ *   version (for example a private key), or the key is not on the curve.
+ * Security: private extended keys are refused; the sale never holds a BTC key.
+ */
 export function parseExtendedPublicKey(str) {
   const p = base58checkDecode(String(str || "").trim());
   if (!p || p.length !== 78) throw new Error("Not an extended public key.");
@@ -99,6 +134,13 @@ export function parseExtendedPublicKey(str) {
   return { net: v.net, kind: v.name, depth, chainCode, key };
 }
 
+/**
+ * BIP32 public child derivation (non-hardened only).
+ * @param {{key: Uint8Array, chainCode: Uint8Array}} parent
+ * @param {number} index 0 .. 2^31-1.
+ * @returns {{key: Uint8Array, chainCode: Uint8Array}} Child public key and chain code.
+ * @throws {Error} For a hardened or bad index, or the rare invalid child.
+ */
 function ckdPub({ key, chainCode }, index) {
   if (!Number.isInteger(index) || index < 0 || index >= 0x80000000) throw new Error("Only non-hardened public derivation.");
   const data = concatBytes(key, Uint8Array.of(index >>> 24, (index >>> 16) & 0xff, (index >>> 8) & 0xff, index & 0xff));
@@ -110,11 +152,17 @@ function ckdPub({ key, chainCode }, index) {
   return { key: child.toBytes(true), chainCode: I.slice(32) };
 }
 
+/** RIPEMD-160 of SHA-256 (the hash in P2PKH and P2WPKH scripts). */
 export const hash160 = (b) => ripemd160(sha256(b));
 
 /**
  * Receiving address number `index` (path …/0/index under the account key).
  * network: "main" | "test" | "regtest" (regtest uses a vpub/tpub).
+ * @param {object} account Result of parseExtendedPublicKey.
+ * @param {number} index Address number.
+ * @param {string} [network] Defaults to the key's network.
+ * @returns {{index: number, address: string, scriptPubKeyHex: string}}
+ * @throws {Error} From ckdPub.
  */
 export function receiveAddress(account, index, network = account.net) {
   const ext = ckdPub(ckdPub(account, 0), index);
@@ -126,7 +174,11 @@ export function receiveAddress(account, index, network = account.net) {
   };
 }
 
-/** Electrum protocol script hash: sha256 of the output script, byte-reversed, hex. */
+/**
+ * Electrum protocol script hash: sha256 of the output script, byte-reversed, hex.
+ * @param {string} scriptPubKeyHex Output script in hex.
+ * @returns {string} 64 hex characters.
+ */
 export function electrumScriptHash(scriptPubKeyHex) {
   return bytesToHex(sha256(hexToBytes(scriptPubKeyHex)).reverse());
 }

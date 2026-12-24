@@ -36,6 +36,8 @@ class AuTradePageLink extends StatelessWidget {
   }
 }
 
+/// One row of the "Help and info" menu: an app screen, a static file, or
+/// the bug report window.
 class _InfoLink {
   const _InfoLink(
     this.key,
@@ -156,6 +158,7 @@ class InfoLinks extends StatelessWidget {
   }
 }
 
+/// Draws one [_InfoLink] row, highlighted when [isSelected].
 class _InfoLinkItem extends StatelessWidget {
   const _InfoLinkItem({
     required this.link,
@@ -181,6 +184,7 @@ class _InfoLinkItem extends StatelessWidget {
     );
     final BorderRadius radius = BorderRadius.circular(10);
 
+    // The row itself, opening a page, the report window or a screen on [onTap].
     Widget row(VoidCallback? onTap) => InkWell(
       key: Key(link.key),
       onTap: onTap,

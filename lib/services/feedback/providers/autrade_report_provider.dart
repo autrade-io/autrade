@@ -12,9 +12,11 @@ import 'package:web_dex/services/feedback/feedback_provider.dart';
 /// `--dart-define=AUTRADE_REPORT_URL=https://.../v1/report`, or turn reports
 /// off with an empty value; the app then says reports cannot be sent.
 class AutradeReportProvider implements FeedbackProvider {
+  /// Sends to [endpoint] with [client] (a new [http.Client] by default).
   AutradeReportProvider({required this.endpoint, http.Client? client})
     : _client = client ?? http.Client();
 
+  /// Uses the AUTRADE_REPORT_URL build setting, or [defaultEndpoint].
   factory AutradeReportProvider.fromEnvironment() => AutradeReportProvider(
     endpoint: const String.fromEnvironment(
       'AUTRADE_REPORT_URL',
@@ -28,6 +30,7 @@ class AutradeReportProvider implements FeedbackProvider {
   final String endpoint;
   final http.Client _client;
 
+  /// True when the endpoint is an https address; otherwise reports are off.
   @override
   bool get isAvailable => endpoint.startsWith('https://');
 
@@ -38,6 +41,10 @@ class AutradeReportProvider implements FeedbackProvider {
   };
 
   /// The JSON body the service expects. Only these fields are sent.
+  ///
+  /// [type] is the app's form type name (see [serviceTypes]); the email comes
+  /// from metadata['contactDetails'] and only the listed meta keys are copied.
+  /// Security: no wallet data, addresses or logs are part of the body.
   static Map<String, dynamic> body({
     required String description,
     required Uint8List screenshot,
@@ -67,6 +74,11 @@ class AutradeReportProvider implements FeedbackProvider {
     };
   }
 
+  /// Posts the report, with a 30-second limit.
+  ///
+  /// Throws [AutradeReportError] when the service answers with a status other
+  /// than 200, and the http client's error or a TimeoutException when it
+  /// cannot be reached.
   @override
   Future<void> submitFeedback({
     required String description,
@@ -101,11 +113,13 @@ class AutradeReportProvider implements FeedbackProvider {
 /// The service refused or failed a report. [code] is its error code, such
 /// as `rate_limited` or `looks_secret`.
 class AutradeReportError implements Exception {
+  /// [status] is the HTTP status; [code] is null when the answer had none.
   const AutradeReportError(this.status, this.code);
 
   final int status;
   final String? code;
 
+  /// Shows the status and code, for logs and tests.
   @override
   String toString() => 'AutradeReportError($status, $code)';
 }

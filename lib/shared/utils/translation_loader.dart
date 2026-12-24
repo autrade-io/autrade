@@ -13,6 +13,8 @@ import 'package:web_dex/shared/utils/utils.dart';
 /// reads the file without the cache, tries twice, and when a language still
 /// cannot be read it falls back to English instead of failing.
 class SafeTranslationLoader extends AssetLoader {
+  /// [fallbackLanguageCode] is the language used when the asked one cannot
+  /// be read (English by default).
   const SafeTranslationLoader({this.fallbackLanguageCode = 'en', this.bundle});
 
   final String fallbackLanguageCode;
@@ -20,11 +22,15 @@ class SafeTranslationLoader extends AssetLoader {
   /// The bundle to read from; the app's own assets when null.
   final AssetBundle? bundle;
 
+  /// Path of the translation file for [languageCode] under [basePath].
   static String filePath(String basePath, String languageCode) =>
       '$basePath/$languageCode.json';
 
   /// Reads one language file, trying twice. Returns null if it cannot be read
   /// or is not a translation file.
+  ///
+  /// Reads from [bundle] or the app's assets, without the asset cache. Each
+  /// failed try is logged with the language code only. Never throws.
   static Future<Map<String, dynamic>?> tryRead(
     String basePath,
     String languageCode, {
@@ -52,6 +58,8 @@ class SafeTranslationLoader extends AssetLoader {
     return null;
   }
 
+  /// Loads [locale]'s translations, then the fallback language, then an
+  /// empty map (the keys show as text). Never throws.
   @override
   Future<Map<String, dynamic>?> load(String path, Locale locale) async {
     final translations = await tryRead(

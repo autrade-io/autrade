@@ -11,9 +11,17 @@ import { SaleStore } from "./store.js";
 import { ElectrumClient } from "./electrum.js";
 import { AuWalletRpc } from "./au-wallet-rpc.js";
 
+/** Rolling-window request counter per IP bucket. Only salted hashes are kept in memory. */
 // Per IP (IPv6 per /64), in memory, rolling window, salted hashes that change on every start.
 export class IpLimiter {
+  /** @param {object} opts limit (hits per window) and windowMs. */
   constructor({ limit, windowMs }) { this.limit = limit; this.windowMs = windowMs; this.salt = randomBytes(16); this.hits = new Map(); }
+  /**
+   * Counts one hit if the IP is under its limit.
+   * @param {string} ip IP bucket (see ipBucket).
+   * @param {number} [nowMs] Current time in milliseconds.
+   * @returns {boolean} False when over the limit.
+   */
   allow(ip, nowMs = Date.now()) {
     const k = createHash("sha256").update(this.salt).update(String(ip)).digest("hex");
     const list = (this.hits.get(k) || []).filter((t) => nowMs - t < this.windowMs);
@@ -25,12 +33,27 @@ export class IpLimiter {
   }
 }
 
+/**
+ * The key a per-IP limit counts by: the IPv4 address, or the first four
+ * groups of an IPv6 address as written (a /64).
+ * @param {string} ip Socket address.
+ * @returns {string}
+ */
 export function ipBucket(ip) {
   const s = String(ip || "").replace(/^::ffff:/, "");
   if (!s.includes(":")) return s;
   return s.split(":").slice(0, 4).join(":") + "::/64";
 }
 
+/**
+ * Builds the HTTP server for the sale routes listed at the top of this file.
+ * Limits all requests per IP per minute and new orders per IP per hour.
+ * Errors come back as {error: code}; unexpected errors as SERVICE_ERROR.
+ * @param {AuSale} sale Sale logic.
+ * @param {object} [opts] allowedOrigins, ordersPerHour (default 5),
+ *   requestsPerMinute (default 60) and demoPay (adds POST /demo/pay; demo only).
+ * @returns {http.Server} Not yet listening.
+ */
 export function createSaleServer(sale, { allowedOrigins = [], ordersPerHour = 5, requestsPerMinute = 60, demoPay = null } = {}) {
   const orderLimiter = new IpLimiter({ limit: ordersPerHour, windowMs: 3600000 });
   const reqLimiter = new IpLimiter({ limit: requestsPerMinute, windowMs: 60000 });
@@ -69,6 +92,12 @@ export function createSaleServer(sale, { allowedOrigins = [], ordersPerHour = 5,
   });
 }
 
+/**
+ * Reads a JSON object body of at most 4096 characters.
+ * @param {http.IncomingMessage} req
+ * @returns {Promise<object>}
+ * @throws {SaleError} TOO_LARGE (413) or BAD_JSON.
+ */
 async function readJson(req) {
   let text = "";
   for await (const chunk of req) {
@@ -84,6 +113,11 @@ async function readJson(req) {
   }
 }
 
+/**
+ * Starts the sale from environment settings and runs tick() every 30 s.
+ * @returns {Promise<void>}
+ * @throws {Error} When the store, the extended key or the wallet settings are bad.
+ */
 // Settings come from the environment. Nothing is sold, and no AU is ever
 // sent, unless AUTRADE_SALE_OPEN=true and AUTRADE_SALE_SEND=live are both set.
 async function main() {
@@ -112,6 +146,7 @@ async function main() {
   const server = createSaleServer(sale, { allowedOrigins: (env.AUTRADE_SALE_ORIGINS || "").split(",").filter(Boolean) });
   const port = Number(env.AUTRADE_SALE_PORT || 8788);
   server.listen(port, env.AUTRADE_SALE_BIND || "127.0.0.1", () => console.log(`AU sale on ${port}: open=${sale.opt.saleOpen} send=${sendMode} network=${sale.opt.btcNetwork}`));
+  // One sale round; errors are logged and the next round still runs.
   const loop = async () => { try { await sale.tick(); } catch (e) { console.log("tick:", e.message); } };
   setInterval(loop, 30000);
   loop();

@@ -58,11 +58,14 @@ class _FeesInfoPageState extends State<FeesInfoPage> {
   }
 }
 
+/// The fee rules from fees.json as rows: taker and maker fees, the AU
+/// discount rate, the fee addresses when published, and the minimum rules.
 class FeeScheduleView extends StatelessWidget {
   const FeeScheduleView({super.key, required this.schedule});
 
   final FeeSchedule schedule;
 
+  /// Coin name without its network suffix, for display.
   String _coin(String abbr) => baseTicker(abbr);
 
   @override

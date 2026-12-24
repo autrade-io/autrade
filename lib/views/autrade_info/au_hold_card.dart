@@ -28,6 +28,7 @@ class AuHoldAddressSection extends StatefulWidget {
   State<AuHoldAddressSection> createState() => _AuHoldAddressSectionState();
 }
 
+/// Reads the wallet's own AU address and its balance, and links it on request.
 class _AuHoldAddressSectionState extends State<AuHoldAddressSection> {
   late final AuDiscountService _service = widget.service ?? AuDiscountService();
   AuBalance? _balance;
@@ -41,6 +42,8 @@ class _AuHoldAddressSectionState extends State<AuHoldAddressSection> {
     _load();
   }
 
+  /// Reads the wallet's AU address from the engine and its AU balance from
+  /// the discount service. Errors show on the card.
   Future<void> _load() async {
     setState(() {
       _error = null;
@@ -61,6 +64,8 @@ class _AuHoldAddressSectionState extends State<AuHoldAddressSection> {
     }
   }
 
+  /// Proves the wallet's own AU address with its own key (no AurumCoin
+  /// wallet needed) and shows the result. Errors show on the card.
   Future<void> _use() async {
     setState(() {
       _busy = true;
@@ -197,6 +202,7 @@ class _AuHoldAddressSectionState extends State<AuHoldAddressSection> {
   }
 }
 
+/// The user-facing text for an [AuHoldError] code.
 String auHoldErrorText(String code) {
   switch (code) {
     case AuHoldError.notHd:
@@ -217,6 +223,8 @@ class AuSaleSection extends StatefulWidget {
   State<AuSaleSection> createState() => _AuSaleSectionState();
 }
 
+/// Loads the sale status, finds an earlier order from this browser and
+/// polls an open order until it is finished.
 class _AuSaleSectionState extends State<AuSaleSection> {
   late final AuSaleService _service = widget.service ?? AuSaleService();
   AuSaleStatus? _status;
@@ -226,6 +234,7 @@ class _AuSaleSectionState extends State<AuSaleSection> {
   bool _busy = false;
   Timer? _poll;
 
+  /// Browser storage key for the order id of [auAddress].
   static String _orderKey(String auAddress) => 'autrade.auSaleOrder.$auAddress';
 
   @override
@@ -240,11 +249,14 @@ class _AuSaleSectionState extends State<AuSaleSection> {
     super.dispose();
   }
 
+  /// Loads the sale status again after a failure.
   Future<void> _retry() async {
     setState(() => _loaded = false);
     await _init();
   }
 
+  /// Reads the sale status and, when the service answers, the order this
+  /// browser made earlier for the wallet's AU address.
   Future<void> _init() async {
     final status = await _service.status();
     if (!mounted) return;
@@ -273,6 +285,7 @@ class _AuSaleSectionState extends State<AuSaleSection> {
     final now = AuHoldWallet.address.value;
     if (now != null) return now;
     final done = Completer<String?>();
+    // Completes once the address is known.
     void listener() {
       if (AuHoldWallet.address.value != null && !done.isCompleted) {
         done.complete(AuHoldWallet.address.value);
@@ -290,6 +303,8 @@ class _AuSaleSectionState extends State<AuSaleSection> {
     }
   }
 
+  /// Checks the open order every 15 seconds until it is finished, and renews
+  /// the AU discount once the AU has been delivered.
   void _watch() {
     _poll?.cancel();
     if (_order == null || _order!.finished) return;
@@ -313,6 +328,8 @@ class _AuSaleSectionState extends State<AuSaleSection> {
     });
   }
 
+  /// Creates an order for the wallet's AU address, saves its id in this
+  /// browser and starts watching it. Service errors show on the card.
   Future<void> _start() async {
     setState(() {
       _busy = true;
@@ -347,6 +364,7 @@ class _AuSaleSectionState extends State<AuSaleSection> {
     }
   }
 
+  /// The user-facing text for an order's state.
   String _stateText(AuSaleOrder o) {
     switch (o.state) {
       case 'awaiting_payment':

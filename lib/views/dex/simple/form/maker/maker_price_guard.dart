@@ -13,6 +13,8 @@ const double makerPriceWarnBelowPercent = 10;
 /// a box that says they understand.
 const double makerPriceConfirmBelowPercent = 30;
 
+/// How risky an offer's price is: none, a warning, or a warning plus a box
+/// the user must tick.
 enum MakerPriceRisk { none, warn, confirm }
 
 /// Risk for an offer priced [diffPercent] from the market price (negative is

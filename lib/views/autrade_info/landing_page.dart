@@ -85,8 +85,10 @@ class _AuLandingPageState extends State<AuLandingPage> {
   }
 }
 
+/// Opens the Wallet screen from the landing page's buttons.
 void _openWallet() => routingState.selectedMenu = MainMenuValue.wallet;
 
+/// Top of the landing page: logo, headline, short text and the buttons.
 class _Hero extends StatelessWidget {
   const _Hero({required this.narrow});
 
@@ -190,6 +192,7 @@ class _Hero extends StatelessWidget {
   }
 }
 
+/// The numbered steps of the AuTrade vision, in a row or, when [narrow], a column.
 class _VisionSteps extends StatelessWidget {
   const _VisionSteps({required this.narrow});
 
@@ -239,6 +242,7 @@ class _VisionSteps extends StatelessWidget {
   }
 }
 
+/// One numbered step card; [goal] marks the last step (the aim).
 class _StepCard extends StatelessWidget {
   const _StepCard({
     required this.number,
@@ -314,6 +318,7 @@ class _StepCard extends StatelessWidget {
   }
 }
 
+/// The list of principles, each with an icon.
 class _Principles extends StatelessWidget {
   const _Principles();
 

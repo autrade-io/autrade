@@ -24,19 +24,32 @@ const SEED_RE = /\b(?:[a-z]{3,8}\s+){11,23}[a-z]{3,8}\b/;
 // 64 hex characters, or a WIF or extended private key, look like a key.
 const KEY_RE = /\b(?:[0-9a-f]{64}|[5KL][1-9A-HJ-NP-Za-km-z]{50,51}|xprv[1-9A-HJ-NP-Za-km-z]{100,})\b/i;
 
+/** A report the Worker refuses, with a fixed code and a message for the user. */
 export class ReportError extends Error {
+  /**
+   * @param {string} code Fixed error code such as empty_text.
+   * @param {string} message Text shown to the user.
+   */
   constructor(code, message) {
     super(message);
     this.code = code;
   }
 }
 
+/** Removes control characters (keeps tab and line breaks) and cuts to max characters. */
 const clean = (s, max) =>
   String(s ?? "")
     .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "")
     .slice(0, max);
 
-/** Checks the JSON body and returns the report, or throws ReportError. */
+/**
+ * Checks the JSON body and returns the report, or throws ReportError.
+ * @param {object} body type, text, optional email, meta and screenshot_png_base64.
+ * @returns {{type: string, text: string, email: string|null, meta: object, screenshot: string|null}}
+ *   screenshot stays base64 text here.
+ * @throws {ReportError} bad_request, bad_type, empty_text, text_too_long,
+ *   looks_secret, bad_email, bad_screenshot or screenshot_too_large.
+ */
 export function parseReport(body) {
   if (!body || typeof body !== "object" || Array.isArray(body)) throw new ReportError("bad_request", "Send a JSON object.");
   const type = body.type;
@@ -68,7 +81,11 @@ export function parseReport(body) {
   return { type, text, email, meta, screenshot };
 }
 
-/** The client's network for the rate limit: IPv4 as is, IPv6 by its /64. */
+/**
+ * The client's network for the rate limit: IPv4 as is, IPv6 by its /64.
+ * @param {string} address The CF-Connecting-IP value.
+ * @returns {string} The key, or "unknown" when there is no address.
+ */
 export function clientKey(address) {
   if (typeof address !== "string" || address === "") return "unknown";
   const a = address.trim().toLowerCase();
@@ -80,7 +97,12 @@ export function clientKey(address) {
   return groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, "")).join(":") + "::/64";
 }
 
-/** Base64 to bytes. */
+/**
+ * Base64 to bytes.
+ * @param {string} b64
+ * @returns {Uint8Array}
+ * @throws {DOMException} When the text is not valid base64.
+ */
 export function base64ToBytes(b64) {
   const bin = atob(b64);
   const out = new Uint8Array(bin.length);
@@ -92,6 +114,9 @@ export function base64ToBytes(b64) {
  * The email for a report, in the shape env.EMAIL.send() takes. The
  * screenshot goes as bytes: a string given as attachment content is sent as
  * text, which made the attached PNG unreadable.
+ * @param {object} report Result of parseReport.
+ * @param {object} opts to, from and id (the report id, also in the text).
+ * @returns {object} Message for env.EMAIL.send().
  */
 export function buildEmail(report, { to, from, id }) {
   const firstLine = report.text.split("\n")[0].slice(0, 70);
@@ -117,18 +142,25 @@ export function buildEmail(report, { to, from, id }) {
   };
 }
 
+/** Bytes -> base64, in 32 KiB steps so large screenshots do not overflow the call stack. */
 const bytesToBase64 = (bytes) => {
   let bin = "";
   for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return btoa(bin);
 };
+/** UTF-8 text -> base64. */
 const utf8b64 = (text) => bytesToBase64(new TextEncoder().encode(text));
+/** Base64 in 76-character lines with CRLF, for MIME bodies. */
 const wrap76 = (b64) => b64.replace(/.{1,76}/g, "$&\r\n");
+/** Leaves plain ASCII as is; otherwise encodes as an RFC 2047 UTF-8 word. */
 const encodeHeader = (s) => (/^[\x20-\x7e]*$/.test(s) ? s : `=?UTF-8?B?${utf8b64(s)}?=`);
 
 /**
  * The same email as raw MIME (RFC 5322), for the older Email Routing send
  * path, which needs no Email Sending set-up on the domain.
+ * @param {object} mail Result of buildEmail.
+ * @param {object} opts id and now.
+ * @returns {string} The full message with CRLF line ends.
  */
 export function buildMime(mail, { id, now = new Date() }) {
   const boundary = `autrade-${id}`;
@@ -155,6 +187,15 @@ export function buildMime(mail, { id, now = new Date() }) {
 // Routing path can still deliver to a verified destination address.
 const ROUTING_FALLBACK = new Set(["E_SENDER_DOMAIN_NOT_CONFIGURED", "E_SENDER_DOMAIN_NOT_AVAILABLE", "E_EMAIL_SENDING_NOT_READY"]);
 
+/**
+ * Sends the email with the send_email binding. When the domain is not set up
+ * for Email Sending, sends it again as raw MIME through Email Routing.
+ * @param {object} env Worker bindings (EMAIL, and EmailMessageClass in tests).
+ * @param {object} mail Result of buildEmail.
+ * @param {string} id Report id.
+ * @returns {Promise<void>}
+ * @throws Any other send error.
+ */
 async function sendReport(env, mail, id) {
   try {
     await env.EMAIL.send(mail);
@@ -165,6 +206,13 @@ async function sendReport(env, mail, id) {
   }
 }
 
+/**
+ * CORS headers for an allowed origin.
+ * @param {string|null} origin The request's Origin header.
+ * @param {object} env Worker settings (ALLOWED_ORIGINS).
+ * @returns {{ok: boolean, headers: object}} ok is false for an origin that is
+ *   not allowed; a request with no Origin header is ok without headers.
+ */
 function corsHeaders(origin, env) {
   const allowed = String(env.ALLOWED_ORIGINS ?? "https://autrade.io").split(",").map((s) => s.trim()).filter(Boolean);
   if (!origin || !allowed.includes(origin)) return { ok: !origin, headers: {} };
@@ -180,10 +228,20 @@ function corsHeaders(origin, env) {
   };
 }
 
+/** A JSON Response that must not be cached. */
 const json = (status, body, headers = {}) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...headers } });
 
 export default {
+  /**
+   * Worker entry. Routes: GET /v1/health, POST /v1/report. Checks origin,
+   * type and size, rate limits by client network and overall, checks the
+   * report and sends it by email.
+   * @param {Request} request
+   * @param {object} env Bindings and settings listed at the top of this file.
+   * @returns {Promise<Response>}
+   * Security: nothing is stored; the client address is only a rate-limit key.
+   */
   async fetch(request, env) {
     const url = new URL(request.url);
     const origin = request.headers.get("Origin");

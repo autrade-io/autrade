@@ -4,8 +4,10 @@
 import { SaleStore } from "../src/store.js";
 
 const store = new SaleStore(process.argv[2] || process.env.AUTRADE_SALE_DB || "./autrade-sale.db");
+/** Unix seconds -> ISO time text, or "" when empty. */
 const iso = (t) => (t ? new Date(t * 1000).toISOString() : "");
 const cols = ["order_id", "state", "created_utc", "paid_btc", "btc_txids", "au_amount", "au_txid", "delivered_utc", "note"];
+/** Quotes a value for CSV. */
 const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
 console.log(cols.join(","));
 for (const o of store.all()) {

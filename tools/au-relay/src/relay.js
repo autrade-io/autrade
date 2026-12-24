@@ -46,24 +46,47 @@ const KINDS = {
   verification_failed: ["INVALID_SIGNATURE", "BAD_SIGNATURE_FORMAT", "CHALLENGE_EXPIRED", "UNKNOWN_OR_USED_CHALLENGE", "NOT_LINKED"],
   needs_outpoints: ["NEED_OUTPOINTS"]
 };
+/**
+ * Maps a relay error code to what the caller should do with it.
+ * @param {string} code Error code such as BUSY or INVALID_SIGNATURE.
+ * @returns {string} service_unavailable, rate_limited, verification_failed,
+ *   needs_outpoints or bad_request. Any CHALLENGE_* code is verification_failed.
+ */
 export function errorKind(code) {
   for (const [kind, codes] of Object.entries(KINDS)) if (codes.includes(code)) return kind;
   if (/^CHALLENGE_/.test(String(code))) return "verification_failed";
   return "bad_request";
 }
 
+/** Error with a fixed code and an HTTP status, sent back to the caller as is. */
 export class RelayError extends Error {
+  /**
+   * @param {string} code Fixed error code (also the message).
+   * @param {number} [status] HTTP status (default 400).
+   */
   constructor(code, status = 400) {
     super(code);
     this.code = code;
     this.status = status;
   }
+  /** @returns {string} The error's kind, from errorKind(). */
   get kind() {
     return errorKind(this.code);
   }
 }
 
+/**
+ * The relay: issues challenges, checks the signature and the AU balance, and
+ * signs short-lived discount attestations. Holds no plain AU address on disk:
+ * links are stored as hashes by the vouch store.
+ */
 export class AuRelay {
+  /**
+   * @param {object} deps rpc (read-only AU RPC client), key ({kid,
+   *   secretKeyHex, validFrom?}), options (overrides for DEFAULTS), now
+   *   (function returning unix seconds) and vouchStore (defaults to memory).
+   * @throws {Error} When rpc is missing or the key is not a 32-byte hex secret.
+   */
   constructor({ rpc, key, options = {}, now = () => Math.floor(Date.now() / 1000), vouchStore = null }) {
     if (!rpc) throw new Error("rpc is required");
     if (!key || !key.kid || !/^[0-9a-f]{64}$/.test(key.secretKeyHex || "")) throw new Error("a relay key {kid, secretKeyHex} is required");
@@ -81,11 +104,22 @@ export class AuRelay {
     this.nodeRate = new SlidingWindowLimiter({ limit: this.opt.nodeChecksPerMinute, windowMs: 60000, maxKeys: 1 });
   }
 
+  /**
+   * Counts one request for an AU address across all callers.
+   * @param {string} address AU address.
+   * @throws {RelayError} ADDRESS_RATE_LIMITED (429) when over the per-minute limit.
+   */
   #limitAddress(address) {
     if (!this.addressLimiter.allow(`addr:${address}`, this.now() * 1000)) throw new RelayError("ADDRESS_RATE_LIMITED", 429);
   }
 
-  /** Runs one node call through the gate; a node that does not answer is a service problem. */
+  /**
+   * Runs one node call through the gate; a node that does not answer is a service problem.
+   * @param {function(): Promise} task Node call.
+   * @returns {Promise} The task's result.
+   * @throws {RelayError} BUSY (503) when over the node rate or queue limit,
+   *   NODE_AUTH_FAILED or NODE_UNAVAILABLE (503) when the node fails.
+   */
   async #node(task) {
     if (!this.nodeRate.allow("all", this.now() * 1000)) throw new RelayError("BUSY", 503);
     try {
@@ -97,7 +131,12 @@ export class AuRelay {
     }
   }
 
-  /** Balance with the cache and in-flight joining: a burst on one address reaches the node once. */
+  /**
+   * Balance with the cache and in-flight joining: a burst on one address reaches the node once.
+   * @param {object} req address and optional outpoints [{txid, vout}].
+   * @returns {Promise<object>} checkAuBalance result plus cached and checkedAtMs.
+   * @throws {RelayError} From #node when the node cannot answer.
+   */
   #balance({ address, outpoints }) {
     const opKey = Array.isArray(outpoints) && outpoints.length
       ? outpoints.map((o) => `${String(o && o.txid).toLowerCase()}:${o && o.vout}`).sort().join(",")
@@ -112,6 +151,11 @@ export class AuRelay {
     })));
   }
 
+  /**
+   * The public key document callers use to verify attestations
+   * (relay-keys.json format). Holds the public key only, never the secret.
+   * @returns {object}
+   */
   keysDocument() {
     return {
       status: "live",
@@ -127,6 +171,12 @@ export class AuRelay {
     };
   }
 
+  /**
+   * Issues a challenge for an AU address and a taker key.
+   * @param {object} req address (base58, 25-40 characters) and takerKey.
+   * @returns {{challengeId: string, message: string, expiresAt: number}}
+   * @throws {RelayError} BAD_TAKER_KEY, BAD_ADDRESS, ADDRESS_RATE_LIMITED or BUSY.
+   */
   createChallenge({ address, takerKey }) {
     let tk;
     try { tk = normalizeTakerKey(takerKey); } catch { throw new RelayError("BAD_TAKER_KEY"); }
@@ -140,6 +190,18 @@ export class AuRelay {
     }
   }
 
+  /**
+   * Redeems a signed challenge: checks the signature (offline first, then the
+   * node), the daily per-address taker-key limit and the AU balance, then
+   * signs an attestation and links the address to the taker key when it
+   * qualifies. If the node does not answer, the challenge is put back so the
+   * holder can retry without signing again.
+   * @param {object} req challengeId, signature (base64) and optional outpoints.
+   * @returns {Promise<object>} attestation, counted, waitForConfirmations,
+   *   result, check and linked.
+   * @throws {RelayError} BAD_SIGNATURE_FORMAT, challenge errors,
+   *   INVALID_SIGNATURE, ADDRESS_VOUCH_LIMIT, balance errors or node errors.
+   */
   async attest({ challengeId, signature, outpoints = null }) {
     const nowSec = this.now();
     if (typeof signature !== "string" || signature.length < 80 || signature.length > 120) throw new RelayError("BAD_SIGNATURE_FORMAT");
@@ -208,6 +270,10 @@ export class AuRelay {
    * A fresh attestation for a pair that signed before, with no new
    * signature. The balance is checked again each time. The attestation is
    * bound to takerKey, so it helps nobody but that taker.
+   * @param {object} req address, takerKey and optional outpoints.
+   * @returns {Promise<object>} Same shape as attest(), with linked true.
+   * @throws {RelayError} BAD_TAKER_KEY, BAD_ADDRESS, ADDRESS_RATE_LIMITED,
+   *   NOT_LINKED (404), balance errors or node errors.
    */
   async renew({ address, takerKey, outpoints = null }) {
     const nowSec = this.now();
@@ -225,12 +291,17 @@ export class AuRelay {
    * The address's AU, for a wallet screen. Read only: no attestation, no
    * link, no signature. Same rules as the discount (6 confirmations, mined
    * coins 100, confirmed chain only), the same limits and the same cache.
+   * @param {object} req address and optional outpoints.
+   * @returns {Promise<object>} address, confirmed_au, waiting_au (decimal
+   *   strings), meets_minimum, minimum_au and check details.
+   * @throws {RelayError} BAD_ADDRESS, ADDRESS_RATE_LIMITED, balance or node errors.
    */
   async balance({ address, outpoints = null }) {
     if (typeof address !== "string" || !/^[1-9A-HJ-NP-Za-km-z]{25,40}$/.test(address)) throw new RelayError("BAD_ADDRESS");
     this.#limitAddress(address);
     const bal = await this.#balance({ address, outpoints });
     if (!bal.ok) throw new RelayError(bal.reason, errorKind(bal.reason) === "service_unavailable" ? 503 : 400);
+    // Formats base units as an AU decimal string without trailing zeros.
     const fmt = (v) => {
       const s = v.toString().padStart(9, "0");
       return `${s.slice(0, -8)}.${s.slice(-8)}`.replace(/\.?0+$/, "") || "0";
@@ -258,6 +329,9 @@ export class AuRelay {
    * who knows which AU address belongs to which wallet can do it, and the
    * worst they can do is make the owner sign once more. It does not free a
    * slot in the daily limit.
+   * @param {object} req address and takerKey.
+   * @returns {{unlinked: boolean}} False when there was no such link.
+   * @throws {RelayError} BAD_TAKER_KEY, BAD_ADDRESS or ADDRESS_RATE_LIMITED.
    */
   unlink({ address, takerKey }) {
     let tk;
@@ -267,6 +341,13 @@ export class AuRelay {
     return { unlinked: this.vouchStore.removeLink({ address, takerKey: tk }) };
   }
 
+  /**
+   * Signs the attestation for a finished balance check. eligible is true when
+   * mature AU reaches minAu; the attestation carries only the address's hash.
+   * @param {object} req address, takerKey, bal (checkAuBalance result) and nowSec.
+   * @returns {object} attestation, counted, waitForConfirmations, result
+   *   (eligible, waiting_for_confirmations or not_eligible) and check.
+   */
   #issue({ address, takerKey, bal, nowSec }) {
     const eligible = bal.matureBaseUnits >= this.minBaseUnits;
     const attestation = signAttestation(

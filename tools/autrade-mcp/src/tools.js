@@ -14,10 +14,18 @@ export const OPEN_TRADE_ENABLED = false;
 
 export const TAKER_FEE_BPS = 10;
 const DECIMAL_RE = /^(?:0|[1-9]\d{0,15})(?:\.\d{1,18})?$/;
+/** Reads a number from a plain value or an engine {decimal}/{amount} object; null stays null. */
 const num = (x) => (x == null ? null : Number(typeof x === "object" ? x.decimal ?? x.amount : x));
+/** Rounds to d decimals (default 2); null or non-finite gives null. */
 const round = (x, d = 2) => (x == null || !Number.isFinite(x) ? null : Math.round(x * 10 ** d) / 10 ** d);
 
+/** Error a tool reports to the agent with a fixed code and optional extra fields. */
 export class ToolError extends Error {
+  /**
+   * @param {string} code Fixed error code such as bad_pair.
+   * @param {string} message Text for the agent.
+   * @param {object} [extra] More fields added to the error reply.
+   */
   constructor(code, message, extra = {}) {
     super(message);
     this.code = code;
@@ -25,6 +33,10 @@ export class ToolError extends Error {
   }
 }
 
+/**
+ * What this build allows: trading on in the engine, open_trade not released.
+ * @returns {object} trading_enabled, code, stage, real_funds, open_trade_enabled and message.
+ */
 export function tradingStatus() {
   return {
     trading_enabled: TRADING_ENABLED,
@@ -38,9 +50,23 @@ export function tradingStatus() {
   };
 }
 
+/**
+ * Builds the tool functions over the owner's engine.
+ * @param {object} deps kdf (KdfClient), prices (provider), maxTradeUsd (owner's
+ *   per-trade limit; without a positive number no trade can open),
+ *   allowedPairs, pollMs and pollTries (for HD balance tasks).
+ * @returns {{getStatus, getBalances, getOrderbook, getQuote, openTrade}}
+ * Security: only read calls reach the engine; no tool sends coins or opens orders.
+ */
 export function createTools({ kdf, prices, maxTradeUsd = null, allowedPairs = ["BTC/USDC", "ETH/USDC"], pollMs = 500, pollTries = 40 }) {
   const limit = Number.isFinite(maxTradeUsd) && maxTradeUsd > 0 ? maxTradeUsd : null;
 
+  /**
+   * @param {string} base
+   * @param {string} rel
+   * @returns {string} Pair name such as "BTC/USDC".
+   * @throws {ToolError} bad_pair or pair_not_supported.
+   */
   function checkPair(base, rel) {
     if (typeof base !== "string" || typeof rel !== "string" || !base || !rel || base === rel) throw new ToolError("bad_pair", "Give two different coin tickers.");
     const pair = pairKey(base, rel);
@@ -48,6 +74,11 @@ export function createTools({ kdf, prices, maxTradeUsd = null, allowedPairs = ["
     return pair;
   }
 
+  /**
+   * Tickers of the coins enabled in the engine (v2 call, legacy fallback).
+   * @returns {Promise<string[]>}
+   * @throws {KdfError} When the engine is unreachable or both calls fail.
+   */
   async function enabledCoins() {
     try {
       const r = await kdf.v2("get_enabled_coins");
@@ -59,6 +90,12 @@ export function createTools({ kdf, prices, maxTradeUsd = null, allowedPairs = ["
     }
   }
 
+  /**
+   * Reads an HD wallet balance with the engine's task API, polling until done.
+   * @param {string} coin Ticker.
+   * @returns {Promise<{spendable: string, unspendable: string}>}
+   * @throws {ToolError} balance_failed or balance_timeout; KdfError from the engine.
+   */
   async function hdBalance(coin) {
     const init = await kdf.v2("task::account_balance::init", { coin, account_index: 0 });
     for (let i = 0; i < pollTries; i++) {
@@ -73,6 +110,12 @@ export function createTools({ kdf, prices, maxTradeUsd = null, allowedPairs = ["
     throw new ToolError("balance_timeout", `The engine took too long to read the ${coin} balance.`);
   }
 
+  /**
+   * Balances of all enabled coins. A coin that cannot be read gets an error
+   * entry instead of failing the whole call.
+   * @returns {Promise<{balances: object[], note?: string}>}
+   * @throws {KdfError} When the engine is unreachable.
+   */
   async function getBalances() {
     const coins = await enabledCoins();
     const out = [];
@@ -92,6 +135,12 @@ export function createTools({ kdf, prices, maxTradeUsd = null, allowedPairs = ["
     return { balances: out, note: coins.length ? undefined : "No coins are enabled in the engine yet." };
   }
 
+  /**
+   * Best bids and asks for a pair, sorted best first.
+   * @param {object} q base, rel and depth (1..50, default 10).
+   * @returns {Promise<object>} pair, base, rel, bids, asks and a note when empty.
+   * @throws {ToolError} Pair errors or orderbook_unavailable; KdfError when unreachable.
+   */
   async function getOrderbook({ base, rel, depth = 10 }) {
     const pair = checkPair(base, rel);
     const d = Math.max(1, Math.min(50, Number(depth) || 10));
@@ -102,6 +151,7 @@ export function createTools({ kdf, prices, maxTradeUsd = null, allowedPairs = ["
       if (err instanceof KdfError && err.errorType !== "EngineUnreachable") throw new ToolError("orderbook_unavailable", err.message);
       throw err;
     }
+    // One order book row with price and volumes as strings.
     const row = (o) => ({ price: String(o.price?.decimal ?? o.price), max_volume: String(o.base_max_volume?.decimal ?? o.base_max_volume ?? ""), min_volume: String(o.base_min_volume?.decimal ?? o.base_min_volume ?? "") });
     const bids = (ob.bids ?? []).map(row).sort((a, b) => Number(b.price) - Number(a.price)).slice(0, d);
     const asks = (ob.asks ?? []).map(row).sort((a, b) => Number(a.price) - Number(b.price)).slice(0, d);
@@ -111,6 +161,16 @@ export function createTools({ kdf, prices, maxTradeUsd = null, allowedPairs = ["
     };
   }
 
+  /**
+   * Full-cost quote for selling volume of base as a taker, from the engine's
+   * trade_preimage: exchange fee, network fees, USD totals with the 2x buffer,
+   * the dynamic minimum, the owner's limit, and what blocks the trade.
+   * @param {object} q base, rel, volume (decimal string) and optional price
+   *   (decimal string; defaults to the best bid).
+   * @returns {Promise<object>} Quote fields; can_open_now is false in this build.
+   * @throws {ToolError} bad_pair, pair_not_supported, bad_volume, bad_price,
+   *   no_counter_offer or engine_refused_quote; KdfError when unreachable.
+   */
   async function getQuote({ base, rel, volume, price = null }) {
     const pair = checkPair(base, rel);
     if (typeof volume !== "string" || !DECIMAL_RE.test(volume) || !(Number(volume) > 0)) throw new ToolError("bad_volume", "volume must be a positive decimal string in whole coins, like \"0.01\".");
@@ -135,6 +195,7 @@ export function createTools({ kdf, prices, maxTradeUsd = null, allowedPairs = ["
       throw err;
     }
 
+    // Engine fee object -> {coin, amount as a number}, or null.
     const fee = (f) => (f ? { coin: f.coin, amount: num(f.amount) } : null);
     const networkFees = [fee(pre.base_coin_fee), fee(pre.rel_coin_fee), fee(pre.fee_to_send_taker_fee)].filter(Boolean);
     const exchangeFee = fee(pre.taker_fee);
@@ -170,6 +231,13 @@ export function createTools({ kdf, prices, maxTradeUsd = null, allowedPairs = ["
     };
   }
 
+  /**
+   * Runs the same checks as getQuote and reports why no trade was opened.
+   * Never calls the engine's sell or buy in this build.
+   * @param {object} args Same as getQuote.
+   * @returns {Promise<{opened: false, blocked_by: string[], message: string, quote: object}>}
+   * @throws Same as getQuote.
+   */
   async function openTrade(args) {
     const q = await getQuote(args);
     // Never calls the engine's sell/buy in this build.
@@ -185,6 +253,11 @@ export function createTools({ kdf, prices, maxTradeUsd = null, allowedPairs = ["
     };
   }
 
+  /**
+   * Trading status, whether the engine answers (with its version), the
+   * owner's limit, pairs and fee rates.
+   * @returns {Promise<object>} Never throws: an unreachable engine shows as reachable false.
+   */
   async function getStatus() {
     let engine;
     try {

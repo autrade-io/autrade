@@ -108,6 +108,7 @@ class DexInlineMinimum extends StatelessWidget {
   }
 }
 
+/// The app's USD price for [coin], or null when unknown.
 double? _usdPrice(CoinsRepo repo, String coin) =>
     repo.getCoin(coin)?.usdPrice?.price?.toDouble();
 

@@ -134,6 +134,8 @@ class TakerCostBreakdown extends StatelessWidget {
     );
   }
 
+  /// Label for the exchange fee row, with the rate (such as "0.1%") when the
+  /// fee is paid in the coin sold and the amount sold is known.
   String _exchangeFeeLabel(TradePreimageExtendedFeeInfo fee) {
     final volume = sellAmount;
     if (volume == null ||
@@ -146,6 +148,7 @@ class TakerCostBreakdown extends StatelessWidget {
     return LocaleKeys.costBreakdownExchangeFeeRate.tr(args: ['$rate%']);
   }
 
+  /// A fee as "amount COIN (fiat value)".
   String _amount(BuildContext context, TradePreimageExtendedFeeInfo fee) {
     final amount = cutTrailingZeros(
       formatAmt(double.tryParse(fee.amount) ?? 0),
@@ -159,6 +162,7 @@ class TakerCostBreakdown extends StatelessWidget {
     return '$amount ${fee.coin} ($fiat)';
   }
 
+  /// One label and value row of the breakdown.
   Widget _row(
     BuildContext context,
     String label,

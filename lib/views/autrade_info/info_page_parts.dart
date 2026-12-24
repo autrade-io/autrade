@@ -301,6 +301,7 @@ class AuTitleBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final heading = autradeHeadingColor(context);
+    // One gold fade line beside the title; [leading] picks the side it fades from.
     Widget line(bool leading) {
       final colors = [autradeGold.withValues(alpha: 0), autradeGold, heading];
       return Expanded(

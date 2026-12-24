@@ -6,6 +6,9 @@ import 'package:flutter/material.dart';
 /// label's measured width plus [padding] (both sides together), never less
 /// than [min]. Fixed button widths cut longer translations, such as Spanish
 /// "Copia de seguridad" or Russian "Конвертировать".
+///
+/// [style] defaults to the theme's labelLarge; the text direction and text
+/// scale come from [context].
 double fitLabelWidth(
   BuildContext context,
   String label, {

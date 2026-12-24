@@ -14,6 +14,13 @@ import { createTools } from "./tools.js";
 import { buildMcpServer } from "./server.js";
 import { fixedPrices, noPrices, webPrices } from "./prices.js";
 
+/**
+ * Reads the owner's settings (listed above), builds the engine client, the
+ * price provider and the tools, and serves them over stdio.
+ * @returns {Promise<void>} Resolves once the transport is connected.
+ * @throws {Error} When the password file cannot be read or the engine URL is
+ *   not on this machine. The password is never printed.
+ */
 function main() {
   const env = process.env;
   const userpass = env.AUTRADE_KDF_USERPASS_FILE ? readFileSync(env.AUTRADE_KDF_USERPASS_FILE, "utf8").trim() : env.AUTRADE_KDF_USERPASS;

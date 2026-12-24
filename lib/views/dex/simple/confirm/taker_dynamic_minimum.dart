@@ -24,6 +24,7 @@ DynamicMinimumResult evaluateTradePreimage(
   );
 }
 
+/// A quote fee as a [NetworkFeeItem] in whole coins.
 NetworkFeeItem _feeItem(TradePreimageExtendedFeeInfo fee) =>
     NetworkFeeItem(coin: fee.coin, amount: fee.amountRational.toDouble());
 
@@ -35,6 +36,7 @@ List<NetworkFeeItem> preimageNetworkFees(TradePreimage preimage) => [
   if (preimage.feeToSendTakerFee != null) _feeItem(preimage.feeToSendTakerFee!),
 ];
 
+/// A dollar amount with two decimals, such as "$12.50".
 String formatUsd(double value) => '\$${value.toStringAsFixed(2)}';
 
 /// Message shown above the confirm button when the trade is below the

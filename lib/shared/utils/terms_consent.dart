@@ -10,12 +10,16 @@ const String autradeTermsVersion = '2026-12-20';
 /// is no record for the current version, so a password manager's autofill or
 /// Enter can never count as consent.
 class TermsConsent {
+  /// Uses [storage] (the app's storage by default).
   TermsConsent({BaseStorage? storage}) : _storage = storage ?? getStorage();
 
   final BaseStorage _storage;
 
+  /// Storage key for the consent record of [walletName].
   static String _key(String walletName) => 'autrade.termsConsent:$walletName';
 
+  /// True when [walletName] agreed to [autradeTermsVersion]. A read error
+  /// counts as no consent. Never throws.
   Future<bool> hasConsent(String walletName) async {
     try {
       return await _storage.read(_key(walletName)) == autradeTermsVersion;
@@ -24,6 +28,8 @@ class TermsConsent {
     }
   }
 
+  /// Records that [walletName] agreed to [autradeTermsVersion]. Call only
+  /// after the user actively ticked the box.
   Future<void> record(String walletName) =>
       _storage.write(_key(walletName), autradeTermsVersion);
 }

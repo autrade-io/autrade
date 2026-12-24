@@ -6,10 +6,22 @@ import { decimalAuToBaseUnits } from "./au-rpc-client.js";
 
 const MAX_OUTPOINTS = 50;
 
+/**
+ * Tells whether a node error means the RPC method does not exist.
+ * @param {Error} err Error thrown by the RPC client.
+ * @returns {boolean} True for "method not found" or JSON-RPC code -32601.
+ */
 function isMethodNotFound(err) {
   return /method not found|-32601/i.test(String(err && err.message));
 }
 
+/**
+ * Reads the node's chain name, height and tip hash. Falls back to getinfo
+ * plus getbestblockhash on older nodes without getblockchaininfo.
+ * @param {object} rpc AU RPC client (read-only calls only).
+ * @returns {Promise<{chain: string, height: number, tip: string}>}
+ * @throws {Error} Any node error other than "method not found".
+ */
 async function chainState(rpc) {
   try {
     const info = await rpc.getBlockchainInfo();
@@ -23,6 +35,13 @@ async function chainState(rpc) {
   }
 }
 
+/**
+ * Checks that an output script pays exactly one address, the expected one.
+ * Supports both the newer "address" and the older "addresses" node formats.
+ * @param {object} spk scriptPubKey object from gettxout.
+ * @param {string} address AU address to match.
+ * @returns {boolean}
+ */
 function spkMatches(spk, address) {
   if (!spk || typeof spk !== "object") return false;
   if (typeof spk.address === "string") return spk.address === address;
@@ -36,6 +55,12 @@ function spkMatches(spk, address) {
  * coins that do not have enough confirmations yet.
  * outpoints: optional [{txid, vout}] from the holder's own wallet (listunspent),
  * for nodes without scantxoutset. Only outputs the node confirms are counted.
+ * @param {object} opts rpc (read-only AU RPC client), address, outpoints,
+ *   minConfirmations (default 6), coinbaseMaturity (default 100) and
+ *   expectedChain (default "main").
+ * Only P2PKH outputs that pay the address are counted; mempool coins never are.
+ * The chain tip is read before and after, so the total comes from one block.
+ * @throws {Error} Node errors other than a missing scantxoutset method.
  */
 export async function checkAuBalance({ rpc, address, outpoints = null, minConfirmations = 6, coinbaseMaturity = 100, expectedChain = "main" }) {
   const start = await chainState(rpc);

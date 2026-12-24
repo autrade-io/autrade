@@ -5,6 +5,18 @@ import { WindowLimit, clientKey } from "./limits.js";
 
 export const MAX_BODY_BYTES = 3 * 1024 * 1024;
 
+/**
+ * Builds the request handler for the bug report service.
+ * Routes: GET /v1/health, POST /v1/report (JSON from the app). Checks the
+ * origin, rate limits per client (hourly and daily) and overall (daily),
+ * runs at most 4 sends at once, checks the report and passes the email to send.
+ * @param {object} opts send (async function(message, id)), to, from,
+ *   allowedOrigins, trustProxy (read X-Forwarded-For), perClientPerHour
+ *   (default 5), perClientPerDay (default 20), globalPerDay (default 300) and now.
+ * @returns {function(http.IncomingMessage, http.ServerResponse): Promise<void>}
+ * Security: the client address is used only for in-memory limits; logs hold
+ * no report text and no address.
+ */
 export function createHandler({
   send,
   to = "dev@autrade.io",
@@ -21,6 +33,7 @@ export function createHandler({
   const global = new WindowLimit({ max: globalPerDay, windowMs: 86400_000, now });
   let inFlight = 0;
 
+  /** Adds CORS headers when the request comes from an allowed origin. */
   function cors(req, res) {
     const origin = req.headers.origin;
     if (origin && allowedOrigins.includes(origin)) {
@@ -32,11 +45,13 @@ export function createHandler({
     }
   }
 
+  /** Sends a JSON answer that must not be cached. */
   function reply(res, status, body) {
     res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" });
     res.end(JSON.stringify(body));
   }
 
+  /** Rate-limit key for a request (IPv4 or IPv6 /64). */
   function clientOf(req) {
     // Behind a reverse proxy on the same machine, the proxy passes the
     // client's address; it is used only for the rate limit, never logged.

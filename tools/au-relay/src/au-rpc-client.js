@@ -7,18 +7,38 @@ const BASE_UNITS_PER_AU = 100000000n;
 const DEFAULT_MAX_RESPONSE_BYTES = 2 * 1024 * 1024;
 const EXACT_DECIMAL_SYMBOL = Symbol("autradeExactDecimal");
 
+/**
+ * Wraps the raw text of a JSON number so it is never turned into a float.
+ * @param {string} rawToken The number exactly as the node sent it.
+ * @returns {object} Marker object holding the raw text.
+ */
 function createExactDecimalToken(rawToken) {
   return { [EXACT_DECIMAL_SYMBOL]: rawToken };
 }
 
+/**
+ * Tells whether a value is a wrapped raw JSON number.
+ * @param {unknown} val
+ * @returns {boolean}
+ */
 function isExactDecimalToken(val) {
   return Boolean(val && typeof val === "object" && Object.prototype.hasOwnProperty.call(val, EXACT_DECIMAL_SYMBOL));
 }
 
+/**
+ * Strict JSON parser that keeps every number as its raw text, so AU amounts
+ * such as 0.00100000 are never rounded by a float.
+ * @param {string} rawText Full JSON text of a node reply.
+ * @returns {unknown} Parsed value; numbers come back as exact-decimal tokens
+ *   (see materializeRpcNode). Objects have no prototype.
+ * @throws {Error} On any syntax error, control character in a string,
+ *   duplicate object key or trailing text.
+ */
 function parseJsonPreservingDecimals(rawText) {
   let pos = 0;
   const len = rawText.length;
 
+  /** Moves the cursor past JSON whitespace. */
   function skipWs() {
     while (pos < len) {
       const c = rawText.charCodeAt(pos);
@@ -27,6 +47,7 @@ function parseJsonPreservingDecimals(rawText) {
     }
   }
 
+  /** Parses one JSON value at the cursor. Throws on unexpected input. */
   function parseValue() {
     skipWs();
     if (pos >= len) throw new Error("Unexpected end of JSON input.");
@@ -41,6 +62,7 @@ function parseJsonPreservingDecimals(rawText) {
     throw new Error(`Unexpected character '${ch}' at position ${pos}.`);
   }
 
+  /** Parses a JSON string at the cursor, with escapes. Throws if unterminated. */
   function parseString() {
     pos += 1;
     let out = "";
@@ -73,6 +95,7 @@ function parseJsonPreservingDecimals(rawText) {
     throw new Error("Unterminated JSON string.");
   }
 
+  /** Reads a JSON number at the cursor and returns it as a raw-text token. */
   function parseNumberToken() {
     const start = pos;
     if (rawText[pos] === "-") pos += 1;
@@ -93,6 +116,7 @@ function parseJsonPreservingDecimals(rawText) {
     return createExactDecimalToken(rawText.slice(start, pos));
   }
 
+  /** Parses a JSON array at the cursor. */
   function parseArray() {
     pos += 1;
     const arr = [];
@@ -108,6 +132,7 @@ function parseJsonPreservingDecimals(rawText) {
     throw new Error("Unterminated array.");
   }
 
+  /** Parses a JSON object at the cursor. Throws on duplicate keys. */
   function parseObject() {
     pos += 1;
     const obj = Object.create(null);
@@ -138,6 +163,16 @@ function parseJsonPreservingDecimals(rawText) {
   return root;
 }
 
+/**
+ * Turns the raw-number tokens of a parsed reply into plain values. Numbers
+ * under known integer keys (blocks, height, vout, confirmations, version,
+ * time, mediantime, code) become safe integers; all other numbers stay as
+ * exact decimal strings. A string "value" is also copied to "valueExact".
+ * @param {unknown} node Output of parseJsonPreservingDecimals.
+ * @param {string|null} currentKey Object key the node sits under.
+ * @returns {unknown} Plain JSON value.
+ * @throws {Error} When an integer field is too large to be a safe integer.
+ */
 function materializeRpcNode(node, currentKey = null) {
   if (isExactDecimalToken(node)) {
     const rawToken = node[EXACT_DECIMAL_SYMBOL];
@@ -159,6 +194,12 @@ function materializeRpcNode(node, currentKey = null) {
   return node;
 }
 
+/**
+ * Converts an exact AU decimal string (up to 8 decimals) to base units.
+ * @param {string|bigint} value Decimal string such as "0.001", or base units.
+ * @returns {bigint} Amount in base units (1 AU = 100,000,000).
+ * @throws {Error} On negative values, non-decimal text or more than 8 decimals.
+ */
 function decimalAuToBaseUnits(value) {
   if (typeof value === "bigint") {
     if (value < 0n) throw new Error("Negative AU base units are not allowed.");
@@ -172,11 +213,24 @@ function decimalAuToBaseUnits(value) {
   return BigInt(wholePart) * BASE_UNITS_PER_AU + BigInt(fracRaw.padEnd(8, "0"));
 }
 
+/**
+ * @param {string} host Host name or IP.
+ * @returns {boolean} True for 127.0.0.1, localhost and ::1.
+ */
 function isLoopbackHost(host) {
   const h = String(host || "").trim().toLowerCase();
   return h === "127.0.0.1" || h === "localhost" || h === "::1";
 }
 
+/**
+ * Checks an RPC connection config before any request is made.
+ * Plain HTTP is allowed only to a loopback host unless allowInsecureHttp is set.
+ * @param {object} cfg host, port, user, pass, useTls, allowInsecureHttp,
+ *   timeoutMs (1..120000) and maxResponseBytes (1..64 MiB).
+ * @returns {void}
+ * @throws {Error} On a bad host, port, timeout or size limit, a non-loopback
+ *   host without TLS, or a user without a password (or the reverse).
+ */
 function validateRpcConfig({ host, port, user, pass, useTls = false, allowInsecureHttp = false, timeoutMs, maxResponseBytes }) {
   if (!host || typeof host !== "string" || !host.trim()) throw new Error("Invalid RPC host.");
   const cleanHost = host.trim();
@@ -191,6 +245,16 @@ function validateRpcConfig({ host, port, user, pass, useTls = false, allowInsecu
   if (!Number.isSafeInteger(Number(maxResponseBytes)) || Number(maxResponseBytes) <= 0 || Number(maxResponseBytes) > 67108864) throw new Error("Invalid maxResponseBytes.");
 }
 
+/**
+ * Sends one JSON-RPC 1.0 request over HTTP or HTTPS with Basic auth.
+ * @param {object} cfg Validated connection config.
+ * @param {string} method RPC method name.
+ * @param {Array} params RPC parameters.
+ * @returns {Promise<unknown>} The reply's result field.
+ * @throws {Error} (as a rejected promise) on a node error, HTTP 401 or other
+ *   non-2xx status, bad JSON, an id mismatch, a timeout, a transport error or
+ *   a reply larger than maxResponseBytes. Error texts never include the password.
+ */
 function httpJsonRpc(cfg, method, params) {
   validateRpcConfig(cfg);
   return new Promise((resolve, reject) => {
@@ -245,7 +309,18 @@ export const READ_ONLY_METHODS = new Set([
   "gettxout", "scantxoutset", "verifymessage", "listunspent", "help"
 ]);
 
+/**
+ * Read-only client for an AurumCoin node. Every call goes through
+ * call(), which refuses any method outside READ_ONLY_METHODS.
+ */
 class AuRpcClient {
+  /**
+   * @param {object} opts nodeId, operator and provider (labels only), host
+   *   (default 127.0.0.1), port (default 21080), user, pass, useTls,
+   *   allowInsecureHttp, timeoutMs (default 5000), maxResponseBytes and
+   *   rpcCaller (optional function(method, params) used instead of HTTP, for tests).
+   * @throws {Error} When the config fails validateRpcConfig.
+   */
   constructor({
     nodeId,
     operator = null,
@@ -278,6 +353,14 @@ class AuRpcClient {
     this.rpcCaller = typeof rpcCaller === "function" ? rpcCaller : null;
   }
 
+  /**
+   * Calls one read-only RPC method.
+   * @param {string} method Must be in READ_ONLY_METHODS.
+   * @param {Array} params
+   * @returns {Promise<unknown>} The node's result.
+   * @throws {Error} When the method is not read-only, or the request fails.
+   * Security: no method that sends coins or changes the wallet can pass.
+   */
   async call(method, params = []) {
     // The relay only reads from the node. Any other method is refused here,
     // before it reaches the node, whatever the caller asks for.
@@ -285,12 +368,19 @@ class AuRpcClient {
     if (this.rpcCaller) return this.rpcCaller(method, params);
     return httpJsonRpc(this.config, method, params);
   }
+  /** Calls getblockchaininfo. */
   getBlockchainInfo() { return this.call("getblockchaininfo", []); }
+  /** Calls getblockhash for a height. */
   getBlockHash(height) { return this.call("getblockhash", [Number(height)]); }
+  /** Calls getblockheader (verbose by default). */
   getBlockHeader(blockHash, verbose = true) { return this.call("getblockheader", [String(blockHash), Boolean(verbose)]); }
+  /** Calls gettxout for one output; includeMempool defaults to true. */
   getTxOut(txid, vout, includeMempool = true) { return this.call("gettxout", [String(txid), Number(vout), Boolean(includeMempool)]); }
+  /** Starts scantxoutset with the given descriptors and waits for the result. */
   scanTxOutsetStart(descriptors) { return this.call("scantxoutset", ["start", descriptors]); }
+  /** Calls getinfo (older nodes). */
   getInfo() { return this.call("getinfo", []); }
+  /** Calls verifymessage: checks a signed message against an AU address. */
   verifyMessage(address, signature, message) { return this.call("verifymessage", [String(address), String(signature), String(message)]); }
 }
 

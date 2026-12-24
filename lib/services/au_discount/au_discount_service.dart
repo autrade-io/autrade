@@ -48,6 +48,7 @@ class AuDiscountProof {
   /// now as a taker pays 0.05%.
   final bool applied;
 
+  /// True while [now] is before [expiresAt].
   bool isValidAt(DateTime now) => now.isBefore(expiresAt);
 
   /// True when a swap started at [now] pays the 0.05% rate.
@@ -132,6 +133,7 @@ class AuDiscountError implements Exception {
       code == 'BUSY' ||
       RegExp(r'^HTTP_(5\d\d|429)$').hasMatch(code);
 
+  /// Shows the error code, for logs and tests.
   @override
   String toString() => 'AuDiscountError($code)';
 }
@@ -196,6 +198,8 @@ class AuChallenge {
 /// Talks to the AU balance relay. The relay holds no funds and no keys; it
 /// only checks that the address holds AU and signs a short-lived proof.
 class AuDiscountService {
+  /// Uses [client] (a new [http.Client] by default) and [relayUrl] (default
+  /// [autradeRelayUrl], trailing slashes removed).
   AuDiscountService({http.Client? client, String? relayUrl})
     : _client = client ?? http.Client(),
       _base = (relayUrl ?? autradeRelayUrl).replaceAll(RegExp(r'/+$'), '');
@@ -205,6 +209,9 @@ class AuDiscountService {
 
   /// The wallet's public key, which the swap engine uses as the taker's
   /// identity. The proof is tied to it.
+  ///
+  /// Returns the compressed public key in lower-case hex. Throws
+  /// [AuDiscountError] with code NO_TAKER_KEY when the engine cannot give one.
   static Future<String> takerKey(KomodoDefiSdk sdk) async {
     try {
       final response = await sdk.client.executeRpc(<String, dynamic>{
@@ -223,6 +230,11 @@ class AuDiscountService {
     throw const AuDiscountError(AuDiscountError.noTakerKey);
   }
 
+  /// Posts JSON to the relay at [path] and returns the decoded answer.
+  ///
+  /// Throws [AuDiscountError]: UNREACHABLE when no answer came within
+  /// [timeout] (default 30 s), or the relay's error code and kind, or
+  /// `HTTP_<status>` when the answer has no code.
   Future<Map<String, dynamic>> _post(
     String path,
     Map<String, dynamic> body, {
@@ -291,6 +303,10 @@ class AuDiscountService {
     }
   }
 
+  /// Asks the relay for a one-time message for [address] and [takerKey].
+  ///
+  /// Throws [AuDiscountError] with the relay's code, UNREACHABLE, or
+  /// BAD_RESPONSE when the answer lacks a field.
   Future<AuChallenge> createChallenge({
     required String address,
     required String takerKey,
@@ -312,6 +328,12 @@ class AuDiscountService {
     );
   }
 
+  /// Sends the [signature] of challenge [challengeId] and returns the proof
+  /// for [address].
+  ///
+  /// When [takerKey] is given, a proof made for another key is refused.
+  /// Throws [AuDiscountError] with the relay's code, UNREACHABLE,
+  /// BAD_RESPONSE, TAKER_KEY_MISMATCH or EXPIRED.
   Future<AuDiscountProof> attest({
     required String address,
     required String challengeId,
@@ -328,6 +350,7 @@ class AuDiscountService {
   /// A fresh proof for an AU address this trading wallet signed for before,
   /// with no new signature. The relay checks the balance again each time.
   /// Throws [AuDiscountError] with code NOT_LINKED if the pair is unknown.
+  /// Gives up after 10 seconds.
   Future<AuDiscountProof> renew({
     required String address,
     required String takerKey,
@@ -342,6 +365,8 @@ class AuDiscountService {
   }
 
   /// The address's AU, read only (no signature, no proof).
+  /// Gives up after 15 seconds. Throws [AuDiscountError] with the relay's
+  /// code, UNREACHABLE or BAD_RESPONSE.
   Future<AuBalance> balance(String address) async {
     final json = await _post('/v1/balance', {
       'address': address.trim(),
@@ -364,6 +389,7 @@ class AuDiscountService {
   }
 
   /// Removes the link between the AU address and this trading wallet.
+  /// Throws [AuDiscountError] with the relay's code or UNREACHABLE.
   Future<void> unlink({
     required String address,
     required String takerKey,
@@ -377,6 +403,8 @@ class AuDiscountService {
   /// Reads the service's attestation. A proof made for another trading
   /// wallet, or one that has already expired, is a failed verification and
   /// is never shown as a discount.
+  ///
+  /// Throws [AuDiscountError] BAD_RESPONSE, TAKER_KEY_MISMATCH or EXPIRED.
   AuDiscountProof _proof(
     String address,
     Map<String, dynamic> json, {

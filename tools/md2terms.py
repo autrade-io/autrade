@@ -1,6 +1,20 @@
+"""Builds web/terms/index.html from the Terms of Service in Markdown.
+
+Usage: python3 tools/md2terms.py <terms.md> <page-with-head.html> > web/terms/index.html
+
+Takes the <head> and page start from the second file (up to <main>), sets
+the title and description for the Terms page, and turns the small Markdown
+subset the Terms use (## headings, "- " lists, "> " boxes, **bold**, _italic_
+and https links) into HTML. Prints the page to standard output.
+"""
 import sys,html,re
 md=open(sys.argv[1],encoding='utf-8').read().splitlines()
 def inline(t):
+    """Escapes one line of text and converts its inline Markdown to HTML.
+
+    Handles **bold**, _italic_, [text](https://...) links, and links the
+    plain paths /llms.txt and /fees/. Returns the HTML string.
+    """
     t=html.escape(t,quote=False)
     t=re.sub(r'\*\*(.+?)\*\*',r'<strong>\1</strong>',t)
     t=re.sub(r'(?<![\w*])_(.+?)_(?!\w)',r'<em>\1</em>',t)

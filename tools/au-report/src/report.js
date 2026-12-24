@@ -12,19 +12,33 @@ const SEED_RE = /\b(?:[a-z]{3,8}\s+){11,23}[a-z]{3,8}\b/;
 // 64 hex characters, or a WIF / extended key, look like a private key.
 const KEY_RE = /\b(?:[0-9a-f]{64}|[5KL][1-9A-HJ-NP-Za-km-z]{50,51}|xprv[1-9A-HJ-NP-Za-km-z]{100,})\b/i;
 
+/** A report the service refuses, with a fixed code and a message for the user. */
 export class ReportError extends Error {
+  /**
+   * @param {string} code Fixed error code such as empty_text.
+   * @param {string} message Text shown to the user.
+   */
   constructor(code, message) {
     super(message);
     this.code = code;
   }
 }
 
+/** Removes control characters (keeps tab and line breaks) and cuts to max characters. */
 const clean = (s, max) =>
   String(s ?? "")
     .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "")
     .slice(0, max);
 
-/** Checks the JSON body and returns the report, or throws ReportError. */
+/**
+ * Checks the JSON body and returns the report, or throws ReportError.
+ * @param {object} body type (bug_report or suggestion), text, optional email,
+ *   meta (only known keys are kept) and screenshot_png_base64.
+ * @returns {{type: string, text: string, email: string|null, meta: object, screenshot: Buffer|null}}
+ * @throws {ReportError} bad_request, bad_type, empty_text, text_too_long,
+ *   looks_secret (text looks like a recovery phrase or private key), bad_email,
+ *   bad_screenshot or screenshot_too_large.
+ */
 export function parseReport(body) {
   if (!body || typeof body !== "object" || Array.isArray(body)) throw new ReportError("bad_request", "Send a JSON object.");
   const type = body.type;
@@ -59,10 +73,18 @@ export function parseReport(body) {
   return { type, text, email, meta, screenshot };
 }
 
+/** Base64 in 76-character lines with CRLF, for MIME bodies. */
 const b64lines = (buf) => buf.toString("base64").replace(/.{1,76}/g, "$&\r\n");
+/** Leaves plain ASCII as is; otherwise encodes as an RFC 2047 UTF-8 word. */
 const encodeHeader = (s) => (/^[\x20-\x7e]*$/.test(s) ? s : `=?UTF-8?B?${Buffer.from(s, "utf8").toString("base64")}?=`);
 
-/** Builds a MIME message (RFC 5322) for the report. */
+/**
+ * Builds a MIME message (RFC 5322) for the report.
+ * The report text goes in a base64 text part; the screenshot, if any, as a PNG attachment.
+ * @param {object} report Result of parseReport.
+ * @param {object} opts to, from, now and id (also the boundary and Message-ID).
+ * @returns {string} The full message with CRLF line ends.
+ */
 export function buildMessage(report, { to, from, now = new Date(), id }) {
   const boundary = `autrade-${id}`;
   const subject = `[AuTrade ${TYPES[report.type]}] ${report.text.split("\n")[0].slice(0, 70)}`;
