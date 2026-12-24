@@ -5,8 +5,6 @@ import 'package:komodo_ui_kit/komodo_ui_kit.dart';
 import 'package:web_dex/common/app_assets.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
 import 'package:web_dex/model/main_menu_value.dart';
-import 'package:web_dex/shared/widgets/need_attention_mark.dart';
-import 'package:web_dex/shared/widgets/autrade_logo.dart';
 
 class DesktopMenuDesktopItem extends StatelessWidget {
   const DesktopMenuDesktopItem({
@@ -14,14 +12,12 @@ class DesktopMenuDesktopItem extends StatelessWidget {
     required this.menu,
     required this.isSelected,
     required this.onTap,
-    this.needAttention = false,
     this.enabled = true,
   }) : super(key: key);
 
   final MainMenuValue menu;
   final bool isSelected;
   final bool enabled;
-  final bool needAttention;
   final Function(MainMenuValue) onTap;
 
   @override
@@ -48,24 +44,14 @@ class DesktopMenuDesktopItem extends StatelessWidget {
                 : SystemMouseCursors.forbidden,
             child: Row(
               children: [
-                // AuTrade: a short gold bar marks the active item.
-                AnimatedContainer(
-                  key: Key('menu-active-bar-${menu.name}'),
-                  duration: const Duration(milliseconds: 150),
-                  width: isSelected ? 4 : 0,
-                  height: 22,
-                  decoration: BoxDecoration(
-                    color: autradeHeadingColor(context),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-                NeedAttentionMark(needAttention),
+                // AuTrade: no bar beside the item. The item's own background
+                // shows which one is open, and its hover and press colors.
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     child: Row(
                       children: [
-                        const SizedBox(width: 16),
+                        const SizedBox(width: 20),
                         NavIcon(item: menu, isActive: isSelected),
                         const SizedBox(width: 12),
                         Expanded(

@@ -86,11 +86,13 @@ void testOwnLook() {
         expect(src, contains('UnderlineTabIndicator'), reason: theme);
         expect(src, contains('Radius.circular(16)'), reason: theme);
       }
+      // The side menu shows the open item by its background only, with no
+      // bar beside it (Dec 24).
       expect(
         _read(
           'lib/views/common/main_menu/main_menu_desktop_item.dart',
         ).contains('menu-active-bar-'),
-        isTrue,
+        isFalse,
       );
     });
   });

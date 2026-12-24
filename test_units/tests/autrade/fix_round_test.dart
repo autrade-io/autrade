@@ -11,7 +11,6 @@ import 'package:web_dex/services/feedback/custom_feedback_form.dart';
 import 'package:web_dex/services/feedback/feedback_models.dart';
 import 'package:web_dex/services/feedback/providers/autrade_report_provider.dart';
 import 'package:web_dex/shared/widgets/autrade_logo.dart';
-import 'package:web_dex/shared/widgets/need_attention_mark.dart';
 import 'package:web_dex/views/autrade_info/au_discount_page.dart';
 import 'package:web_dex/views/settings/widgets/general_settings/app_version_number.dart';
 
@@ -55,16 +54,6 @@ void testFixRound() {
     expect(find.textContaining('2026-12-22'), findsOneWidget);
     // Let the copy fields' timers finish.
     await tester.pump(const Duration(seconds: 10));
-  });
-
-  testWidgets('the reminder mark is AuTrade gold', (tester) async {
-    await tester.pumpWidget(
-      const MaterialApp(home: Scaffold(body: NeedAttentionMark(true))),
-    );
-    final box = tester.widget<Container>(
-      find.byKey(const Key('need-attention-mark')),
-    );
-    expect((box.decoration! as BoxDecoration).color, autradeGold);
   });
 
   test('reports: two types, our own service only, no wallet data', () {

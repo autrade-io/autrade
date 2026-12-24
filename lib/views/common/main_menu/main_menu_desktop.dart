@@ -155,8 +155,6 @@ class _MainMenuDesktopState extends State<MainMenuDesktop> {
                                 key: const Key('main-menu-settings'),
                                 menu: MainMenuValue.settings,
                                 onTap: onTapItem,
-                                needAttention:
-                                    currentWallet?.config.hasBackup == false,
                                 isSelected: _checkSelectedItem(
                                   MainMenuValue.settings,
                                 ),
