@@ -41,7 +41,7 @@ class DynamicMinimumConfig {
     this.floorUsdByPair = const {'BTC/USDC': 50, 'ETH/USDC': 10},
     this.defaultFloorUsd = 50,
     this.engineMinVolumeByTicker = const {
-      'BTC': 0.0001,
+      'BTC': 0.0000546,
       'ETH': 0.000000000000000001,
       'USDC': 0.000001,
     },

@@ -104,13 +104,16 @@ export function clientIp(req, trustProxy) {
  * fallback "standard_fee"; it never carries an attestation.
  * @param {AuRelay} relay Relay logic.
  * @param {object} [opts] allowedOrigins, perMinute (default 30),
- *   checksPerMinute (default 10), healthInfo (function adding /health
+ *   checksPerMinute (default 10), balancePerMinute (default 4, /v1/balance only), healthInfo (function adding /health
  *   fields) and trustProxy (default false).
  * @returns {http.Server} Not yet listening.
  */
-export function createRelayServer(relay, { allowedOrigins = [], perMinute = 30, checksPerMinute = 10, healthInfo = null, trustProxy = false } = {}) {
+export function createRelayServer(relay, { allowedOrigins = [], perMinute = 30, checksPerMinute = 10, balancePerMinute = 4, healthInfo = null, trustProxy = false } = {}) {
   const limiter = new SlidingWindowLimiter({ limit: perMinute, windowMs: 60000 });
   const checkLimiter = new SlidingWindowLimiter({ limit: checksPerMinute, windowMs: 60000 });
+  // The read-only balance needs no signature, so it gets a tighter limit of
+  // its own: it cannot keep the node busy for people who are linking.
+  const balanceLimiter = new SlidingWindowLimiter({ limit: balancePerMinute, windowMs: 60000 });
   return http.createServer(async (req, res) => {
     const origin = req.headers.origin;
     const headers = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
@@ -130,15 +133,16 @@ export function createRelayServer(relay, { allowedOrigins = [], perMinute = 30, 
       const ip = ipBucket(clientIp(req, trustProxy));
       if (!limiter.allow(`ip:${ip}`, Date.now())) throw new RelayError("RATE_LIMITED", 429);
       if ((url.pathname === "/v1/attest" || url.pathname === "/v1/renew" || url.pathname === "/v1/balance") && !checkLimiter.allow(`ip:${ip}`, Date.now())) throw new RelayError("RATE_LIMITED", 429);
+      if (url.pathname === "/v1/balance" && !balanceLimiter.allow(`ip:${ip}`, Date.now())) throw new RelayError("RATE_LIMITED", 429);
       if (!String(req.headers["content-type"] || "").startsWith("application/json")) return send(415, { error: "JSON_ONLY" });
       let body;
       try { body = JSON.parse(await readBody(req)); } catch (e) { if (e instanceof RelayError) throw e; return send(400, { error: "BAD_JSON" }); }
       if (!body || typeof body !== "object" || Array.isArray(body)) return send(400, { error: "BAD_JSON" });
       if (url.pathname === "/v1/challenge") return send(200, relay.createChallenge({ address: body.address, takerKey: body.takerKey }));
-      if (url.pathname === "/v1/unlink") return send(200, relay.unlink({ address: body.address, takerKey: body.takerKey }));
+      if (url.pathname === "/v1/unlink") return send(200, relay.unlink({ address: body.address, takerKey: body.takerKey, linkToken: body.linkToken ?? null }));
       if (url.pathname === "/v1/balance") return send(200, await relay.balance({ address: body.address, outpoints: body.outpoints ?? null }));
       const out = url.pathname === "/v1/renew"
-        ? await relay.renew({ address: body.address, takerKey: body.takerKey, outpoints: body.outpoints ?? null })
+        ? await relay.renew({ address: body.address, takerKey: body.takerKey, linkToken: body.linkToken ?? null, outpoints: body.outpoints ?? null })
         : await relay.attest({ challengeId: body.challengeId, signature: body.signature, outpoints: body.outpoints ?? null });
       return send(200, {
         attestation: out.attestation,
@@ -147,6 +151,7 @@ export function createRelayServer(relay, { allowedOrigins = [], perMinute = 30, 
         result: out.result,
         check: out.check,
         linked: Boolean(out.linked),
+        ...(out.linkToken ? { linkToken: out.linkToken } : {}),
         ...(out.waitForConfirmations ? { waitForConfirmations: true } : {})
       });
     } catch (err) {

@@ -5,6 +5,8 @@
 import { decimalAuToBaseUnits } from "./au-rpc-client.js";
 
 const MAX_OUTPOINTS = 50;
+/** Outputs a full scan checks, largest first. */
+const MAX_SCAN_OUTPUTS = 100;
 
 /**
  * Tells whether a node error means the RPC method does not exist.
@@ -94,7 +96,14 @@ export async function checkAuBalance({ rpc, address, outpoints = null, minConfir
       throw err;
     }
     if (!scan || !scan.success || !Array.isArray(scan.unspents)) return { ok: false, reason: "SCAN_FAILED" };
-    candidates = scan.unspents.slice(0, 500).map((u) => ({ txid: String(u.txid), vout: Number(u.vout) }));
+    // Largest outputs first, so many tiny outputs sent to the address (dust)
+    // cannot push the real coins out of the checked part; each one checked
+    // costs a node call, so at most MAX_SCAN_OUTPUTS are checked.
+    candidates = scan.unspents
+      .map((u) => ({ txid: String(u.txid), vout: Number(u.vout), amount: Number(String(u.amount ?? 0)) || 0 }))
+      .sort((a, b) => b.amount - a.amount)
+      .slice(0, MAX_SCAN_OUTPUTS)
+      .map(({ txid, vout }) => ({ txid, vout }));
   }
 
   const counts = { counted: 0, immature: 0, missing: 0, other: 0 };

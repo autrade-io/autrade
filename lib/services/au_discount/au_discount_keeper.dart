@@ -1,26 +1,62 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:komodo_defi_sdk/komodo_defi_sdk.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:web_dex/services/au_discount/au_discount_service.dart';
 import 'package:web_dex/services/au_hold/au_hold_wallet.dart';
 
+/// One stored link: the AU address and the relay's link token (null for a
+/// link stored before link tokens existed).
+class AuLink {
+  const AuLink(this.address, this.token);
+
+  /// The linked AU address.
+  final String address;
+
+  /// The link token the relay asks for to renew or unlink.
+  final String? token;
+}
+
 /// Remembers which AU address each trading wallet linked, in this browser
-/// only. It holds no secret: the address and the wallet's public taker key.
+/// only, with the relay's link token for that link. The token only lets this
+/// browser renew or unlink the link; it moves no coins.
 class AuLinkStore {
   const AuLinkStore();
 
   /// Storage key for the link of [takerKey].
   static String _key(String takerKey) => 'autrade.auLink.$takerKey';
 
+  /// The link of [takerKey], or null. An older entry holds just the address.
+  Future<AuLink?> readLink(String takerKey) async {
+    final raw = (await SharedPreferences.getInstance()).getString(
+      _key(takerKey),
+    );
+    if (raw == null) return null;
+    if (raw.startsWith('{')) {
+      try {
+        final m = jsonDecode(raw);
+        if (m is Map && m['a'] is String) {
+          return AuLink(
+            m['a'] as String,
+            m['t'] is String ? m['t'] as String : null,
+          );
+        }
+      } catch (_) {}
+      return null;
+    }
+    return AuLink(raw, null);
+  }
+
   /// The AU address linked to [takerKey], or null.
   Future<String?> read(String takerKey) async =>
-      (await SharedPreferences.getInstance()).getString(_key(takerKey));
+      (await readLink(takerKey))?.address;
 
-  /// Stores [address] as the link of [takerKey].
-  Future<void> write(String takerKey, String address) async =>
+  /// Stores [address] (and [token], when given) as the link of [takerKey].
+  Future<void> write(String takerKey, String address, [String? token]) async =>
       (await SharedPreferences.getInstance()).setString(
         _key(takerKey),
-        address,
+        jsonEncode({'a': address, if (token != null) 't': token}),
       );
 
   /// Forgets the link of [takerKey].
@@ -98,19 +134,33 @@ class AuDiscountKeeper {
     _lastTry = DateTime.now();
     try {
       final takerKey = await AuDiscountService.takerKey(sdk);
-      final address = await _store.read(takerKey);
+      final link = await _store.readLink(takerKey);
+      final address = link?.address;
       linkedAddress.value = address;
-      if (address == null) {
+      if (link == null || address == null) {
         await _setProof(sdk, null);
         lastIssue.value = null;
         return;
       }
-      await _setProof(
-        sdk,
-        await _service.renew(address: address, takerKey: takerKey),
+      final proof = await _service.renew(
+        address: address,
+        takerKey: takerKey,
+        linkToken: link.token,
       );
+      // An older link gets its token on the first renewal: keep it.
+      if (proof.linkToken != null && proof.linkToken != link.token) {
+        await _store.write(takerKey, address, proof.linkToken);
+      }
+      await _setProof(sdk, proof);
       lastIssue.value = null;
     } on AuDiscountError catch (e) {
+      // The service is down or busy: a proof that is still valid keeps
+      // working until it expires (the engine checks it again anyway).
+      if (e.serviceDown && _stillValid()) {
+        lastIssueWasOutage = true;
+        lastIssue.value = e.code;
+        return;
+      }
       await _setProof(sdk, null);
       if (e.code == 'NOT_LINKED') {
         // The relay no longer knows the pair: sign again to link it.
@@ -124,10 +174,17 @@ class AuDiscountKeeper {
         lastIssue.value = e.code;
       }
     } catch (_) {
-      await _setProof(sdk, null);
       lastIssueWasOutage = true;
       lastIssue.value = AuDiscountError.unreachable;
+      if (_stillValid()) return;
+      await _setProof(sdk, null);
     }
+  }
+
+  /// True while the current proof is eligible, applied and not yet expired.
+  bool _stillValid() {
+    final proof = auDiscountProof.value;
+    return proof != null && proof.discountAt(DateTime.now());
   }
 
   /// Shows [proof] and hands its attestation to the swap engine (or removes
@@ -155,7 +212,7 @@ class AuDiscountKeeper {
     final linked = proof.eligible || proof.waitForConfirmations;
     if (!linked) return;
     final takerKey = await AuDiscountService.takerKey(sdk);
-    await _store.write(takerKey, address);
+    await _store.write(takerKey, address, proof.linkToken);
     linkedAddress.value = address;
   }
 
@@ -186,10 +243,15 @@ class AuDiscountKeeper {
   /// Rethrows the relay's [AuDiscountError] after the local cleanup.
   Future<void> unlink(KomodoDefiSdk sdk) async {
     final takerKey = await AuDiscountService.takerKey(sdk);
-    final address = linkedAddress.value ?? await _store.read(takerKey);
+    final link = await _store.readLink(takerKey);
+    final address = linkedAddress.value ?? link?.address;
     try {
       if (address != null) {
-        await _service.unlink(address: address, takerKey: takerKey);
+        await _service.unlink(
+          address: address,
+          takerKey: takerKey,
+          linkToken: link?.address == address ? link?.token : null,
+        );
       }
     } finally {
       await _store.remove(takerKey);

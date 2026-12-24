@@ -6,7 +6,7 @@ import { bytesToHex } from "@noble/hashes/utils.js";
 import { AuRpcClient } from "../src/au-rpc-client.js";
 import { AuRelay } from "../src/relay.js";
 import { createRelayServer } from "../src/server.js";
-import { verifyAttestation, auRefFor } from "../src/attestation.js";
+import { verifyAttestation, auRefFor, auRefKeyFor } from "../src/attestation.js";
 import { startMockAuNode } from "./fixtures/au-node-mock.js";
 import { makeWallet, randomTakerKey } from "./fixtures/au-wallet.js";
 
@@ -51,7 +51,8 @@ test("happy path: 0.0025 AU with 10 confirmations gives an eligible attestation"
   const att = r.body.attestation;
   assert.equal(att.eligible, true);
   assert.equal(att.kid, "test-1");
-  assert.equal(att.auRef, auRefFor(w.address));
+  assert.equal(att.auRef, auRefFor(w.address, auRefKeyFor(relay.key.secretKeyHex)));
+  assert.notEqual(att.auRef, auRefFor(w.address), "keyed: a plain hash of the address does not match");
   assert.equal(att.expiresAt - att.issuedAt, 600);
   assert.ok(!JSON.stringify(r.body).includes(w.address), "the attestation must not carry the AU address");
   assert.match(r.challenge.message, /^AuTrade\.io fee discount proof v1 \| network=AU mainnet \| address=/);

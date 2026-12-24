@@ -75,13 +75,13 @@
   },
   "fee_floor_per_coin": {
     "rule": "if amount x rate is below the coin's floor, the fee is the floor",
-    "BTC-segwit": "0.00001",
+    "BTC-segwit": "0.00000546",
     "ETH": "0",
     "USDC-ERC20": "0"
   },
   "engine_min_volume_per_coin": {
     "rule": "the swap engine refuses an order or quote below this volume (error VolumeTooLow)",
-    "BTC-segwit": "0.0001",
+    "BTC-segwit": "0.0000546",
     "ETH": "0.000000000000000001",
     "USDC-ERC20": "0.000001"
   },

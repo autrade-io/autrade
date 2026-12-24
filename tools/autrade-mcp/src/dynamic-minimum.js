@@ -14,7 +14,7 @@ export const STANDARD_CONFIG = Object.freeze({
   maxNetworkFeeShare: 0.02,
   floorUsdByPair: { "BTC/USDC": 50, "ETH/USDC": 10 },
   defaultFloorUsd: 50,
-  engineMinVolumeByTicker: { BTC: 0.0001, ETH: 0.000000000000000001, USDC: 0.000001 }
+  engineMinVolumeByTicker: { BTC: 0.0000546, ETH: 0.000000000000000001, USDC: 0.000001 }
 });
 
 /**

@@ -25,9 +25,9 @@ void testFeeSchedule() {
     expect(bpsToPercent(s.discountFeeBps), '0.05%');
     expect(bpsToPercent(s.makerFeeBps), '0%');
     expect(s.discountLive, isTrue);
-    expect(s.feeFloorPerCoin['BTC-segwit'], '0.00001');
+    expect(s.feeFloorPerCoin['BTC-segwit'], '0.00000546');
     expect(s.feeFloorPerCoin.containsKey('rule'), isFalse);
-    expect(s.engineMinVolumePerCoin['BTC-segwit'], '0.0001');
+    expect(s.engineMinVolumePerCoin['BTC-segwit'], '0.0000546');
     expect(s.minTradeUsdByPair, {'BTC/USDC': 50.0, 'ETH/USDC': 10.0});
     expect(s.bufferMultiplier, 2.0);
     expect(shareToPercent(s.maxNetworkFeeShare!), '2%');
@@ -58,7 +58,7 @@ void testFeeSchedule() {
     expect(find.text('0.10%'), findsOneWidget);
     expect(find.text(r'$50'), findsOneWidget);
     expect(find.text(r'$10'), findsOneWidget);
-    expect(find.text('0.00001 BTC'), findsOneWidget);
+    expect(find.text('0.00000546 BTC'), findsOneWidget);
     expect(find.byKey(const Key('fee-addresses')), findsOneWidget);
     expect(find.text('1DmPUNdrnAMfE9KK58P3PQw169DXYNMh3P'), findsOneWidget);
     expect(

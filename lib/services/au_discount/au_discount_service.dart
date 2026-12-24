@@ -19,6 +19,7 @@ class AuDiscountProof {
     this.sourceMode,
     this.attestation,
     this.applied = false,
+    this.linkToken,
   });
 
   /// The AU address the user proved. It stays in memory on this device only.
@@ -49,6 +50,11 @@ class AuDiscountProof {
   /// now as a taker pays 0.05%.
   final bool applied;
 
+  /// The link token the relay gave with this proof (after a signature, or
+  /// on the first renewal of an older link). The app keeps it with the link
+  /// and shows it to renew or unlink, so nobody else can remove the link.
+  final String? linkToken;
+
   /// True while [now] is before [expiresAt].
   bool isValidAt(DateTime now) => now.isBefore(expiresAt);
 
@@ -64,6 +70,7 @@ class AuDiscountProof {
     sourceMode: sourceMode,
     attestation: attestation,
     applied: value,
+    linkToken: linkToken,
   );
 }
 
@@ -371,12 +378,14 @@ class AuDiscountService {
   Future<AuDiscountProof> renew({
     required String address,
     required String takerKey,
+    String? linkToken,
   }) async {
     // A renewal runs in the background while the user trades, so it gives
     // up sooner: the standard fee applies until it answers.
     final json = await _post('/v1/renew', {
       'address': address.trim(),
       'takerKey': takerKey,
+      if (linkToken != null) 'linkToken': linkToken,
     }, timeout: const Duration(seconds: 10));
     return _proof(address, json, takerKey: takerKey);
   }
@@ -410,10 +419,12 @@ class AuDiscountService {
   Future<void> unlink({
     required String address,
     required String takerKey,
+    String? linkToken,
   }) async {
     await _post('/v1/unlink', {
       'address': address.trim(),
       'takerKey': takerKey,
+      if (linkToken != null) 'linkToken': linkToken,
     });
   }
 
@@ -461,6 +472,11 @@ class AuDiscountService {
           ? check['source_mode'] as String
           : null,
       attestation: Map<String, dynamic>.from(attestation),
+      linkToken:
+          json['linkToken'] is String &&
+              RegExp(r'^[0-9a-f]{32}$').hasMatch(json['linkToken'] as String)
+          ? json['linkToken'] as String
+          : null,
     );
   }
 }

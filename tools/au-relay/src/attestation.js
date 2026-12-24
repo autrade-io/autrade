@@ -8,7 +8,8 @@
 // other seven fields in exactly this order, with no spaces.
 import { secp256k1 } from "@noble/curves/secp256k1.js";
 import { sha256 } from "@noble/hashes/sha2.js";
-import { bytesToHex, hexToBytes } from "@noble/hashes/utils.js";
+import { bytesToHex, concatBytes, hexToBytes } from "@noble/hashes/utils.js";
+import { hmac } from "@noble/hashes/hmac.js";
 
 export const ATTESTATION_VERSION = 1;
 export const ATTESTATION_DOMAIN = "AUTRADE_ATTESTATION_V1\n";
@@ -45,12 +46,27 @@ export function normalizeTakerKey(hex) {
 }
 
 /**
- * sha256 of the AU address as UTF-8, hex. The attestation carries this, not the address.
+ * The reference to the AU address that an attestation carries, not the
+ * address itself. With a key (the relay passes one derived from its secret
+ * key) it is HMAC-SHA256, so a maker who sees it cannot find the address by
+ * hashing a list of known AU addresses. Without a key: plain sha256 (tests).
  * @param {string} address AU address (any value is turned into a string).
+ * @param {Uint8Array|null} [key] HMAC key.
  * @returns {string} 64 lower-case hex characters.
  */
-export function auRefFor(address) {
-  return bytesToHex(sha256(new TextEncoder().encode(String(address))));
+export function auRefFor(address, key = null) {
+  const data = new TextEncoder().encode(String(address));
+  return bytesToHex(key ? hmac(sha256, key, concatBytes(new TextEncoder().encode("autrade-auref\n"), data)) : sha256(data));
+}
+
+/**
+ * The key auRefFor uses for this relay: sha256 of a fixed label and the
+ * relay's secret key, so it stays the same across restarts.
+ * @param {string} secretKeyHex The relay's 32-byte secret key, hex.
+ * @returns {Uint8Array}
+ */
+export function auRefKeyFor(secretKeyHex) {
+  return sha256(concatBytes(new TextEncoder().encode("autrade-auref-key\n"), hexToBytes(secretKeyHex)));
 }
 
 /**

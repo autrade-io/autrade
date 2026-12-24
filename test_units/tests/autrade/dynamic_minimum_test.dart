@@ -121,8 +121,8 @@ void testDynamicMinimum() {
       networkFees: const [],
       usdPrice: (_) => 1000000,
     );
-    expect(r.engineMinUsd, closeTo(100, 1e-6));
-    expect(r.minimumUsd, closeTo(100, 1e-6));
+    expect(r.engineMinUsd, closeTo(54.6, 1e-6));
+    expect(r.minimumUsd, closeTo(54.6, 1e-6));
     expect(r.status, DynamicMinimumStatus.belowDynamicMinimum);
   });
 

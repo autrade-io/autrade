@@ -1,7 +1,8 @@
 // The relay's logic, without HTTP. server.js wraps it.
 import { ChallengeStore, parseChallengeText } from "./challenge.js";
 import { checkAuBalance } from "./au-balance.js";
-import { ALG, auRefFor, normalizeTakerKey, publicKeyHexFromSecret, signAttestation } from "./attestation.js";
+import { randomBytes } from "node:crypto";
+import { ALG, auRefFor, auRefKeyFor, normalizeTakerKey, publicKeyHexFromSecret, signAttestation } from "./attestation.js";
 import { decimalAuToBaseUnits } from "./au-rpc-client.js";
 import { MemoryVouchStore } from "./vouch-store.js";
 import { BalanceCache, ConcurrencyGate, SlidingWindowLimiter } from "./limits.js";
@@ -16,6 +17,7 @@ export const DEFAULTS = Object.freeze({
   expectedChain: "main",
   // How many different taker keys one AU address may vouch for in 24 hours.
   maxTakerKeysPerAddressPerDay: 3,
+  maxLinkedWalletsPerAddress: 3, // at once; a new signed link replaces the oldest
   // A good balance result is reused for this long (0 turns the cache off).
   // A discount may last a few minutes after AU moves; this leans toward
   // protecting the node.
@@ -92,6 +94,7 @@ export class AuRelay {
     if (!key || !key.kid || !/^[0-9a-f]{64}$/.test(key.secretKeyHex || "")) throw new Error("a relay key {kid, secretKeyHex} is required");
     this.rpc = rpc;
     this.key = { ...key, publicKeyHex: publicKeyHexFromSecret(key.secretKeyHex) };
+    this.auRefKey = auRefKeyFor(key.secretKeyHex);
     this.opt = { ...DEFAULTS, ...options };
     this.minBaseUnits = decimalAuToBaseUnits(this.opt.minAu);
     this.now = now;
@@ -101,6 +104,9 @@ export class AuRelay {
     this.addressLimiter = new SlidingWindowLimiter({ limit: this.opt.addressRequestsPerMinute, windowMs: 60000 });
     this.balanceCache = new BalanceCache({ ttlMs: this.opt.balanceCacheSec * 1000 });
     this.nodeGate = new ConcurrencyGate({ max: this.opt.maxConcurrentNodeChecks, queueMax: this.opt.nodeQueueMax });
+    // The node runs one scantxoutset at a time and refuses a second one, so
+    // the relay queues them.
+    this.scanGate = new ConcurrencyGate({ max: 1, queueMax: this.opt.nodeQueueMax });
     this.nodeRate = new SlidingWindowLimiter({ limit: this.opt.nodeChecksPerMinute, windowMs: 60000, maxKeys: 1 });
   }
 
@@ -142,7 +148,7 @@ export class AuRelay {
       ? outpoints.map((o) => `${String(o && o.txid).toLowerCase()}:${o && o.vout}`).sort().join(",")
       : "scan";
     return this.balanceCache.get(`${address}|${opKey}`, this.now() * 1000, () => this.#node(() => checkAuBalance({
-      rpc: this.rpc,
+      rpc: this.#scanQueuedRpc(),
       address,
       outpoints,
       minConfirmations: this.opt.minConfirmations,
@@ -156,6 +162,29 @@ export class AuRelay {
    * (relay-keys.json format). Holds the public key only, never the secret.
    * @returns {object}
    */
+  /**
+   * The RPC client with scantxoutset queued one at a time. If the node still
+   * says a scan is in progress (another program scanning), it waits a second
+   * and tries again, up to three times.
+   * @returns {object}
+   */
+  #scanQueuedRpc() {
+    const rpc = this.rpc;
+    const gate = this.scanGate;
+    const wrapped = Object.create(rpc);
+    wrapped.scanTxOutsetStart = (descriptors) => gate.run(async () => {
+      for (let attempt = 0; ; attempt++) {
+        try {
+          return await rpc.scanTxOutsetStart(descriptors);
+        } catch (err) {
+          if (attempt >= 3 || !/scan already in progress/i.test(String(err && err.message))) throw err;
+          await new Promise((r) => setTimeout(r, 1000));
+        }
+      }
+    });
+    return wrapped;
+  }
+
   keysDocument() {
     return {
       status: "live",
@@ -259,32 +288,48 @@ export class AuRelay {
     // newest coins have enough confirmations). Check and record in one
     // step: another request for the same address may have finished while
     // this one waited for the node.
-    if (!alreadyLinked && (out.attestation.eligible || out.waitForConfirmations)) {
+    const linked = alreadyLinked || out.attestation.eligible || out.waitForConfirmations;
+    if (!alreadyLinked && linked) {
       if (!this.vouchStore.tryRecord({ address, takerKey, limit, nowSec })) throw new RelayError("ADDRESS_VOUCH_LIMIT", 429);
-      this.vouchStore.addLink({ address, takerKey, nowSec });
     }
-    return { ...out, linked: alreadyLinked || out.attestation.eligible || out.waitForConfirmations };
+    if (!linked) return { ...out, linked: false };
+    // A fresh link token on every signature: the app keeps it and shows it
+    // to renew or unlink, so nobody else can remove this link. One address
+    // links at most maxLinkedWalletsPerAddress wallets at once; the oldest
+    // links make way for this one.
+    const linkToken = randomBytes(16).toString("hex");
+    this.vouchStore.addLink({ address, takerKey, nowSec, token: linkToken });
+    const replaced = this.vouchStore.trimLinks({ address, keep: this.opt.maxLinkedWalletsPerAddress });
+    return { ...out, linked: true, linkToken, ...(replaced ? { replacedLinks: replaced } : {}) };
   }
 
   /**
    * A fresh attestation for a pair that signed before, with no new
    * signature. The balance is checked again each time. The attestation is
    * bound to takerKey, so it helps nobody but that taker.
-   * @param {object} req address, takerKey and optional outpoints.
-   * @returns {Promise<object>} Same shape as attest(), with linked true.
+   * @param {object} req address, takerKey, linkToken and optional outpoints.
+   *   A link made before link tokens existed renews without one and gets one.
+   * @returns {Promise<object>} Same shape as attest(), with linked true (and
+   *   linkToken when a new one was issued).
    * @throws {RelayError} BAD_TAKER_KEY, BAD_ADDRESS, ADDRESS_RATE_LIMITED,
-   *   NOT_LINKED (404), balance errors or node errors.
+   *   NOT_LINKED (404, also for a wrong token), balance errors or node errors.
    */
-  async renew({ address, takerKey, outpoints = null }) {
+  async renew({ address, takerKey, linkToken = null, outpoints = null }) {
     const nowSec = this.now();
     let tk;
     try { tk = normalizeTakerKey(takerKey); } catch { throw new RelayError("BAD_TAKER_KEY"); }
     if (typeof address !== "string" || !/^[1-9A-HJ-NP-Za-km-z]{25,40}$/.test(address)) throw new RelayError("BAD_ADDRESS");
     this.#limitAddress(address);
-    if (!this.vouchStore.hasLink({ address, takerKey: tk })) throw new RelayError("NOT_LINKED", 404);
+    const tokenState = this.vouchStore.checkToken({ address, takerKey: tk, token: linkToken });
+    if (tokenState === "not_linked" || tokenState === "bad_token") throw new RelayError("NOT_LINKED", 404);
     const bal = await this.#balance({ address, outpoints });
     if (!bal.ok) throw new RelayError(bal.reason, errorKind(bal.reason) === "service_unavailable" ? 503 : 400);
-    return { ...this.#issue({ address, takerKey: tk, bal, nowSec }), linked: true };
+    const out = { ...this.#issue({ address, takerKey: tk, bal, nowSec }), linked: true };
+    if (tokenState === "no_token") {
+      out.linkToken = randomBytes(16).toString("hex");
+      this.vouchStore.addLink({ address, takerKey: tk, nowSec, token: out.linkToken });
+    }
+    return out;
   }
 
   /**
@@ -325,19 +370,21 @@ export class AuRelay {
   }
 
   /**
-   * Removes a link. It takes the AU address and the taker key: only someone
-   * who knows which AU address belongs to which wallet can do it, and the
-   * worst they can do is make the owner sign once more. It does not free a
-   * slot in the daily limit.
-   * @param {object} req address and takerKey.
-   * @returns {{unlinked: boolean}} False when there was no such link.
+   * Removes a link. It needs the link token the app got when it linked, so
+   * nobody else can remove it (a link made before tokens existed needs
+   * none). It does not free a slot in the daily limit.
+   * @param {object} req address, takerKey and linkToken.
+   * @returns {{unlinked: boolean}} False when there was no such link or the
+   *   token does not match.
    * @throws {RelayError} BAD_TAKER_KEY, BAD_ADDRESS or ADDRESS_RATE_LIMITED.
    */
-  unlink({ address, takerKey }) {
+  unlink({ address, takerKey, linkToken = null }) {
     let tk;
     try { tk = normalizeTakerKey(takerKey); } catch { throw new RelayError("BAD_TAKER_KEY"); }
     if (typeof address !== "string" || !/^[1-9A-HJ-NP-Za-km-z]{25,40}$/.test(address)) throw new RelayError("BAD_ADDRESS");
     this.#limitAddress(address);
+    const tokenState = this.vouchStore.checkToken({ address, takerKey: tk, token: linkToken });
+    if (tokenState !== "ok" && tokenState !== "no_token") return { unlinked: false };
     return { unlinked: this.vouchStore.removeLink({ address, takerKey: tk }) };
   }
 
@@ -351,7 +398,7 @@ export class AuRelay {
   #issue({ address, takerKey, bal, nowSec }) {
     const eligible = bal.matureBaseUnits >= this.minBaseUnits;
     const attestation = signAttestation(
-      { takerKey, auRef: auRefFor(address), eligible, issuedAt: nowSec, expiresAt: nowSec + this.opt.attestationTtlSec },
+      { takerKey, auRef: auRefFor(address, this.auRefKey), eligible, issuedAt: nowSec, expiresAt: nowSec + this.opt.attestationTtlSec },
       { kid: this.key.kid, secretKeyHex: this.key.secretKeyHex }
     );
     // True when the address would qualify once its newest coins have enough

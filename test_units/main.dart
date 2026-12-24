@@ -42,6 +42,7 @@ import 'tests/views/info_links_test.dart';
 import 'tests/views/dex_form_columns_test.dart';
 import 'tests/autrade/fix_round_test.dart';
 import 'tests/autrade/au_discount_service_test.dart';
+import 'tests/autrade/au_link_token_test.dart';
 import 'tests/autrade/au_hold_test.dart';
 import 'tests/autrade/dynamic_minimum_test.dart';
 import 'tests/autrade/fee_schedule_test.dart';
@@ -79,6 +80,7 @@ void main() {
     testLegalAndChart();
     testTranslationLoader();
     testAuDiscountService();
+    testAuLinkToken();
     testAuHold();
     testUnmirroredIcons();
     testTermsConsent();

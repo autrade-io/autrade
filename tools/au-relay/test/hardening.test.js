@@ -51,15 +51,17 @@ test("a burst of 20 renewals for one address reaches the node once; after 300 s 
     const w = makeWallet();
     const taker = randomTakerKey();
     w0.node.addUtxo({ address: w.address, amount: "1", confirmations: 10 });
-    assert.equal((await w0.prove(w, taker)).body.result, "eligible");
+    const proved = await w0.prove(w, taker);
+    assert.equal(proved.body.result, "eligible");
+    const linkToken = proved.body.linkToken;
     const before = { ...w0.node.state.calls };
     w0.clock.t += 1;
-    const burst = await Promise.all(Array.from({ length: 20 }, () => w0.post("/v1/renew", { address: w.address, takerKey: taker })));
+    const burst = await Promise.all(Array.from({ length: 20 }, () => w0.post("/v1/renew", { address: w.address, takerKey: taker, linkToken })));
     assert.ok(burst.every((r) => r.status === 200 && r.body.result === "eligible"));
     assert.equal((w0.node.state.calls.scantxoutset || 0) - (before.scantxoutset || 0), 0, "the attest's result was reused");
     assert.ok(burst.every((r) => r.body.check.cached === true));
     w0.clock.t += 300;
-    const fresh = await w0.post("/v1/renew", { address: w.address, takerKey: taker });
+    const fresh = await w0.post("/v1/renew", { address: w.address, takerKey: taker, linkToken });
     assert.equal(fresh.body.check.cached, false);
     assert.equal(w0.node.state.calls.scantxoutset - (before.scantxoutset || 0), 1);
   } finally {

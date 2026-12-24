@@ -86,7 +86,7 @@ export class MemoryVouchStore {
     this.windowSec = windowSec;
     this.key = toKey(hashKey);
     this.rows = new Map(); // addrHash -> Map(takerHash -> lastSec)
-    this.links = new Set(); // `${addrHash}:${takerHash}`
+    this.links = new Map(); // `${addrHash}:${takerHash}` -> { addrHash, linkedAt, tokenHash }
   }
   /** Keyed hash of a value with this store's key. */
   #h(s) {
@@ -99,9 +99,38 @@ export class MemoryVouchStore {
   hasLink({ address, takerKey }) {
     return this.links.has(`${this.#h(address)}:${this.#h(takerKey)}`);
   }
-  /** Links an address to a taker key. @param {object} pair address and takerKey. */
-  addLink({ address, takerKey }) {
-    this.links.add(`${this.#h(address)}:${this.#h(takerKey)}`);
+  /**
+   * Links an address to a taker key, or refreshes the link's token.
+   * @param {object} pair address, takerKey, nowSec and token (the link
+   *   token the app keeps; only its keyed hash is stored).
+   */
+  addLink({ address, takerKey, nowSec = Math.floor(Date.now() / 1000), token = null }) {
+    const k = `${this.#h(address)}:${this.#h(takerKey)}`;
+    const old = this.links.get(k);
+    this.links.set(k, { addrHash: this.#h(address), linkedAt: old ? old.linkedAt : nowSec, tokenHash: token ? this.#h(`token:${token}`) : old?.tokenHash ?? null });
+  }
+  /**
+   * @param {object} q address, takerKey and token.
+   * @returns {"ok"|"no_token"|"bad_token"|"not_linked"} How the token matches
+   *   the link: no_token means the link was made before tokens existed.
+   */
+  checkToken({ address, takerKey, token }) {
+    const rec = this.links.get(`${this.#h(address)}:${this.#h(takerKey)}`);
+    if (!rec) return "not_linked";
+    if (!rec.tokenHash) return "no_token";
+    return typeof token === "string" && this.#h(`token:${token}`) === rec.tokenHash ? "ok" : "bad_token";
+  }
+  /**
+   * Keeps the newest `keep` links of an address and removes the rest.
+   * @param {object} q address and keep.
+   * @returns {number} Links removed.
+   */
+  trimLinks({ address, keep }) {
+    const ah = this.#h(address);
+    const mine = [...this.links.entries()].filter(([, v]) => v.addrHash === ah).sort((a, b) => b[1].linkedAt - a[1].linkedAt);
+    let removed = 0;
+    for (const [k] of mine.slice(keep)) { this.links.delete(k); removed++; }
+    return removed;
   }
   /**
    * Removes a link.
@@ -194,6 +223,10 @@ export class SqliteVouchStore {
       const cols = this.db.prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name);
       if (!cols.includes("keyed")) this.db.exec(`ALTER TABLE ${table} ADD COLUMN keyed INTEGER NOT NULL DEFAULT 0`);
     }
+    // Added later: the keyed hash of the link token the app keeps. Links made
+    // before have none (NULL) until the next signature or renewal sets one.
+    const linkCols = this.db.prepare("PRAGMA table_info(links)").all().map((c) => c.name);
+    if (!linkCols.includes("token_hash")) this.db.exec("ALTER TABLE links ADD COLUMN token_hash TEXT");
     this.q = {
       prune: this.db.prepare("DELETE FROM vouches WHERE last_at <= ?"),
       takers: this.db.prepare("SELECT taker_hash FROM vouches WHERE addr_hash IN (?, ?) AND last_at > ?"),
@@ -206,7 +239,11 @@ export class SqliteVouchStore {
       removeLink: this.db.prepare("DELETE FROM links WHERE addr_hash = ? AND taker_hash = ? AND keyed = 1"),
       dropLegacyLink: this.db.prepare("DELETE FROM links WHERE addr_hash = ? AND taker_hash = ? AND keyed = 0"),
       legacyCount: this.db.prepare("SELECT (SELECT COUNT(*) FROM vouches WHERE keyed = 0) AS v, (SELECT COUNT(*) FROM links WHERE keyed = 0) AS l"),
-      dropAllLegacyLinks: this.db.prepare("DELETE FROM links WHERE keyed = 0")
+      dropAllLegacyLinks: this.db.prepare("DELETE FROM links WHERE keyed = 0"),
+      setToken: this.db.prepare("UPDATE links SET token_hash = ? WHERE addr_hash = ? AND taker_hash = ? AND keyed = 1"),
+      getToken: this.db.prepare("SELECT token_hash FROM links WHERE addr_hash = ? AND taker_hash = ? AND keyed = 1"),
+      linksOf: this.db.prepare("SELECT taker_hash FROM links WHERE addr_hash = ? AND keyed = 1 ORDER BY linked_at DESC, taker_hash"),
+      dropLink: this.db.prepare("DELETE FROM links WHERE addr_hash = ? AND taker_hash = ? AND keyed = 1")
     };
   }
   /** Keyed hash of a value with this store's key. */
@@ -249,9 +286,33 @@ export class SqliteVouchStore {
    * a legacy link of the same pair.
    * @param {object} pair address, takerKey and nowSec (defaults to now).
    */
-  addLink({ address, takerKey, nowSec = Math.floor(Date.now() / 1000) }) {
+  addLink({ address, takerKey, nowSec = Math.floor(Date.now() / 1000), token = null }) {
     this.q.addLink.run(this.#h(address), this.#h(takerKey), nowSec);
     this.q.dropLegacyLink.run(legacyHash(address), legacyHash(takerKey));
+    if (token) this.q.setToken.run(this.#h(`token:${token}`), this.#h(address), this.#h(takerKey));
+  }
+  /**
+   * @param {object} q address, takerKey and token.
+   * @returns {"ok"|"no_token"|"bad_token"|"not_linked"} How the token matches
+   *   the link: no_token means the link was made before tokens existed.
+   */
+  checkToken({ address, takerKey, token }) {
+    if (!this.hasLink({ address, takerKey })) return "not_linked";
+    const row = this.q.getToken.get(this.#h(address), this.#h(takerKey));
+    if (!row || !row.token_hash) return "no_token";
+    return typeof token === "string" && this.#h(`token:${token}`) === row.token_hash ? "ok" : "bad_token";
+  }
+  /**
+   * Keeps the newest `keep` links of an address and removes the rest.
+   * @param {object} q address and keep.
+   * @returns {number} Links removed.
+   */
+  trimLinks({ address, keep }) {
+    const ah = this.#h(address);
+    const rows = this.q.linksOf.all(ah);
+    let removed = 0;
+    for (const r of rows.slice(keep)) removed += Number(this.q.dropLink.run(ah, r.taker_hash).changes);
+    return removed;
   }
   /**
    * Removes a link, keyed or legacy.

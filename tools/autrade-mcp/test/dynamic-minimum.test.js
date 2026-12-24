@@ -44,7 +44,7 @@ test("ETH/USDC: the $10 floor applies when fees are low", () => {
 
 test("the engine minimum wins when it is the largest", () => {
   const r = evaluateDynamicMinimum({ sellCoin: "BTC-segwit", buyCoin: "USDC-ERC20", sellAmount: 0.00005, networkFees: [], usdPrice: () => 1000000 });
-  close(r.engineMinUsd, 100);
+  close(r.engineMinUsd, 54.6);
   assert.equal(r.status, "below_dynamic_minimum");
 });
 

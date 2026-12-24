@@ -71,8 +71,8 @@ The same status is in /fees/fees.json under `trading_status`.
 - Rates in /fees/fees.json are in basis points: taker_fee_bps 10 (0.10%),
   discount_fee_bps 5 (0.05%), maker_fee_bps 0. Amounts are decimal strings
   in whole coins.
-- Fee floor: on BTC the fee is never below 0.00001 BTC. ETH and USDC have
-  no floor.
+- Fee floor: on BTC the fee is never below 0.00000546 BTC (546 satoshi).
+  ETH and USDC have no floor.
 - Discounted fee: 0.05% for a taker who proves they hold at least 0.001 AU,
   at the wallet's own AU address or in an AurumCoin wallet.
   The proof works now (app: Settings > AU fee discount; sign once), and the
@@ -92,7 +92,7 @@ The same status is in /fees/fees.json under `trading_status`.
   the exchange fee. On small trades they can be larger than the exchange fee.
 - The app shows the full estimated cost before a trade is confirmed.
 - Engine minimum: the swap engine refuses an order or quote below
-  0.0001 BTC (error VolumeTooLow). For ETH and USDC it is the smallest unit.
+  0.0000546 BTC (error VolumeTooLow). For ETH and USDC it is the smallest unit.
 - Dynamic minimum trade size: the web app blocks Confirm below
   max(engine minimum, floor, min_by_fee), where the floor is $50 for
   BTC/USDC and $10 for ETH/USDC (defaults), and
