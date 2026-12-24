@@ -48,6 +48,12 @@ commit `d56a7bc5028f10b9c1bb8370bb2ee16444796a23` plus `autrade-kdf.patch`.
   reached, the engine waits until the first server's suspension ends (at most
   a minute, doubling per failure) instead of retrying every second. A missing
   server no longer floods the log.
+- **Bot cost floor.** An optional market maker setting,
+  `min_profit_over_cost` (AuTrade's bot uses 1.02), keeps every offer at or
+  above the bot's average buy price of the coin it sells times that factor,
+  so the bot holds a coin rather than sell it at a loss. Without the setting
+  the bot behaves as upstream. Only the native engine runs the bot, so the
+  web (wasm) engine is unchanged by it.
 - **Placeholder guard.** Without `AUTRADE_DEX_FEE_PUBKEY` the build uses the
   BIP-341 "nothing up my sleeve" point, whose private key nobody knows, and
   refuses `buy`, `sell`, `setprice` and swap start. Quotes still work, so the

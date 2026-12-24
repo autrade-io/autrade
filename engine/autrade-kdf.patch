@@ -1,5 +1,5 @@
 diff --git a/mm2src/coins/lp_coins.rs b/mm2src/coins/lp_coins.rs
-index 63a66a782..490b70364 100644
+index 63a66a7..490b703 100644
 --- a/mm2src/coins/lp_coins.rs
 +++ b/mm2src/coins/lp_coins.rs
 @@ -4086,11 +4086,37 @@ impl DexFee {
@@ -334,7 +334,7 @@ index 63a66a782..490b70364 100644
      }
  }
 diff --git a/mm2src/coins/lp_price.rs b/mm2src/coins/lp_price.rs
-index 0ccb939e0..015ecadcd 100644
+index 0ccb939..015ecad 100644
 --- a/mm2src/coins/lp_price.rs
 +++ b/mm2src/coins/lp_price.rs
 @@ -11,11 +11,10 @@ use std::collections::HashMap;
@@ -354,7 +354,7 @@ index 0ccb939e0..015ecadcd 100644
  #[derive(Debug)]
  pub enum PriceServiceRequestError {
 diff --git a/mm2src/coins/utxo/rpc_clients/electrum_rpc/connection_manager/manager.rs b/mm2src/coins/utxo/rpc_clients/electrum_rpc/connection_manager/manager.rs
-index 6e035fe1f..8e781046e 100644
+index 6e035fe..8e78104 100644
 --- a/mm2src/coins/utxo/rpc_clients/electrum_rpc/connection_manager/manager.rs
 +++ b/mm2src/coins/utxo/rpc_clients/electrum_rpc/connection_manager/manager.rs
 @@ -357,16 +357,28 @@ impl ConnectionManager {
@@ -392,7 +392,7 @@ index 6e035fe1f..8e781046e 100644
      ///
      /// Also returns a flag indicating whether covering `min_connected` connections is even possible: not possible when
 diff --git a/mm2src/common/common.rs b/mm2src/common/common.rs
-index 40ec76b3a..d7f3b00f1 100644
+index 40ec76b..d7f3b00 100644
 --- a/mm2src/common/common.rs
 +++ b/mm2src/common/common.rs
 @@ -219,11 +219,29 @@ pub const APPLICATION_GRPC_WEB_TEXT_PROTO: &str = "application/grpc-web-text+pro
@@ -431,7 +431,7 @@ index 40ec76b3a..d7f3b00f1 100644
  // TODO: Update ED25519 pubkey for Sia when GUI support is added
  pub const DEX_FEE_PUBKEY_ED25519: &str = "77b0936728f63257b074c7b3fb2c4fad98df345f57de1ec418fc42619e4e29f8";
 diff --git a/mm2src/mm2_main/src/lp_ordermatch.rs b/mm2src/mm2_main/src/lp_ordermatch.rs
-index 42d6d713c..ffc5acc2f 100644
+index 42d6d71..ffc5acc 100644
 --- a/mm2src/mm2_main/src/lp_ordermatch.rs
 +++ b/mm2src/mm2_main/src/lp_ordermatch.rs
 @@ -3448,6 +3448,10 @@ struct StateMachineParams<'a> {
@@ -476,8 +476,189 @@ index 42d6d713c..ffc5acc2f 100644
      let base_coin: MmCoinEnum = match try_s!(lp_coinfind(ctx, &req.base).await) {
          Some(coin) => coin,
          None => return ERR!("Base coin {} is not found", req.base),
+diff --git a/mm2src/mm2_main/src/lp_ordermatch/lp_bot.rs b/mm2src/mm2_main/src/lp_ordermatch/lp_bot.rs
+index f0a7e6b..5a87ade 100644
+--- a/mm2src/mm2_main/src/lp_ordermatch/lp_bot.rs
++++ b/mm2src/mm2_main/src/lp_ordermatch/lp_bot.rs
+@@ -178,6 +178,12 @@ pub struct SimpleCoinMarketMakerCfg {
+     pub min_base_price: Option<MmNumber>,
+     pub min_rel_price: Option<MmNumber>,
+     pub min_pair_price: Option<MmNumber>,
++    /// AuTrade: never offer below the average price at which this bot bought
++    /// the coin it sells, times this factor (1.02 = at least 2% over cost).
++    /// The average is over the bot's own finished swaps that bought it.
++    /// Absent: no cost floor (upstream behaviour).
++    #[serde(default)]
++    pub min_profit_over_cost: Option<MmNumber>,
+ }
+ 
+ #[derive(Default)]
+diff --git a/mm2src/mm2_main/src/lp_ordermatch/simple_market_maker.rs b/mm2src/mm2_main/src/lp_ordermatch/simple_market_maker.rs
+index 70d996d..dcb0846 100644
+--- a/mm2src/mm2_main/src/lp_ordermatch/simple_market_maker.rs
++++ b/mm2src/mm2_main/src/lp_ordermatch/simple_market_maker.rs
+@@ -349,6 +349,56 @@ pub async fn vwap(
+     vwap_logic(base_swaps, rel_swaps, calculated_price, cfg).await
+ }
+ 
++/// AuTrade cost floor: the lowest price at which the bot may offer its base
++/// coin, given the swaps in which it bought that coin.
++///
++/// `buys` are the bot's swaps that sold the rel coin for the base coin
++/// (latest_swaps_for_pair(rel, base)); unfinished or failed swaps are skipped.
++/// The average buy price (rel per base, weighted by the base amount bought)
++/// is multiplied by `markup` (1.02 = 2% over cost). Returns None when the bot
++/// has never bought the coin, so there is no cost to protect.
++pub fn cost_floor(buys: &[SavedSwap], markup: &MmNumber) -> Option<MmNumber> {
++    let mut paid = MmNumber::default();
++    let mut got = MmNumber::default();
++    for swap in buys {
++        if !swap.is_finished_and_success() {
++            continue;
++        }
++        if let Some(info) = swap.get_my_info() {
++            paid += MmNumber::from(info.my_amount);
++            got += MmNumber::from(info.other_amount);
++        }
++    }
++    if got.is_zero() {
++        return None;
++    }
++    Some(paid / got * markup.clone())
++}
++
++/// Applies the cost floor (cfg.min_profit_over_cost) to a price: the higher
++/// of the two. With no buys yet, or no setting, the price stays as it is.
++/// When the market price is below the floor, the offer sits at the floor and
++/// the bot holds the coin instead of selling at a loss.
++async fn apply_cost_floor(price: MmNumber, ctx: &MmArc, cfg: &SimpleCoinMarketMakerCfg) -> VwapProcessingResult {
++    let markup = match &cfg.min_profit_over_cost {
++        Some(m) => m,
++        None => return Ok(price),
++    };
++    let buys = latest_swaps_for_pair(ctx.clone(), cfg.rel.clone(), cfg.base.clone(), LATEST_SWAPS_LIMIT)
++        .await
++        .map_mm_err()?;
++    match cost_floor(&buys, markup) {
++        Some(floor) if floor > price => {
++            debug!(
++                "[{}/{}]: price {} is below cost floor {} - offering at the floor",
++                cfg.base, cfg.rel, price, floor
++            );
++            Ok(floor)
++        },
++        _ => Ok(price),
++    }
++}
++
+ async fn vwap_calculator(
+     calculated_price: MmNumber,
+     ctx: &MmArc,
+@@ -483,6 +533,7 @@ async fn prepare_order(
+     if cfg.check_last_bidirectional_trade_thresh_hold.unwrap_or(false) {
+         calculated_price = vwap_calculator(calculated_price.clone(), ctx, cfg).await?;
+     }
++    calculated_price = apply_cost_floor(calculated_price, ctx, cfg).await?;
+     let mut is_max = cfg.max.unwrap_or(false);
+ 
+     let volume = match &cfg.max_volume {
+diff --git a/mm2src/mm2_main/src/lp_ordermatch/simple_market_maker_tests.rs b/mm2src/mm2_main/src/lp_ordermatch/simple_market_maker_tests.rs
+index 4c8ac27..3f99d6e 100644
+--- a/mm2src/mm2_main/src/lp_ordermatch/simple_market_maker_tests.rs
++++ b/mm2src/mm2_main/src/lp_ordermatch/simple_market_maker_tests.rs
+@@ -1,5 +1,5 @@
+ use crate::{
+-    lp_ordermatch::lp_bot::simple_market_maker_bot::vwap,
++    lp_ordermatch::lp_bot::simple_market_maker_bot::{cost_floor, vwap},
+     lp_ordermatch::lp_bot::SimpleCoinMarketMakerCfg,
+     lp_swap::{MakerSavedSwap, SavedSwap},
+ };
+@@ -31,6 +31,7 @@ fn generate_cfg_from_params(base: String, rel: String, spread: MmNumber) -> Simp
+         min_base_price: None,
+         min_rel_price: None,
+         min_pair_price: None,
++        min_profit_over_cost: None,
+     }
+ }
+ 
+@@ -194,4 +195,75 @@ mod tests {
+         );
+         assert_eq!(calculated_price.to_decimal(), expected_price.to_decimal());
+     }
++
++    // AuTrade cost floor: average buy price x min_profit_over_cost.
++    // Swaps here are buys of the base coin: my_amount = rel paid, other_amount = base got.
++
++    #[test]
++    #[cfg(not(target_arch = "wasm32"))]
++    fn test_cost_floor_no_buys() {
++        let buys = generate_swaps_from_values(vec![]);
++        assert!(cost_floor(&buys, &MmNumber::from("1.02")).is_none());
++    }
++
++    #[test]
++    #[cfg(not(target_arch = "wasm32"))]
++    fn test_cost_floor_single_buy() {
++        // Paid 3000 USDC for 1 ETH: floor 3060 USDC per ETH.
++        let buys = generate_swaps_from_values(vec![(MmNumber::from("3000"), MmNumber::from("1"))]);
++        let floor = cost_floor(&buys, &MmNumber::from("1.02")).unwrap();
++        assert_eq!(floor, MmNumber::from("3060"));
++    }
++
++    #[test]
++    #[cfg(not(target_arch = "wasm32"))]
++    fn test_cost_floor_weighted_average() {
++        // 1 ETH at 3000 and 3 ETH at 2000: average 2250, floor 2295.
++        let buys = generate_swaps_from_values(vec![
++            (MmNumber::from("3000"), MmNumber::from("1")),
++            (MmNumber::from("6000"), MmNumber::from("3")),
++        ]);
++        let floor = cost_floor(&buys, &MmNumber::from("1.02")).unwrap();
++        assert_eq!(floor, MmNumber::from("2295"));
++    }
++
++    #[test]
++    #[cfg(not(target_arch = "wasm32"))]
++    fn test_cost_floor_holds_when_market_is_below() {
++        // Bought at 3000; market x 1% spread is 2929.29 (market 2900): the
++        // offer stays at the floor 3060, above the market, so the bot holds.
++        let buys = generate_swaps_from_values(vec![(MmNumber::from("3000"), MmNumber::from("1"))]);
++        let market_offer = MmNumber::from("2900") * MmNumber::from("1.01");
++        let floor = cost_floor(&buys, &MmNumber::from("1.02")).unwrap();
++        let offer = if floor > market_offer { floor } else { market_offer.clone() };
++        assert_eq!(offer, MmNumber::from("3060"));
++        assert!(offer > MmNumber::from("2900"));
++    }
++
++    #[test]
++    #[cfg(not(target_arch = "wasm32"))]
++    fn test_cost_floor_market_above_floor_keeps_market_price() {
++        // Bought at 3000; market 3200 x 1.01 = 3232 is above the floor 3060.
++        let buys = generate_swaps_from_values(vec![(MmNumber::from("3000"), MmNumber::from("1"))]);
++        let market_offer = MmNumber::from("3200") * MmNumber::from("1.01");
++        let floor = cost_floor(&buys, &MmNumber::from("1.02")).unwrap();
++        let offer = if floor > market_offer { floor } else { market_offer.clone() };
++        assert_eq!(offer, MmNumber::from("3232"));
++    }
++
++    #[test]
++    #[cfg(not(target_arch = "wasm32"))]
++    fn test_cost_floor_setting_is_optional_in_json() {
++        // bot.json without the field still parses (upstream behaviour).
++        let cfg: SimpleCoinMarketMakerCfg = serde_json::from_value(serde_json::json!({
++            "base": "ETH", "rel": "USDC-ERC20", "spread": "1.01", "enable": true
++        }))
++        .unwrap();
++        assert!(cfg.min_profit_over_cost.is_none());
++        let cfg: SimpleCoinMarketMakerCfg = serde_json::from_value(serde_json::json!({
++            "base": "ETH", "rel": "USDC-ERC20", "spread": "1.01", "enable": true, "min_profit_over_cost": "1.02"
++        }))
++        .unwrap();
++        assert_eq!(cfg.min_profit_over_cost, Some(MmNumber::from("1.02")));
++    }
+ }
 diff --git a/mm2src/mm2_main/src/lp_swap.rs b/mm2src/mm2_main/src/lp_swap.rs
-index 685aeb867..1e856987b 100644
+index 685aeb8..1e85698 100644
 --- a/mm2src/mm2_main/src/lp_swap.rs
 +++ b/mm2src/mm2_main/src/lp_swap.rs
 @@ -100,6 +100,7 @@ use uuid::Uuid;
@@ -667,7 +848,7 @@ index 685aeb867..1e856987b 100644
      #[test]
 diff --git a/mm2src/mm2_main/src/lp_swap/au_discount.rs b/mm2src/mm2_main/src/lp_swap/au_discount.rs
 new file mode 100644
-index 000000000..3a72f353c
+index 0000000..3a72f35
 --- /dev/null
 +++ b/mm2src/mm2_main/src/lp_swap/au_discount.rs
 @@ -0,0 +1,711 @@
@@ -1383,7 +1564,7 @@ index 000000000..3a72f353c
 +    }
 +}
 diff --git a/mm2src/mm2_main/src/lp_swap/maker_swap.rs b/mm2src/mm2_main/src/lp_swap/maker_swap.rs
-index a3fb5e0b6..0f9d270d2 100644
+index a3fb5e0..0f9d270 100644
 --- a/mm2src/mm2_main/src/lp_swap/maker_swap.rs
 +++ b/mm2src/mm2_main/src/lp_swap/maker_swap.rs
 @@ -1,6 +1,7 @@
@@ -1479,7 +1660,7 @@ index a3fb5e0b6..0f9d270d2 100644
          debug!(
              "MakerSwap::wait_taker_fee dex_fee={:?} my_taker_coin_htlc_pub={}",
 diff --git a/mm2src/mm2_main/src/lp_swap/recreate_swap_data.rs b/mm2src/mm2_main/src/lp_swap/recreate_swap_data.rs
-index 30b382320..5c25daa7f 100644
+index 30b3823..5c25daa 100644
 --- a/mm2src/mm2_main/src/lp_swap/recreate_swap_data.rs
 +++ b/mm2src/mm2_main/src/lp_swap/recreate_swap_data.rs
 @@ -174,6 +174,7 @@ async fn recreate_maker_swap(ctx: MmArc, taker_swap: TakerSavedSwap) -> Recreate
@@ -1499,7 +1680,7 @@ index 30b382320..5c25daa7f 100644
      taker_swap.events.push(TakerSavedEvent {
          timestamp: negotiated_timestamp,
 diff --git a/mm2src/mm2_main/src/lp_swap/taker_swap.rs b/mm2src/mm2_main/src/lp_swap/taker_swap.rs
-index 275745d26..f9c66dc57 100644
+index 275745d..f9c66dc 100644
 --- a/mm2src/mm2_main/src/lp_swap/taker_swap.rs
 +++ b/mm2src/mm2_main/src/lp_swap/taker_swap.rs
 @@ -1,6 +1,7 @@
@@ -1648,7 +1829,7 @@ index 275745d26..f9c66dc57 100644
      let taker_fee = TradeFee {
          coin: my_coin_ticker.to_owned(),
 diff --git a/mm2src/mm2_main/src/rpc/dispatcher/dispatcher.rs b/mm2src/mm2_main/src/rpc/dispatcher/dispatcher.rs
-index d2f46f6d8..8b4315b10 100644
+index d2f46f6..8b4315b 100644
 --- a/mm2src/mm2_main/src/rpc/dispatcher/dispatcher.rs
 +++ b/mm2src/mm2_main/src/rpc/dispatcher/dispatcher.rs
 @@ -13,6 +13,7 @@ use crate::lp_stats::{
