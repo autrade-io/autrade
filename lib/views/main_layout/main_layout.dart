@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 
@@ -20,7 +19,6 @@ import 'package:web_dex/router/state/routing_state.dart';
 import 'package:web_dex/services/alpha_version_alert_service/alpha_version_alert_service.dart';
 import 'package:web_dex/services/au_discount/au_discount_keeper.dart';
 import 'package:web_dex/services/feedback/feedback_service.dart';
-import 'package:web_dex/shared/utils/window/window.dart';
 import 'package:web_dex/views/autrade_info/trading_status_banner.dart';
 import 'package:web_dex/views/common/main_menu/main_menu_bar_mobile.dart';
 import 'package:web_dex/bloc/coins_manager/coins_manager_bloc.dart';
@@ -42,10 +40,8 @@ class MainLayout extends StatefulWidget {
 class _MainLayoutState extends State<MainLayout> {
   @override
   void initState() {
-    // TODO: localize
-    if (kIsWeb) {
-      showMessageBeforeUnload('Are you sure you want to leave?');
-    }
+    // AuTrade: the leave warning is on only while a swap runs
+    // (SwapLeaveGuard, started with the trading bloc).
     final tradingStatusBloc = context.read<TradingStatusBloc>();
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -120,6 +116,7 @@ class _MainLayoutState extends State<MainLayout> {
                 child: Column(
                   children: [
                     const TradingStatusBanner(),
+                    const ActiveSwapBanner(),
                     Expanded(child: MainLayoutRouter()),
                   ],
                 ),

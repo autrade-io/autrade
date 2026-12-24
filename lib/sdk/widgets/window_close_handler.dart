@@ -12,14 +12,14 @@ import 'package:web_dex/mm2/mm2.dart';
 import 'package:web_dex/mm2/mm2_api/mm2_api.dart';
 import 'package:web_dex/shared/utils/platform_tuner.dart';
 import 'package:web_dex/shared/utils/utils.dart';
-import 'package:web_dex/shared/utils/window/window.dart';
 
 /// A widget that handles window close events and SDK disposal across all platforms.
 ///
 /// This widget uses different strategies based on the platform:
 /// - Desktop (Windows, macOS, Linux): Uses flutter_window_close for native window close handling
 ///   On Linux, native code uses workaround to bypass GTK cleanup to prevent crashes
-/// - Web: Uses showMessageBeforeUnload for browser beforeunload event
+/// - Web: SwapLeaveGuard sets the browser beforeunload warning, only while
+///   a swap runs
 /// - Mobile (iOS, Android): Uses WidgetsBindingObserver for lifecycle management
 ///   and PopScope for exit confirmation
 ///
@@ -74,10 +74,8 @@ class _WindowCloseHandlerState extends State<WindowCloseHandler>
         return shouldClose;
       });
     } else if (kIsWeb) {
-      // Web platform: Use beforeunload event
-      showMessageBeforeUnload(
-        'This will close AuTrade and stop all trading activities.',
-      );
+      // Web: AuTrade warns before the tab closes only while a swap runs
+      // (SwapLeaveGuard), so there is nothing to set up here.
     } else {
       // Mobile platforms: Use lifecycle observer
       WidgetsBinding.instance.addObserver(this);

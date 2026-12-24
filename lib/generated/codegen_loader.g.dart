@@ -1193,6 +1193,8 @@ abstract class  LocaleKeys {
   static const auiHoldUse = 'auiHoldUse';
   static const auiHoldInUse = 'auiHoldInUse';
   static const auiHoldRecovery = 'auiHoldRecovery';
+  static const auiHoldCantSend = 'auiHoldCantSend';
+  static const auiHoldAdvanced = 'auiHoldAdvanced';
   static const auiHoldRefresh = 'auiHoldRefresh';
   static const auiHoldErrNotHd = 'auiHoldErrNotHd';
   static const auiHoldErrEngine = 'auiHoldErrEngine';
@@ -1223,6 +1225,8 @@ abstract class  LocaleKeys {
   static const auiSalePayNote = 'auiSalePayNote';
   static const auiSeedBrowserNote = 'auiSeedBrowserNote';
   static const auiSwapKeepOpenNote = 'auiSwapKeepOpenNote';
+  static const auiSwapDoneInWallet = 'auiSwapDoneInWallet';
+  static const auiSwapKeepTabOpen = 'auiSwapKeepTabOpen';
   static const auiTechDetails = 'auiTechDetails';
   static const auiTechDetailsHide = 'auiTechDetailsHide';
   static const auiWalletGetAu = 'auiWalletGetAu';

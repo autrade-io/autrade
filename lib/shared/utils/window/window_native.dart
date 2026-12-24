@@ -62,3 +62,7 @@ void showMessageBeforeUnload(String message) {
   _observer ??= _BeforeUnloadObserver(message);
   WidgetsBinding.instance.addObserver(_observer!);
 }
+
+/// The browser leave warning has no native counterpart: the desktop app asks
+/// before closing in WindowCloseHandler, so this does nothing.
+void setLeaveWarning(bool on, String message) {}

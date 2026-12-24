@@ -1,9 +1,11 @@
 import 'package:app_theme/app_theme.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
 import 'package:web_dex/model/autrade/trading_status.dart';
 import 'package:web_dex/model/settings_menu_value.dart';
+import 'package:web_dex/services/swap_leave_guard/swap_leave_guard.dart';
 import 'package:web_dex/views/common/main_menu/info_links.dart';
 
 /// A thin strip at the top of every screen that says where trading stands:
@@ -76,6 +78,56 @@ class TradingStatusBanner extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// A short line under the status strip while a swap runs in this tab: the
+/// swap needs the tab, so it asks to keep it open. Shown on the web only,
+/// where closing the tab stops the swap.
+class ActiveSwapBanner extends StatelessWidget {
+  const ActiveSwapBanner({super.key, this.web = kIsWeb});
+
+  /// Whether the app runs in a browser tab. Taken from the build by default.
+  final bool web;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!web) return const SizedBox.shrink();
+    return ValueListenableBuilder<bool>(
+      valueListenable: SwapLeaveGuard.active,
+      builder: (context, active, _) {
+        if (!active) return const SizedBox.shrink();
+        EasyLocalization.of(context);
+        return Container(
+          key: const Key('active-swap-banner'),
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          decoration: BoxDecoration(
+            color: Colors.amber.withValues(alpha: 0.10),
+            border: Border(
+              bottom: BorderSide(color: Colors.amber.withValues(alpha: 0.45)),
+            ),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.tab_outlined, size: 16, color: Colors.amber),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  LocaleKeys.auiSwapKeepTabOpen.tr(),
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    height: 1.35,
+                    fontWeight: FontWeight.w600,
+                    color: dexPageColors.activeText,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

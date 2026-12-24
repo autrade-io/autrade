@@ -35,8 +35,9 @@ class SettingsMenu extends StatelessWidget {
           if (showSecurity) SettingsMenuValue.security,
           SettingsMenuValue.privacy,
           SettingsMenuValue.terms,
-          // Always listed: without a report service it says so.
-          SettingsMenuValue.feedback,
+          // On a phone only: on a computer the side menu next to this list
+          // already has Report a bug. Without a report service it says so.
+          if (isMobile) SettingsMenuValue.feedback,
           SettingsMenuValue.help,
           SettingsMenuValue.fees,
           SettingsMenuValue.auDiscount,

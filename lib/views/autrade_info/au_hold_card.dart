@@ -174,7 +174,14 @@ class _AuHoldAddressSectionState extends State<AuHoldAddressSection> {
                     ),
                   ),
                 const SizedBox(height: 8),
-                Text(LocaleKeys.auiHoldRecovery.tr(), style: body),
+                // Plain words first; the key path is only for those who
+                // want to move the AU with their own tools.
+                Text(
+                  LocaleKeys.auiHoldCantSend.tr(),
+                  key: const Key('au-hold-cant-send'),
+                  style: body,
+                ),
+                AuHoldAdvanced(text: LocaleKeys.auiHoldRecovery.tr()),
                 if (_error != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 10),
@@ -197,6 +204,46 @@ class _AuHoldAddressSectionState extends State<AuHoldAddressSection> {
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+/// A small "For advanced users" row that opens to show [text], closed at
+/// first so the technical steps stay out of the way.
+class AuHoldAdvanced extends StatelessWidget {
+  const AuHoldAdvanced({
+    super.key = const Key('au-hold-advanced'),
+    required this.text,
+  });
+
+  /// The technical steps shown once the row is opened.
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final body = theme.textTheme.bodyMedium?.copyWith(height: 1.5);
+    return Theme(
+      data: theme.copyWith(dividerColor: Colors.transparent),
+      child: ExpansionTile(
+        tilePadding: EdgeInsets.zero,
+        childrenPadding: const EdgeInsets.only(bottom: 8),
+        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        dense: true,
+        title: Text(
+          LocaleKeys.auiHoldAdvanced.tr(),
+          style: theme.textTheme.bodySmall?.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        children: [
+          SelectableText(
+            text,
+            key: const Key('au-hold-advanced-text'),
+            style: body,
+          ),
+        ],
       ),
     );
   }

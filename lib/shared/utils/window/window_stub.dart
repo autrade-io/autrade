@@ -5,3 +5,6 @@ String getOriginUrl() {
 void showMessageBeforeUnload(String message) {
   throw UnsupportedError('stub showMessageBeforeUnload');
 }
+
+/// Does nothing where there is no browser window.
+void setLeaveWarning(bool on, String message) {}

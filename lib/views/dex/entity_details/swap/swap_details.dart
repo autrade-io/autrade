@@ -9,6 +9,7 @@ import 'package:web_dex/shared/widgets/copied_text.dart';
 import 'package:web_dex/views/autrade_info/info_page_parts.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
+import 'package:web_dex/shared/utils/utils.dart' show abbr2Ticker;
 
 /// SwapDetails shows the basic information of a DEX swap including coin pairs,
 /// timing and progress steps.  It now includes the swap UUID with a copy
@@ -38,6 +39,16 @@ class SwapDetails extends StatelessWidget {
               child: InfoNote(
                 key: const Key('swap-keep-open-note'),
                 text: LocaleKeys.auiSwapKeepOpenNote.tr(),
+              ),
+            ),
+          // AuTrade: after a swap the coins are in this wallet already, and
+          // the coin's page has Send for moving them elsewhere.
+          if (swapStatus.isSuccessful)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 20),
+              child: InfoNote(
+                key: const Key('swap-done-in-wallet-note'),
+                text: swapDoneInWalletText(swapStatus),
               ),
             ),
           if (swapStatus.recoverable)
@@ -98,3 +109,8 @@ class SwapDetails extends StatelessWidget {
     return null;
   }
 }
+
+/// The line shown after a finished swap: the coin received ([Swap.buyCoin],
+/// by its ticker, such as BTC or USDC) is already in this wallet.
+String swapDoneInWalletText(Swap swap) =>
+    LocaleKeys.auiSwapDoneInWallet.tr(args: [abbr2Ticker(swap.buyCoin)]);

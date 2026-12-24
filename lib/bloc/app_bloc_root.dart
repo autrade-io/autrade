@@ -67,6 +67,7 @@ import 'package:web_dex/services/platform_web_api/platform_web_api.dart';
 import 'package:web_dex/shared/utils/debug_utils.dart';
 import 'package:web_dex/shared/utils/ipfs_gateway_manager.dart';
 import 'package:web_dex/shared/utils/utils.dart';
+import 'package:web_dex/services/swap_leave_guard/swap_leave_guard.dart';
 
 class AppBlocRoot extends StatelessWidget {
   const AppBlocRoot({
@@ -147,6 +148,7 @@ class AppBlocRoot extends StatelessWidget {
 
     // startup bloc run steps
     tradingEntitiesBloc.runUpdate();
+    SwapLeaveGuard.watch(tradingEntitiesBloc.outSwaps);
     routingState.selectedMenu = MainMenuValue.defaultMenu();
 
     return MultiRepositoryProvider(
