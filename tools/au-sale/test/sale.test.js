@@ -19,6 +19,7 @@ function setup(options = {}, { wallet = mockAuWallet(), store = new SaleStore(),
     options: { saleOpen: true, sendMode: "live", btcNetwork: "test", ...options },
     now: () => clock.t, log: (m) => logs.push(m)
   });
+  sale.btcTip = 0; // as if a round had read the BTC height (the mock chain starts below every payment)
   return { sale, chain, wallet, store, clock, logs };
 }
 
@@ -134,6 +135,7 @@ test("a send that times out is never retried and waits for a person; restart tur
   const o2 = sale.createOrder({ auAddress: auAddr() });
   store.update(o2.orderId, { state: STATES.sending }, 1);
   const again = new AuSale({ store, btc: chain, auWallet: wallet, xpub: VPUB, options: { saleOpen: true, sendMode: "live", btcNetwork: "test" } });
+  again.btcTip = 0;
   assert.equal(again.getOrder(o2.orderId).reason, "SEND_UNCERTAIN");
 });
 
@@ -196,6 +198,7 @@ test("the Electrum client reads payments and payer addresses over TCP", async ()
   const client = new ElectrumClient({ host: "127.0.0.1", port: srv.port, useTls: false });
   const wallet = mockAuWallet();
   const sale = new AuSale({ store, btc: client, auWallet: wallet, xpub: VPUB, options: { saleOpen: true, sendMode: "live", btcNetwork: "test" } });
+  sale.btcTip = 0;
   try {
     const o = sale.createOrder({ auAddress: auAddr() });
     chain.pay(o.pay.btc_address, "0.001", { from: "tb1qviaelectrum", confirmations: 2 });

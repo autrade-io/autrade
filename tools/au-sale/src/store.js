@@ -56,6 +56,12 @@ export class SaleStore {
       CREATE INDEX IF NOT EXISTS orders_state ON orders(state);
       CREATE TABLE IF NOT EXISTS used_payers (address TEXT PRIMARY KEY, order_id TEXT NOT NULL, at INTEGER NOT NULL);
     `);
+    // Added later: the BTC block height known when the order was made. Only
+    // payments confirmed above it count, so a deposit address that was paid
+    // before (for example after a restore from an older backup) never counts
+    // an old payment for a new order.
+    const cols = this.db.prepare("PRAGMA table_info(orders)").all().map((c) => c.name);
+    if (!cols.includes("btc_tip_at_create")) this.db.exec("ALTER TABLE orders ADD COLUMN btc_tip_at_create INTEGER");
   }
 
   /**
@@ -76,21 +82,37 @@ export class SaleStore {
    * @returns {number}
    */
   nextIndex() {
-    const row = this.db.prepare("SELECT v FROM meta WHERE k = 'next_btc_index'").get();
-    const n = row ? Number(row.v) : 0;
+    const n = this.peekIndex();
     this.db.prepare("INSERT INTO meta(k, v) VALUES('next_btc_index', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").run(String(n + 1));
     return n;
+  }
+
+  /** @returns {number} The BTC address index the next order would take. */
+  peekIndex() {
+    const row = this.db.prepare("SELECT v FROM meta WHERE k = 'next_btc_index'").get();
+    const n = row ? Number(row.v) : 0;
+    const max = this.db.prepare("SELECT MAX(btc_index) AS m FROM orders").get().m;
+    return max == null ? n : Math.max(n, Number(max) + 1);
+  }
+
+  /**
+   * Moves the counter so the next order takes index n or later. Used to skip
+   * deposit addresses that already have BTC history.
+   * @param {number} n
+   */
+  skipToIndex(n) {
+    this.db.prepare("INSERT INTO meta(k, v) VALUES('next_btc_index', ?) ON CONFLICT(k) DO UPDATE SET v = MAX(CAST(v AS INTEGER), CAST(excluded.v AS INTEGER))").run(String(n));
   }
 
   /**
    * Adds a new order in the awaiting_payment state.
    * @param {object} o id, auAddress, btcIndex, btcAddress, scriptHash,
-   *   priceSats, auAmount, createdAt and expiresAt.
+   *   priceSats, auAmount, createdAt, expiresAt and btcTipAtCreate.
    * @throws {Error} On a duplicate id, index or BTC address.
    */
   insert(o) {
-    this.db.prepare(`INSERT INTO orders(id, au_address, btc_index, btc_address, btc_script_hash, price_sats, au_amount, created_at, expires_at, state, updated_at)
-      VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(o.id, o.auAddress, o.btcIndex, o.btcAddress, o.scriptHash, o.priceSats, o.auAmount, o.createdAt, o.expiresAt, STATES.awaiting, o.createdAt);
+    this.db.prepare(`INSERT INTO orders(id, au_address, btc_index, btc_address, btc_script_hash, price_sats, au_amount, created_at, expires_at, state, updated_at, btc_tip_at_create)
+      VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(o.id, o.auAddress, o.btcIndex, o.btcAddress, o.scriptHash, o.priceSats, o.auAmount, o.createdAt, o.expiresAt, STATES.awaiting, o.createdAt, o.btcTipAtCreate ?? null);
   }
 
   /** @param {string} id Order id. @returns {object|null} The order, or null. */
@@ -105,8 +127,17 @@ export class SaleStore {
     return this.db.prepare(q).all(...states).map((r) => this.#row(r));
   }
 
-  /** @returns {number} Orders still waiting for payment or confirmations. */
-  countOpen() { return Number(this.db.prepare("SELECT COUNT(*) AS n FROM orders WHERE state IN (?, ?)").get(STATES.awaiting, STATES.seen).n); }
+  /**
+   * Orders that hold a deposit slot: unpaid ones until their hour is over
+   * (they may still be paid late, but no longer block new orders) and ones
+   * with a payment seen. Without now, every awaiting order counts.
+   * @param {number} [now] Unix seconds.
+   * @returns {number}
+   */
+  countOpen(now = null) {
+    if (now == null) return Number(this.db.prepare("SELECT COUNT(*) AS n FROM orders WHERE state IN (?, ?)").get(STATES.awaiting, STATES.seen).n);
+    return Number(this.db.prepare("SELECT COUNT(*) AS n FROM orders WHERE (state = ? AND expires_at > ?) OR state = ?").get(STATES.awaiting, now, STATES.seen).n);
+  }
 
   /**
    * @param {number} t Unix seconds.
@@ -164,7 +195,8 @@ export class SaleStore {
       priceSats: Number(r.price_sats), auAmount: r.au_amount, createdAt: Number(r.created_at), expiresAt: Number(r.expires_at),
       state: r.state, firstSeenAt: r.first_seen_at == null ? null : Number(r.first_seen_at), paidSats: Number(r.paid_sats),
       payTxids: JSON.parse(r.pay_txids), payerAddresses: JSON.parse(r.payer_addresses), auTxid: r.au_txid,
-      deliveredAt: r.delivered_at == null ? null : Number(r.delivered_at), reviewReason: r.review_reason, updatedAt: Number(r.updated_at)
+      deliveredAt: r.delivered_at == null ? null : Number(r.delivered_at), reviewReason: r.review_reason, updatedAt: Number(r.updated_at),
+      btcTipAtCreate: r.btc_tip_at_create == null ? null : Number(r.btc_tip_at_create)
     };
   }
 

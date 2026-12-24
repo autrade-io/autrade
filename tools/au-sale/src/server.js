@@ -144,6 +144,7 @@ async function main() {
     },
     log: (m) => console.log(new Date().toISOString(), m)
   });
+  await sale.syncBtc(); // orders wait until the BTC height is known
   const server = createSaleServer(sale, { allowedOrigins: (env.AUTRADE_SALE_ORIGINS || "").split(",").filter(Boolean) });
   const port = Number(env.AUTRADE_SALE_PORT || 8788);
   server.listen(port, env.AUTRADE_SALE_BIND || "127.0.0.1", () => console.log(`AU sale on ${port}: open=${sale.opt.saleOpen} send=${sendMode} network=${sale.opt.btcNetwork}`));

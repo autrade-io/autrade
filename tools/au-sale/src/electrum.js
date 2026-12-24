@@ -130,7 +130,7 @@ const addrOf = (spk) => (spk && (spk.address || (Array.isArray(spk.addresses) &&
  * @param {object} backend tipHeight(), history() and transaction() (an
  *   ElectrumClient or a test mock).
  * @param {object} target address and scriptHash of the deposit address.
- * @returns {Promise<Array<{txid: string, sats: bigint, confirmations: number, payerAddresses: string[]}>>}
+ * @returns {Promise<Array<{txid: string, sats: bigint, height: number, confirmations: number, payerAddresses: string[]}>>}
  * @throws {Error} Backend errors.
  */
 export async function paymentsTo(backend, { address, scriptHash }) {
@@ -150,7 +150,7 @@ export async function paymentsTo(backend, { address, scriptHash }) {
       if (a) payers.add(a);
     }
     const height = Number(h.height);
-    out.push({ txid: h.tx_hash, sats, confirmations: height > 0 ? tip - height + 1 : 0, payerAddresses: [...payers] });
+    out.push({ txid: h.tx_hash, sats, height: height > 0 ? height : 0, confirmations: height > 0 ? tip - height + 1 : 0, payerAddresses: [...payers] });
   }
   return out;
 }

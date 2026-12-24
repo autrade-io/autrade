@@ -11,6 +11,7 @@ async function withServer(opts, fn) {
   const store = new SaleStore();
   const chain = mockChain();
   const sale = new AuSale({ store, btc: chain, auWallet: mockAuWallet(), xpub: testVpub(), options: { saleOpen: true, sendMode: "dry_run", btcNetwork: "test", ...opts.sale } });
+  sale.btcTip = 0;
   const server = createSaleServer(sale, { allowedOrigins: ["http://localhost:8080"], ...opts.server });
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
   const base = `http://127.0.0.1:${server.address().port}`;

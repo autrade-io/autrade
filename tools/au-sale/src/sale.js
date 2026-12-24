@@ -23,6 +23,7 @@ export const DEFAULTS = Object.freeze({
   btcConfirmations: 2,
   orderTtlSec: 3600,        // the user has an hour to pay
   lateGraceSec: 1800,       // a payment first seen up to 30 minutes late still counts
+  unconfirmedMaxSec: 86400, // a payment still unconfirmed after a day goes to review
   maxOpenOrders: 200,
   maxDeliveriesPerDay: 50,
   onePerPayerAddress: true,
@@ -92,6 +93,7 @@ export class AuSale {
     this.now = now;
     this.log = log;
     this.stock = "unknown"; // available | low | unknown
+    this.btcTip = null;     // BTC block height last read from the backend
     this.busy = false;
     // A send that started before a crash or restart may or may not have gone out.
     for (const o of store.inStates([STATES.sending])) store.update(o.id, { state: STATES.review, reviewReason: "SEND_UNCERTAIN" }, this.now());
@@ -155,7 +157,9 @@ export class AuSale {
       if (existing.some((o) => CLAIMED.includes(o.state))) throw new SaleError("ALREADY_USED", 409);
       const open = existing.find((o) => OPEN.includes(o.state) && now < o.expiresAt);
       if (open) return this.view(open); // the same order again, not a new address
-      if (this.store.countOpen() >= this.opt.maxOpenOrders) throw new SaleError("BUSY", 503);
+      if (this.store.countOpen(now) >= this.opt.maxOpenOrders) throw new SaleError("BUSY", 503);
+      // The BTC height must be known: only payments confirmed above it count.
+      if (this.btcTip == null) throw new SaleError("BTC_BACKEND_NOT_READY", 503);
       const index = this.store.nextIndex();
       const { address, scriptPubKeyHex } = receiveAddress(this.account, index, this.opt.btcNetwork);
       const order = {
@@ -167,7 +171,8 @@ export class AuSale {
         priceSats: this.opt.priceSats,
         auAmount: this.opt.auAmount,
         createdAt: now,
-        expiresAt: now + this.opt.orderTtlSec
+        expiresAt: now + this.opt.orderTtlSec,
+        btcTipAtCreate: this.btcTip
       };
       this.store.insert(order);
       return this.view(this.store.get(order.id));
@@ -194,10 +199,34 @@ export class AuSale {
     if (this.busy) return;
     this.busy = true;
     try {
+      await this.syncBtc();
       await this.checkPayments();
       await this.deliver();
     } finally {
       this.busy = false;
+    }
+  }
+
+  /**
+   * Reads the BTC height, and moves the address counter past deposit
+   * addresses that already have BTC history (for example after the database
+   * was restored from an older backup), so a new order never gets one.
+   * Backend errors are logged; the round goes on with what is known.
+   * @returns {Promise<void>}
+   */
+  async syncBtc() {
+    try {
+      this.btcTip = await this.btc.tipHeight();
+      for (let tries = 0; tries < 50; tries++) {
+        const index = this.store.peekIndex();
+        const { scriptPubKeyHex } = receiveAddress(this.account, index, this.opt.btcNetwork);
+        const hist = await this.btc.history(electrumScriptHash(scriptPubKeyHex));
+        if (!Array.isArray(hist) || hist.length === 0) break;
+        this.log(`deposit address ${index} already has BTC history: skipped`);
+        this.store.skipToIndex(index + 1);
+      }
+    } catch (err) {
+      this.log(`btc backend: ${err.message}`);
     }
   }
 
@@ -220,6 +249,13 @@ export class AuSale {
         this.log(`btc backend: ${err.message}`);
         return; // try again next round
       }
+      // Only payments made for this order: unconfirmed, or confirmed above
+      // the height known when the order was made. Older ones are ignored.
+      if (o.btcTipAtCreate != null) {
+        const before = pays.length;
+        pays = pays.filter((p) => p.height === 0 || p.height > o.btcTipAtCreate);
+        if (pays.length < before) this.log(`order ${o.id}: ${before - pays.length} payment(s) older than the order ignored`);
+      }
       const total = pays.reduce((s, p) => s + p.sats, 0n);
       const confirmed = pays.filter((p) => p.confirmations >= this.opt.btcConfirmations).reduce((s, p) => s + p.sats, 0n);
       const payers = [...new Set(pays.flatMap((p) => p.payerAddresses))];
@@ -234,7 +270,8 @@ export class AuSale {
       }
       if (confirmed < need) {
         // Paid too little, and the time is over: a person decides.
-        if (now > lateAfter && total < need) this.store.update(o.id, { ...fields, state: STATES.review, reviewReason: "UNDERPAID" }, now);
+        if (firstSeen != null && now - firstSeen > this.opt.unconfirmedMaxSec) this.store.update(o.id, { ...fields, state: STATES.review, reviewReason: "UNCONFIRMED_TOO_LONG" }, now);
+        else if (now > lateAfter && total < need) this.store.update(o.id, { ...fields, state: STATES.review, reviewReason: "UNDERPAID" }, now);
         else this.store.update(o.id, { ...fields, state: STATES.seen }, now);
         continue;
       }

@@ -16,6 +16,7 @@ const sale = new AuSale({
   options: { saleOpen: true, sendMode: "dry_run", btcNetwork: "test", btcConfirmations: 2 },
   log: (m) => console.log(m)
 });
+await sale.syncBtc(); // reads the BTC height; orders need it
 /**
  * Pretends a buyer paid an order on the in-memory test chain, mines 2
  * blocks and runs one sale round.
