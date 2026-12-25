@@ -1,0 +1,440 @@
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:komodo_defi_sdk/komodo_defi_sdk.dart';
+import 'package:web_dex/bloc/settings/settings_bloc.dart';
+import 'package:web_dex/common/screen.dart';
+import 'package:web_dex/generated/codegen_loader.g.dart';
+import 'package:web_dex/model/settings_menu_value.dart';
+import 'package:web_dex/services/au_discount/au_discount_service.dart';
+import 'package:web_dex/services/au_hold/au_hold_wallet.dart';
+import 'package:web_dex/shared/constants.dart';
+import 'package:web_dex/shared/widgets/autrade_logo.dart';
+import 'package:web_dex/shared/widgets/coin_item/coin_name.dart';
+import 'package:web_dex/shared/widgets/coin_item/coin_protocol_name.dart';
+import 'package:web_dex/shared/widgets/coin_item/coin_ticker.dart';
+import 'package:web_dex/views/autrade_info/au_discount_page.dart'
+    show auScrollToSale;
+import 'package:web_dex/views/common/main_menu/info_links.dart';
+
+// AuTrade: AurumCoin (AU) in the Wallet asset lists.
+//
+// AU is not a trading coin in phase A (no time-locks on the AU chain), so
+// this row sits beside the coin lists without touching the wallet or swap
+// code. It shows no price and no 24h change: AU has no market here. When AU
+// joins trading, remove this row and add AU as a normal coin; the row keeps
+// the same place and look.
+
+/// The coin's name and ticker. Brand names, not translated.
+const String auCoinName = 'AurumCoin';
+const String auCoinTicker = 'AU';
+
+/// True when the asset search [phrase] should still show the AU row.
+bool auCoinRowMatches(String phrase) {
+  final p = phrase.trim().toLowerCase();
+  if (p.isEmpty) return true;
+  return auCoinName.toLowerCase().contains(p) ||
+      auCoinTicker.toLowerCase().contains(p);
+}
+
+/// What the signed-in AU row shows.
+enum AuCoinRowState {
+  /// Balance not read yet, or the read failed.
+  unknown,
+
+  /// Below 0.001 AU: shows what holding it gives, and the join button.
+  notMember,
+
+  /// 0.001 AU or more, confirmed: a member of the AU club.
+  member,
+}
+
+AuCoinRowState auCoinRowState(AuBalance? balance) {
+  if (balance == null) return AuCoinRowState.unknown;
+  return balance.meetsMinimum
+      ? AuCoinRowState.member
+      : AuCoinRowState.notMember;
+}
+
+/// True when "Hide 0 balance assets" should hide the AU row: nothing
+/// confirmed and nothing on its way.
+bool auCoinRowIsEmpty(AuBalance? balance) {
+  if (balance == null) return true;
+  bool zero(String v) => (double.tryParse(v) ?? 0) == 0;
+  return zero(balance.confirmed) && zero(balance.waiting);
+}
+
+/// An amount with the AU ticker, kept left to right inside right-to-left
+/// text so it reads "0.001 AU" in Hebrew and Arabic too.
+String auAmountText(String amount) => '\u2066$amount $auCoinTicker\u2069';
+
+/// Opens the AU discount screen; with [toSale] it scrolls to the one-time
+/// AU offer, as the Wallet page's AU card does.
+void openAuMembersClub({bool toSale = true}) {
+  auScrollToSale.value = toSale;
+  openAuTradeInfoScreen(SettingsMenuValue.auDiscount);
+}
+
+/// The AurumCoin logo: a gold coin with "AU", in the style of the AU badge
+/// on the Wallet page's AU card.
+class AuCoinLogo extends StatelessWidget {
+  const AuCoinLogo({super.key, this.size = 34});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const Key('au-coin-logo'),
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFE3C35A), autradeGold, Color(0xFF9C8B27)],
+        ),
+        border: Border.all(color: const Color(0xFF8A7A1F), width: 1),
+      ),
+      child: Text(
+        auCoinTicker,
+        textDirection: TextDirection.ltr,
+        style: TextStyle(
+          color: autradeCharcoal,
+          fontWeight: FontWeight.w800,
+          fontSize: size * 0.36,
+          height: 1,
+        ),
+      ),
+    );
+  }
+}
+
+/// The gold outlined "Join the AU members club" button.
+class AuJoinClubButton extends StatelessWidget {
+  const AuJoinClubButton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = autradeHeadingColor(context);
+    return OutlinedButton(
+      key: const Key('au-coin-join'),
+      onPressed: openAuMembersClub,
+      style: OutlinedButton.styleFrom(
+        foregroundColor: color,
+        side: BorderSide(color: autradeGold.withValues(alpha: 0.9)),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      ),
+      child: Text(
+        LocaleKeys.auiCoinJoin.tr(),
+        textAlign: TextAlign.center,
+        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+      ),
+    );
+  }
+}
+
+/// The AU row for the asset list before a wallet is connected: logo and
+/// name, the one-time offer in place of price, change and chart, and the
+/// join button. The logo, the name and the button open the AU page.
+class AuOfferCoinRow extends StatelessWidget {
+  const AuOfferCoinRow({super.key = const Key('au-coin-row-offer')});
+
+  @override
+  Widget build(BuildContext context) {
+    EasyLocalization.of(context);
+    final theme = Theme.of(context);
+    final offer = Text(
+      LocaleKeys.auiCoinOffer.tr(),
+      key: const Key('au-coin-offer'),
+      style: theme.textTheme.bodyMedium,
+    );
+    final name = InkWell(
+      key: const Key('au-coin-name'),
+      onTap: openAuMembersClub,
+      mouseCursor: SystemMouseCursors.click,
+      borderRadius: BorderRadius.circular(8),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const AuCoinLogo(),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(height: 6),
+                Text(
+                  auCoinName,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontSize: 14,
+                    height: 1,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  auCoinTicker,
+                  style: TextStyle(
+                    fontSize: 12,
+                    height: 1,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+    return Material(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+        side: BorderSide(color: theme.dividerColor, width: 1),
+      ),
+      color: theme.cardTheme.color,
+      clipBehavior: Clip.hardEdge,
+      type: MaterialType.card,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: isMobile
+            // Phone: name, then the offer, then the button on its own line.
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  name,
+                  const SizedBox(height: 10),
+                  offer,
+                  const SizedBox(height: 10),
+                  const Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: AuJoinClubButton(),
+                  ),
+                ],
+              )
+            : Row(
+                children: [
+                  Expanded(
+                    flex: 3,
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: name,
+                    ),
+                  ),
+                  Expanded(flex: 4, child: offer),
+                  const Expanded(
+                    flex: 2,
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: AuJoinClubButton(),
+                    ),
+                  ),
+                  // The other rows keep this room for their expand button.
+                  const SizedBox(width: 48),
+                ],
+              ),
+      ),
+    );
+  }
+}
+
+/// The AU row in a connected wallet: the wallet's own AU address balance,
+/// read from the AU discount service. Below 0.001 AU it says what holding
+/// 0.001 AU gives and shows the join button; at 0.001 AU or more it shows
+/// the member state.
+class AuWalletCoinRow extends StatefulWidget {
+  const AuWalletCoinRow({
+    super.key = const Key('au-coin-row-wallet'),
+    this.hideIfEmpty = false,
+    this.service,
+    this.readAddress,
+  });
+
+  /// "Hide 0 balance assets" is on.
+  final bool hideIfEmpty;
+  final AuDiscountService? service;
+
+  /// Reads the wallet's AU address. Tests replace it.
+  final Future<String> Function()? readAddress;
+
+  @override
+  State<AuWalletCoinRow> createState() => _AuWalletCoinRowState();
+}
+
+class _AuWalletCoinRowState extends State<AuWalletCoinRow> {
+  late final AuDiscountService _service = widget.service ?? AuDiscountService();
+  AuBalance? _balance;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final reader = widget.readAddress;
+    final KomodoDefiSdk? sdk = reader == null
+        ? context.read<KomodoDefiSdk>()
+        : null;
+    try {
+      final address = reader != null
+          ? await reader()
+          : await AuHoldWallet.readAddress(sdk!);
+      final balance = await _service.balance(address);
+      if (mounted) setState(() => _balance = balance);
+    } catch (_) {
+      // No AU address in this wallet, or the service can't be reached: the
+      // row shows "--" and the join button.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    EasyLocalization.of(context);
+    final balance = _balance;
+    if (widget.hideIfEmpty && auCoinRowIsEmpty(balance)) {
+      return const SizedBox.shrink();
+    }
+    final theme = Theme.of(context);
+    final hideBalances = context.select(
+      (SettingsBloc bloc) => bloc.state.hideBalances,
+    );
+    final state = auCoinRowState(balance);
+    final amountStyle = isMobile
+        ? theme.textTheme.headlineMedium
+        : theme.textTheme.bodyMedium;
+    final small = theme.textTheme.bodySmall;
+    final String amount = hideBalances
+        ? '$maskedBalanceText $auCoinTicker'
+        : balance == null
+        ? auAmountText('--')
+        : auAmountText(balance.confirmed);
+    final waiting = balance != null && !hideBalances && balance.waiting != '0'
+        ? LocaleKeys.auiCoinConfirming.tr(args: [auAmountText(balance.waiting)])
+        : null;
+
+    final title = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const AuCoinLogo(),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const CoinTicker(
+                    coinId: auCoinTicker,
+                    style: TextStyle(fontSize: 14, height: 1),
+                  ),
+                  const SizedBox(width: 4),
+                  const Flexible(
+                    child: CoinName(
+                      text: auCoinName,
+                      style: TextStyle(fontSize: 14, height: 1),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              CoinProtocolName(text: LocaleKeys.auiCoinHoldOnly.tr()),
+            ],
+          ),
+        ),
+      ],
+    );
+
+    final List<Widget> right = [
+      Text(amount, key: const Key('au-coin-balance'), style: amountStyle),
+      if (waiting != null) ...[
+        const SizedBox(height: 2),
+        Text(waiting, key: const Key('au-coin-waiting'), style: small),
+      ],
+      const SizedBox(height: 4),
+      if (state == AuCoinRowState.member)
+        Row(
+          key: const Key('au-coin-member'),
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.verified, size: 16, color: autradeHeadingColor(context)),
+            const SizedBox(width: 4),
+            Text(
+              LocaleKeys.auiCoinMember.tr(),
+              style: small?.copyWith(
+                color: autradeHeadingColor(context),
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        )
+      else
+        Text(
+          LocaleKeys.auiCoinHoldGives.tr(),
+          key: const Key('au-coin-gives'),
+          style: small,
+          textAlign: TextAlign.end,
+        ),
+    ];
+
+    final card = Material(
+      color: theme.cardTheme.color ?? theme.colorScheme.surface,
+      borderRadius: BorderRadius.circular(12),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => openAuMembersClub(toSale: state != AuCoinRowState.member),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: isMobile ? 16 : 22,
+          ),
+          child: _layout(title, right, state),
+        ),
+      ),
+    );
+    return Padding(padding: const EdgeInsets.only(bottom: 10), child: card);
+  }
+
+  /// Desktop: name, balance and button on one line. Phone: the button goes
+  /// under the line, so the balance keeps its room.
+  Widget _layout(Widget title, List<Widget> right, AuCoinRowState state) {
+    final showJoin = state != AuCoinRowState.member;
+    final line = Row(
+      children: [
+        // The other rows have their expand arrow here.
+        if (!isMobile) const SizedBox(width: 32),
+        Expanded(
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: title,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Flexible(
+          child: Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisSize: MainAxisSize.min,
+              children: right,
+            ),
+          ),
+        ),
+        if (showJoin && !isMobile) ...[
+          const SizedBox(width: 12),
+          const AuJoinClubButton(),
+        ],
+      ],
+    );
+    if (!isMobile || !showJoin) return line;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [line, const SizedBox(height: 10), const AuJoinClubButton()],
+    );
+  }
+}

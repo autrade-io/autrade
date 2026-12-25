@@ -47,6 +47,7 @@ import 'package:web_dex/views/wallet/wallet_page/wallet_main/active_coins_list.d
 import 'package:web_dex/views/wallet/wallet_page/wallet_main/wallet_manage_section.dart';
 import 'package:web_dex/views/wallet/wallet_page/wallet_main/wallet_overview.dart';
 import 'package:web_dex/views/wallets_manager/wallets_manager_events_factory.dart';
+import 'package:web_dex/views/wallet/wallet_page/common/au_coin_row.dart';
 import 'package:web_dex/views/wallet/wallet_page/common/prices_source_note.dart';
 import 'package:web_dex/views/wallets_manager/wallets_manager_wrapper.dart';
 import 'package:web_dex/views/autrade_info/au_discount_link.dart';
@@ -342,6 +343,36 @@ class _WalletMainState extends State<WalletMain> with TickerProviderStateMixin {
                 onActiveCoinItemTap: _onActiveCoinItemTap,
                 onAssetItemTap: _onAssetItemTap,
                 onAssetStatisticsTap: _onAssetStatisticsTap,
+              );
+            },
+          ),
+          // AuTrade: AurumCoin after the coins, without a price or a chart.
+          ValueListenableBuilder<String>(
+            valueListenable: _searchPhraseNotifier,
+            builder: (context, searchPhrase, child) {
+              if (!auCoinRowMatches(searchPhrase)) {
+                return const SliverToBoxAdapter(child: SizedBox.shrink());
+              }
+              if (mode == AuthorizeMode.logIn) {
+                final wallet = context.select<AuthBloc, String>(
+                  (bloc) => bloc.state.currentUser?.walletId.name ?? '',
+                );
+                return SliverToBoxAdapter(
+                  child: AuWalletCoinRow(
+                    key: ValueKey('au-coin-row-wallet-$wallet'),
+                    hideIfEmpty: context
+                        .watch<SettingsBloc>()
+                        .state
+                        .hideZeroBalanceAssets,
+                  ),
+                );
+              }
+              return const SliverToBoxAdapter(
+                child: Padding(
+                  // The same gap as between the other coin rows.
+                  padding: EdgeInsets.only(top: 10),
+                  child: AuOfferCoinRow(),
+                ),
               );
             },
           ),

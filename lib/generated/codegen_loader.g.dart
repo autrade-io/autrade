@@ -1223,6 +1223,12 @@ abstract class  LocaleKeys {
   static const auiSaleErrUsed = 'auiSaleErrUsed';
   static const auiSaleErrGeneric = 'auiSaleErrGeneric';
   static const auiSalePayNote = 'auiSalePayNote';
+  static const auiCoinOffer = 'auiCoinOffer';
+  static const auiCoinJoin = 'auiCoinJoin';
+  static const auiCoinHoldGives = 'auiCoinHoldGives';
+  static const auiCoinMember = 'auiCoinMember';
+  static const auiCoinHoldOnly = 'auiCoinHoldOnly';
+  static const auiCoinConfirming = 'auiCoinConfirming';
   static const auiSeedBrowserNote = 'auiSeedBrowserNote';
   static const auiSwapKeepOpenNote = 'auiSwapKeepOpenNote';
   static const auiSwapDoneInWallet = 'auiSwapDoneInWallet';
