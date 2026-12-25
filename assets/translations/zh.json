@@ -1244,6 +1244,7 @@
   "auiCoinHoldOnly": "仅持有",
   "auiCoinConfirming": "{} 仍在等待确认",
   "auiCoinLinkedFrom": "已关联地址 {}",
+  "auiAuClubMember": "你是 AU 俱乐部会员。你的手续费为 0.05%。",
   "auiSeedBrowserNote": "你的钱包只保存在这个浏览器中。清除 Cookie 和网站数据，或换到另一台设备，都会让它从浏览器中消失。你的资金仍在区块链上，助记词可以恢复同一个钱包和相同的地址。请把助记词安全地离线保存。",
   "auiSwapKeepOpenNote": "交换正在进行中。在它完成之前，请保持此页面打开，不要清除此浏览器的网站数据：交换的进度（包括出现问题时的自动退款）都保存在这个浏览器中。",
   "auiSwapDoneInWallet": "你的 {} 已经在你的钱包里。你可以留在这里，也可以点「发送」把它转到其他钱包或交易所。",

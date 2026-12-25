@@ -1230,6 +1230,7 @@ abstract class  LocaleKeys {
   static const auiCoinHoldOnly = 'auiCoinHoldOnly';
   static const auiCoinConfirming = 'auiCoinConfirming';
   static const auiCoinLinkedFrom = 'auiCoinLinkedFrom';
+  static const auiAuClubMember = 'auiAuClubMember';
   static const auiSeedBrowserNote = 'auiSeedBrowserNote';
   static const auiSwapKeepOpenNote = 'auiSwapKeepOpenNote';
   static const auiSwapDoneInWallet = 'auiSwapDoneInWallet';

@@ -145,6 +145,45 @@ class AuCoinLogo extends StatelessWidget {
   }
 }
 
+/// The gold check mark and words of an AU club member: small in the wallet
+/// row, larger and bold on the AU discount page.
+class AuMemberMark extends StatelessWidget {
+  const AuMemberMark({super.key, required this.text, this.large = false});
+
+  final String text;
+  final bool large;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = autradeHeadingColor(context);
+    final theme = Theme.of(context);
+    final style = large
+        ? theme.textTheme.titleSmall?.copyWith(
+            color: color,
+            fontWeight: FontWeight.w700,
+            height: 1.4,
+          )
+        : theme.textTheme.bodySmall?.copyWith(
+            color: color,
+            fontWeight: FontWeight.w700,
+          );
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: large
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.center,
+      children: [
+        Padding(
+          padding: EdgeInsets.only(top: large ? 1 : 0),
+          child: Icon(Icons.verified, size: large ? 20 : 16, color: color),
+        ),
+        SizedBox(width: large ? 8 : 4),
+        Flexible(child: Text(text, style: style)),
+      ],
+    );
+  }
+}
+
 /// The gold outlined "Join the AU members club" button.
 class AuJoinClubButton extends StatelessWidget {
   const AuJoinClubButton({super.key});
@@ -467,20 +506,9 @@ class _AuWalletCoinRowState extends State<AuWalletCoinRow> {
       ],
       const SizedBox(height: 4),
       if (state == AuCoinRowState.member)
-        Row(
+        AuMemberMark(
           key: const Key('au-coin-member'),
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.verified, size: 16, color: autradeHeadingColor(context)),
-            const SizedBox(width: 4),
-            Text(
-              LocaleKeys.auiCoinMember.tr(),
-              style: small?.copyWith(
-                color: autradeHeadingColor(context),
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
+          text: LocaleKeys.auiCoinMember.tr(),
         )
       else
         Text(

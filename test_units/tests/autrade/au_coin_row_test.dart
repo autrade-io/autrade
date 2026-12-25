@@ -11,6 +11,8 @@ import 'package:web_dex/bloc/settings/settings_event.dart';
 import 'package:web_dex/bloc/settings/settings_state.dart';
 import 'package:web_dex/model/stored_settings.dart';
 import 'package:web_dex/services/au_discount/au_discount_service.dart';
+import 'package:web_dex/services/au_hold/au_sale_service.dart';
+import 'package:web_dex/views/autrade_info/au_hold_card.dart';
 import 'package:web_dex/views/wallet/wallet_page/common/au_coin_row.dart';
 
 class _Settings extends Cubit<SettingsState> implements SettingsBloc {
@@ -125,6 +127,7 @@ const _newKeys = [
   'auiCoinHoldOnly',
   'auiCoinConfirming',
   'auiCoinLinkedFrom',
+  'auiAuClubMember',
 ];
 
 void testAuCoinRow() {
@@ -471,6 +474,77 @@ void testAuCoinRow() {
       expect(_balanceText(tester), auAmountText('0.0017'));
       expect(find.byKey(const Key('au-coin-member')), findsOneWidget);
       expect(find.byKey(const Key('au-coin-join')), findsNothing);
+      await _finish(tester);
+    });
+
+    Future<void> pumpSale(
+      WidgetTester tester, {
+      String? linked,
+      AuDiscountProof? proof,
+    }) async {
+      await tester.runAsync(() async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: AuSaleSection(
+                  service: AuSaleService(
+                    client: MockClient((_) async => throw Exception('down')),
+                    saleUrl: 'http://127.0.0.1:8788/',
+                  ),
+                  linkedAddress: ValueNotifier<String?>(linked),
+                  proof: ValueNotifier<AuDiscountProof?>(proof),
+                ),
+              ),
+            ),
+          ),
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+      await tester.pump();
+    }
+
+    testWidgets('AU page, member: one gold line, no offer or buy button', (
+      tester,
+    ) async {
+      await pumpSale(
+        tester,
+        linked: _externalAddress,
+        proof: _proof(_externalAddress),
+      );
+      expect(find.byKey(const Key('au-club-member')), findsOneWidget);
+      expect(find.text('auiAuClubMember'), findsOneWidget);
+      expect(find.byIcon(Icons.verified), findsOneWidget);
+      // Why AU is not traded yet moves under "For advanced users".
+      expect(find.byKey(const Key('au-club-member-advanced')), findsOneWidget);
+      expect(find.text('auiSaleTitle'), findsNothing);
+      expect(find.text('auiSaleStart'), findsNothing);
+      expect(find.byKey(const Key('au-sale-unreachable')), findsNothing);
+      await _finish(tester);
+    });
+
+    testWidgets('AU page, no discount: "Don\'t have AU?" as before', (
+      tester,
+    ) async {
+      await pumpSale(tester);
+      expect(find.byKey(const Key('au-club-member')), findsNothing);
+      expect(find.text('auiSaleTitle'), findsOneWidget);
+      expect(find.text('auiSaleStart'), findsOneWidget);
+      expect(find.byKey(const Key('au-sale-unreachable')), findsOneWidget);
+      // An expired proof or one for another address is no membership.
+      await tester.pumpWidget(const SizedBox());
+      await pumpSale(
+        tester,
+        linked: _sampleAddress,
+        proof: _proof(_externalAddress),
+      );
+      expect(find.byKey(const Key('au-club-member')), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      await pumpSale(
+        tester,
+        proof: _proof(_externalAddress, left: const Duration(minutes: -1)),
+      );
+      expect(find.byKey(const Key('au-club-member')), findsNothing);
       await _finish(tester);
     });
 

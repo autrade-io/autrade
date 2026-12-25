@@ -1244,6 +1244,7 @@
   "auiCoinHoldOnly": "Solo para guardar",
   "auiCoinConfirming": "{} aún por confirmar",
   "auiCoinLinkedFrom": "Dirección vinculada {}",
+  "auiAuClubMember": "Eres miembro del club AU. Tu comisión es del 0,05%.",
   "auiSeedBrowserNote": "Tu monedero solo está en este navegador. Borrar las cookies y los datos de sitios, o cambiar de dispositivo, lo elimina del navegador. Tus fondos siguen en la blockchain, y tu frase semilla restaura el mismo monedero con las mismas direcciones. Guarda la frase semilla en un lugar seguro y sin conexión.",
   "auiSwapKeepOpenNote": "Hay un intercambio en curso. Mantén esta página abierta y no borres los datos de sitios de este navegador hasta que termine: el progreso del intercambio, incluido el reembolso automático si algo falla, se guarda en este navegador.",
   "auiSwapDoneInWallet": "Tus {} ya están en tu monedero. Puedes dejarlos aquí o tocar Enviar para moverlos a otro monedero o exchange.",

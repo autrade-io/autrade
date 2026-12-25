@@ -13,6 +13,7 @@ import 'package:web_dex/services/au_hold/au_hold_wallet.dart';
 import 'package:web_dex/services/au_hold/au_sale_service.dart';
 import 'package:web_dex/views/autrade_info/au_discount_page.dart';
 import 'package:web_dex/views/autrade_info/info_page_parts.dart';
+import 'package:web_dex/views/wallet/wallet_page/common/au_coin_row.dart';
 
 /// The wallet's own AU address: hold only, with its balance and a button
 /// that signs the discount proof with no AurumCoin wallet.
@@ -262,9 +263,19 @@ String auHoldErrorText(String code) {
 /// "Don't have AU?": why AU is not traded yet, other ways to get it, and the
 /// one-time offer (0.001 AU for 0.001 BTC), when its service says it is open.
 class AuSaleSection extends StatefulWidget {
-  const AuSaleSection({super.key = const Key('au-sale-section'), this.service});
+  const AuSaleSection({
+    super.key = const Key('au-sale-section'),
+    this.service,
+    this.linkedAddress,
+    this.proof,
+  });
 
   final AuSaleService? service;
+
+  /// The AU address linked to this wallet for the discount, and the current
+  /// proof. Default: the app's AU discount keeper. Tests replace them.
+  final ValueNotifier<String?>? linkedAddress;
+  final ValueNotifier<AuDiscountProof?>? proof;
 
   @override
   State<AuSaleSection> createState() => _AuSaleSectionState();
@@ -274,6 +285,10 @@ class AuSaleSection extends StatefulWidget {
 /// polls an open order until it is finished.
 class _AuSaleSectionState extends State<AuSaleSection> {
   late final AuSaleService _service = widget.service ?? AuSaleService();
+  late final ValueNotifier<String?> _linked =
+      widget.linkedAddress ?? AuDiscountKeeper.instance.linkedAddress;
+  late final ValueNotifier<AuDiscountProof?> _proof =
+      widget.proof ?? auDiscountProof;
   AuSaleStatus? _status;
   bool _loaded = false;
   AuSaleOrder? _order;
@@ -433,6 +448,21 @@ class _AuSaleSectionState extends State<AuSaleSection> {
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
+    return ListenableBuilder(
+      listenable: Listenable.merge([_linked, _proof]),
+      builder: (context, _) {
+        final order = _order;
+        final member =
+            auCoinRowHasDiscount(_proof.value, _linked.value, DateTime.now()) &&
+            (order == null || order.finished);
+        return member ? const AuClubMemberNote() : _offer(context);
+      },
+    );
+  }
+
+  /// "Don't have AU?": why AU is not traded yet, the ways to get it and the
+  /// one-time offer, for a wallet with no AU discount.
+  Widget _offer(BuildContext context) {
     final theme = Theme.of(context);
     final body = theme.textTheme.bodyMedium?.copyWith(height: 1.5);
     final status = _status;
@@ -521,6 +551,32 @@ class _AuSaleSectionState extends State<AuSaleSection> {
                 style: body?.copyWith(color: theme.colorScheme.error),
               ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+/// In place of "Don't have AU?" for a wallet with an active AU discount:
+/// one gold line with the member mark, and why AU is not traded yet under
+/// "For advanced users".
+class AuClubMemberNote extends StatelessWidget {
+  const AuClubMemberNote({super.key = const Key('au-club-member')});
+
+  @override
+  Widget build(BuildContext context) {
+    EasyLocalization.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AuMemberMark(text: LocaleKeys.auiAuClubMember.tr(), large: true),
+          const SizedBox(height: 6),
+          AuHoldAdvanced(
+            key: const Key('au-club-member-advanced'),
+            text: LocaleKeys.auiSaleWhy.tr(),
+          ),
         ],
       ),
     );
