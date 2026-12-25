@@ -1,4 +1,6 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:web_dex/generated/codegen_loader.g.dart';
 import 'package:app_theme/app_theme.dart';
 import 'package:web_dex/common/screen.dart';
 
@@ -209,7 +211,7 @@ class AppDialog {
             // If childBuilder throws an error, show a fallback widget
             return Center(
               child: Text(
-                'Error building dialog content: $e',
+                LocaleKeys.auiErrorWithDetails.tr(args: ['$e']),
                 style: Theme.of(context).textTheme.bodyMedium,
                 textAlign: TextAlign.center,
               ),

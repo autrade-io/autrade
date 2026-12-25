@@ -245,7 +245,7 @@ class _SearchableDropdownState extends State<_SearchableDropdown> {
                 focusNode: _focusNode,
                 autofocus: true,
                 decoration: InputDecoration(
-                  hintText: 'Search',
+                  hintText: LocaleKeys.search.tr(),
                   hintStyle: textTheme.bodySmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),

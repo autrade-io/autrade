@@ -1,6 +1,8 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:web_dex/generated/codegen_loader.g.dart';
 import 'package:web_dex/shared/ui/ui_tab_bar/ui_tab.dart';
 import 'package:web_dex/shared/ui/ui_tab_bar/ui_tab_bar.dart';
 
@@ -41,19 +43,19 @@ class _FiatTabBarState extends State<FiatTabBar> {
       tabs: [
         UiTab(
           key: const Key('fiat-form-tab'),
-          text: 'Form',
+          text: LocaleKeys.auiFiatFormTab.tr(),
           isSelected: widget.currentTabIndex == 0,
           onClick: () => widget.onTabClick(0),
         ),
         UiTab(
           key: const Key('fiat-second-tab'),
-          text: 'In Progress',
+          text: LocaleKeys.inProgress.tr(),
           isSelected: widget.currentTabIndex == 1,
           onClick: () => widget.onTabClick(1),
         ),
         UiTab(
           key: const Key('fiat-third-tab'),
-          text: 'History',
+          text: LocaleKeys.history.tr(),
           isSelected: widget.currentTabIndex == 2,
           onClick: () => widget.onTabClick(2),
         ),

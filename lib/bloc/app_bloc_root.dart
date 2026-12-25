@@ -4,6 +4,7 @@ import 'package:app_theme/app_theme.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:web_dex/shared/widgets/locale_rebuilder.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:komodo_defi_sdk/komodo_defi_sdk.dart';
@@ -356,6 +357,8 @@ class _MyAppViewState extends State<_MyAppView> {
       supportedLocales: context.supportedLocales,
       routeInformationParser: _routeInformationParser,
       backButtonDispatcher: _airDexBackButtonDispatcher,
+      builder: (context, child) =>
+          LocaleRebuilder(child: child ?? const SizedBox.shrink()),
     );
   }
 

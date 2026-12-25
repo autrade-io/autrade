@@ -255,7 +255,7 @@ class _ExpandedView extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: 8.0, top: 8.0),
             child: Text(
-              'Available on Networks:',
+              LocaleKeys.auiAvailableOnNetworks.tr(),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.secondary,
               ),

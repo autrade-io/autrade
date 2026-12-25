@@ -1259,5 +1259,24 @@ abstract class  LocaleKeys {
   static const auiOrderBookTotal = 'auiOrderBookTotal';
   static const auiOrderBookSpread = 'auiOrderBookSpread';
   static const auiReportErrUnreachable = 'auiReportErrUnreachable';
+  static const auiBasedOn = 'auiBasedOn';
+  static const auiKeyCount = 'auiKeyCount';
+  static const auiKeyPath = 'auiKeyPath';
+  static const auiDerivationPath = 'auiDerivationPath';
+  static const auiCopyPubkey = 'auiCopyPubkey';
+  static const auiPrivateKey = 'auiPrivateKey';
+  static const auiNoCoinsFound = 'auiNoCoinsFound';
+  static const auiAvailableOnNetworks = 'auiAvailableOnNetworks';
+  static const auiFiatFormTab = 'auiFiatFormTab';
+  static const auiNftEnableChains = 'auiNftEnableChains';
+  static const auiErrorWithDetails = 'auiErrorWithDetails';
+  static const auiAssetNotFound = 'auiAssetNotFound';
+  static const auiConfigUpdateError = 'auiConfigUpdateError';
+  static const auiLoading = 'auiLoading';
+  static const auiFullAmountFee = 'auiFullAmountFee';
+  static const auiReportTooltip = 'auiReportTooltip';
+  static const auiQuitTitle = 'auiQuitTitle';
+  static const auiQuitText = 'auiQuitText';
+  static const auiYes = 'auiYes';
 
 }

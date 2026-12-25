@@ -2,7 +2,9 @@ import 'dart:io'
     if (dart.library.js_interop) 'window_close_handler_exit_stub.dart';
 
 import 'package:flutter/foundation.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:web_dex/generated/codegen_loader.g.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_window_close/flutter_window_close.dart';
 import 'package:get_it/get_it.dart';
@@ -106,18 +108,16 @@ class _WindowCloseHandlerState extends State<WindowCloseHandler>
             context: context,
             builder: (context) {
               return AlertDialog(
-                title: const Text('Do you really want to quit?'),
-                content: const Text(
-                  'This will close AuTrade and stop all trading activities.',
-                ),
+                title: Text(LocaleKeys.auiQuitTitle.tr()),
+                content: Text(LocaleKeys.auiQuitText.tr()),
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(false),
-                    child: const Text('Cancel'),
+                    child: Text(LocaleKeys.cancel.tr()),
                   ),
                   ElevatedButton(
                     onPressed: () => Navigator.of(context).pop(true),
-                    child: const Text('Yes'),
+                    child: Text(LocaleKeys.auiYes.tr()),
                   ),
                 ],
               );

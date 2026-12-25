@@ -134,9 +134,7 @@ class _WithdrawFormState extends State<WithdrawForm> {
                   context: context,
                   builder: (context) => AlertDialog(
                     title: Text(LocaleKeys.userActionRequired.tr()),
-                    content: const Text(
-                      'Since you\'re sending your full amount, the network fee will be deducted from the amount. Do you agree?',
-                    ),
+                    content: Text(LocaleKeys.auiFullAmountFee.tr()),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.of(context).pop(false),

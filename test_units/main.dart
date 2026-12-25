@@ -59,6 +59,7 @@ import 'tests/autrade/au_path_test.dart';
 import 'tests/autrade/landing_page_test.dart';
 import 'tests/autrade/own_look_test.dart';
 import 'tests/autrade/rtl_isolates_test.dart';
+import 'tests/autrade/one_language_test.dart';
 import 'tests/autrade/terms_consent_test.dart';
 import 'tests/autrade/trading_status_test.dart';
 import 'tests/autrade/unmirrored_icons_test.dart';
@@ -106,6 +107,7 @@ void main() {
     testEthNodes();
     testMobileSettingsMenu();
     testRtlIsolates();
+    testOneLanguage();
     testComingSoonScroll();
     testOwnLook();
     testLandingPage();

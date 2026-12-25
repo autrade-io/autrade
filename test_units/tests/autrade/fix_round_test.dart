@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:web_dex/generated/codegen_loader.g.dart';
 import 'package:web_dex/app_config/app_config.dart';
 import 'package:web_dex/bloc/version_info/version_info_bloc.dart';
 import 'package:web_dex/services/feedback/app_feedback_wrapper.dart';
@@ -255,7 +256,8 @@ void testFixRound() {
       ),
     );
     expect(find.byKey(const Key('autrade-attribution')), findsOneWidget);
-    expect(find.text('Based on AuTrade.io and AurumCoin'), findsOneWidget);
+    // Shown through the translations (the key is shown when none loaded).
+    expect(find.text(LocaleKeys.auiBasedOn), findsOneWidget);
   });
 
   test('the app uses the hosted relay and its published key', () {

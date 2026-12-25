@@ -273,7 +273,7 @@ class AddressBalanceCard extends StatelessWidget {
                       ),
                       if (pubkey.derivationPath != null)
                         Text(
-                          'Derivation: ${pubkey.derivationPath}',
+                          '${LocaleKeys.auiDerivationPath.tr()}: ${pubkey.derivationPath}',
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                     ],

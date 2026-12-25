@@ -184,8 +184,8 @@ class _PortfolioGrowthChartState extends State<PortfolioGrowthChart> {
                 if (isChartLoading)
                   Container(
                     clipBehavior: Clip.none,
-                    child: const LinearProgressIndicator(
-                      semanticsLabel: 'Linear progress indicator',
+                    child: LinearProgressIndicator(
+                      semanticsLabel: LocaleKeys.auiLoading.tr(),
                     ),
                   ),
               ],

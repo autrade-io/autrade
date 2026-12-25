@@ -123,7 +123,7 @@ class _NftTxnDesktopFiltersState extends State<NftTxnDesktopFilters> {
                 ),
                 const SizedBox(width: 24),
                 MultiSelectDropdownButton<NftTransactionStatuses>(
-                  title: 'Status',
+                  title: LocaleKeys.status.tr(),
                   items: NftTransactionStatuses.values,
                   displayItem: (p0) => p0.toString(),
                   selectedItems: state.filters.statuses,
@@ -136,7 +136,7 @@ class _NftTxnDesktopFiltersState extends State<NftTxnDesktopFilters> {
                 ),
                 const SizedBox(width: 8),
                 MultiSelectDropdownButton<NftBlockchains>(
-                  title: 'Blockchain',
+                  title: LocaleKeys.blockchain.tr(),
                   items: NftBlockchains.values,
                   displayItem: (p0) => p0.toString(),
                   selectedItems: state.filters.blockchain,

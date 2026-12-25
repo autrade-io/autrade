@@ -207,7 +207,7 @@ class MainLayoutFab extends StatelessWidget {
     // from Settings, so there is no floating report button.
     final Widget? feedbackFab = autradeFloatingReportButton
         ? Tooltip(
-            message: 'Report a bug or feedback',
+            message: LocaleKeys.auiReportTooltip.tr(),
             child: SizedBox.square(
               dimension: isMini ? 48 : 58,
               child: UiGradientButton(

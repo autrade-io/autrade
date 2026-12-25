@@ -97,7 +97,13 @@ class PriceChartPage extends StatelessWidget {
                   child: BlocBuilder<PriceChartBloc, PriceChartState>(
                     builder: (context, state) {
                       if (state.status == PriceChartStatus.failure) {
-                        return Center(child: Text('Error: ${state.error}'));
+                        return Center(
+                          child: Text(
+                            LocaleKeys.auiErrorWithDetails.tr(
+                              args: ['${state.error}'],
+                            ),
+                          ),
+                        );
                       } else if (state.status == PriceChartStatus.loading &&
                           !state.hasData) {
                         return const Center(child: CircularProgressIndicator());

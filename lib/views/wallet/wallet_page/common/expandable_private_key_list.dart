@@ -203,7 +203,7 @@ class _PrivateKeyAssetSectionState extends State<PrivateKeyAssetSection> {
               Text(widget.assetId.id, style: theme.textTheme.headlineMedium),
               // Key count - using bodySmall for 12px secondary text
               Text(
-                '$displayCount key${displayCount > 1 ? 's' : ''}',
+                LocaleKeys.auiKeyCount.tr(args: ['$displayCount']),
                 style: theme.textTheme.bodySmall,
               ),
             ],
@@ -236,7 +236,7 @@ class _PrivateKeyAssetSectionState extends State<PrivateKeyAssetSection> {
                         style: theme.textTheme.titleMedium,
                       ),
                       Text(
-                        '$displayCount key${displayCount > 1 ? 's' : ''}',
+                        LocaleKeys.auiKeyCount.tr(args: ['$displayCount']),
                         style: theme.textTheme.bodySmall,
                       ),
                     ],
@@ -318,7 +318,7 @@ class _PrivateKeyListItemState extends State<PrivateKeyListItem> {
           children: [
             if (derivationPath != null) ...[
               _buildDetailRow(
-                label: 'Path',
+                label: LocaleKeys.auiKeyPath.tr(),
                 labelStyle: labelStyle,
                 labelWidth: labelWidth,
                 value: AutoScrollText(
@@ -347,7 +347,7 @@ class _PrivateKeyListItemState extends State<PrivateKeyListItem> {
                     );
                   },
                   visualDensity: VisualDensity.compact,
-                  tooltip: 'Copy address',
+                  tooltip: LocaleKeys.auiAuCopyAddress.tr(),
                 ),
               ],
             ),
@@ -372,14 +372,14 @@ class _PrivateKeyListItemState extends State<PrivateKeyListItem> {
                       );
                     },
                     visualDensity: VisualDensity.compact,
-                    tooltip: 'Copy pubkey',
+                    tooltip: LocaleKeys.auiCopyPubkey.tr(),
                   ),
                 ],
               ),
             ],
             const SizedBox(height: 6),
             _buildDetailRow(
-              label: 'Private key',
+              label: LocaleKeys.auiPrivateKey.tr(),
               labelStyle: labelStyle,
               labelWidth: labelWidth,
               value: AutoScrollText(
@@ -501,7 +501,7 @@ class _PrivateKeyListItemState extends State<PrivateKeyListItem> {
                   ),
                   if (widget.privateKey.hdInfo?.derivationPath != null) ...[
                     Text(
-                      'Path: ${widget.privateKey.hdInfo!.derivationPath}',
+                      '${LocaleKeys.auiKeyPath.tr()}: ${widget.privateKey.hdInfo!.derivationPath}',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     const SizedBox(height: 8),

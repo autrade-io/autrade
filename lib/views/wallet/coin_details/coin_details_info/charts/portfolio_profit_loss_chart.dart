@@ -219,8 +219,8 @@ class PortfolioProfitLossChartState extends State<PortfolioProfitLossChart> {
                 if (!isSuccess || isUpdating)
                   Container(
                     clipBehavior: Clip.none,
-                    child: const LinearProgressIndicator(
-                      semanticsLabel: 'Linear progress indicator',
+                    child: LinearProgressIndicator(
+                      semanticsLabel: LocaleKeys.auiLoading.tr(),
                     ),
                   ),
               ],

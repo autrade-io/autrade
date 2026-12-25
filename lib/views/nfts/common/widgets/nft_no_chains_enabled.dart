@@ -1,4 +1,6 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:web_dex/generated/codegen_loader.g.dart';
 import 'package:web_dex/views/nfts/common/widgets/nft_no_login.dart';
 
 class NftNoChainsEnabled extends StatelessWidget {
@@ -11,9 +13,7 @@ class NftNoChainsEnabled extends StatelessWidget {
       children: [
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 300),
-          child: const NftNoLogin(
-            text: 'Please enable NFT protocol assets in the wallet. Enable chains like ETH, BNB, AVAX, MATIC, or FTM to view your NFTs.',
-          ),
+          child: NftNoLogin(text: LocaleKeys.auiNftEnableChains.tr()),
         ),
       ],
     );

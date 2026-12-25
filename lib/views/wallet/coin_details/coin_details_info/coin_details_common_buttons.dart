@@ -403,7 +403,7 @@ class ZhtlcConfigButton extends StatelessWidget {
     if (asset == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Asset ${coin.id.id} not found'),
+          content: Text(LocaleKeys.auiAssetNotFound.tr(args: [coin.id.id])),
           backgroundColor: Theme.of(context).colorScheme.error,
         ),
       );
@@ -426,7 +426,7 @@ class ZhtlcConfigButton extends StatelessWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error updating configuration: $e'),
+            content: Text(LocaleKeys.auiConfigUpdateError.tr(args: ['$e'])),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
@@ -463,5 +463,5 @@ class ZhtlcConfigButton extends StatelessWidget {
 /// in the light theme and a gold tint in the dark theme.
 Color coinActionButtonColor(ThemeData themeData) =>
     themeData.brightness == Brightness.dark
-        ? autradeGold.withValues(alpha: 0.2)
-        : themeData.colorScheme.tertiary;
+    ? autradeGold.withValues(alpha: 0.2)
+    : themeData.colorScheme.tertiary;

@@ -21,7 +21,10 @@ class AppVersionNumber extends StatelessWidget {
           if (state is VersionInfoLoading) {
             return const Center(child: CircularProgressIndicator());
           }
-          if (state is VersionInfoError) return Text('Error: ${state.message}');
+          if (state is VersionInfoError)
+            return Text(
+              LocaleKeys.auiErrorWithDetails.tr(args: [state.message]),
+            );
           return const SizedBox.shrink();
         },
       ),
@@ -169,8 +172,9 @@ class _MetadataRow extends StatelessWidget {
 }
 
 /// The author attribution that ADDITIONAL-TERMS (GPL-3.0 section 7(b))
-/// requires on an About or version screen. Its words and links stay in
-/// English in every language, as written there.
+/// requires on an About or version screen. The words are shown in the
+/// app language (ADDITIONAL-TERMS allows this); [text] is the English
+/// original, and the names and links stay as written there.
 class AutradeAttribution extends StatelessWidget {
   const AutradeAttribution({super.key});
 
@@ -196,7 +200,7 @@ class AutradeAttribution extends StatelessWidget {
         runSpacing: 2,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Text(text, style: style),
+          Text(LocaleKeys.auiBasedOn.tr(), style: style),
           for (final (label, url) in links)
             Link(
               uri: Uri.parse(url),

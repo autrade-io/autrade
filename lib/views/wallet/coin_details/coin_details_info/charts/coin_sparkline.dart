@@ -22,7 +22,9 @@ class CoinSparkline extends StatelessWidget {
             snapshot.hasError) {
           return const SizedBox.shrink();
         } else if (snapshot.hasError) {
-          return Text('Error: ${snapshot.error}');
+          return Text(
+            LocaleKeys.auiErrorWithDetails.tr(args: ['${snapshot.error}']),
+          );
         } else if (!snapshot.hasData || (snapshot.data?.isEmpty ?? true)) {
           return const SizedBox.shrink();
         } else {
