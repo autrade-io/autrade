@@ -55,6 +55,11 @@ CLTV/CSV.
 - **Data kept** (SQLite, mode 600): orders with the AU address, our BTC
   address, payment txids, paying addresses, AU txid and times. No IP address
   is stored. `npm run export` writes the records as CSV for the books.
+- **Deleted after 7 years:** once a day the service deletes finished orders
+  (delivered or expired) whose last change is more than 7 years old
+  (7 x 365.25 days). Orders that are open or wait for a person are kept.
+  The BTC address counter is kept, so a deposit address is never reused.
+  After the delete, that AU address could use the offer again.
 
 ## Settings (environment)
 

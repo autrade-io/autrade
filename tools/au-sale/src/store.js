@@ -187,6 +187,26 @@ export class SaleStore {
   /** @returns {object[]} Every order, oldest first (for export and review). */
   all() { return this.db.prepare("SELECT * FROM orders ORDER BY created_at").all().map((r) => this.#row(r)); }
 
+  /**
+   * Deletes finished orders (delivered, or expired) whose last change is
+   * before cutoff, and old rows of the earlier used_payers rule. Orders that
+   * are still open or wait for a person (needs_review, sending, paid) are
+   * kept. The BTC address counter is kept, so a deposit address is never
+   * given out again. secure_delete overwrites the deleted rows.
+   * @param {number} cutoff Unix seconds.
+   * @returns {number} How many orders were deleted.
+   */
+  deleteFinishedBefore(cutoff) {
+    return this.tx(() => {
+      // Keep the counter past every index used so far, before the rows go.
+      const max = this.db.prepare("SELECT MAX(btc_index) AS m FROM orders").get().m;
+      if (max != null) this.skipToIndex(Number(max) + 1);
+      const n = this.db.prepare("DELETE FROM orders WHERE state IN (?, ?) AND updated_at < ?").run(STATES.delivered, STATES.expired, cutoff).changes;
+      this.db.prepare("DELETE FROM used_payers WHERE at < ?").run(cutoff);
+      return Number(n);
+    });
+  }
+
   /** Database row -> order object with camelCase fields; null stays null. */
   #row(r) {
     if (!r) return null;

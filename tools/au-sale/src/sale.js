@@ -26,6 +26,8 @@ export const DEFAULTS = Object.freeze({
   unconfirmedMaxSec: 86400, // a payment still unconfirmed after a day goes to review
   lateWatchSec: 604800,     // expired orders are still watched for a week, so a late payment reaches a person
   lateCheckEverySec: 600,   // and checked every 10 minutes, to spare the BTC backend
+  recordKeepSec: 220903200, // sale records are kept 7 years (7 x 365.25 days), then deleted
+  recordCheckEverySec: 86400, // checked once a day
   maxOpenOrders: 200,
   maxDeliveriesPerDay: 50,
   auP2pkhVersion: 0x00
@@ -96,6 +98,7 @@ export class AuSale {
     this.stock = "unknown"; // available | low | unknown
     this.btcTip = null;     // BTC block height last read from the backend
     this.busy = false;
+    this.lastRecordCheck = null; // when old records were last checked (see deleteOldRecords)
     // A send that started before a crash or restart may or may not have gone out.
     for (const o of store.inStates([STATES.sending])) store.update(o.id, { state: STATES.review, reviewReason: "SEND_UNCERTAIN" }, this.now());
   }
@@ -203,9 +206,25 @@ export class AuSale {
       await this.checkPayments();
       await this.checkLatePayments();
       await this.deliver();
+      this.deleteOldRecords();
     } finally {
       this.busy = false;
     }
+  }
+
+  /**
+   * Deletes finished orders older than recordKeepSec (7 years), at most once
+   * every recordCheckEverySec. Open orders and orders that wait for a person
+   * are kept. After the delete, an AU address could use the offer again.
+   * @returns {number} How many orders were deleted in this call.
+   */
+  deleteOldRecords() {
+    const now = this.now();
+    if (this.lastRecordCheck != null && now - this.lastRecordCheck < this.opt.recordCheckEverySec) return 0;
+    this.lastRecordCheck = now;
+    const n = this.store.deleteFinishedBefore(now - this.opt.recordKeepSec);
+    if (n > 0) this.log(`deleted ${n} sale records older than 7 years`);
+    return n;
   }
 
   /**
