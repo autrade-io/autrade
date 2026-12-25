@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:web_dex/shared/utils/ltr_amount.dart';
 import 'package:web_dex/views/coming_soon/coming_soon_page.dart';
 
 /// Removes text already inside left-to-right isolates (U+2066 .. U+2069).
@@ -37,7 +38,40 @@ void testRtlIsolates() {
       });
       expect(bad, isEmpty);
     });
+
+    test('$locale: an amount and its unit stay together, left to right', () {
+      final map =
+          jsonDecode(
+                File('assets/translations/$locale.json').readAsStringSync(),
+              )
+              as Map<String, dynamic>;
+      // "0.001 AU", "{} BTC", "1 mAU": the number and the unit must sit in
+      // one left-to-right isolate, or the line shows "BTC 0.001".
+      final amount = RegExp(
+        r'(\{\}|\d[\d.,]*)\s\u2066?(m?AU|BTC|ETH|USDC|sats?|gwei|USD)(?![A-Za-z])',
+      );
+      final bad = <String>[];
+      map.forEach((key, value) {
+        if (value is! String) return;
+        for (final m in amount.allMatches(value)) {
+          final before = m.start > 0 ? value[m.start - 1] : '';
+          if (before != '\u2066') bad.add('$key: ${m[0]}');
+        }
+      });
+      expect(bad, isEmpty);
+    });
   }
+
+  test('sale and AU screens build amounts with ltrAmount', () {
+    expect(ltrAmount('0.00100000', 'BTC'), '\u20660.00100000 BTC\u2069');
+    for (final path in [
+      'lib/views/autrade_info/au_hold_card.dart',
+      'lib/views/wallet/wallet_page/common/au_coin_row.dart',
+    ]) {
+      final src = File(path).readAsStringSync();
+      expect(RegExp(r"\} (AU|BTC)'").hasMatch(src), isFalse, reason: path);
+    }
+  });
 }
 
 void testComingSoonScroll() {

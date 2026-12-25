@@ -10,6 +10,7 @@ import 'package:web_dex/services/au_discount/au_discount_keeper.dart';
 import 'package:web_dex/services/au_discount/au_discount_service.dart';
 import 'package:web_dex/services/au_hold/au_hold_wallet.dart';
 import 'package:web_dex/shared/constants.dart';
+import 'package:web_dex/shared/utils/ltr_amount.dart';
 import 'package:web_dex/shared/widgets/autrade_logo.dart';
 import 'package:web_dex/shared/widgets/coin_item/coin_name.dart';
 import 'package:web_dex/shared/widgets/coin_item/coin_protocol_name.dart';
@@ -92,7 +93,7 @@ bool auCoinRowIsEmpty(AuBalance? balance) {
 
 /// An amount with the AU ticker, kept left to right inside right-to-left
 /// text so it reads "0.001 AU" in Hebrew and Arabic too.
-String auAmountText(String amount) => '\u2066$amount $auCoinTicker\u2069';
+String auAmountText(String amount) => ltrAmount(amount, auCoinTicker);
 
 /// Opens the AU discount screen; with [toSale] it scrolls to the one-time
 /// AU offer, as the Wallet page's AU card does.

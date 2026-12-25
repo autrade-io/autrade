@@ -11,6 +11,7 @@ import 'package:web_dex/services/au_discount/au_discount_keeper.dart';
 import 'package:web_dex/services/au_discount/au_discount_service.dart';
 import 'package:web_dex/services/au_hold/au_hold_wallet.dart';
 import 'package:web_dex/services/au_hold/au_sale_service.dart';
+import 'package:web_dex/shared/utils/ltr_amount.dart';
 import 'package:web_dex/views/autrade_info/au_discount_page.dart';
 import 'package:web_dex/views/autrade_info/info_page_parts.dart';
 import 'package:web_dex/views/wallet/wallet_page/common/au_coin_row.dart';
@@ -132,12 +133,12 @@ class _AuHoldAddressSectionState extends State<AuHoldAddressSection> {
                         LocaleKeys.auiHoldBalance.tr(),
                         balance == null
                             ? LocaleKeys.auiHoldBalanceUnknown.tr()
-                            : '${balance.confirmed} AU',
+                            : ltrAmount(balance.confirmed, 'AU'),
                       ),
                       if (balance != null && balance.waiting != '0')
                         (
                           LocaleKeys.auiHoldWaiting.tr(),
-                          '${balance.waiting} AU',
+                          ltrAmount(balance.waiting, 'AU'),
                         ),
                     ],
                   ),
@@ -528,7 +529,10 @@ class _AuSaleSectionState extends State<AuSaleSection> {
                   ),
                 },
                 rows: [
-                  (LocaleKeys.auiSaleSendTo.tr(), '${order.btcAmount} BTC'),
+                  (
+                    LocaleKeys.auiSaleSendTo.tr(),
+                    ltrAmount(order.btcAmount, 'BTC'),
+                  ),
                   (LocaleKeys.auiSaleToAddress.tr(), order.btcAddress),
                   (
                     LocaleKeys.auiSalePayBy.tr(),
