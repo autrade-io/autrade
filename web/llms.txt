@@ -195,8 +195,9 @@ The same status is in /fees/fees.json under `trading_status`.
   relay-btc1.
 - A maker can check the AU balance against their own AU node instead of
   trusting the relay, and anyone can run their own copy of the relay.
-- The relay sees the IP address and the AU address being checked. It is
-  configured to keep no lasting logs beyond what a request needs.
+- The relay sees the IP address and the AU address being checked. It keeps
+  no log of normal requests; requests blocked by its rate limit are logged
+  with their IP address for up to 30 days, to protect against attacks.
 
 ## Fee address
 
