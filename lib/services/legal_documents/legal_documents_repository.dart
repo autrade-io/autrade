@@ -21,10 +21,20 @@ class LegalDocumentsRepository {
 
   final AssetBundle _assetBundle;
 
+  /// The document in [languageCode] when a translation ships with the app,
+  /// otherwise the English document.
   Future<LegalDocumentContent> loadPreferredContent(
-    LegalDocumentType document,
-  ) async {
-    final bundled = await _assetBundle.loadString(document.assetPath);
+    LegalDocumentType document, {
+    String? languageCode,
+  }) async {
+    final localized = document.assetPathFor(languageCode);
+    String bundled;
+    try {
+      bundled = await _assetBundle.loadString(localized);
+    } catch (_) {
+      if (localized == document.assetPath) rethrow;
+      bundled = await _assetBundle.loadString(document.assetPath);
+    }
     return LegalDocumentContent(
       markdown: bundled,
       source: LegalDocumentSource.bundledAsset,

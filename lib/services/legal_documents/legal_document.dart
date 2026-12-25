@@ -30,6 +30,24 @@ enum LegalDocumentType {
     }
   }
 
+  /// The languages with a translation of this document, besides English.
+  /// The Terms of Service and the Privacy Notice are translated; the English
+  /// text stays the binding one.
+  static const translatedLanguages = {'ar', 'de', 'es', 'fr', 'he', 'ru', 'zh'};
+
+  bool get isTranslated =>
+      this == LegalDocumentType.termsOfService ||
+      this == LegalDocumentType.privacyNotice;
+
+  /// The bundled file for [languageCode], or the English file when this
+  /// document has no translation in that language.
+  String assetPathFor(String? languageCode) {
+    if (!isTranslated || languageCode == null) return assetPath;
+    if (!translatedLanguages.contains(languageCode)) return assetPath;
+    final name = assetPath.substring(assetPath.lastIndexOf('/') + 1);
+    return 'assets/legal/$languageCode/$name';
+  }
+
   String get githubPath {
     switch (this) {
       case LegalDocumentType.eula:

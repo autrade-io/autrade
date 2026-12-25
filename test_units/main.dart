@@ -50,6 +50,7 @@ import 'tests/autrade/au_hold_test.dart';
 import 'tests/autrade/dynamic_minimum_test.dart';
 import 'tests/autrade/fee_schedule_test.dart';
 import 'tests/autrade/legal_and_chart_test.dart';
+import 'tests/autrade/legal_translations_test.dart';
 import 'tests/autrade/locale_order_test.dart';
 import 'tests/autrade/maker_guards_test.dart';
 import 'tests/autrade/browser_notes_test.dart';
@@ -85,6 +86,7 @@ void main() {
     testDexFormColumns();
     testLocaleOrder();
     testLegalAndChart();
+    testLegalTranslations();
     testTranslationLoader();
     testAuDiscountService();
     testAuLinkToken();

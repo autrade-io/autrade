@@ -224,6 +224,13 @@ flutter:
     - assets/
     - assets/custom_icons/16px/
     - assets/legal/
+    - assets/legal/ar/
+    - assets/legal/de/
+    - assets/legal/es/
+    - assets/legal/fr/
+    - assets/legal/he/
+    - assets/legal/ru/
+    - assets/legal/zh/
     - assets/logo/
     - assets/fonts/
     - assets/flags/

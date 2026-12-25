@@ -64,10 +64,19 @@ class _LegalDocumentViewState extends State<LegalDocumentView> {
   Object? _loadingError;
   bool _isRefreshing = false;
 
+  String? _languageCode;
+
   @override
-  void initState() {
-    super.initState();
-    _loadDocument();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Load on first build, and again when the app language changes.
+    final code =
+        EasyLocalization.of(context)?.locale.languageCode ??
+        Localizations.maybeLocaleOf(context)?.languageCode;
+    if (_requestId == 0 || code != _languageCode) {
+      _languageCode = code;
+      _loadDocument();
+    }
   }
 
   @override
@@ -102,9 +111,8 @@ class _LegalDocumentViewState extends State<LegalDocumentView> {
 
     final markdown = Padding(
       padding: widget.padding,
-      // The legal texts are written in English. Lay them out left to right
-      // even when the app is in a right-to-left language, so punctuation
-      // stays at the end of each sentence.
+      // Right to left only for a Hebrew or Arabic text, so the English text
+      // keeps its punctuation at the end of each sentence in any app language.
       child: Directionality(
         textDirection: legalTextDirection(_content!.markdown),
         child: MarkdownBody(
@@ -205,6 +213,7 @@ class _LegalDocumentViewState extends State<LegalDocumentView> {
     try {
       final initialContent = await repository.loadPreferredContent(
         widget.document,
+        languageCode: _languageCode,
       );
       if (!mounted || requestId != _requestId) return;
 
