@@ -6,6 +6,7 @@ import 'package:web_dex/bloc/settings/settings_bloc.dart';
 import 'package:web_dex/common/screen.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
 import 'package:web_dex/model/settings_menu_value.dart';
+import 'package:web_dex/services/au_discount/au_discount_keeper.dart';
 import 'package:web_dex/services/au_discount/au_discount_service.dart';
 import 'package:web_dex/services/au_hold/au_hold_wallet.dart';
 import 'package:web_dex/shared/constants.dart';
@@ -49,12 +50,37 @@ enum AuCoinRowState {
   member,
 }
 
-AuCoinRowState auCoinRowState(AuBalance? balance) {
+/// The row's state. A wallet with an active AU discount is a member, from
+/// whichever address the discount uses (the wallet's own AU address or a
+/// linked AurumCoin address). Without one, 0.001 AU or more confirmed on the
+/// shown address also counts.
+AuCoinRowState auCoinRowState(AuBalance? balance, {bool discount = false}) {
+  if (discount) return AuCoinRowState.member;
   if (balance == null) return AuCoinRowState.unknown;
   return balance.meetsMinimum
       ? AuCoinRowState.member
       : AuCoinRowState.notMember;
 }
+
+/// True when [proof] gives this wallet the 0.05% rate now, from the address
+/// linked to it ([linked], when known).
+bool auCoinRowHasDiscount(
+  AuDiscountProof? proof,
+  String? linked,
+  DateTime now,
+) {
+  if (proof == null || !proof.discountAt(now)) return false;
+  return linked == null || proof.address == linked;
+}
+
+/// The address the row shows: the one linked for the discount, or else the
+/// wallet's own AU address.
+String? auCoinRowAddress({String? linked, String? hold}) => linked ?? hold;
+
+/// A short form of an AU address: "12SoE6…UKHc".
+String auShortAddress(String address) => address.length <= 12
+    ? address
+    : '${address.substring(0, 6)}\u2026${address.substring(address.length - 4)}';
 
 /// True when "Hide 0 balance assets" should hide the AU row: nothing
 /// confirmed and nothing on its way.
@@ -258,6 +284,8 @@ class AuWalletCoinRow extends StatefulWidget {
     this.hideIfEmpty = false,
     this.service,
     this.readAddress,
+    this.linkedAddress,
+    this.proof,
   });
 
   /// "Hide 0 balance assets" is on.
@@ -267,49 +295,112 @@ class AuWalletCoinRow extends StatefulWidget {
   /// Reads the wallet's AU address. Tests replace it.
   final Future<String> Function()? readAddress;
 
+  /// The AU address linked to this wallet for the discount, and the current
+  /// discount proof. Default: the app's AU discount keeper. Tests replace
+  /// them.
+  final ValueNotifier<String?>? linkedAddress;
+  final ValueNotifier<AuDiscountProof?>? proof;
+
   @override
   State<AuWalletCoinRow> createState() => _AuWalletCoinRowState();
 }
 
 class _AuWalletCoinRowState extends State<AuWalletCoinRow> {
   late final AuDiscountService _service = widget.service ?? AuDiscountService();
+  late final ValueNotifier<String?> _linked =
+      widget.linkedAddress ?? AuDiscountKeeper.instance.linkedAddress;
+  late final ValueNotifier<AuDiscountProof?> _proof =
+      widget.proof ?? auDiscountProof;
   AuBalance? _balance;
+
+  /// The address whose balance [_balance] is.
+  String? _shown;
+  String? _hold;
+  int _loads = 0;
 
   @override
   void initState() {
     super.initState();
+    _linked.addListener(_onChange);
+    _proof.addListener(_onChange);
+    if (widget.readAddress == null) {
+      // Reads which address this wallet's discount uses, as the Fees line
+      // does. It never throws.
+      final sdk = context.read<KomodoDefiSdk>();
+      AuDiscountKeeper.instance.refresh(sdk);
+    }
     _load();
   }
 
+  @override
+  void dispose() {
+    _linked.removeListener(_onChange);
+    _proof.removeListener(_onChange);
+    super.dispose();
+  }
+
+  /// The linked address or the discount changed: show the new address's
+  /// balance when it is another address, and redraw.
+  void _onChange() {
+    if (!mounted) return;
+    final want = auCoinRowAddress(linked: _linked.value, hold: _hold);
+    if (want != null && want != _shown) {
+      _load();
+    } else {
+      setState(() {});
+    }
+  }
+
   Future<void> _load() async {
+    final load = ++_loads;
     final reader = widget.readAddress;
     final KomodoDefiSdk? sdk = reader == null
         ? context.read<KomodoDefiSdk>()
         : null;
+    if (_hold == null) {
+      try {
+        _hold = reader != null
+            ? await reader()
+            : await AuHoldWallet.readAddress(sdk!);
+      } catch (_) {
+        // This wallet has no AU address of its own; a linked one still shows.
+      }
+    }
     try {
-      final address = reader != null
-          ? await reader()
-          : await AuHoldWallet.readAddress(sdk!);
+      final address = auCoinRowAddress(linked: _linked.value, hold: _hold);
+      if (address == null) return;
       final balance = await _service.balance(address);
-      if (mounted) setState(() => _balance = balance);
+      if (mounted && load == _loads) {
+        setState(() {
+          _shown = address;
+          _balance = balance;
+        });
+      }
     } catch (_) {
       // No AU address in this wallet, or the service can't be reached: the
-      // row shows "--" and the join button.
+      // row shows "--", and the join button unless the discount is active.
+      if (mounted && load == _loads) setState(() {});
     }
   }
 
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
-    final balance = _balance;
-    if (widget.hideIfEmpty && auCoinRowIsEmpty(balance)) {
+    final linked = _linked.value;
+    // A balance read for another address than the one to show now waits for
+    // the new read.
+    final balance = _shown == auCoinRowAddress(linked: linked, hold: _hold)
+        ? _balance
+        : null;
+    final discount = auCoinRowHasDiscount(_proof.value, linked, DateTime.now());
+    if (widget.hideIfEmpty && !discount && auCoinRowIsEmpty(balance)) {
       return const SizedBox.shrink();
     }
     final theme = Theme.of(context);
     final hideBalances = context.select(
       (SettingsBloc bloc) => bloc.state.hideBalances,
     );
-    final state = auCoinRowState(balance);
+    final state = auCoinRowState(balance, discount: discount);
     final amountStyle = isMobile
         ? theme.textTheme.headlineMedium
         : theme.textTheme.bodyMedium;
@@ -359,6 +450,17 @@ class _AuWalletCoinRowState extends State<AuWalletCoinRow> {
 
     final List<Widget> right = [
       Text(amount, key: const Key('au-coin-balance'), style: amountStyle),
+      if (linked != null && linked != _hold) ...[
+        const SizedBox(height: 2),
+        Text(
+          LocaleKeys.auiCoinLinkedFrom.tr(
+            args: ['\u2066${auShortAddress(linked)}\u2069'],
+          ),
+          key: const Key('au-coin-linked'),
+          style: small,
+          textAlign: TextAlign.end,
+        ),
+      ],
       if (waiting != null) ...[
         const SizedBox(height: 2),
         Text(waiting, key: const Key('au-coin-waiting'), style: small),

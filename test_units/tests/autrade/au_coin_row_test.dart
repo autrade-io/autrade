@@ -44,11 +44,41 @@ Map<String, Object> _balance(String confirmed, String waiting, bool meets) => {
 
 const _sampleAddress = '15fg4Kj5RNS8RoUnecYFEFp7FAL1SVFVMV';
 
+/// A public sample address standing for a linked AurumCoin address.
+const _externalAddress = '1BoatSLRHtKNngkdXEeobR76b53LETtpyT';
+
+/// A relay that answers each address with its own balance.
+AuDiscountService _relayByAddress(Map<String, Map<String, Object>> byAddress) =>
+    AuDiscountService(
+      client: MockClient((request) async {
+        final address = (jsonDecode(request.body) as Map)['address'];
+        final body = byAddress[address];
+        return body == null
+            ? http.Response(jsonEncode({'error': 'x'}), 503)
+            : http.Response(jsonEncode(body), 200);
+      }),
+      relayUrl: 'http://127.0.0.1:8787/',
+    );
+
+AuDiscountProof _proof(
+  String address, {
+  bool eligible = true,
+  bool applied = true,
+  Duration left = const Duration(minutes: 9),
+}) => AuDiscountProof(
+  address: address,
+  eligible: eligible,
+  applied: applied,
+  expiresAt: DateTime.now().add(left),
+);
+
 Future<void> _pumpWallet(
   WidgetTester tester,
   AuDiscountService service, {
   bool hideIfEmpty = false,
   bool hideBalances = false,
+  ValueNotifier<String?>? linked,
+  ValueNotifier<AuDiscountProof?>? proof,
 }) async {
   final settings = _Settings(hideBalances: hideBalances);
   addTearDown(settings.close);
@@ -64,6 +94,8 @@ Future<void> _pumpWallet(
                 hideIfEmpty: hideIfEmpty,
                 service: service,
                 readAddress: () async => _sampleAddress,
+                linkedAddress: linked ?? ValueNotifier<String?>(null),
+                proof: proof ?? ValueNotifier<AuDiscountProof?>(null),
               ),
             ),
           ),
@@ -92,6 +124,7 @@ const _newKeys = [
   'auiCoinMember',
   'auiCoinHoldOnly',
   'auiCoinConfirming',
+  'auiCoinLinkedFrom',
 ];
 
 void testAuCoinRow() {
@@ -122,6 +155,65 @@ void testAuCoinRow() {
         ),
         AuCoinRowState.member,
       );
+    });
+
+    test('an active discount from any address makes a member', () {
+      final now = DateTime.now();
+      expect(auCoinRowState(null, discount: true), AuCoinRowState.member);
+      expect(
+        auCoinRowState(
+          const AuBalance(confirmed: '0', waiting: '0', meetsMinimum: false),
+          discount: true,
+        ),
+        AuCoinRowState.member,
+      );
+      expect(auCoinRowHasDiscount(null, null, now), isFalse);
+      expect(
+        auCoinRowHasDiscount(_proof(_externalAddress), _externalAddress, now),
+        isTrue,
+      );
+      expect(auCoinRowHasDiscount(_proof(_externalAddress), null, now), isTrue);
+      // A proof for another address than the linked one does not count.
+      expect(
+        auCoinRowHasDiscount(_proof(_externalAddress), _sampleAddress, now),
+        isFalse,
+      );
+      // Not applied by the engine, below the minimum, or expired: no discount.
+      expect(
+        auCoinRowHasDiscount(
+          _proof(_externalAddress, applied: false),
+          null,
+          now,
+        ),
+        isFalse,
+      );
+      expect(
+        auCoinRowHasDiscount(
+          _proof(_externalAddress, eligible: false),
+          null,
+          now,
+        ),
+        isFalse,
+      );
+      expect(
+        auCoinRowHasDiscount(
+          _proof(_externalAddress, left: const Duration(minutes: -1)),
+          null,
+          now,
+        ),
+        isFalse,
+      );
+    });
+
+    test('the row shows the linked address, else the wallet\'s own', () {
+      expect(
+        auCoinRowAddress(linked: _externalAddress, hold: _sampleAddress),
+        _externalAddress,
+      );
+      expect(auCoinRowAddress(hold: _sampleAddress), _sampleAddress);
+      expect(auCoinRowAddress(), isNull);
+      expect(auShortAddress(_externalAddress), '1BoatS\u2026tpyT');
+      expect(auShortAddress('short'), 'short');
     });
 
     test('an empty AU balance means nothing confirmed and nothing coming', () {
@@ -171,6 +263,7 @@ void testAuCoinRow() {
           expect((text as String).trim(), isNotEmpty, reason: '$locale $key');
         }
         expect(map['auiCoinConfirming'], contains('{}'), reason: locale);
+        expect(map['auiCoinLinkedFrom'], contains('{}'), reason: locale);
         // The offer and the button say what AU gives, with no price.
         for (final key in ['auiCoinOffer', 'auiCoinJoin', 'auiCoinHoldGives']) {
           expect(
@@ -300,6 +393,84 @@ void testAuCoinRow() {
         hideIfEmpty: true,
       );
       expect(find.byKey(const Key('au-coin-balance')), findsOneWidget);
+      await _finish(tester);
+    });
+
+    testWidgets(
+      'discount from a linked AurumCoin address: member, its balance',
+      (tester) async {
+        final linked = ValueNotifier<String?>(_externalAddress);
+        final proof = ValueNotifier<AuDiscountProof?>(_proof(_externalAddress));
+        await _pumpWallet(
+          tester,
+          _relayByAddress({
+            _sampleAddress: _balance('0', '0', false),
+            _externalAddress: _balance('0.0017', '0', true),
+          }),
+          linked: linked,
+          proof: proof,
+        );
+        expect(_balanceText(tester), auAmountText('0.0017'));
+        expect(find.byKey(const Key('au-coin-member')), findsOneWidget);
+        expect(find.byKey(const Key('au-coin-linked')), findsOneWidget);
+        expect(find.byKey(const Key('au-coin-join')), findsNothing);
+        await _finish(tester);
+      },
+    );
+
+    testWidgets('active discount stays a member while the relay is down', (
+      tester,
+    ) async {
+      await _pumpWallet(
+        tester,
+        _relayByAddress({}),
+        linked: ValueNotifier<String?>(_externalAddress),
+        proof: ValueNotifier<AuDiscountProof?>(_proof(_externalAddress)),
+        hideIfEmpty: true,
+      );
+      expect(_balanceText(tester), auAmountText('--'));
+      expect(find.byKey(const Key('au-coin-member')), findsOneWidget);
+      expect(find.byKey(const Key('au-coin-join')), findsNothing);
+      await _finish(tester);
+    });
+
+    testWidgets('own AU address linked: no extra address line', (tester) async {
+      await _pumpWallet(
+        tester,
+        _relayByAddress({_sampleAddress: _balance('0.002', '0', true)}),
+        linked: ValueNotifier<String?>(_sampleAddress),
+        proof: ValueNotifier<AuDiscountProof?>(_proof(_sampleAddress)),
+      );
+      expect(_balanceText(tester), auAmountText('0.002'));
+      expect(find.byKey(const Key('au-coin-member')), findsOneWidget);
+      expect(find.byKey(const Key('au-coin-linked')), findsNothing);
+      await _finish(tester);
+    });
+
+    testWidgets('a link that arrives later switches the row to member', (
+      tester,
+    ) async {
+      final linked = ValueNotifier<String?>(null);
+      final proof = ValueNotifier<AuDiscountProof?>(null);
+      await _pumpWallet(
+        tester,
+        _relayByAddress({
+          _sampleAddress: _balance('0', '0', false),
+          _externalAddress: _balance('0.0017', '0', true),
+        }),
+        linked: linked,
+        proof: proof,
+      );
+      expect(find.byKey(const Key('au-coin-join')), findsOneWidget);
+      await tester.runAsync(() async {
+        linked.value = _externalAddress;
+        proof.value = _proof(_externalAddress);
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+      await tester.pump();
+      expect(_balanceText(tester), auAmountText('0.0017'));
+      expect(find.byKey(const Key('au-coin-member')), findsOneWidget);
+      expect(find.byKey(const Key('au-coin-join')), findsNothing);
       await _finish(tester);
     });
 
