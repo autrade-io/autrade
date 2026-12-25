@@ -75,8 +75,11 @@ void openAuMembersClub({bool toSale = true}) {
   openAuTradeInfoScreen(SettingsMenuValue.auDiscount);
 }
 
-/// The AurumCoin logo: a gold coin with "AU", in the style of the AU badge
-/// on the Wallet page's AU card.
+/// The official AurumCoin logo file.
+const String auCoinLogoAsset = 'assets/logo/aurumcoin_logo.png';
+
+/// The official AurumCoin logo, square with rounded corners so that its
+/// "79" and "Aurumcoin" corners stay whole at coin-icon size.
 class AuCoinLogo extends StatelessWidget {
   const AuCoinLogo({super.key, this.size = 34});
 
@@ -84,28 +87,32 @@ class AuCoinLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return ClipRRect(
       key: const Key('au-coin-logo'),
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFE3C35A), autradeGold, Color(0xFF9C8B27)],
-        ),
-        border: Border.all(color: const Color(0xFF8A7A1F), width: 1),
-      ),
-      child: Text(
-        auCoinTicker,
-        textDirection: TextDirection.ltr,
-        style: TextStyle(
-          color: autradeCharcoal,
-          fontWeight: FontWeight.w800,
-          fontSize: size * 0.36,
-          height: 1,
+      borderRadius: BorderRadius.circular(size * 0.22),
+      child: Image.asset(
+        auCoinLogoAsset,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        filterQuality: FilterQuality.medium,
+        semanticLabel: auCoinName,
+        // If the file is missing, a gold square with "AU" keeps the row whole.
+        errorBuilder: (context, error, stack) => Container(
+          width: size,
+          height: size,
+          alignment: Alignment.center,
+          color: autradeGold,
+          child: Text(
+            auCoinTicker,
+            textDirection: TextDirection.ltr,
+            style: TextStyle(
+              color: autradeCharcoal,
+              fontWeight: FontWeight.w800,
+              fontSize: size * 0.36,
+              height: 1,
+            ),
+          ),
         ),
       ),
     );

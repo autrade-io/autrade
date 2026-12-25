@@ -196,6 +196,18 @@ void testAuCoinRow() {
       expect(src.contains('bloc/taker'), isFalse);
     });
 
+    test('the AU row uses the official AurumCoin logo file', () {
+      final file = File(auCoinLogoAsset);
+      expect(file.existsSync(), isTrue);
+      final bytes = file.readAsBytesSync();
+      // A PNG file.
+      expect(bytes.sublist(0, 4), [0x89, 0x50, 0x4E, 0x47]);
+      expect(
+        File('pubspec.yaml').readAsStringSync().contains('- assets/logo/'),
+        isTrue,
+      );
+    });
+
     test('the Wallet page shows the AU row after the coins', () {
       final src = File(
         'lib/views/wallet/wallet_page/wallet_main/wallet_main.dart',
