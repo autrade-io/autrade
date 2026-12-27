@@ -72,6 +72,7 @@ import 'tests/autrade/btc_coming_soon_test.dart';
 import 'tests/autrade/pubkeys_retry_loader_test.dart';
 import 'tests/autrade/ltr_values_test.dart';
 import 'tests/autrade/install_app_test.dart';
+import 'tests/autrade/au_restore_test.dart';
 import 'tests/wallet/coin_details/withdraw_form_bloc_test.dart';
 import 'tests/wallet/coin_details/withdraw_form_fill_section_test.dart';
 import 'tests/utils/convert_double_to_string_tests.dart';
@@ -105,6 +106,7 @@ void main() {
     testPubkeysRetryLoader();
     testLtrValues();
     testInstallApp();
+    testAuRestore();
     testAppIdentity();
     testAuHold();
     testUnmirroredIcons();

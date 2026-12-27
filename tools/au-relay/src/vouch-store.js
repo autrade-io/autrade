@@ -9,6 +9,14 @@
 // new device does not cancel the others; the oldest token makes way when a
 // further device signs.
 //
+// A link may also keep a restore entry, so a wallet restored from its
+// recovery phrase on a new device gets its discount back without a new AU
+// signature: the keyed hash of a restore id the app derives from the
+// recovery phrase, and a box the app encrypted with another key from the
+// phrase, holding the AU address. The relay cannot open the box; it hands it
+// back, with a new device token, only to a caller with the same taker key
+// and restore id.
+//
 // Privacy: only keyed hashes are stored (HMAC-SHA256 of the AU address and of
 // the taker key, with a secret key kept in its own file, not in the database)
 // with a time, and vouch rows older than the window are deleted. Nothing else
@@ -94,7 +102,7 @@ export class MemoryVouchStore {
     this.windowSec = windowSec;
     this.key = toKey(hashKey);
     this.rows = new Map(); // addrHash -> Map(takerHash -> lastSec)
-    this.links = new Map(); // `${addrHash}:${takerHash}` -> { addrHash, linkedAt, tokens: [{ h, at }] newest first }
+    this.links = new Map(); // `${addrHash}:${takerHash}` -> { addrHash, linkedAt, tokens: [{ h, at }] newest first, restore: { h, box } | null }
   }
   /** Keyed hash of a value with this store's key. */
   #h(s) {
@@ -121,7 +129,39 @@ export class MemoryVouchStore {
       const h = this.#h(`token:${token}`);
       tokens = [{ h, at: nowSec }, ...tokens.filter((t) => t.h !== h)].slice(0, MAX_DEVICE_TOKENS);
     }
-    this.links.set(k, { addrHash: this.#h(address), linkedAt: old ? old.linkedAt : nowSec, tokens });
+    this.links.set(k, { addrHash: this.#h(address), linkedAt: old ? old.linkedAt : nowSec, tokens, restore: old?.restore ?? null });
+  }
+  /**
+   * Stores (or replaces) the restore entry of a link that exists.
+   * @param {object} q address, takerKey, restoreId and box.
+   * @returns {boolean} False when the pair is not linked.
+   */
+  putRestore({ address, takerKey, restoreId, box }) {
+    const rec = this.links.get(`${this.#h(address)}:${this.#h(takerKey)}`);
+    if (!rec) return false;
+    rec.restore = { h: this.#h(`restore:${restoreId}`), box };
+    return true;
+  }
+  /**
+   * Gives a new device token to each link of this taker key whose restore
+   * id matches, and returns their boxes. At most MAX_DEVICE_TOKENS tokens
+   * stay per link, as with a signature.
+   * @param {object} q takerKey, restoreId, newToken (function giving a fresh
+   *   token) and nowSec.
+   * @returns {{box: string, token: string}[]}
+   */
+  restoreLinks({ takerKey, restoreId, newToken, nowSec = Math.floor(Date.now() / 1000) }) {
+    const th = this.#h(takerKey);
+    const rh = this.#h(`restore:${restoreId}`);
+    const out = [];
+    for (const [k, rec] of this.links) {
+      if (!k.endsWith(`:${th}`) || !rec.restore || rec.restore.h !== rh) continue;
+      const token = newToken();
+      const h = this.#h(`token:${token}`);
+      rec.tokens = [{ h, at: nowSec }, ...rec.tokens].slice(0, MAX_DEVICE_TOKENS);
+      out.push({ box: rec.restore.box, token });
+    }
+    return out;
   }
   /**
    * @param {object} q address, takerKey and token.
@@ -277,6 +317,15 @@ export class SqliteVouchStore {
         UNIQUE (addr_hash, taker_hash, token_hash)
       );
       CREATE INDEX IF NOT EXISTS link_tokens_pair ON link_tokens (addr_hash, taker_hash);
+      CREATE TABLE IF NOT EXISTS link_restore (
+        addr_hash    TEXT NOT NULL,
+        taker_hash   TEXT NOT NULL,
+        restore_hash TEXT NOT NULL,
+        box          TEXT NOT NULL,
+        updated_at   INTEGER NOT NULL,
+        PRIMARY KEY (addr_hash, taker_hash)
+      ) WITHOUT ROWID;
+      CREATE INDEX IF NOT EXISTS link_restore_find ON link_restore (taker_hash, restore_hash);
       INSERT OR IGNORE INTO link_tokens (addr_hash, taker_hash, token_hash, added_at)
         SELECT addr_hash, taker_hash, token_hash, linked_at FROM links WHERE keyed = 1 AND token_hash IS NOT NULL;
     `);
@@ -301,7 +350,10 @@ export class SqliteVouchStore {
       tokensOf: this.db.prepare("SELECT rowid AS id, token_hash FROM link_tokens WHERE addr_hash = ? AND taker_hash = ? ORDER BY added_at DESC, rowid DESC"),
       dropToken: this.db.prepare("DELETE FROM link_tokens WHERE rowid = ?"),
       dropTokens: this.db.prepare("DELETE FROM link_tokens WHERE addr_hash = ? AND taker_hash = ?"),
-      dropTokenOf: this.db.prepare("DELETE FROM link_tokens WHERE addr_hash = ? AND taker_hash = ? AND token_hash = ?")
+      dropTokenOf: this.db.prepare("DELETE FROM link_tokens WHERE addr_hash = ? AND taker_hash = ? AND token_hash = ?"),
+      putRestore: this.db.prepare("INSERT INTO link_restore (addr_hash, taker_hash, restore_hash, box, updated_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT (addr_hash, taker_hash) DO UPDATE SET restore_hash = excluded.restore_hash, box = excluded.box, updated_at = excluded.updated_at"),
+      findRestore: this.db.prepare("SELECT r.addr_hash AS addr_hash, r.box AS box FROM link_restore r JOIN links l ON l.addr_hash = r.addr_hash AND l.taker_hash = r.taker_hash AND l.keyed = 1 WHERE r.taker_hash = ? AND r.restore_hash = ? ORDER BY l.linked_at DESC"),
+      dropRestore: this.db.prepare("DELETE FROM link_restore WHERE addr_hash = ? AND taker_hash = ?")
     };
   }
   /** Keyed hash of a value with this store's key. */
@@ -400,6 +452,44 @@ export class SqliteVouchStore {
     return Number(this.q.dropTokenOf.run(this.#h(address), this.#h(takerKey), this.#h(`token:${token}`)).changes) > 0;
   }
   /**
+   * Stores (or replaces) the restore entry of a link that exists.
+   * @param {object} q address, takerKey, restoreId and box.
+   * @returns {boolean} False when the pair is not linked.
+   */
+  putRestore({ address, takerKey, restoreId, box, nowSec = Math.floor(Date.now() / 1000) }) {
+    if (!this.hasLink({ address, takerKey })) return false;
+    this.q.putRestore.run(this.#h(address), this.#h(takerKey), this.#h(`restore:${restoreId}`), box, nowSec);
+    return true;
+  }
+  /**
+   * Gives a new device token to each link of this taker key whose restore
+   * id matches, and returns their boxes. At most MAX_DEVICE_TOKENS tokens
+   * stay per link, as with a signature.
+   * @param {object} q takerKey, restoreId, newToken (function giving a fresh
+   *   token) and nowSec.
+   * @returns {{box: string, token: string}[]}
+   */
+  restoreLinks({ takerKey, restoreId, newToken, nowSec = Math.floor(Date.now() / 1000) }) {
+    const th = this.#h(takerKey);
+    const out = [];
+    this.db.exec("BEGIN IMMEDIATE");
+    try {
+      for (const r of this.q.findRestore.all(th, this.#h(`restore:${restoreId}`))) {
+        const token = newToken();
+        const tokh = this.#h(`token:${token}`);
+        this.q.setToken.run(tokh, r.addr_hash, th);
+        this.q.addToken.run(r.addr_hash, th, tokh, nowSec);
+        for (const t of this.q.tokensOf.all(r.addr_hash, th).slice(MAX_DEVICE_TOKENS)) this.q.dropToken.run(t.id);
+        out.push({ box: r.box, token });
+      }
+      this.db.exec("COMMIT");
+    } catch (err) {
+      this.db.exec("ROLLBACK");
+      throw err;
+    }
+    return out;
+  }
+  /**
    * Keeps the newest `keep` links of an address and removes the rest.
    * @param {object} q address and keep.
    * @returns {number} Links removed.
@@ -411,6 +501,7 @@ export class SqliteVouchStore {
     for (const r of rows.slice(keep)) {
       removed += Number(this.q.dropLink.run(ah, r.taker_hash).changes);
       this.q.dropTokens.run(ah, r.taker_hash);
+      this.q.dropRestore.run(ah, r.taker_hash);
     }
     return removed;
   }
@@ -422,6 +513,7 @@ export class SqliteVouchStore {
   removeLink({ address, takerKey }) {
     const keyed = Number(this.q.removeLink.run(this.#h(address), this.#h(takerKey)).changes);
     this.q.dropTokens.run(this.#h(address), this.#h(takerKey));
+    this.q.dropRestore.run(this.#h(address), this.#h(takerKey));
     const legacy = Number(this.q.dropLegacyLink.run(legacyHash(address), legacyHash(takerKey)).changes);
     return keyed + legacy > 0;
   }

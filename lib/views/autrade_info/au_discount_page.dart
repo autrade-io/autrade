@@ -210,6 +210,13 @@ class _AuDiscountPageState extends State<AuDiscountPage> {
     });
     try {
       final takerKey = _takerKey;
+      // Lets this wallet, restored from its recovery phrase on another
+      // device, get the link back there with no new AU signature.
+      final restore = await AuDiscountKeeper.instance.restoreFor(
+        context.read<KomodoDefiSdk>(),
+        address,
+      );
+      if (!mounted) return;
       final proof = await _service.attest(
         address: address,
         challengeId: challenge.id,
@@ -218,12 +225,14 @@ class _AuDiscountPageState extends State<AuDiscountPage> {
         previousLinkToken: takerKey == null
             ? null
             : await AuDiscountKeeper.instance.previousToken(takerKey, address),
+        restore: restore,
       );
       if (!mounted) return;
       await AuDiscountKeeper.instance.remember(
         context.read<KomodoDefiSdk>(),
         address,
         proof,
+        restoreSent: restore != null,
       );
       if (!mounted) return;
       setState(() {

@@ -43,7 +43,16 @@ engine carries the attestation in `NegotiationDataMsg::V4` and applies it.
      once (`maxLinkedWalletsPerAddress`). Each linked wallet works on up to
      3 devices (browsers or installed apps) at once: every device that signs
      gets its own link token, and a fourth device's signature retires the
-     oldest device's token. Unlink removes the link on every device. A new
+     oldest device's token. Unlink removes the link on every device.
+     A wallet restored from its recovery phrase on another device gets its
+     links back with no new AU signature: with each signature or renewal
+     the app sends a restore id and a box, both derived from the recovery
+     phrase (the box holds the AU address, encrypted with a key the relay
+     never sees). `POST /v1/restore {takerKey, restoreId}` returns the boxes
+     of that taker key's links with a matching restore id, each with a new
+     device token; the app opens the box and renews as usual, which checks
+     the balance. The taker key alone is public and is not enough. The
+     3-device limit, the rate limits and unlink apply as for a signature. A new
      signed link (another wallet) replaces the
      oldest, so one 0.001 AU cannot keep a discount going for ever more
      wallets. `auRef` is HMAC-SHA256 of the address with a key derived from

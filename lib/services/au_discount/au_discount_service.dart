@@ -20,6 +20,7 @@ class AuDiscountProof {
     this.attestation,
     this.applied = false,
     this.linkToken,
+    this.restoreSaved = false,
   });
 
   /// The AU address the user proved. It stays in memory on this device only.
@@ -55,6 +56,9 @@ class AuDiscountProof {
   /// and shows it to renew or unlink, so nobody else can remove the link.
   final String? linkToken;
 
+  /// True when the relay stored this wallet's restore entry with a renewal.
+  final bool restoreSaved;
+
   /// True while [now] is before [expiresAt].
   bool isValidAt(DateTime now) => now.isBefore(expiresAt);
 
@@ -71,6 +75,7 @@ class AuDiscountProof {
     attestation: attestation,
     applied: value,
     linkToken: linkToken,
+    restoreSaved: restoreSaved,
   );
 }
 
@@ -368,11 +373,14 @@ class AuDiscountService {
     required String signature,
     String? takerKey,
     String? previousLinkToken,
+    ({String id, String box})? restore,
   }) async {
     final json = await _post('/v1/attest', {
       'challengeId': challengeId,
       'signature': signature.trim(),
       if (previousLinkToken != null) 'previousLinkToken': previousLinkToken,
+      if (restore != null) 'restoreId': restore.id,
+      if (restore != null) 'restoreBox': restore.box,
     });
     return _proof(address, json, takerKey: takerKey);
   }
@@ -385,6 +393,7 @@ class AuDiscountService {
     required String address,
     required String takerKey,
     String? linkToken,
+    ({String id, String box})? restore,
   }) async {
     // A renewal runs in the background while the user trades, so it gives
     // up sooner: the standard fee applies until it answers.
@@ -392,8 +401,34 @@ class AuDiscountService {
       'address': address.trim(),
       'takerKey': takerKey,
       if (linkToken != null) 'linkToken': linkToken,
+      if (restore != null) 'restoreId': restore.id,
+      if (restore != null) 'restoreBox': restore.box,
     }, timeout: const Duration(seconds: 10));
     return _proof(address, json, takerKey: takerKey);
+  }
+
+  /// The links of [takerKey] that the relay keeps a restore entry for with
+  /// [restoreId]: each a box (opened with the same wallet's restore key)
+  /// and a new link token for this device. Empty when there are none.
+  /// Throws [AuDiscountError] with the relay's code, UNREACHABLE or
+  /// BAD_RESPONSE. Gives up after 10 seconds.
+  Future<List<({String box, String linkToken})>> restore({
+    required String takerKey,
+    required String restoreId,
+  }) async {
+    final json = await _post('/v1/restore', {
+      'takerKey': takerKey,
+      'restoreId': restoreId,
+    }, timeout: const Duration(seconds: 10));
+    final links = json['links'];
+    if (links is! List) {
+      throw const AuDiscountError(AuDiscountError.badResponse);
+    }
+    return [
+      for (final l in links)
+        if (l is Map && l['box'] is String && l['linkToken'] is String)
+          (box: l['box'] as String, linkToken: l['linkToken'] as String),
+    ];
   }
 
   /// The address's AU, read only (no signature, no proof).
@@ -483,6 +518,7 @@ class AuDiscountService {
               RegExp(r'^[0-9a-f]{32}$').hasMatch(json['linkToken'] as String)
           ? json['linkToken'] as String
           : null,
+      restoreSaved: json['restoreSaved'] == true,
     );
   }
 }

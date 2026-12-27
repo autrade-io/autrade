@@ -34,6 +34,21 @@ export const DEFAULTS = Object.freeze({
   p2pkhVersion: AU_P2PKH_VERSION
 });
 
+/** A restore id: 64 lower-case hex characters the app derives from the recovery phrase. */
+const RESTORE_ID = /^[0-9a-f]{64}$/;
+/** A restore box: base64 of nonce, AES-GCM ciphertext and tag; the relay never opens it. */
+const RESTORE_BOX = /^[A-Za-z0-9+/]{40,256}={0,2}$/;
+
+/**
+ * True when both restore fields are well formed (both or neither may be sent).
+ * @param {unknown} id
+ * @param {unknown} box
+ * @returns {boolean}
+ */
+function validRestore(id, box) {
+  return typeof id === "string" && RESTORE_ID.test(id) && typeof box === "string" && RESTORE_BOX.test(box);
+}
+
 // What a caller should do with each error code.
 //   service_unavailable: the relay or its AU node could not answer. Retry
 //     later; meanwhile trade at the standard 0.10%.
@@ -231,7 +246,7 @@ export class AuRelay {
    * @throws {RelayError} BAD_SIGNATURE_FORMAT, challenge errors,
    *   INVALID_SIGNATURE, ADDRESS_VOUCH_LIMIT, balance errors or node errors.
    */
-  async attest({ challengeId, signature, outpoints = null, previousLinkToken = null }) {
+  async attest({ challengeId, signature, outpoints = null, previousLinkToken = null, restoreId = null, restoreBox = null }) {
     const nowSec = this.now();
     if (typeof signature !== "string" || signature.length < 80 || signature.length > 120) throw new RelayError("BAD_SIGNATURE_FORMAT");
     const taken = this.challenges.take(challengeId, nowSec);
@@ -308,6 +323,9 @@ export class AuRelay {
     if (typeof previousLinkToken === "string" && previousLinkToken.length <= 64) {
       this.vouchStore.dropToken({ address, takerKey, token: previousLinkToken });
     }
+    // Lets the same wallet, restored from its recovery phrase on another
+    // device, get this link back without a new AU signature.
+    if (validRestore(restoreId, restoreBox)) this.vouchStore.putRestore({ address, takerKey, restoreId, box: restoreBox, nowSec });
     const replaced = this.vouchStore.trimLinks({ address, keep: this.opt.maxLinkedWalletsPerAddress });
     return { ...out, linked: true, linkToken, ...(replaced ? { replacedLinks: replaced } : {}) };
   }
@@ -323,7 +341,7 @@ export class AuRelay {
    * @throws {RelayError} BAD_TAKER_KEY, BAD_ADDRESS, ADDRESS_RATE_LIMITED,
    *   NOT_LINKED (404, also for a wrong token), balance errors or node errors.
    */
-  async renew({ address, takerKey, linkToken = null, outpoints = null }) {
+  async renew({ address, takerKey, linkToken = null, outpoints = null, restoreId = null, restoreBox = null }) {
     const nowSec = this.now();
     let tk;
     try { tk = normalizeTakerKey(takerKey); } catch { throw new RelayError("BAD_TAKER_KEY"); }
@@ -343,7 +361,31 @@ export class AuRelay {
       out.linkToken = randomBytes(16).toString("hex");
       this.vouchStore.addLink({ address, takerKey: tk, nowSec, token: out.linkToken });
     }
+    // A device that holds the link registers the restore entry, also for a
+    // link made before restore entries existed.
+    if (validRestore(restoreId, restoreBox)) out.restoreSaved = this.vouchStore.putRestore({ address, takerKey: tk, restoreId, box: restoreBox, nowSec });
     return out;
+  }
+
+  /**
+   * Gives a device of a restored wallet its links back: for each link of
+   * takerKey whose restore entry has this restoreId, a new device token
+   * and the box the app encrypted. No balance check here; the app renews
+   * next, which checks the balance as always. Nothing about the AU address
+   * is learnt or returned in the clear.
+   * @param {object} req takerKey and restoreId.
+   * @returns {{links: {box: string, linkToken: string}[]}} Empty when
+   *   nothing matches (also for a wrong restore id).
+   * @throws {RelayError} BAD_TAKER_KEY, BAD_RESTORE_ID or ADDRESS_RATE_LIMITED.
+   */
+  restore({ takerKey, restoreId }) {
+    let tk;
+    try { tk = normalizeTakerKey(takerKey); } catch { throw new RelayError("BAD_TAKER_KEY"); }
+    if (typeof restoreId !== "string" || !RESTORE_ID.test(restoreId)) throw new RelayError("BAD_RESTORE_ID");
+    // Counted with the per-address limit, per taker key.
+    if (!this.addressLimiter.allow(`restore:${tk}`, this.now() * 1000)) throw new RelayError("ADDRESS_RATE_LIMITED", 429);
+    const found = this.vouchStore.restoreLinks({ takerKey: tk, restoreId, newToken: () => randomBytes(16).toString("hex"), nowSec: this.now() });
+    return { links: found.map((f) => ({ box: f.box, linkToken: f.token })) };
   }
 
   /**

@@ -2,8 +2,9 @@
 // HTTP front end for the AU balance relay.
 //
 //   POST /v1/challenge  {address, takerKey}                 -> {challengeId, message, expiresAt}
-//   POST /v1/attest     {challengeId, signature, outpoints?, previousLinkToken?} -> {attestation, waitForConfirmations?, linked}
-//   POST /v1/renew      {address, takerKey, outpoints?}        -> {attestation, waitForConfirmations?, linked}
+//   POST /v1/attest     {challengeId, signature, outpoints?, previousLinkToken?, restoreId?, restoreBox?} -> {attestation, waitForConfirmations?, linked}
+//   POST /v1/renew      {address, takerKey, linkToken?, outpoints?, restoreId?, restoreBox?} -> {attestation, waitForConfirmations?, linked, restoreSaved?}
+//   POST /v1/restore    {takerKey, restoreId}                  -> {links: [{box, linkToken}]}
 //   POST /v1/unlink     {address, takerKey}                    -> {unlinked}
 //   POST /v1/balance    {address, outpoints?}              -> {confirmed_au, waiting_au, meets_minimum, check}
 //   GET  /v1/keys       relay-keys.json format
@@ -129,7 +130,7 @@ export function createRelayServer(relay, { allowedOrigins = [], perMinute = 30, 
       const url = new URL(req.url, "http://relay.local");
       if (req.method === "GET" && url.pathname === "/health") return send(200, { ok: true, ...(healthInfo ? healthInfo() : {}) });
       if (req.method === "GET" && url.pathname === "/v1/keys") return send(200, relay.keysDocument());
-      if (req.method !== "POST" || !["/v1/challenge", "/v1/attest", "/v1/renew", "/v1/unlink", "/v1/balance"].includes(url.pathname)) return send(404, { error: "NOT_FOUND" });
+      if (req.method !== "POST" || !["/v1/challenge", "/v1/attest", "/v1/renew", "/v1/unlink", "/v1/restore", "/v1/balance"].includes(url.pathname)) return send(404, { error: "NOT_FOUND" });
       const ip = ipBucket(clientIp(req, trustProxy));
       if (!limiter.allow(`ip:${ip}`, Date.now())) throw new RelayError("RATE_LIMITED", 429);
       if ((url.pathname === "/v1/attest" || url.pathname === "/v1/renew" || url.pathname === "/v1/balance") && !checkLimiter.allow(`ip:${ip}`, Date.now())) throw new RelayError("RATE_LIMITED", 429);
@@ -139,11 +140,12 @@ export function createRelayServer(relay, { allowedOrigins = [], perMinute = 30, 
       try { body = JSON.parse(await readBody(req)); } catch (e) { if (e instanceof RelayError) throw e; return send(400, { error: "BAD_JSON" }); }
       if (!body || typeof body !== "object" || Array.isArray(body)) return send(400, { error: "BAD_JSON" });
       if (url.pathname === "/v1/challenge") return send(200, relay.createChallenge({ address: body.address, takerKey: body.takerKey }));
+      if (url.pathname === "/v1/restore") return send(200, relay.restore({ takerKey: body.takerKey, restoreId: body.restoreId }));
       if (url.pathname === "/v1/unlink") return send(200, relay.unlink({ address: body.address, takerKey: body.takerKey, linkToken: body.linkToken ?? null }));
       if (url.pathname === "/v1/balance") return send(200, await relay.balance({ address: body.address, outpoints: body.outpoints ?? null }));
       const out = url.pathname === "/v1/renew"
-        ? await relay.renew({ address: body.address, takerKey: body.takerKey, linkToken: body.linkToken ?? null, outpoints: body.outpoints ?? null })
-        : await relay.attest({ challengeId: body.challengeId, signature: body.signature, outpoints: body.outpoints ?? null, previousLinkToken: body.previousLinkToken ?? null });
+        ? await relay.renew({ address: body.address, takerKey: body.takerKey, linkToken: body.linkToken ?? null, outpoints: body.outpoints ?? null, restoreId: body.restoreId ?? null, restoreBox: body.restoreBox ?? null })
+        : await relay.attest({ challengeId: body.challengeId, signature: body.signature, outpoints: body.outpoints ?? null, previousLinkToken: body.previousLinkToken ?? null, restoreId: body.restoreId ?? null, restoreBox: body.restoreBox ?? null });
       return send(200, {
         attestation: out.attestation,
         // eligible | not_eligible | waiting_for_confirmations. Only "eligible"
@@ -152,6 +154,7 @@ export function createRelayServer(relay, { allowedOrigins = [], perMinute = 30, 
         check: out.check,
         linked: Boolean(out.linked),
         ...(out.linkToken ? { linkToken: out.linkToken } : {}),
+        ...(out.restoreSaved ? { restoreSaved: true } : {}),
         ...(out.waitForConfirmations ? { waitForConfirmations: true } : {})
       });
     } catch (err) {

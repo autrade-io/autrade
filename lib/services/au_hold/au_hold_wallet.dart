@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:komodo_defi_sdk/komodo_defi_sdk.dart';
+import 'package:web_dex/services/au_discount/au_restore_key.dart';
 import 'package:web_dex/services/au_hold/au_message_signer.dart';
 
 /// The AuTrade wallet's own AU address, for holding AU only.
@@ -88,6 +89,14 @@ class AuHoldWallet {
       address: k.address,
       signature: AuMessageSigner.sign(k.wif, message),
     );
+  }
+
+  /// The values that let this wallet, restored on another device, get its
+  /// AU discount link back (see [AuRestoreKey]). They come from the wallet's
+  /// AU key, which is used for this only and not kept. Throws [AuHoldError].
+  static Future<AuRestoreKey> restoreKey(KomodoDefiSdk sdk) async {
+    final k = await _key(sdk);
+    return AuRestoreKey.fromSecret(AuMessageSigner.decodeWif(k.wif).secret);
   }
 
   /// On sign-out.
