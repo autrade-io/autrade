@@ -1259,6 +1259,7 @@
   "auiInstallGenericSteps": "Open your browser's menu and look for an option to install the app or add it to the Home screen.",
   "auiInstallMenuRetry": "If you don't see the option yet, reload the page and try again in a minute.",
   "auiInstallWorksAnyway": "No such option? AuTrade works fully right here in your browser, with nothing to install. To install it as an app, you can open this page in Chrome, Edge or Safari.",
+  "auiInstallDeleteWarn": "Removing the app or clearing the browser's data deletes the wallet from this device. Make sure you've backed it up first, in Settings > Security.",
   "auiCoinJoin": "Join the AU members club",
   "auiCoinHoldGives": "Hold 0.001 AU to pay a 0.05% fee",
   "auiCoinMember": "Member",

@@ -170,6 +170,13 @@ class InstallAppMobileItem extends StatelessWidget {
 /// The steps to install AuTrade in this browser. On iPhone, iPad and Mac
 /// it says plainly that a wallet does not move into the installed app by
 /// itself, because there the app keeps its data apart from Safari.
+// On Android and computers the installed app shares the browser's data,
+// so removing either one removes the wallet with it.
+Widget _deleteWarning(Widget Function(String, {Key? key}) note) => note(
+  LocaleKeys.auiInstallDeleteWarn.tr(),
+  key: const Key('install-app-delete-warning'),
+);
+
 class InstallAppStepsDialog extends StatelessWidget {
   const InstallAppStepsDialog({required this.offer, super.key});
 
@@ -260,13 +267,15 @@ class InstallAppStepsDialog extends StatelessWidget {
             step(Icons.install_desktop, LocaleKeys.auiInstallDesktopSteps.tr()),
           )
           ..add(note(LocaleKeys.auiInstallMenuRetry.tr()))
-          ..add(note(LocaleKeys.auiInstallWorksAnyway.tr()));
+          ..add(note(LocaleKeys.auiInstallWorksAnyway.tr()))
+          ..add(_deleteWarning(note));
       case InstallOffer.androidMenuSteps:
         title = LocaleKeys.auiInstallMenuTitle.tr();
         children
           ..add(step(Icons.more_vert, LocaleKeys.auiInstallAndroidSteps.tr()))
           ..add(note(LocaleKeys.auiInstallMenuRetry.tr()))
-          ..add(note(LocaleKeys.auiInstallWorksAnyway.tr()));
+          ..add(note(LocaleKeys.auiInstallWorksAnyway.tr()))
+          ..add(_deleteWarning(note));
       case InstallOffer.genericSteps:
       case InstallOffer.none:
         title = LocaleKeys.auiInstallMenuTitle.tr();

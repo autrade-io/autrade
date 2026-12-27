@@ -1259,6 +1259,7 @@
   "auiInstallGenericSteps": "Abre el menú de tu navegador y busca una opción para instalar la app o añadirla a la pantalla de inicio.",
   "auiInstallMenuRetry": "Si todavía no ves la opción, recarga la página y vuelve a intentarlo en un minuto.",
   "auiInstallWorksAnyway": "¿No hay esa opción? AuTrade funciona por completo aquí, en tu navegador, sin instalar nada. Para instalarlo como app, puedes abrir esta página en Chrome, Edge o Safari.",
+  "auiInstallDeleteWarn": "Si eliminas la app o borras los datos del navegador, el monedero se borra de este dispositivo. Asegúrate de haberlo respaldado antes, en Ajustes > Seguridad.",
   "auiCoinJoin": "Únete al club de miembros AU",
   "auiCoinHoldGives": "Con 0,001 AU pagas una comisión del 0,05%",
   "auiCoinMember": "Miembro",

@@ -223,6 +223,7 @@ void testInstallApp() {
   ) async {
     await _openDialog(tester, InstallOffer.iosSteps);
     expect(find.byKey(const Key('install-app-dialog-iosSteps')), findsOne);
+    expect(find.byKey(const Key('install-app-delete-warning')), findsNothing);
     expect(find.byKey(const Key('install-app-warning')), findsOneWidget);
     expect(find.text('auiInstallIosWarn'), findsOneWidget);
     expect(find.text('auiInstallIosAlt'), findsOneWidget);
@@ -247,6 +248,11 @@ void testInstallApp() {
       expect(find.byKey(const Key('install-app-warning')), findsNothing);
       expect(find.text('auiInstallMenuRetry'), findsOneWidget);
       expect(find.text('auiInstallWorksAnyway'), findsOneWidget);
+      expect(
+        find.byKey(const Key('install-app-delete-warning')),
+        findsOneWidget,
+      );
+      expect(find.text('auiInstallDeleteWarn'), findsOneWidget);
       await tester.tap(find.text('auiInstallIosOk'));
       await tester.pumpAndSettle();
     }
@@ -265,7 +271,7 @@ void testInstallApp() {
         jsonDecode(File('assets/translations/en.json').readAsStringSync())
             as Map<String, dynamic>;
     final keys = en.keys.where((k) => k.startsWith('auiInstall')).toList();
-    expect(keys.length, 19);
+    expect(keys.length, 20);
     for (final lang in ['es', 'fr', 'de', 'ru', 'zh', 'ar', 'he']) {
       final m =
           jsonDecode(File('assets/translations/$lang.json').readAsStringSync())
@@ -281,6 +287,21 @@ void testInstallApp() {
       // The warning names the recovery phrase's 12 words.
       expect((m['auiInstallIosWarn'] as String).contains('12'), isTrue);
       expect((m['auiInstallMacWarn'] as String).contains('12'), isTrue);
+    }
+  });
+
+  test('the delete warning points to Settings > Security in each language', () {
+    for (final lang in ['en', 'es', 'fr', 'de', 'ru', 'zh', 'ar', 'he']) {
+      final m =
+          jsonDecode(File('assets/translations/$lang.json').readAsStringSync())
+              as Map<String, dynamic>;
+      final warn = m['auiInstallDeleteWarn'] as String;
+      expect(warn.contains(m['settings'] as String), isTrue, reason: lang);
+      expect(
+        warn.contains(m['settingsMenuSecurity'] as String),
+        isTrue,
+        reason: lang,
+      );
     }
   });
 

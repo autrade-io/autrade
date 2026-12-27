@@ -1259,6 +1259,7 @@
   "auiInstallGenericSteps": "打开浏览器菜单，查找安装应用或添加到主屏幕的选项。",
   "auiInstallMenuRetry": "如果还看不到该选项，请刷新页面，一分钟后再试。",
   "auiInstallWorksAnyway": "没有这个选项？AuTrade 在你的浏览器中就能完整使用，无需安装。如需安装为应用，可以在 Chrome、Edge 或 Safari 中打开此页面。",
+  "auiInstallDeleteWarn": "删除应用或清除浏览器数据会从这台设备上删除钱包。请先在 设置 > 安全 中备份钱包。",
   "auiCoinJoin": "加入 AU 会员俱乐部",
   "auiCoinHoldGives": "持有 0.001 AU，手续费为 0.05%",
   "auiCoinMember": "会员",
