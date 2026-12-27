@@ -6,7 +6,8 @@
 // event; there, and in other browsers, the app shows the steps instead.
 // The app listens for "autrade-install-change" to redraw its button.
 (function () {
-  var state = { prompt: null };
+  var state = { prompt: null, installed: false };
+  var NOTE_KEY = "autrade-install-note-seen";
 
   function changed() {
     window.dispatchEvent(new Event("autrade-install-change"));
@@ -21,6 +22,7 @@
 
   window.addEventListener("appinstalled", function () {
     state.prompt = null;
+    state.installed = true;
     changed();
   });
 
@@ -44,6 +46,29 @@
       platform: n.platform || "",
       touch: n.maxTouchPoints || 0
     });
+  };
+
+  /** True once after the browser has installed the site; reading clears it. */
+  window.autradeInstallTakeInstalled = function () {
+    var v = state.installed;
+    state.installed = false;
+    return v;
+  };
+
+  /** True when this device has already been shown the note that removing
+   *  the app deletes the wallet. Nothing but this flag is stored. */
+  window.autradeInstallNoteSeen = function () {
+    try {
+      return window.localStorage.getItem(NOTE_KEY) === "1";
+    } catch (e) {
+      return true;
+    }
+  };
+
+  window.autradeInstallMarkNoteSeen = function () {
+    try {
+      window.localStorage.setItem(NOTE_KEY, "1");
+    } catch (e) {}
   };
 
   /**

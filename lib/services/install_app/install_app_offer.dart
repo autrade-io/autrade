@@ -106,3 +106,25 @@ InstallOffer installOfferFor({
       return InstallOffer.genericSteps;
   }
 }
+
+/// Whether to show the short note, right after an install, that removing
+/// the app or the browser's data deletes the wallet.
+///
+/// It shows once on the page where the browser installed the site, and
+/// once on the first start of the installed app if the device has not seen
+/// it yet. iPhone, iPad and Safari on a Mac keep the installed app's data
+/// apart from the browser and already show their own warning.
+bool shouldShowInstallNote({
+  required bool installedNow,
+  required bool standalone,
+  required bool noteSeen,
+  required bool alreadyShown,
+  required InstallBrowser browser,
+}) {
+  if (alreadyShown) return false;
+  if (browser == InstallBrowser.ios || browser == InstallBrowser.macSafari) {
+    return false;
+  }
+  if (installedNow) return true;
+  return standalone && !noteSeen;
+}

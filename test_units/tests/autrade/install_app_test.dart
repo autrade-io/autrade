@@ -271,7 +271,7 @@ void testInstallApp() {
         jsonDecode(File('assets/translations/en.json').readAsStringSync())
             as Map<String, dynamic>;
     final keys = en.keys.where((k) => k.startsWith('auiInstall')).toList();
-    expect(keys.length, 20);
+    expect(keys.length, 21);
     for (final lang in ['es', 'fr', 'de', 'ru', 'zh', 'ar', 'he']) {
       final m =
           jsonDecode(File('assets/translations/$lang.json').readAsStringSync())
@@ -288,6 +288,65 @@ void testInstallApp() {
       expect((m['auiInstallIosWarn'] as String).contains('12'), isTrue);
       expect((m['auiInstallMacWarn'] as String).contains('12'), isTrue);
     }
+  });
+
+  test('the note after an install shows once, only where data is shared', () {
+    bool show({
+      bool installedNow = false,
+      bool standalone = false,
+      bool noteSeen = false,
+      bool alreadyShown = false,
+      InstallBrowser browser = InstallBrowser.android,
+    }) => shouldShowInstallNote(
+      installedNow: installedNow,
+      standalone: standalone,
+      noteSeen: noteSeen,
+      alreadyShown: alreadyShown,
+      browser: browser,
+    );
+
+    // Right after the browser installs the site, even if seen before.
+    expect(show(installedNow: true), isTrue);
+    expect(show(installedNow: true, noteSeen: true), isTrue);
+    expect(
+      show(installedNow: true, browser: InstallBrowser.chromiumDesktop),
+      isTrue,
+    );
+    // First start of the installed app on a device that has not seen it.
+    expect(show(standalone: true), isTrue);
+    expect(show(standalone: true, noteSeen: true), isFalse);
+    // Never twice on one page, and never in an ordinary browser tab.
+    expect(show(installedNow: true, alreadyShown: true), isFalse);
+    expect(show(), isFalse);
+    // iPhone, iPad and Mac Safari have their own warning.
+    for (final b in [InstallBrowser.ios, InstallBrowser.macSafari]) {
+      expect(show(installedNow: true, browser: b), isFalse);
+      expect(show(standalone: true, browser: b), isFalse);
+    }
+  });
+
+  testWidgets('the note after an install shows the backup line', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: InstallAppDoneDialog())),
+    );
+    expect(find.byKey(const Key('install-app-done-dialog')), findsOneWidget);
+    expect(find.text('auiInstallDoneTitle'), findsOneWidget);
+    expect(find.text('auiInstallDeleteWarn'), findsOneWidget);
+    expect(find.text('auiInstallIosOk'), findsOneWidget);
+  });
+
+  test('outside a browser the note is never forced on', () {
+    final src = File(
+      'lib/services/install_app/install_app_bridge_stub.dart',
+    ).readAsStringSync();
+    expect(src.contains('bool get noteSeen => true;'), isTrue);
+    expect(src.contains('bool takeInstalled() => false;'), isTrue);
+    final web = File(
+      'lib/services/install_app/install_app_bridge_web.dart',
+    ).readAsStringSync();
+    expect(web.contains('return true;'), isTrue);
   });
 
   test('the delete warning points to Settings > Security in each language', () {
@@ -338,6 +397,9 @@ void testInstallApp() {
       'autradeInstallStandalone',
       'autradeInstallAgent',
       'autradeInstallRun',
+      'autradeInstallTakeInstalled',
+      'autradeInstallNoteSeen',
+      'autradeInstallMarkNoteSeen',
     ]) {
       expect(js.contains(name), isTrue, reason: name);
     }

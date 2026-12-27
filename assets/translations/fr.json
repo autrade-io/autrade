@@ -1260,6 +1260,7 @@
   "auiInstallMenuRetry": "Si tu ne vois pas encore l'option, recharge la page et réessaie dans une minute.",
   "auiInstallWorksAnyway": "Pas d'option de ce genre ? AuTrade fonctionne entièrement ici, dans ton navigateur, sans rien installer. Pour l'installer comme app, tu peux ouvrir cette page dans Chrome, Edge ou Safari.",
   "auiInstallDeleteWarn": "Supprimer l'app ou effacer les données du navigateur supprime le portefeuille de cet appareil. Assurez-vous de l'avoir sauvegardé avant, dans Paramètres > Sécurité.",
+  "auiInstallDoneTitle": "AuTrade est installé",
   "auiCoinJoin": "Rejoindre le club des membres AU",
   "auiCoinHoldGives": "Avec 0,001 AU, tes frais passent à 0,05 %",
   "auiCoinMember": "Membre",

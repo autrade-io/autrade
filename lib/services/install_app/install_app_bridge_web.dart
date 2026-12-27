@@ -11,6 +11,15 @@ external JSBoolean _standalone();
 @JS('autradeInstallAgent')
 external JSString _agent();
 
+@JS('autradeInstallTakeInstalled')
+external JSBoolean _takeInstalled();
+
+@JS('autradeInstallNoteSeen')
+external JSBoolean _noteSeen();
+
+@JS('autradeInstallMarkNoteSeen')
+external void _markNoteSeen();
+
 @JS('autradeInstallRun')
 external JSPromise<JSString> _run();
 
@@ -27,6 +36,23 @@ class InstallAppBridge {
     } catch (_) {
       return '{}';
     }
+  }
+
+  bool takeInstalled() => _safe(() => _takeInstalled().toDart);
+
+  /// A missing script counts as seen, so the note is never forced on.
+  bool get noteSeen {
+    try {
+      return _noteSeen().toDart;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  void markNoteSeen() {
+    try {
+      _markNoteSeen();
+    } catch (_) {}
   }
 
   Future<String> runPrompt() async {

@@ -2,6 +2,7 @@ import 'package:app_theme/app_theme.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:komodo_ui_kit/komodo_ui_kit.dart';
+import 'package:web_dex/app_config/app_config.dart' show scaffoldKey;
 import 'package:web_dex/generated/codegen_loader.g.dart';
 import 'package:web_dex/services/install_app/install_app_bridge.dart';
 import 'package:web_dex/services/install_app/install_app_offer.dart';
@@ -22,11 +23,38 @@ class InstallAppController extends ValueNotifier<InstallOffer> {
   final InstallAppBridge _bridge;
   late final void Function() _stop;
 
+  bool _noteShown = false;
+
   void refresh() {
+    final browser = installBrowserFromAgent(_bridge.agent);
+    final standalone = _bridge.standalone;
     value = installOfferFor(
-      standalone: _bridge.standalone,
+      standalone: standalone,
       promptReady: _bridge.promptReady,
-      browser: installBrowserFromAgent(_bridge.agent),
+      browser: browser,
+    );
+    final installedNow = _bridge.takeInstalled();
+    if (shouldShowInstallNote(
+      installedNow: installedNow,
+      standalone: standalone,
+      noteSeen: _bridge.noteSeen,
+      alreadyShown: _noteShown,
+      browser: browser,
+    )) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final context = scaffoldKey.currentContext;
+        if (context != null) _showNote(context);
+      });
+    }
+  }
+
+  Future<void> _showNote(BuildContext context) async {
+    if (_noteShown || !context.mounted) return;
+    _noteShown = true;
+    _bridge.markNoteSeen();
+    await showDialog<void>(
+      context: context,
+      builder: (_) => const InstallAppDoneDialog(),
     );
   }
 
@@ -39,6 +67,10 @@ class InstallAppController extends ValueNotifier<InstallOffer> {
     if (offer == InstallOffer.prompt) {
       final outcome = await _bridge.runPrompt();
       refresh();
+      if (outcome == 'accepted' && context.mounted) {
+        await _showNote(context);
+        return;
+      }
       if (outcome != 'unavailable' || !context.mounted) return;
     }
     if (!context.mounted) return;
@@ -176,6 +208,30 @@ Widget _deleteWarning(Widget Function(String, {Key? key}) note) => note(
   LocaleKeys.auiInstallDeleteWarn.tr(),
   key: const Key('install-app-delete-warning'),
 );
+
+/// Shown once right after an install on Android or a computer, where the
+/// installed app shares the browser's data.
+class InstallAppDoneDialog extends StatelessWidget {
+  const InstallAppDoneDialog({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      key: const Key('install-app-done-dialog'),
+      title: Text(LocaleKeys.auiInstallDoneTitle.tr()),
+      content: Text(
+        LocaleKeys.auiInstallDeleteWarn.tr(),
+        key: const Key('install-app-delete-warning'),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(LocaleKeys.auiInstallIosOk.tr()),
+        ),
+      ],
+    );
+  }
+}
 
 class InstallAppStepsDialog extends StatelessWidget {
   const InstallAppStepsDialog({required this.offer, super.key});

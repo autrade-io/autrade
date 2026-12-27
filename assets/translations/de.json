@@ -1260,6 +1260,7 @@
   "auiInstallMenuRetry": "Wenn du die Option noch nicht siehst, lade die Seite neu und versuche es in einer Minute noch einmal.",
   "auiInstallWorksAnyway": "Keine solche Option? AuTrade funktioniert hier im Browser vollständig, ohne Installation. Um es als App zu installieren, kannst du diese Seite in Chrome, Edge oder Safari öffnen.",
   "auiInstallDeleteWarn": "Wenn du die App entfernst oder die Browserdaten löschst, wird die Wallet von diesem Gerät gelöscht. Sichere sie vorher unter Einstellungen > Sicherheit.",
+  "auiInstallDoneTitle": "AuTrade ist installiert",
   "auiCoinJoin": "Dem AU-Mitgliederclub beitreten",
   "auiCoinHoldGives": "Mit 0,001 AU zahlst du 0,05 % Gebühr",
   "auiCoinMember": "Mitglied",
