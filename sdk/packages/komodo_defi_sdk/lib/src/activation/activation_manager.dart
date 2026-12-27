@@ -228,6 +228,17 @@ class ActivationManager {
           stackTrace: st,
         );
       } finally {
+        // An activation whose steps end without a result must still release
+        // everyone who waits on it, or they wait forever.
+        if (!primaryCompleter.isCompleted) {
+          primaryCompleter.completeError(
+            StateError(
+              'Activation of ${group.primary.id.name} ended without a result',
+            ),
+          );
+          // Nobody may be listening; do not report this as unhandled.
+          primaryCompleter.future.ignore();
+        }
         try {
           await _cleanupActivation(group.primary.id);
         } catch (e) {

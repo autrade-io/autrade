@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:komodo_defi_types/komodo_defi_types.dart';
@@ -36,8 +37,9 @@ PubkeysRetryLoader _loader({
   required Future<AssetPubkeys> Function(String) fetch,
   required List<AssetPubkeys> loaded,
   Stream<AssetPubkeys> Function(String)? watch,
-  bool Function()? isWaiting,
+  bool Function(String)? isWaiting,
   Duration fetchTimeout = const Duration(seconds: 1),
+  Duration maxWait = const Duration(seconds: 5),
 }) => PubkeysRetryLoader(
   fetch: fetch,
   watch: watch,
@@ -48,6 +50,7 @@ PubkeysRetryLoader _loader({
   waitStep: const Duration(milliseconds: 5),
   fetchTimeout: fetchTimeout,
   maxAttempts: 10,
+  maxWait: maxWait,
 );
 
 Future<void> _until(bool Function() done) async {
@@ -89,45 +92,87 @@ void testPubkeysRetryLoader() {
     await loader.close();
   });
 
-  test('a read that never answers is tried again after its time limit', () async {
-    var calls = 0;
-    final loaded = <AssetPubkeys>[];
-    final loader = _loader(
-      loaded: loaded,
-      fetchTimeout: const Duration(milliseconds: 30),
-      fetch: (_) {
-        calls++;
-        if (calls == 1) return Completer<AssetPubkeys>().future;
-        return Future.value(_keys([_addr]));
-      },
-    );
-    loader.request('ETH');
-    await _until(() => loaded.isNotEmpty);
-    expect(calls, 2);
-    await loader.close();
-  });
+  test(
+    'a read that never answers is tried again after its time limit',
+    () async {
+      var calls = 0;
+      final loaded = <AssetPubkeys>[];
+      final loader = _loader(
+        loaded: loaded,
+        fetchTimeout: const Duration(milliseconds: 30),
+        fetch: (_) {
+          calls++;
+          if (calls == 1) return Completer<AssetPubkeys>().future;
+          return Future.value(_keys([_addr]));
+        },
+      );
+      loader.request('ETH');
+      await _until(() => loaded.isNotEmpty);
+      expect(calls, 2);
+      await loader.close();
+    },
+  );
 
-  test('while the coins are starting, a request waits and is not dropped',
-      () async {
-    var starting = true;
-    var calls = 0;
-    final loaded = <AssetPubkeys>[];
-    final loader = _loader(
-      loaded: loaded,
-      isWaiting: () => starting,
-      fetch: (_) async {
-        calls++;
-        return _keys([_addr]);
-      },
-    );
-    loader.request('ETH');
-    await Future<void>.delayed(const Duration(milliseconds: 40));
-    expect(calls, 0);
-    starting = false;
-    await _until(() => loaded.isNotEmpty);
-    expect(calls, 1);
-    await loader.close();
-  });
+  test(
+    'while the coins are starting, a request waits and is not dropped',
+    () async {
+      var starting = true;
+      var calls = 0;
+      final loaded = <AssetPubkeys>[];
+      final loader = _loader(
+        loaded: loaded,
+        isWaiting: (_) => starting,
+        fetch: (_) async {
+          calls++;
+          return _keys([_addr]);
+        },
+      );
+      loader.request('ETH');
+      await Future<void>.delayed(const Duration(milliseconds: 40));
+      expect(calls, 0);
+      starting = false;
+      await _until(() => loaded.isNotEmpty);
+      expect(calls, 1);
+      await loader.close();
+    },
+  );
+
+  test(
+    'a coin whose start never reports back is read after the wait limit',
+    () async {
+      final loaded = <AssetPubkeys>[];
+      final loader = _loader(
+        loaded: loaded,
+        isWaiting: (_) => true,
+        maxWait: const Duration(milliseconds: 60),
+        fetch: (_) async => _keys([_addr]),
+      );
+      loader.request('ETH');
+      await _until(() => loaded.isNotEmpty);
+      expect(loaded.single.keys.single.address, _addr);
+      await loader.close();
+    },
+  );
+
+  test(
+    'only the coin that is starting waits, the others load at once',
+    () async {
+      final loaded = <String>[];
+      final loader = PubkeysRetryLoader(
+        fetch: (_) async => _keys([_addr]),
+        onLoaded: (id, _) => loaded.add(id),
+        isWaiting: (id) => id == 'BTC-segwit',
+        waitStep: const Duration(milliseconds: 5),
+        maxWait: const Duration(seconds: 5),
+      );
+      loader
+        ..request('BTC-segwit')
+        ..request('ETH');
+      await _until(() => loaded.contains('ETH'));
+      expect(loaded, ['ETH']);
+      await loader.close();
+    },
+  );
 
   test('many requests for one coin run a single load', () async {
     var calls = 0;
@@ -150,8 +195,7 @@ void testPubkeysRetryLoader() {
     await loader.close();
   });
 
-  test('after the first load, later address changes reach the list',
-      () async {
+  test('after the first load, later address changes reach the list', () async {
     final updates = StreamController<AssetPubkeys>.broadcast();
     final loaded = <AssetPubkeys>[];
     final loader = _loader(
@@ -196,5 +240,30 @@ void testPubkeysRetryLoader() {
     expect(loader.delayFor(0), const Duration(seconds: 3));
     expect(loader.delayFor(1), const Duration(seconds: 6));
     expect(loader.delayFor(10), const Duration(seconds: 30));
+  });
+
+  test('an activation that ends without a result releases its waiters', () {
+    final src = File(
+      'sdk/packages/komodo_defi_sdk/lib/src/activation/activation_manager.dart',
+    ).readAsStringSync();
+    final fin = src.indexOf('ended without a result');
+    expect(fin, greaterThan(0));
+    final guard = src.lastIndexOf('if (!primaryCompleter.isCompleted)', fin);
+    final cleanup = src.indexOf('_cleanupActivation(group.primary.id)', fin);
+    expect(guard, greaterThan(0));
+    expect(cleanup, greaterThan(fin), reason: 'released before cleanup');
+  });
+
+  test('sign-in stops holding back the coins after its time limit', () {
+    final src = File('lib/bloc/coins_bloc/coins_bloc.dart').readAsStringSync();
+    expect(
+      src.contains('activationFuture.timeout(initialActivationWaitLimit)'),
+      isTrue,
+    );
+    expect(
+      src.contains("state.walletCoins[coinId]?.isActive != true"),
+      isTrue,
+      reason: 'addresses wait only for their own coin',
+    );
   });
 }

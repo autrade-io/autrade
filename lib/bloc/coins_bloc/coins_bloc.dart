@@ -42,7 +42,11 @@ class CoinsBloc extends Bloc<CoinsEvent, CoinsState> {
     _pubkeysLoader = PubkeysRetryLoader(
       fetch: _fetchPubkeys,
       watch: _watchPubkeys,
-      isWaiting: () => _isInitialActivationInProgress,
+      // Wait only for the coin itself: one coin whose start never reports
+      // back must not keep the other coins' addresses from loading.
+      isWaiting: (coinId) =>
+          _isInitialActivationInProgress &&
+          state.walletCoins[coinId]?.isActive != true,
       onLoaded: (coinId, pubkeys) {
         if (!isClosed) add(CoinsPubkeysLoaded(coinId, pubkeys));
       },
@@ -50,6 +54,9 @@ class CoinsBloc extends Bloc<CoinsEvent, CoinsState> {
   }
 
   late final PubkeysRetryLoader _pubkeysLoader;
+
+  /// How long sign-in treats the coins as "still starting" at most.
+  static const Duration initialActivationWaitLimit = Duration(minutes: 2);
 
   final KomodoDefiSdk _kdfSdk;
   final CoinsRepo _coinsRepo;
@@ -429,7 +436,15 @@ class CoinsBloc extends Bloc<CoinsEvent, CoinsState> {
       final activationFuture = _activateCoins(allowedCoins, emit);
       unawaited(() async {
         try {
-          await activationFuture;
+          // Coins that are still starting after this go on in the
+          // background, but no longer hold back what waits on the first
+          // start, such as the wallet list's addresses.
+          await activationFuture.timeout(initialActivationWaitLimit);
+        } on TimeoutException {
+          _log.warning(
+            'Initial coin activation still running after '
+            '${initialActivationWaitLimit.inSeconds}s; continuing',
+          );
         } catch (e, s) {
           _log.shout('Error during initial coin activation', e, s);
         } finally {

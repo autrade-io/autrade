@@ -8,23 +8,25 @@ import 'package:komodo_defi_types/komodo_defi_types.dart';
 ///
 /// A load that fails, hangs, or brings back no address is tried again after a
 /// growing pause, without waiting for the list to redraw. While [isWaiting]
-/// is true (the coins are still starting after sign-in) a load waits instead
-/// of being dropped. Once addresses arrive, [watch] keeps them current.
+/// is true for a coin (it is still starting after sign-in) its load waits
+/// instead of being dropped, but never longer than [maxWait], so a coin
+/// whose start never reports back still gets its addresses read. Once addresses arrive, [watch] keeps them current.
 /// [reset] stops every load and watch, for example when the wallet changes.
 class PubkeysRetryLoader {
   PubkeysRetryLoader({
     required this.fetch,
     required this.onLoaded,
     this.watch,
-    bool Function()? isWaiting,
+    bool Function(String coinId)? isWaiting,
     this.firstDelay = const Duration(seconds: 3),
     this.maxDelay = const Duration(seconds: 30),
     this.fetchTimeout = const Duration(seconds: 60),
     this.waitStep = const Duration(seconds: 1),
     this.maxAttempts = 30,
+    this.maxWait = const Duration(seconds: 45),
   }) : isWaiting = isWaiting ?? _never;
 
-  static bool _never() => false;
+  static bool _never(String _) => false;
 
   /// Reads the addresses of one coin.
   final Future<AssetPubkeys> Function(String coinId) fetch;
@@ -35,8 +37,11 @@ class PubkeysRetryLoader {
   /// Optional stream of later changes for one coin.
   final Stream<AssetPubkeys> Function(String coinId)? watch;
 
-  /// True while loads should wait.
-  final bool Function() isWaiting;
+  /// True while the load of a coin should wait.
+  final bool Function(String coinId) isWaiting;
+
+  /// The longest a load waits on [isWaiting] before it reads anyway.
+  final Duration maxWait;
 
   final Duration firstDelay;
   final Duration maxDelay;
@@ -73,8 +78,11 @@ class PubkeysRetryLoader {
   Future<void> _run(String coinId, int generation) async {
     bool current() => !_closed && generation == _generation;
     try {
+      final waitUntil = DateTime.now().add(maxWait);
       for (var attempt = 0; attempt < maxAttempts; attempt++) {
-        while (current() && isWaiting()) {
+        while (current() &&
+            isWaiting(coinId) &&
+            DateTime.now().isBefore(waitUntil)) {
           await Future<void>.delayed(waitStep);
         }
         if (!current()) return;
