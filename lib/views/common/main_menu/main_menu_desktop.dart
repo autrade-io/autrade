@@ -19,6 +19,7 @@ import 'package:web_dex/shared/widgets/autrade_logo.dart';
 import 'package:web_dex/views/common/main_menu/info_links.dart';
 import 'package:web_dex/views/common/main_menu/main_menu_desktop_item.dart';
 import 'package:web_dex/model/autrade/trading_status.dart';
+import 'package:web_dex/views/common/main_menu/install_app_item.dart';
 
 class MainMenuDesktop extends StatefulWidget {
   @override
@@ -134,6 +135,9 @@ class _MainMenuDesktopState extends State<MainMenuDesktop> {
                                   MainMenuValue.fiat,
                                 ),
                               ),
+                              // AuTrade: install the site as an app, under
+                              // Buy / Sell, until it is installed.
+                              const InstallAppDesktopItem(),
                               if (isMMBotEnabled && isAuthenticated)
                                 Tooltip(
                                   message: tradingTooltipMessage(),

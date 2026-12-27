@@ -12,6 +12,8 @@ import 'package:web_dex/model/wallet.dart';
 import 'package:web_dex/router/state/routing_state.dart';
 import 'package:web_dex/views/common/main_menu/main_menu_bar_mobile_item.dart';
 import 'package:web_dex/model/autrade/trading_status.dart';
+import 'package:web_dex/services/install_app/install_app_offer.dart';
+import 'package:web_dex/views/common/main_menu/install_app_item.dart';
 
 class MainMenuBarMobile extends StatelessWidget {
   @override
@@ -39,7 +41,6 @@ class MainMenuBarMobile extends StatelessWidget {
           return '';
         }
 
-
         return DecoratedBox(
           decoration: BoxDecoration(
             color: theme.currentGlobal.cardColor,
@@ -54,59 +55,66 @@ class MainMenuBarMobile extends StatelessWidget {
           child: SafeArea(
             child: SizedBox(
               height: 75,
-              child: Row(
-                mainAxisSize: MainAxisSize.max,
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  // AuTrade: the opening page comes first.
-                  Expanded(
-                    child: MainMenuBarMobileItem(
-                      value: MainMenuValue.home,
-                      isActive: selected == MainMenuValue.home,
-                    ),
-                  ),
-                  Expanded(
-                    child: MainMenuBarMobileItem(
-                      value: MainMenuValue.wallet,
-                      isActive: selected == MainMenuValue.wallet,
-                    ),
-                  ),
-                  Expanded(
-                    child: Tooltip(
-                      message: tradingTooltipMessage(),
+              child: ValueListenableBuilder<InstallOffer>(
+                valueListenable: InstallAppController.instance,
+                builder: (context, installOffer, _) => Row(
+                  mainAxisSize: MainAxisSize.max,
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    // AuTrade: the opening page comes first.
+                    Expanded(
                       child: MainMenuBarMobileItem(
-                        value: MainMenuValue.dex,
-                        enabled: currentWallet?.isHW != true,
-                        isActive: selected == MainMenuValue.dex,
+                        value: MainMenuValue.home,
+                        isActive: selected == MainMenuValue.home,
                       ),
                     ),
-                  ),
-                  // Buying with a card is a later phase; this opens the
-                  // coming-soon page.
-                  Expanded(
-                    child: MainMenuBarMobileItem(
-                      value: MainMenuValue.fiat,
-                      isActive: selected == MainMenuValue.fiat,
+                    Expanded(
+                      child: MainMenuBarMobileItem(
+                        value: MainMenuValue.wallet,
+                        isActive: selected == MainMenuValue.wallet,
+                      ),
                     ),
-                  ),
-                  if (isMMBotEnabled)
                     Expanded(
                       child: Tooltip(
                         message: tradingTooltipMessage(),
                         child: MainMenuBarMobileItem(
+                          value: MainMenuValue.dex,
                           enabled: currentWallet?.isHW != true,
-                          value: MainMenuValue.marketMakerBot,
-                          isActive: selected == MainMenuValue.marketMakerBot,
+                          isActive: selected == MainMenuValue.dex,
                         ),
                       ),
                     ),
-                  Expanded(
-                    child: MainMenuBarMobileItem(
-                      value: MainMenuValue.settings,
-                      isActive: selected == MainMenuValue.settings,
+                    // Buying with a card is a later phase; this opens the
+                    // coming-soon page.
+                    Expanded(
+                      child: MainMenuBarMobileItem(
+                        value: MainMenuValue.fiat,
+                        isActive: selected == MainMenuValue.fiat,
+                      ),
                     ),
-                  ),
-                ],
+                    // AuTrade: install the site as an app, shown until it is
+                    // installed.
+                    if (installOffer != InstallOffer.none)
+                      const Expanded(child: InstallAppMobileItem()),
+                    if (isMMBotEnabled)
+                      Expanded(
+                        child: Tooltip(
+                          message: tradingTooltipMessage(),
+                          child: MainMenuBarMobileItem(
+                            enabled: currentWallet?.isHW != true,
+                            value: MainMenuValue.marketMakerBot,
+                            isActive: selected == MainMenuValue.marketMakerBot,
+                          ),
+                        ),
+                      ),
+                    Expanded(
+                      child: MainMenuBarMobileItem(
+                        value: MainMenuValue.settings,
+                        isActive: selected == MainMenuValue.settings,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
