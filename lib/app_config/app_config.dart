@@ -10,7 +10,9 @@ const double mainLayoutPadding = 29;
 const double appBarHeight = 70;
 const int scaleOnInfinitePrecision = 20; // ETH has 18 decimals, so use more
 const String allWalletsStorageKey = 'all-wallets';
-const String defaultDexCoin = 'BTC-segwit';
+/// The coin a new swap form starts with: Bitcoin, or Ethereum while Bitcoin
+/// is coming soon.
+const String defaultDexCoin = autradeBtcEnabled ? 'BTC-segwit' : 'ETH';
 const String trezorWalletNamePrefix = 'my trezor';
 // Languages in picker order. English stays first: it is the default and
 // the fallback for any missing string. Hebrew stays last. Add a new locale
@@ -212,10 +214,30 @@ const List<String> appWalletOnlyAssetList = [
   'SUPERNET',
 ];
 
+/// The one switch for Bitcoin. While it is off, BTC is not switched on in any
+/// wallet, is left out of trading, and shows as "coming soon". Turn it on once
+/// the project's own Electrum server answers, either here or at build time
+/// with --dart-define=AUTRADE_BTC_ENABLED=true.
+const bool autradeBtcEnabled = bool.fromEnvironment('AUTRADE_BTC_ENABLED');
+
+/// Config id of the app's Bitcoin coin.
+const String autradeBtcCoinId = 'BTC-segwit';
+
+/// Coins shown as "coming soon": listed, never switched on, not tradable.
+List<String> get autradeComingSoonCoins =>
+    autradeBtcEnabled ? const <String>[] : const <String>[autradeBtcCoinId];
+
+/// True for a coin that is listed as "coming soon" and must not be used yet.
+bool isAutradeComingSoon(String abbr) => autradeComingSoonCoins.contains(abbr);
+
 /// Coins that are enabled by default on restore from seed or registration.
 /// This will not affect existing wallets.
 /// Reduced to minimize initial connections and resource usage.
-List<String> get enabledByDefaultCoins => ['BTC-segwit', 'ETH', 'USDC-ERC20'];
+List<String> get enabledByDefaultCoins => const <String>[
+  autradeBtcCoinId,
+  'ETH',
+  'USDC-ERC20',
+].where((abbr) => !isAutradeComingSoon(abbr)).toList();
 
 /// AuTrade's coins are always on: the user cannot turn them off, and there is
 /// no page to add others.

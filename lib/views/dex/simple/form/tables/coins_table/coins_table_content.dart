@@ -7,6 +7,7 @@ import 'package:web_dex/model/coin.dart';
 import 'package:web_dex/views/dex/simple/form/tables/nothing_found.dart';
 import 'package:web_dex/views/dex/simple/form/tables/orders_table/grouped_list_view.dart';
 import 'package:web_dex/views/dex/simple/form/tables/table_utils.dart';
+import 'package:web_dex/views/wallet/wallet_page/common/coming_soon_coin_row.dart';
 
 class CoinsTableContent extends StatelessWidget {
   const CoinsTableContent({
@@ -37,12 +38,18 @@ class CoinsTableContent extends StatelessWidget {
                   .state
                   .testCoinsEnabled,
             );
-            if (coins.isEmpty) return const NothingFound();
+            if (coins.isEmpty) {
+              return const Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [NothingFound(), ComingSoonCoinsNote()],
+              );
+            }
 
             return GroupedListView<Coin>(
               items: coins,
               onSelect: onSelect,
               maxHeight: maxHeight,
+              footer: const ComingSoonCoinsNote(),
             );
           },
         );

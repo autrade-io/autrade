@@ -48,6 +48,7 @@ import 'package:web_dex/views/wallet/wallet_page/wallet_main/wallet_manage_secti
 import 'package:web_dex/views/wallet/wallet_page/wallet_main/wallet_overview.dart';
 import 'package:web_dex/views/wallets_manager/wallets_manager_events_factory.dart';
 import 'package:web_dex/views/wallet/wallet_page/common/au_coin_row.dart';
+import 'package:web_dex/views/wallet/wallet_page/common/coming_soon_coin_row.dart';
 import 'package:web_dex/views/wallet/wallet_page/common/prices_source_note.dart';
 import 'package:web_dex/views/wallets_manager/wallets_manager_wrapper.dart';
 import 'package:web_dex/views/autrade_info/au_discount_link.dart';
@@ -346,6 +347,24 @@ class _WalletMainState extends State<WalletMain> with TickerProviderStateMixin {
               );
             },
           ),
+          // AuTrade: coins that are listed but not on yet, such as Bitcoin
+          // until its server runs.
+          if (mode == AuthorizeMode.logIn)
+            for (final abbr in autradeComingSoonCoins)
+              ValueListenableBuilder<String>(
+                valueListenable: _searchPhraseNotifier,
+                builder: (context, searchPhrase, child) {
+                  if (!comingSoonRowMatches(abbr, searchPhrase)) {
+                    return const SliverToBoxAdapter(child: SizedBox.shrink());
+                  }
+                  return SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: ComingSoonCoinRow(abbr: abbr),
+                    ),
+                  );
+                },
+              ),
           // AuTrade: AurumCoin after the coins, without a price or a chart.
           ValueListenableBuilder<String>(
             valueListenable: _searchPhraseNotifier,

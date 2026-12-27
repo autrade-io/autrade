@@ -13,7 +13,7 @@ import 'package:komodo_defi_types/komodo_defi_types.dart';
 import 'package:komodo_ui/komodo_ui.dart';
 import 'package:logging/logging.dart';
 import 'package:web_dex/app_config/app_config.dart'
-    show excludedAssetList, kDebugElectrumLogs;
+    show excludedAssetList, isAutradeComingSoon, kDebugElectrumLogs;
 import 'package:web_dex/bloc/coins_bloc/asset_coin_extension.dart';
 import 'package:web_dex/bloc/trading_status/trading_status_service.dart'
     show TradingStatusService;
@@ -379,6 +379,18 @@ class CoinsRepo {
     Duration initialRetryDelay = const Duration(milliseconds: 500),
     Duration maxRetryDelay = const Duration(seconds: 10),
   }) async {
+    // A coin listed as "coming soon" is never switched on, whichever screen
+    // asks for it.
+    final comingSoon = assets.where((a) => isAutradeComingSoon(a.id.id));
+    if (comingSoon.isNotEmpty) {
+      _log.info(
+        'Not activating coming-soon coins: '
+        '${comingSoon.map((a) => a.id.id).join(', ')}',
+      );
+      assets = assets.where((a) => !isAutradeComingSoon(a.id.id)).toList();
+      if (assets.isEmpty) return;
+    }
+
     final isSignedIn = await _kdfSdk.auth.isSignedIn();
     if (!isSignedIn) {
       final coinIdList = assets.map((e) => e.id.id).join(', ');

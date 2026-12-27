@@ -1238,6 +1238,8 @@
   "auiSaleErrGeneric": "Не удалось создать заказ ({}).",
   "auiSalePayNote": "Платите из любого кошелька BTC. Проверьте адрес перед отправкой: BTC, отправленные на неверный адрес, вернуть нельзя.",
   "auiCoinOffer": "0,001 AU за 0,001 BTC, один раз на пользователя",
+  "auiCoinComingSoon": "Скоро",
+  "auiComingSoonCoinsNote": "Bitcoin (BTC) скоро появится.",
   "auiCoinJoin": "Вступить в клуб участников AU",
   "auiCoinHoldGives": "С 0,001 AU комиссия 0,05%",
   "auiCoinMember": "Участник",

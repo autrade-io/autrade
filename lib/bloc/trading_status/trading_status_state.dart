@@ -42,6 +42,7 @@ extension TradingStatusStateX on TradingStatusState {
   bool isAssetBlocked(AssetId? asset) {
     if (asset == null) return true;
     if (this is! TradingStatusLoadSuccess) return true;
+    if (isAutradeComingSoon(asset.id)) return true;
     return (this as TradingStatusLoadSuccess).disallowedAssets.contains(asset);
   }
 

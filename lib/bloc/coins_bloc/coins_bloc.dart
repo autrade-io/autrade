@@ -405,6 +405,16 @@ class CoinsBloc extends Bloc<CoinsEvent, CoinsState> {
           _log.shout('Error during initial coin activation', e, s);
         } finally {
           _isInitialActivationInProgress = false;
+          // Address requests made while the coins were starting were skipped,
+          // and nothing may redraw the wallet list afterwards (a new wallet's
+          // balances never change), so ask once more for every coin.
+          if (!isClosed) {
+            for (final coinId in state.walletCoins.keys) {
+              if (!state.pubkeys.containsKey(coinId)) {
+                add(CoinsPubkeysRequested(coinId));
+              }
+            }
+          }
         }
       }());
     } catch (e, s) {

@@ -423,10 +423,11 @@ void testTradingStatus() {
     debugDefaultTargetPlatformOverride = null;
   });
 
-  test('BTC, ETH and USDC are always-on coins', () {
-    for (final abbr in ['BTC-segwit', 'ETH', 'USDC-ERC20']) {
+  test('ETH and USDC are always-on coins, and BTC once its switch is on', () {
+    for (final abbr in ['ETH', 'USDC-ERC20']) {
       expect(isAutradeCoreCoin(abbr), isTrue, reason: abbr);
     }
+    expect(isAutradeCoreCoin('BTC-segwit'), autradeBtcEnabled);
     expect(isAutradeCoreCoin('DOC'), isFalse);
   });
 

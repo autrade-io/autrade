@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:komodo_defi_types/komodo_defi_types.dart';
 import 'package:logging/logging.dart';
+import 'package:web_dex/app_config/app_config.dart';
 import 'package:web_dex/bloc/trading_status/app_geo_status.dart';
 import 'package:web_dex/bloc/trading_status/disallowed_feature.dart';
 import 'package:web_dex/bloc/trading_status/trading_status_repository.dart';
@@ -168,7 +169,8 @@ class TradingStatusService {
       'TradingStatusService must be initialized before use. Call initialize() first.',
     );
     if (_currentStatus.tradingEnabled &&
-        _currentStatus.disallowedAssets.isEmpty) {
+        _currentStatus.disallowedAssets.isEmpty &&
+        autradeComingSoonCoins.isEmpty) {
       return assets;
     }
 
@@ -185,7 +187,8 @@ class TradingStatusService {
       'TradingStatusService must be initialized before use. Call initialize() first.',
     );
     if (_currentStatus.tradingEnabled &&
-        _currentStatus.disallowedAssets.isEmpty) {
+        _currentStatus.disallowedAssets.isEmpty &&
+        autradeComingSoonCoins.isEmpty) {
       return assetsMap; // No filtering needed
     }
 

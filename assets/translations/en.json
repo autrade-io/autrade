@@ -1238,6 +1238,8 @@
   "auiSaleErrGeneric": "The order could not be made ({}).",
   "auiSalePayNote": "Pay from any BTC wallet. Check the address before you send: BTC sent to a wrong address cannot be recovered.",
   "auiCoinOffer": "0.001 AU for 0.001 BTC, once per user",
+  "auiCoinComingSoon": "Coming soon",
+  "auiComingSoonCoinsNote": "Bitcoin (BTC) is coming soon.",
   "auiCoinJoin": "Join the AU members club",
   "auiCoinHoldGives": "Hold 0.001 AU to pay a 0.05% fee",
   "auiCoinMember": "Member",

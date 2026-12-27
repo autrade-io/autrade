@@ -17,6 +17,7 @@ import 'package:komodo_ui_kit/komodo_ui_kit.dart';
 import 'package:web_dex/router/state/routing_state.dart';
 import 'package:web_dex/model/main_menu_value.dart';
 import 'package:web_dex/shared/widgets/autrade_logo.dart';
+import 'package:web_dex/views/wallet/wallet_page/common/coming_soon_coin_row.dart';
 
 class OrdersTableContent extends StatelessWidget {
   const OrdersTableContent({
@@ -67,13 +68,17 @@ class OrdersTableContent extends StatelessWidget {
             );
 
             if (orders.isEmpty) {
-              return const _NoOrdersCta();
+              return const Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [_NoOrdersCta(), ComingSoonCoinsNote()],
+              );
             }
 
             return GroupedListView<BestOrder>(
               items: orders,
               onSelect: onSelect,
               maxHeight: maxHeight,
+              footer: const ComingSoonCoinsNote(),
             );
           },
         );

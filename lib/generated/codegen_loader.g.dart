@@ -1224,6 +1224,8 @@ abstract class  LocaleKeys {
   static const auiSaleErrGeneric = 'auiSaleErrGeneric';
   static const auiSalePayNote = 'auiSalePayNote';
   static const auiCoinOffer = 'auiCoinOffer';
+  static const auiCoinComingSoon = 'auiCoinComingSoon';
+  static const auiComingSoonCoinsNote = 'auiComingSoonCoinsNote';
   static const auiCoinJoin = 'auiCoinJoin';
   static const auiCoinHoldGives = 'auiCoinHoldGives';
   static const auiCoinMember = 'auiCoinMember';

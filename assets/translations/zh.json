@@ -1238,6 +1238,8 @@
   "auiSaleErrGeneric": "无法创建订单（{}）。",
   "auiSalePayNote": "可用任意 BTC 钱包付款。发送前请核对地址：发到错误地址的 BTC 无法找回。",
   "auiCoinOffer": "0.001 BTC 换 0.001 AU，每位用户一次",
+  "auiCoinComingSoon": "即将推出",
+  "auiComingSoonCoinsNote": "比特币 (BTC) 即将推出。",
   "auiCoinJoin": "加入 AU 会员俱乐部",
   "auiCoinHoldGives": "持有 0.001 AU，手续费为 0.05%",
   "auiCoinMember": "会员",

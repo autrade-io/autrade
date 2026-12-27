@@ -243,7 +243,7 @@ class KdfOperationsWasm implements IKdfOperations {
     if (jsPromise == null || jsPromise.isUndefinedOrNull) {
       throw Exception(
         'mm2_rpc call returned null for method: ${request['method']}'
-        '\nRequest: $request',
+        '\nRequest: ${request.censored()}',
       );
     }
 
@@ -253,12 +253,12 @@ class KdfOperationsWasm implements IKdfOperations {
           final errorMessage = error.toString().split('\n')[0];
           throw Exception(
             'JavaScript error for method ${request['method']}: $errorMessage'
-            '\nRequest: $request',
+            '\nRequest: ${request.censored()}',
           );
         }
         throw Exception(
           'Unknown error for method ${request['method']}: $error'
-          '\nRequest: $request',
+          '\nRequest: ${request.censored()}',
         );
       },
     );
@@ -266,7 +266,7 @@ class KdfOperationsWasm implements IKdfOperations {
     if (jsResponse == null || jsResponse.isUndefinedOrNull) {
       throw Exception(
         'mm2_rpc response was null for method: ${request['method']}'
-        '\nRequest: $request',
+        '\nRequest: ${request.censored()}',
       );
     }
 
@@ -294,7 +294,7 @@ class KdfOperationsWasm implements IKdfOperations {
         !dartResponse.containsKey('error')) {
       throw Exception(
         'Invalid response format for method ${request['method']}\nResponse: '
-        '$dartResponse\nRaw JS Response: $jsResponse\nRequest: $request',
+        '$dartResponse\nRaw JS Response: $jsResponse\nRequest: ${request.censored()}',
       );
     }
 

@@ -1238,6 +1238,8 @@
   "auiSaleErrGeneric": "Die Bestellung konnte nicht erstellt werden ({}).",
   "auiSalePayNote": "Zahle aus einer beliebigen BTC-Wallet. Prüfe die Adresse vor dem Senden: BTC an eine falsche Adresse lassen sich nicht zurückholen.",
   "auiCoinOffer": "0,001 AU für 0,001 BTC, einmal pro Nutzer",
+  "auiCoinComingSoon": "Demnächst",
+  "auiComingSoonCoinsNote": "Bitcoin (BTC) kommt bald.",
   "auiCoinJoin": "Dem AU-Mitgliederclub beitreten",
   "auiCoinHoldGives": "Mit 0,001 AU zahlst du 0,05 % Gebühr",
   "auiCoinMember": "Mitglied",

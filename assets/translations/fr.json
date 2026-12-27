@@ -1238,6 +1238,8 @@
   "auiSaleErrGeneric": "La commande n'a pas pu être créée ({}).",
   "auiSalePayNote": "Paie depuis n'importe quel portefeuille BTC. Vérifie l'adresse avant d'envoyer : des BTC envoyés à une mauvaise adresse ne peuvent pas être récupérés.",
   "auiCoinOffer": "0,001 AU pour 0,001 BTC, une fois par utilisateur",
+  "auiCoinComingSoon": "Bientôt disponible",
+  "auiComingSoonCoinsNote": "Bitcoin (BTC) arrive bientôt.",
   "auiCoinJoin": "Rejoindre le club des membres AU",
   "auiCoinHoldGives": "Avec 0,001 AU, tes frais passent à 0,05 %",
   "auiCoinMember": "Membre",

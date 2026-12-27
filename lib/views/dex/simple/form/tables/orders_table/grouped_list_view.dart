@@ -17,12 +17,16 @@ class GroupedListView<T> extends StatelessWidget {
     required this.items,
     required this.onSelect,
     required this.maxHeight,
+    this.footer,
     super.key,
   });
 
   final List<T> items;
   final void Function(T) onSelect;
   final double maxHeight;
+
+  /// Shown after the last item, inside the same scroll area.
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -50,8 +54,9 @@ class GroupedListView<T> extends StatelessWidget {
             controller: scrollController,
             primary: false,
             shrinkWrap: true,
-            itemCount: groupedItems.length,
+            itemCount: groupedItems.length + (footer == null ? 0 : 1),
             itemBuilder: (BuildContext context, int index) {
+              if (index == groupedItems.length) return footer!;
               final group = groupedItems.entries.elementAt(index);
               return group.value.length > 1
                   ? ExpansionTile(

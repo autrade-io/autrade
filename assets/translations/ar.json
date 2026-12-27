@@ -1238,6 +1238,8 @@
   "auiSaleErrGeneric": "تعذّر إنشاء الطلب ({}).",
   "auiSalePayNote": "ادفع من أي محفظة ⁦BTC⁩. تحقّق من العنوان قبل الإرسال: لا يمكن استرداد ⁦BTC⁩ المرسل إلى عنوان خاطئ.",
   "auiCoinOffer": "⁦0.001 AU⁩ مقابل ⁦0.001 BTC⁩، مرة واحدة لكل مستخدم",
+  "auiCoinComingSoon": "قريبًا",
+  "auiComingSoonCoinsNote": "بيتكوين (⁦BTC⁩) قادم قريبًا.",
   "auiCoinJoin": "انضم إلى نادي أعضاء ⁦AU⁩",
   "auiCoinHoldGives": "مع ⁦0.001 AU⁩ تصبح الرسوم 0.05%",
   "auiCoinMember": "عضو",

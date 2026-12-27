@@ -1240,6 +1240,8 @@
   "auiSaleErrGeneric": "לא ניתן ליצור את ההזמנה ({}).",
   "auiSalePayNote": "אפשר לשלם מכל ארנק ⁦BTC⁩. כדאי לבדוק את הכתובת לפני השליחה: ⁦BTC⁩ שנשלח לכתובת שגויה לא ניתן לשחזור.",
   "auiCoinOffer": "⁦0.001 AU⁩ תמורת ⁦0.001 BTC⁩, פעם אחת לכל משתמש",
+  "auiCoinComingSoon": "בקרוב",
+  "auiComingSoonCoinsNote": "ביטקוין (⁦BTC⁩) יגיע בקרוב.",
   "auiCoinJoin": "להצטרף למועדון חברי ⁦AU⁩",
   "auiCoinHoldGives": "עם ⁦0.001 AU⁩ העמלה היא 0.05%",
   "auiCoinMember": "חבר מועדון",

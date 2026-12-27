@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart' show Equatable;
 import 'package:komodo_defi_types/komodo_defi_types.dart';
+import 'package:web_dex/app_config/app_config.dart';
 import 'package:web_dex/bloc/trading_status/disallowed_feature.dart';
 
 /// Structured status returned by the bouncer service.
@@ -20,7 +21,7 @@ class AppGeoStatus extends Equatable {
       !disallowedFeatures.contains(DisallowedFeature.trading);
 
   bool isAssetBlocked(AssetId asset) {
-    return disallowedAssets.contains(asset);
+    return disallowedAssets.contains(asset) || isAutradeComingSoon(asset.id);
   }
 
   @override
