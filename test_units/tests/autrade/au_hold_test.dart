@@ -6,7 +6,9 @@ import 'package:http/testing.dart';
 import 'package:komodo_coins/src/startup/autrade_hold_only_coins.dart';
 import 'package:web_dex/services/au_discount/au_discount_service.dart';
 import 'package:web_dex/services/au_hold/au_message_signer.dart';
+import 'package:web_dex/app_config/app_config.dart';
 import 'package:web_dex/services/au_hold/au_sale_service.dart';
+import 'package:web_dex/services/feedback/providers/autrade_report_provider.dart';
 
 http.Response _json(Object body, [int status = 200]) =>
     http.Response(jsonEncode(body), status);
@@ -166,6 +168,7 @@ void testAuHold() {
           return _json({...order, 'state': 'delivered', 'auTxid': 'ab' * 32});
         }),
         saleUrl: 'http://127.0.0.1:8788/',
+        pageHost: 'localhost',
       );
       final s = await service.status();
       expect(s!.open, isFalse);
@@ -185,8 +188,79 @@ void testAuHold() {
       }
       final down = AuSaleService(
         client: MockClient((_) async => throw Exception('down')),
+        saleUrl: 'https://sale.example',
+        pageHost: 'test.autrade.io',
       );
       expect(await down.status(), isNull);
+    });
+
+    test('a hosted page never asks a sale service on this computer', () async {
+      var calls = 0;
+      final client = MockClient((_) async {
+        calls++;
+        return _json({'open': true});
+      });
+      // No sale service set (the default): closed, nothing asked.
+      final none = AuSaleService(client: client, pageHost: 'test.autrade.io');
+      expect(none.enabled, isFalse);
+      final s = await none.status();
+      expect(s!.open, isFalse);
+      expect(s.testNetwork, isFalse);
+      try {
+        await none.createOrder('1BoatSLRHtKNngkdXEeobR76b53LETtpyT');
+        fail('expected an error');
+      } on AuSaleError catch (e) {
+        expect(e.code, 'SALE_NOT_OPEN');
+      }
+      // A local service from a page on the internet: closed, nothing asked.
+      for (final url in [
+        'http://127.0.0.1:8788',
+        'http://localhost:8788',
+        'http://192.168.1.5:8788',
+        'http://10.0.0.2',
+        'http://172.20.0.1',
+        'http://[::1]:8788',
+      ]) {
+        final svc = AuSaleService(
+          client: client,
+          saleUrl: url,
+          pageHost: 'autrade.io',
+        );
+        expect(svc.enabled, isFalse, reason: url);
+        expect((await svc.status())!.open, isFalse, reason: url);
+      }
+      expect(calls, 0);
+      // The same local service from a page on this computer is asked.
+      final local = AuSaleService(
+        client: client,
+        saleUrl: 'http://127.0.0.1:8788',
+        pageHost: 'localhost',
+      );
+      expect(local.enabled, isTrue);
+      expect((await local.status())!.open, isTrue);
+      expect(calls, 1);
+      // A public https service is asked from anywhere.
+      expect(
+        saleServiceUsable('https://sale.autrade.io', 'autrade.io'),
+        isTrue,
+      );
+      expect(saleServiceUsable('ftp://sale.autrade.io', 'autrade.io'), isFalse);
+      expect(isLocalNetworkHost('172.32.0.1'), isFalse);
+      expect(isLocalNetworkHost('relay.autrade.io'), isFalse);
+      expect(isLocalNetworkHost('169.254.1.1'), isTrue);
+      expect(isLocalNetworkHost('fd00::1'), isTrue);
+    });
+
+    test('the web build has no local network address by default', () {
+      expect(autradeSaleUrl, isEmpty);
+      expect(isLocalNetworkHost(Uri.parse(autradeRelayUrl).host), isFalse);
+      expect(Uri.parse(autradeRelayUrl).scheme, 'https');
+      expect(
+        isLocalNetworkHost(
+          Uri.parse(AutradeReportProvider.defaultEndpoint).host,
+        ),
+        isFalse,
+      );
     });
   });
 }

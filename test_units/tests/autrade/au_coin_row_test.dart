@@ -491,6 +491,7 @@ void testAuCoinRow() {
                   service: AuSaleService(
                     client: MockClient((_) async => throw Exception('down')),
                     saleUrl: 'http://127.0.0.1:8788/',
+                    pageHost: 'localhost',
                   ),
                   linkedAddress: ValueNotifier<String?>(linked),
                   proof: ValueNotifier<AuDiscountProof?>(proof),

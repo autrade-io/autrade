@@ -39,12 +39,11 @@ const String autradeRelayUrl = String.fromEnvironment(
 
 /// The one-time AU sale (0.001 AU for 0.001 BTC, once per user). It is
 /// closed until it is turned on at the service; the app only shows what the
-/// service says. The default is the local demo (tools/au-sale, npm run demo).
-/// Set AUTRADE_SALE_URL at build time to use another service.
-const String autradeSaleUrl = String.fromEnvironment(
-  'AUTRADE_SALE_URL',
-  defaultValue: 'http://127.0.0.1:8788',
-);
+/// service says. Empty by default: the app then asks no service and shows
+/// the offer as not open yet. Set AUTRADE_SALE_URL at build time to the
+/// public sale service, or to the local demo (http://127.0.0.1:8788,
+/// tools/au-sale, npm run demo) for a build that runs on this computer.
+const String autradeSaleUrl = String.fromEnvironment('AUTRADE_SALE_URL');
 
 /// How many AuTrade wallets one AU address can vouch for in 24 hours.
 /// Must match the relay's limit.

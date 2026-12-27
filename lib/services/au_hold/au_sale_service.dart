@@ -105,17 +105,73 @@ class AuSaleError implements Exception {
   String toString() => 'AuSaleError($code)';
 }
 
+/// True when [host] is this computer or a private network address
+/// (loopback, 10/8, 172.16/12, 192.168/16, link-local, .local, IPv6
+/// private ranges).
+bool isLocalNetworkHost(String host) {
+  final h = host.toLowerCase().replaceAll('[', '').replaceAll(']', '');
+  if (h.isEmpty) return false;
+  if (h == 'localhost' || h.endsWith('.localhost') || h.endsWith('.local')) {
+    return true;
+  }
+  if (h == '::1' || h.startsWith('fc') || h.startsWith('fd')) {
+    return h.contains(':');
+  }
+  if (h.startsWith('fe80:')) return true;
+  final parts = h.split('.');
+  if (parts.length != 4) return false;
+  final n = parts.map(int.tryParse).toList();
+  if (n.any((x) => x == null || x < 0 || x > 255)) return false;
+  final a = n[0]!, b = n[1]!;
+  return a == 127 ||
+      a == 10 ||
+      a == 0 ||
+      (a == 172 && b >= 16 && b <= 31) ||
+      (a == 192 && b == 168) ||
+      (a == 169 && b == 254);
+}
+
+/// Whether the app may ask the sale service at [baseUrl] from a page served
+/// from [pageHost]. An empty or unreadable address never; a service on this
+/// computer or a private network only when the page is too.
+bool saleServiceUsable(String baseUrl, String pageHost) {
+  if (baseUrl.isEmpty) return false;
+  final uri = Uri.tryParse(baseUrl);
+  if (uri == null || !uri.hasScheme || uri.host.isEmpty) return false;
+  if (uri.scheme != 'https' && uri.scheme != 'http') return false;
+  if (isLocalNetworkHost(uri.host)) return isLocalNetworkHost(pageHost);
+  return true;
+}
+
 /// Talks to the one-time AU sale service. It never pays: the user pays the
 /// BTC address it shows from any wallet they choose.
 class AuSaleService {
   /// Uses [client] (a new [http.Client] by default) and [saleUrl] (default
   /// [autradeSaleUrl], trailing slashes removed).
-  AuSaleService({http.Client? client, String? saleUrl})
+  AuSaleService({http.Client? client, String? saleUrl, String? pageHost})
     : _client = client ?? http.Client(),
-      _base = (saleUrl ?? autradeSaleUrl).replaceAll(RegExp(r'/+$'), '');
+      _base = (saleUrl ?? autradeSaleUrl).replaceAll(RegExp(r'/+$'), ''),
+      _pageHost = pageHost ?? Uri.base.host;
 
   final http.Client _client;
   final String _base;
+  final String _pageHost;
+
+  /// False when the app must not ask the sale service at all: no service
+  /// is set, or it is on this computer or a private network while the page
+  /// itself comes from the internet. A browser would then ask the visitor
+  /// for permission to reach devices on their network, so the app shows the
+  /// offer as not open yet instead.
+  bool get enabled => saleServiceUsable(_base, _pageHost);
+
+  static const AuSaleStatus _closed = AuSaleStatus(
+    open: false,
+    payBtc: '0.001',
+    getAu: '0.001',
+    btcConfirmations: 2,
+    orderMinutes: 60,
+    testNetwork: false,
+  );
 
   /// Runs one request with a 15-second limit and returns the decoded answer.
   ///
@@ -146,6 +202,7 @@ class AuSaleService {
   /// Missing offer or rule fields fall back to 0.001 BTC, 0.001 AU,
   /// 2 confirmations and 60 minutes. Never throws.
   Future<AuSaleStatus?> status() async {
+    if (!enabled) return _closed;
     try {
       final j = await _send(() => _client.get(Uri.parse('$_base/v1/sale')));
       final offer = j['offer'];
@@ -176,6 +233,7 @@ class AuSaleService {
   /// Throws [AuSaleError] with the service's code (such as SALE_NOT_OPEN,
   /// BAD_AU_ADDRESS or ALREADY_USED), UNREACHABLE or BAD_RESPONSE.
   Future<AuSaleOrder> createOrder(String auAddress) async {
+    if (!enabled) throw const AuSaleError('SALE_NOT_OPEN');
     final j = await _send(
       () => _client.post(
         Uri.parse('$_base/v1/orders'),
@@ -190,8 +248,10 @@ class AuSaleService {
   ///
   /// Throws [AuSaleError] (NOT_FOUND, UNREACHABLE or BAD_RESPONSE).
   Future<AuSaleOrder> order(String id) async {
+    if (!enabled) throw const AuSaleError('SALE_NOT_OPEN');
     final j = await _send(
-      () => _client.get(Uri.parse('$_base/v1/orders/${Uri.encodeComponent(id)}')),
+      () =>
+          _client.get(Uri.parse('$_base/v1/orders/${Uri.encodeComponent(id)}')),
     );
     return AuSaleOrder.fromJson(j);
   }
