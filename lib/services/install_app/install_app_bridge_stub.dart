@@ -8,6 +8,9 @@ class InstallAppBridge {
   /// userAgent, platform and maxTouchPoints of the browser, as JSON.
   String get agent => '{}';
 
+  /// True when this device is known to have AuTrade installed.
+  bool get knownInstalled => false;
+
   /// True once after the browser has installed the site.
   bool takeInstalled() => false;
 

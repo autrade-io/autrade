@@ -11,6 +11,9 @@ external JSBoolean _standalone();
 @JS('autradeInstallAgent')
 external JSString _agent();
 
+@JS('autradeInstallKnown')
+external JSBoolean _known();
+
 @JS('autradeInstallTakeInstalled')
 external JSBoolean _takeInstalled();
 
@@ -37,6 +40,8 @@ class InstallAppBridge {
       return '{}';
     }
   }
+
+  bool get knownInstalled => _safe(() => _known().toDart);
 
   bool takeInstalled() => _safe(() => _takeInstalled().toDart);
 

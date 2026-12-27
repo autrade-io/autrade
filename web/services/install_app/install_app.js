@@ -8,6 +8,14 @@
 (function () {
   var state = { prompt: null, installed: false };
   var NOTE_KEY = "autrade-install-note-seen";
+  var INSTALLED_KEY = "autrade-installed";
+
+  function mark(key, on) {
+    try {
+      if (on) window.localStorage.setItem(key, "1");
+      else window.localStorage.removeItem(key);
+    } catch (e) {}
+  }
 
   function changed() {
     window.dispatchEvent(new Event("autrade-install-change"));
@@ -17,12 +25,15 @@
     // Keep the event; the browser's own small bar would otherwise show.
     e.preventDefault();
     state.prompt = e;
+    // The browser offers to install only when the site is not installed.
+    mark(INSTALLED_KEY, false);
     changed();
   });
 
   window.addEventListener("appinstalled", function () {
     state.prompt = null;
     state.installed = true;
+    mark(INSTALLED_KEY, true);
     changed();
   });
 
@@ -46,6 +57,18 @@
       platform: n.platform || "",
       touch: n.maxTouchPoints || 0
     });
+  };
+
+  /** True when this device has an installed AuTrade, as far as the browser
+   *  has shown: it installed the site here, or the installed app ran here.
+   *  Only this mark is stored. */
+  window.autradeInstallKnown = function () {
+    if (window.autradeInstallStandalone()) mark(INSTALLED_KEY, true);
+    try {
+      return window.localStorage.getItem(INSTALLED_KEY) === "1";
+    } catch (e) {
+      return false;
+    }
   };
 
   /** True once after the browser has installed the site; reading clears it. */

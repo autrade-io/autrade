@@ -32,6 +32,7 @@ class InstallAppController extends ValueNotifier<InstallOffer> {
       standalone: standalone,
       promptReady: _bridge.promptReady,
       browser: browser,
+      knownInstalled: _bridge.knownInstalled,
     );
     final installedNow = _bridge.takeInstalled();
     if (shouldShowInstallNote(
@@ -79,6 +80,7 @@ class InstallAppController extends ValueNotifier<InstallOffer> {
             standalone: false,
             promptReady: false,
             browser: installBrowserFromAgent(_bridge.agent),
+            knownInstalled: _bridge.knownInstalled,
           )
         : offer;
     await showDialog<void>(
@@ -211,6 +213,13 @@ Widget _deleteWarning(Widget Function(String, {Key? key}) note) => note(
 
 /// Shown once right after an install on Android or a computer, where the
 /// installed app shares the browser's data.
+// Chrome and Edge give no install dialog once AuTrade is installed and show
+// "Open in app" instead, so the menu steps say what that means.
+Widget _alreadyHint(Widget Function(String, {Key? key}) note) => note(
+  LocaleKeys.auiInstallAlreadyHint.tr(),
+  key: const Key('install-app-already-hint'),
+);
+
 class InstallAppDoneDialog extends StatelessWidget {
   const InstallAppDoneDialog({super.key});
 
@@ -322,6 +331,7 @@ class InstallAppStepsDialog extends StatelessWidget {
           ..add(
             step(Icons.install_desktop, LocaleKeys.auiInstallDesktopSteps.tr()),
           )
+          ..add(_alreadyHint(note))
           ..add(note(LocaleKeys.auiInstallMenuRetry.tr()))
           ..add(note(LocaleKeys.auiInstallWorksAnyway.tr()))
           ..add(_deleteWarning(note));
@@ -329,8 +339,14 @@ class InstallAppStepsDialog extends StatelessWidget {
         title = LocaleKeys.auiInstallMenuTitle.tr();
         children
           ..add(step(Icons.more_vert, LocaleKeys.auiInstallAndroidSteps.tr()))
+          ..add(_alreadyHint(note))
           ..add(note(LocaleKeys.auiInstallMenuRetry.tr()))
           ..add(note(LocaleKeys.auiInstallWorksAnyway.tr()))
+          ..add(_deleteWarning(note));
+      case InstallOffer.alreadyInstalled:
+        title = LocaleKeys.auiInstallAlreadyTitle.tr();
+        children
+          ..add(step(Icons.open_in_new, LocaleKeys.auiInstallAlreadyBody.tr()))
           ..add(_deleteWarning(note));
       case InstallOffer.genericSteps:
       case InstallOffer.none:

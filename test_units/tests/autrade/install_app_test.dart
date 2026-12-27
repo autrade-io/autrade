@@ -218,6 +218,86 @@ void testInstallApp() {
     }
   });
 
+  test('an installed AuTrade opened in a tab says to open the app', () {
+    for (final b in [InstallBrowser.android, InstallBrowser.chromiumDesktop]) {
+      expect(
+        installOfferFor(
+          standalone: false,
+          promptReady: false,
+          browser: b,
+          knownInstalled: true,
+        ),
+        InstallOffer.alreadyInstalled,
+        reason: '$b',
+      );
+      // Uninstalled again: the browser offers its dialog, which wins.
+      expect(
+        installOfferFor(
+          standalone: false,
+          promptReady: true,
+          browser: b,
+          knownInstalled: true,
+        ),
+        InstallOffer.prompt,
+      );
+      // Inside the installed app the item is hidden.
+      expect(
+        installOfferFor(
+          standalone: true,
+          promptReady: false,
+          browser: b,
+          knownInstalled: true,
+        ),
+        InstallOffer.none,
+      );
+    }
+    // Apple keeps the installed app's storage apart, so no mark is seen
+    // there; other browsers keep their steps.
+    for (final e in {
+      InstallBrowser.ios: InstallOffer.iosSteps,
+      InstallBrowser.macSafari: InstallOffer.macSteps,
+      InstallBrowser.other: InstallOffer.genericSteps,
+    }.entries) {
+      expect(
+        installOfferFor(
+          standalone: false,
+          promptReady: false,
+          browser: e.key,
+          knownInstalled: true,
+        ),
+        e.value,
+      );
+    }
+  });
+
+  testWidgets('already installed: open the app, with the backup line', (
+    tester,
+  ) async {
+    await _openDialog(tester, InstallOffer.alreadyInstalled);
+    expect(
+      find.byKey(const Key('install-app-dialog-alreadyInstalled')),
+      findsOneWidget,
+    );
+    expect(find.text('auiInstallAlreadyTitle'), findsOneWidget);
+    expect(find.text('auiInstallAlreadyBody'), findsOneWidget);
+    expect(find.byKey(const Key('install-app-delete-warning')), findsOne);
+    expect(find.text('auiInstallMenuRetry'), findsNothing);
+  });
+
+  test('the install mark is cleared when the browser offers to install', () {
+    final js = File(
+      'web/services/install_app/install_app.js',
+    ).readAsStringSync();
+    final offer = js.indexOf('"beforeinstallprompt"');
+    final installed = js.indexOf('"appinstalled"');
+    expect(js.indexOf('mark(INSTALLED_KEY, false)', offer), greaterThan(0));
+    expect(
+      js.indexOf('mark(INSTALLED_KEY, false)', offer),
+      lessThan(installed),
+    );
+    expect(js.indexOf('mark(INSTALLED_KEY, true)', installed), greaterThan(0));
+  });
+
   testWidgets('iPhone steps warn that the wallet must be restored', (
     tester,
   ) async {
@@ -253,6 +333,7 @@ void testInstallApp() {
         findsOneWidget,
       );
       expect(find.text('auiInstallDeleteWarn'), findsOneWidget);
+      expect(find.byKey(const Key('install-app-already-hint')), findsOne);
       await tester.tap(find.text('auiInstallIosOk'));
       await tester.pumpAndSettle();
     }
@@ -271,7 +352,7 @@ void testInstallApp() {
         jsonDecode(File('assets/translations/en.json').readAsStringSync())
             as Map<String, dynamic>;
     final keys = en.keys.where((k) => k.startsWith('auiInstall')).toList();
-    expect(keys.length, 21);
+    expect(keys.length, 24);
     for (final lang in ['es', 'fr', 'de', 'ru', 'zh', 'ar', 'he']) {
       final m =
           jsonDecode(File('assets/translations/$lang.json').readAsStringSync())
@@ -398,6 +479,7 @@ void testInstallApp() {
       'autradeInstallAgent',
       'autradeInstallRun',
       'autradeInstallTakeInstalled',
+      'autradeInstallKnown',
       'autradeInstallNoteSeen',
       'autradeInstallMarkNoteSeen',
     ]) {

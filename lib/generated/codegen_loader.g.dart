@@ -1247,6 +1247,9 @@ abstract class  LocaleKeys {
   static const auiInstallWorksAnyway = 'auiInstallWorksAnyway';
   static const auiInstallDeleteWarn = 'auiInstallDeleteWarn';
   static const auiInstallDoneTitle = 'auiInstallDoneTitle';
+  static const auiInstallAlreadyTitle = 'auiInstallAlreadyTitle';
+  static const auiInstallAlreadyBody = 'auiInstallAlreadyBody';
+  static const auiInstallAlreadyHint = 'auiInstallAlreadyHint';
   static const auiCoinJoin = 'auiCoinJoin';
   static const auiCoinHoldGives = 'auiCoinHoldGives';
   static const auiCoinMember = 'auiCoinMember';

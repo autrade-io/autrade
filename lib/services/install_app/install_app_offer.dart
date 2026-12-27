@@ -43,6 +43,10 @@ enum InstallOffer {
   /// is ready yet.
   desktopMenuSteps,
 
+  /// AuTrade is installed on this device but opened in an ordinary tab:
+  /// open the installed app instead.
+  alreadyInstalled,
+
   /// Any other browser: look in its menu for an install or Home screen
   /// option; without one, AuTrade works in the browser as is.
   genericSteps,
@@ -90,9 +94,18 @@ InstallOffer installOfferFor({
   required bool standalone,
   required bool promptReady,
   required InstallBrowser browser,
+  bool knownInstalled = false,
 }) {
   if (standalone) return InstallOffer.none;
   if (promptReady) return InstallOffer.prompt;
+  // Chrome and Edge offer no install dialog once the site is installed.
+  // On Android and computers the installed app shares the browser's
+  // storage, so the mark it leaves there is seen from an ordinary tab.
+  if (knownInstalled &&
+      (browser == InstallBrowser.android ||
+          browser == InstallBrowser.chromiumDesktop)) {
+    return InstallOffer.alreadyInstalled;
+  }
   switch (browser) {
     case InstallBrowser.ios:
       return InstallOffer.iosSteps;
