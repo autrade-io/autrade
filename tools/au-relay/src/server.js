@@ -2,7 +2,7 @@
 // HTTP front end for the AU balance relay.
 //
 //   POST /v1/challenge  {address, takerKey}                 -> {challengeId, message, expiresAt}
-//   POST /v1/attest     {challengeId, signature, outpoints?} -> {attestation, waitForConfirmations?, linked}
+//   POST /v1/attest     {challengeId, signature, outpoints?, previousLinkToken?} -> {attestation, waitForConfirmations?, linked}
 //   POST /v1/renew      {address, takerKey, outpoints?}        -> {attestation, waitForConfirmations?, linked}
 //   POST /v1/unlink     {address, takerKey}                    -> {unlinked}
 //   POST /v1/balance    {address, outpoints?}              -> {confirmed_au, waiting_au, meets_minimum, check}
@@ -143,7 +143,7 @@ export function createRelayServer(relay, { allowedOrigins = [], perMinute = 30, 
       if (url.pathname === "/v1/balance") return send(200, await relay.balance({ address: body.address, outpoints: body.outpoints ?? null }));
       const out = url.pathname === "/v1/renew"
         ? await relay.renew({ address: body.address, takerKey: body.takerKey, linkToken: body.linkToken ?? null, outpoints: body.outpoints ?? null })
-        : await relay.attest({ challengeId: body.challengeId, signature: body.signature, outpoints: body.outpoints ?? null });
+        : await relay.attest({ challengeId: body.challengeId, signature: body.signature, outpoints: body.outpoints ?? null, previousLinkToken: body.previousLinkToken ?? null });
       return send(200, {
         attestation: out.attestation,
         // eligible | not_eligible | waiting_for_confirmations. Only "eligible"

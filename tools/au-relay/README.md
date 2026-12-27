@@ -40,7 +40,11 @@ engine carries the attestation in `NegotiationDataMsg::V4` and applies it.
      until it is unlinked. The answer carries `linkToken`, a random value
      the app keeps with the link and shows to renew or unlink (only its
      keyed hash is stored). One AU address links at most 3 taker keys at
-     once (`maxLinkedWalletsPerAddress`): a new signed link replaces the
+     once (`maxLinkedWalletsPerAddress`). Each linked wallet works on up to
+     3 devices (browsers or installed apps) at once: every device that signs
+     gets its own link token, and a fourth device's signature retires the
+     oldest device's token. Unlink removes the link on every device. A new
+     signed link (another wallet) replaces the
      oldest, so one 0.001 AU cannot keep a discount going for ever more
      wallets. `auRef` is HMAC-SHA256 of the address with a key derived from
      the relay key, so a maker who sees it cannot find the address by

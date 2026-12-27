@@ -20,7 +20,9 @@ class AuLink {
 
 /// Remembers which AU address each trading wallet linked, in this browser
 /// only, with the relay's link token for that link. The token only lets this
-/// browser renew or unlink the link; it moves no coins.
+/// browser renew or unlink the link; it moves no coins. Each browser or
+/// installed app signs once for itself: the relay keeps a token for up to 3
+/// devices of one wallet, so linking on a new one does not cancel the others.
 class AuLinkStore {
   const AuLinkStore();
 
@@ -216,6 +218,13 @@ class AuDiscountKeeper {
     linkedAddress.value = address;
   }
 
+  /// The link token this device holds for [takerKey] and [address], given
+  /// back to the relay when the device signs again. Null when it has none.
+  Future<String?> previousToken(String takerKey, String address) async {
+    final link = await _store.readLink(takerKey);
+    return link != null && link.address == address ? link.token : null;
+  }
+
   /// Proves the wallet's own AU address with no AurumCoin wallet: asks the
   /// relay for its one-time message, signs it with the wallet's AU key and
   /// sends the signature. Same rules and limits as a signature pasted by
@@ -233,6 +242,7 @@ class AuDiscountKeeper {
       challengeId: challenge.id,
       signature: signed.signature,
       takerKey: takerKey,
+      previousLinkToken: await previousToken(takerKey, signed.address),
     );
     await remember(sdk, signed.address, proof);
     return proof;

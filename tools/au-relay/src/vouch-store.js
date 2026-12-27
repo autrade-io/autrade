@@ -4,6 +4,11 @@
 // signed once. A linked pair is renewed without a new signature, with the
 // balance checked each time, until the owner unlinks it.
 //
+// A link keeps the keyed hashes of up to MAX_DEVICE_TOKENS link tokens, one
+// per device (browser or installed app) that signed for it, so signing on a
+// new device does not cancel the others; the oldest token makes way when a
+// further device signs.
+//
 // Privacy: only keyed hashes are stored (HMAC-SHA256 of the AU address and of
 // the taker key, with a secret key kept in its own file, not in the database)
 // with a time, and vouch rows older than the window are deleted. Nothing else
@@ -20,6 +25,9 @@ import { createHash, createHmac, randomBytes } from "node:crypto";
 import { chmodSync, existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 
 const HASH_PREFIX = "autrade-vouch:";
+
+/** Devices (link tokens) one linked pair keeps at once. */
+export const MAX_DEVICE_TOKENS = 3;
 
 /** Plain sha256 of a value with the fixed prefix, hex. Read only, for rows written by older versions. */
 const legacyHash = (s) => createHash("sha256").update(`${HASH_PREFIX}${s}`).digest("hex");
@@ -86,7 +94,7 @@ export class MemoryVouchStore {
     this.windowSec = windowSec;
     this.key = toKey(hashKey);
     this.rows = new Map(); // addrHash -> Map(takerHash -> lastSec)
-    this.links = new Map(); // `${addrHash}:${takerHash}` -> { addrHash, linkedAt, tokenHash }
+    this.links = new Map(); // `${addrHash}:${takerHash}` -> { addrHash, linkedAt, tokens: [{ h, at }] newest first }
   }
   /** Keyed hash of a value with this store's key. */
   #h(s) {
@@ -100,14 +108,20 @@ export class MemoryVouchStore {
     return this.links.has(`${this.#h(address)}:${this.#h(takerKey)}`);
   }
   /**
-   * Links an address to a taker key, or refreshes the link's token.
+   * Links an address to a taker key, or adds a device's token to the link.
+   * The link keeps the newest MAX_DEVICE_TOKENS tokens.
    * @param {object} pair address, takerKey, nowSec and token (the link
    *   token the app keeps; only its keyed hash is stored).
    */
   addLink({ address, takerKey, nowSec = Math.floor(Date.now() / 1000), token = null }) {
     const k = `${this.#h(address)}:${this.#h(takerKey)}`;
     const old = this.links.get(k);
-    this.links.set(k, { addrHash: this.#h(address), linkedAt: old ? old.linkedAt : nowSec, tokenHash: token ? this.#h(`token:${token}`) : old?.tokenHash ?? null });
+    let tokens = old ? old.tokens : [];
+    if (token) {
+      const h = this.#h(`token:${token}`);
+      tokens = [{ h, at: nowSec }, ...tokens.filter((t) => t.h !== h)].slice(0, MAX_DEVICE_TOKENS);
+    }
+    this.links.set(k, { addrHash: this.#h(address), linkedAt: old ? old.linkedAt : nowSec, tokens });
   }
   /**
    * @param {object} q address, takerKey and token.
@@ -117,8 +131,31 @@ export class MemoryVouchStore {
   checkToken({ address, takerKey, token }) {
     const rec = this.links.get(`${this.#h(address)}:${this.#h(takerKey)}`);
     if (!rec) return "not_linked";
-    if (!rec.tokenHash) return "no_token";
-    return typeof token === "string" && this.#h(`token:${token}`) === rec.tokenHash ? "ok" : "bad_token";
+    if (!rec.tokens.length) return "no_token";
+    if (typeof token !== "string") return "bad_token";
+    const h = this.#h(`token:${token}`);
+    return rec.tokens.some((t) => t.h === h) ? "ok" : "bad_token";
+  }
+  /**
+   * @param {object} pair address and takerKey.
+   * @returns {number} Device tokens the link keeps (for tests and checks).
+   */
+  tokenCount({ address, takerKey }) {
+    return this.links.get(`${this.#h(address)}:${this.#h(takerKey)}`)?.tokens.length ?? 0;
+  }
+  /**
+   * Forgets one device's token of a link (the device signed again and got
+   * a new one). The link itself stays.
+   * @param {object} q address, takerKey and token.
+   * @returns {boolean} True when the token was found and removed.
+   */
+  dropToken({ address, takerKey, token }) {
+    const rec = this.links.get(`${this.#h(address)}:${this.#h(takerKey)}`);
+    if (!rec || typeof token !== "string") return false;
+    const h = this.#h(`token:${token}`);
+    const before = rec.tokens.length;
+    rec.tokens = rec.tokens.filter((t) => t.h !== h);
+    return rec.tokens.length < before;
   }
   /**
    * Keeps the newest `keep` links of an address and removes the rest.
@@ -227,6 +264,22 @@ export class SqliteVouchStore {
     // before have none (NULL) until the next signature or renewal sets one.
     const linkCols = this.db.prepare("PRAGMA table_info(links)").all().map((c) => c.name);
     if (!linkCols.includes("token_hash")) this.db.exec("ALTER TABLE links ADD COLUMN token_hash TEXT");
+    // Added later still: one token per device, up to MAX_DEVICE_TOKENS. The
+    // links.token_hash column keeps the newest one, so an older version of
+    // the relay still works with this database. A token from before moves
+    // here when the database is opened.
+    this.db.exec(`
+      CREATE TABLE IF NOT EXISTS link_tokens (
+        addr_hash  TEXT NOT NULL,
+        taker_hash TEXT NOT NULL,
+        token_hash TEXT NOT NULL,
+        added_at   INTEGER NOT NULL,
+        UNIQUE (addr_hash, taker_hash, token_hash)
+      );
+      CREATE INDEX IF NOT EXISTS link_tokens_pair ON link_tokens (addr_hash, taker_hash);
+      INSERT OR IGNORE INTO link_tokens (addr_hash, taker_hash, token_hash, added_at)
+        SELECT addr_hash, taker_hash, token_hash, linked_at FROM links WHERE keyed = 1 AND token_hash IS NOT NULL;
+    `);
     this.q = {
       prune: this.db.prepare("DELETE FROM vouches WHERE last_at <= ?"),
       takers: this.db.prepare("SELECT taker_hash FROM vouches WHERE addr_hash IN (?, ?) AND last_at > ?"),
@@ -243,7 +296,12 @@ export class SqliteVouchStore {
       setToken: this.db.prepare("UPDATE links SET token_hash = ? WHERE addr_hash = ? AND taker_hash = ? AND keyed = 1"),
       getToken: this.db.prepare("SELECT token_hash FROM links WHERE addr_hash = ? AND taker_hash = ? AND keyed = 1"),
       linksOf: this.db.prepare("SELECT taker_hash FROM links WHERE addr_hash = ? AND keyed = 1 ORDER BY linked_at DESC, taker_hash"),
-      dropLink: this.db.prepare("DELETE FROM links WHERE addr_hash = ? AND taker_hash = ? AND keyed = 1")
+      dropLink: this.db.prepare("DELETE FROM links WHERE addr_hash = ? AND taker_hash = ? AND keyed = 1"),
+      addToken: this.db.prepare("INSERT INTO link_tokens (addr_hash, taker_hash, token_hash, added_at) VALUES (?, ?, ?, ?) ON CONFLICT (addr_hash, taker_hash, token_hash) DO UPDATE SET added_at = excluded.added_at"),
+      tokensOf: this.db.prepare("SELECT rowid AS id, token_hash FROM link_tokens WHERE addr_hash = ? AND taker_hash = ? ORDER BY added_at DESC, rowid DESC"),
+      dropToken: this.db.prepare("DELETE FROM link_tokens WHERE rowid = ?"),
+      dropTokens: this.db.prepare("DELETE FROM link_tokens WHERE addr_hash = ? AND taker_hash = ?"),
+      dropTokenOf: this.db.prepare("DELETE FROM link_tokens WHERE addr_hash = ? AND taker_hash = ? AND token_hash = ?")
     };
   }
   /** Keyed hash of a value with this store's key. */
@@ -287,9 +345,24 @@ export class SqliteVouchStore {
    * @param {object} pair address, takerKey and nowSec (defaults to now).
    */
   addLink({ address, takerKey, nowSec = Math.floor(Date.now() / 1000), token = null }) {
-    this.q.addLink.run(this.#h(address), this.#h(takerKey), nowSec);
-    this.q.dropLegacyLink.run(legacyHash(address), legacyHash(takerKey));
-    if (token) this.q.setToken.run(this.#h(`token:${token}`), this.#h(address), this.#h(takerKey));
+    const a = this.#h(address);
+    const t = this.#h(takerKey);
+    this.db.exec("BEGIN IMMEDIATE");
+    try {
+      this.q.addLink.run(a, t, nowSec);
+      this.q.dropLegacyLink.run(legacyHash(address), legacyHash(takerKey));
+      if (token) {
+        const th = this.#h(`token:${token}`);
+        // The newest token also goes in links.token_hash, for an older relay.
+        this.q.setToken.run(th, a, t);
+        this.q.addToken.run(a, t, th, nowSec);
+        for (const r of this.q.tokensOf.all(a, t).slice(MAX_DEVICE_TOKENS)) this.q.dropToken.run(r.id);
+      }
+      this.db.exec("COMMIT");
+    } catch (err) {
+      this.db.exec("ROLLBACK");
+      throw err;
+    }
   }
   /**
    * @param {object} q address, takerKey and token.
@@ -298,9 +371,33 @@ export class SqliteVouchStore {
    */
   checkToken({ address, takerKey, token }) {
     if (!this.hasLink({ address, takerKey })) return "not_linked";
-    const row = this.q.getToken.get(this.#h(address), this.#h(takerKey));
-    if (!row || !row.token_hash) return "no_token";
-    return typeof token === "string" && this.#h(`token:${token}`) === row.token_hash ? "ok" : "bad_token";
+    const rows = this.q.tokensOf.all(this.#h(address), this.#h(takerKey));
+    if (!rows.length) {
+      // A token written by an older relay version after this one last ran.
+      const row = this.q.getToken.get(this.#h(address), this.#h(takerKey));
+      if (!row || !row.token_hash) return "no_token";
+      rows.push({ token_hash: row.token_hash });
+    }
+    if (typeof token !== "string") return "bad_token";
+    const h = this.#h(`token:${token}`);
+    return rows.some((r) => r.token_hash === h) ? "ok" : "bad_token";
+  }
+  /**
+   * @param {object} pair address and takerKey.
+   * @returns {number} Device tokens the link keeps (for tests and checks).
+   */
+  tokenCount({ address, takerKey }) {
+    return this.q.tokensOf.all(this.#h(address), this.#h(takerKey)).length;
+  }
+  /**
+   * Forgets one device's token of a link (the device signed again and got
+   * a new one). The link itself stays.
+   * @param {object} q address, takerKey and token.
+   * @returns {boolean} True when the token was found and removed.
+   */
+  dropToken({ address, takerKey, token }) {
+    if (typeof token !== "string") return false;
+    return Number(this.q.dropTokenOf.run(this.#h(address), this.#h(takerKey), this.#h(`token:${token}`)).changes) > 0;
   }
   /**
    * Keeps the newest `keep` links of an address and removes the rest.
@@ -311,7 +408,10 @@ export class SqliteVouchStore {
     const ah = this.#h(address);
     const rows = this.q.linksOf.all(ah);
     let removed = 0;
-    for (const r of rows.slice(keep)) removed += Number(this.q.dropLink.run(ah, r.taker_hash).changes);
+    for (const r of rows.slice(keep)) {
+      removed += Number(this.q.dropLink.run(ah, r.taker_hash).changes);
+      this.q.dropTokens.run(ah, r.taker_hash);
+    }
     return removed;
   }
   /**
@@ -321,6 +421,7 @@ export class SqliteVouchStore {
    */
   removeLink({ address, takerKey }) {
     const keyed = Number(this.q.removeLink.run(this.#h(address), this.#h(takerKey)).changes);
+    this.q.dropTokens.run(this.#h(address), this.#h(takerKey));
     const legacy = Number(this.q.dropLegacyLink.run(legacyHash(address), legacyHash(takerKey)).changes);
     return keyed + legacy > 0;
   }

@@ -209,11 +209,15 @@ class _AuDiscountPageState extends State<AuDiscountPage> {
       _notice = null;
     });
     try {
+      final takerKey = _takerKey;
       final proof = await _service.attest(
         address: address,
         challengeId: challenge.id,
         signature: _signature.text,
-        takerKey: _takerKey,
+        takerKey: takerKey,
+        previousLinkToken: takerKey == null
+            ? null
+            : await AuDiscountKeeper.instance.previousToken(takerKey, address),
       );
       if (!mounted) return;
       await AuDiscountKeeper.instance.remember(

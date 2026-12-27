@@ -358,15 +358,21 @@ class AuDiscountService {
   /// When [takerKey] is given, a proof made for another key is refused.
   /// Throws [AuDiscountError] with the relay's code, UNREACHABLE,
   /// BAD_RESPONSE, TAKER_KEY_MISMATCH or EXPIRED.
+  ///
+  /// [previousLinkToken] is the token this device got when it last signed
+  /// for the same pair: the relay then retires it, so it does not keep a
+  /// place another device of the same wallet could use.
   Future<AuDiscountProof> attest({
     required String address,
     required String challengeId,
     required String signature,
     String? takerKey,
+    String? previousLinkToken,
   }) async {
     final json = await _post('/v1/attest', {
       'challengeId': challengeId,
       'signature': signature.trim(),
+      if (previousLinkToken != null) 'previousLinkToken': previousLinkToken,
     });
     return _proof(address, json, takerKey: takerKey);
   }

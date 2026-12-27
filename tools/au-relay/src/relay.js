@@ -231,7 +231,7 @@ export class AuRelay {
    * @throws {RelayError} BAD_SIGNATURE_FORMAT, challenge errors,
    *   INVALID_SIGNATURE, ADDRESS_VOUCH_LIMIT, balance errors or node errors.
    */
-  async attest({ challengeId, signature, outpoints = null }) {
+  async attest({ challengeId, signature, outpoints = null, previousLinkToken = null }) {
     const nowSec = this.now();
     if (typeof signature !== "string" || signature.length < 80 || signature.length > 120) throw new RelayError("BAD_SIGNATURE_FORMAT");
     const taken = this.challenges.take(challengeId, nowSec);
@@ -296,11 +296,18 @@ export class AuRelay {
     }
     if (!linked) return { ...out, linked: false };
     // A fresh link token on every signature: the app keeps it and shows it
-    // to renew or unlink, so nobody else can remove this link. One address
+    // to renew or unlink, so nobody else can remove this link. Each device
+    // that signs gets its own token; the link keeps the newest few, so a
+    // new device does not cancel the others. One address
     // links at most maxLinkedWalletsPerAddress wallets at once; the oldest
     // links make way for this one.
     const linkToken = randomBytes(16).toString("hex");
     this.vouchStore.addLink({ address, takerKey, nowSec, token: linkToken });
+    // A device that signs again sends the token it had, so its old one does
+    // not keep a place another device could use.
+    if (typeof previousLinkToken === "string" && previousLinkToken.length <= 64) {
+      this.vouchStore.dropToken({ address, takerKey, token: previousLinkToken });
+    }
     const replaced = this.vouchStore.trimLinks({ address, keep: this.opt.maxLinkedWalletsPerAddress });
     return { ...out, linked: true, linkToken, ...(replaced ? { replacedLinks: replaced } : {}) };
   }
@@ -377,8 +384,8 @@ export class AuRelay {
   }
 
   /**
-   * Removes a link. It needs the link token the app got when it linked, so
-   * nobody else can remove it (a link made before tokens existed needs
+   * Removes a link, for every device of it. It needs a link token one of
+   * those devices got when it signed, so nobody else can remove it (a link made before tokens existed needs
    * none). It does not free a slot in the daily limit.
    * @param {object} req address, takerKey and linkToken.
    * @returns {{unlinked: boolean}} False when there was no such link or the
