@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:app_theme/app_theme.dart';
-import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -44,6 +44,7 @@ class _FillFormRecipientAddressState extends State<FillFormRecipientAddress> {
               children: [
                 UiTextFormField(
                   key: const Key('withdraw-recipient-address-input'),
+                  textDirection: TextDirection.ltr,
                   controller: _addressController,
                   autofocus: true,
                   autocorrect: false,

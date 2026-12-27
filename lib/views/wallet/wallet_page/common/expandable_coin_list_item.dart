@@ -22,6 +22,7 @@ import 'package:web_dex/shared/widgets/coin_item/coin_item.dart';
 import 'package:web_dex/shared/widgets/coin_item/coin_item_size.dart';
 import 'package:web_dex/app_config/app_config.dart';
 import 'package:web_dex/views/wallet/common/address_icon.dart';
+import 'package:web_dex/shared/widgets/ltr_value.dart';
 
 /// Widget for showing an authenticated user's balance and anddresses for a
 /// given coin
@@ -435,9 +436,11 @@ class _AddressRow extends StatelessWidget {
         title: Row(
           children: [
             Flexible(
-              child: AutoScrollText(
-                text: pubkey.address,
-                style: theme.textTheme.bodyMedium,
+              child: LtrValue(
+                child: AutoScrollText(
+                  text: pubkey.address,
+                  style: theme.textTheme.bodyMedium,
+                ),
               ),
             ),
             const SizedBox(width: 8),

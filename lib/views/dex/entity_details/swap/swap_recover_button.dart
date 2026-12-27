@@ -9,6 +9,7 @@ import 'package:web_dex/generated/codegen_loader.g.dart';
 import 'package:web_dex/mm2/mm2_api/rpc/recover_funds_of_swap/recover_funds_of_swap_response.dart';
 import 'package:web_dex/model/coin.dart';
 import 'package:web_dex/shared/utils/utils.dart';
+import 'package:web_dex/shared/widgets/ltr_value.dart';
 
 class SwapRecoverButton extends StatefulWidget {
   const SwapRecoverButton({super.key, required this.uuid});
@@ -167,7 +168,7 @@ class _SwapRecoverButtonState extends State<SwapRecoverButton> {
             padding: const EdgeInsets.only(top: 5.0),
             child: InkWell(
               child: Text(
-                '${LocaleKeys.transactionHash.tr()}: ${response.result.txHash}',
+                '${LocaleKeys.transactionHash.tr()}: ${ltrIsolate(response.result.txHash)}',
               ),
               onTap: () {
                 launchURLString(url);

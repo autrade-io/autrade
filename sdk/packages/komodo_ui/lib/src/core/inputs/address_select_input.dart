@@ -71,6 +71,7 @@ class AddressSelectInput extends StatelessWidget {
                         children: [
                           Text(
                             selectedAddress!.formatted,
+                            textDirection: TextDirection.ltr,
                             style: theme.textTheme.bodyMedium?.copyWith(
                               fontWeight: FontWeight.w500,
                               letterSpacing: 0.5,

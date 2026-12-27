@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:app_theme/app_theme.dart';
-import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -120,6 +120,7 @@ class __AddressFieldState extends State<_AddressField> {
 
     return UiTextFormField(
       controller: _addressController,
+      textDirection: TextDirection.ltr,
       autocorrect: false,
       autofocus: true,
       textInputAction: widget.textInputAction,

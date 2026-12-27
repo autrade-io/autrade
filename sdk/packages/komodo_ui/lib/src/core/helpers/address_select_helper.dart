@@ -58,6 +58,7 @@ Future<PubkeyInfo?> showAddressSearch(
                             children: [
                               Text(
                                 address.formatted,
+                                textDirection: TextDirection.ltr,
                                 style: theme.textTheme.bodyMedium?.copyWith(
                                   fontFamily: 'monospace',
                                   fontWeight: FontWeight.w500,
@@ -178,6 +179,7 @@ Widget showAddressSelectDropdown({
                                 children: [
                                   Text(
                                     address.formatted,
+                                    textDirection: TextDirection.ltr,
                                     style: theme.textTheme.bodyMedium?.copyWith(
                                       fontFamily: 'monospace',
                                       fontWeight: FontWeight.w500,
@@ -278,6 +280,7 @@ Widget showAddressSelectDropdown({
                 children: [
                   Text(
                     selected.formatted,
+                    textDirection: TextDirection.ltr,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       fontFamily: 'monospace',
                       fontWeight: FontWeight.w500,

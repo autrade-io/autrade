@@ -325,6 +325,7 @@ class _AuDiscountPageState extends State<AuDiscountPage> {
           children: [
             UiTextFormField(
               key: const Key('au-discount-address'),
+              textDirection: TextDirection.ltr,
               controller: _address,
               hintText: LocaleKeys.auiAuAddressHint.tr(),
               readOnly: _busy,
@@ -376,6 +377,7 @@ class _AuDiscountPageState extends State<AuDiscountPage> {
             children: [
               UiTextFormField(
                 key: const Key('au-discount-signature'),
+                textDirection: TextDirection.ltr,
                 controller: _signature,
                 hintText: LocaleKeys.auiAuSignatureHint.tr(),
                 readOnly: _busy,

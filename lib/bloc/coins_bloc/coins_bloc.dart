@@ -9,6 +9,7 @@ import 'package:komodo_defi_types/komodo_defi_types.dart';
 import 'package:logging/logging.dart';
 import 'package:web_dex/app_config/app_config.dart';
 import 'package:web_dex/bloc/coins_bloc/coins_repo.dart';
+import 'package:web_dex/bloc/coins_bloc/pubkeys_retry_loader.dart';
 import 'package:web_dex/bloc/trading_status/trading_status_service.dart';
 import 'package:web_dex/model/cex_price.dart';
 import 'package:web_dex/model/coin.dart';
@@ -37,7 +38,18 @@ class CoinsBloc extends Bloc<CoinsEvent, CoinsState> {
       _onCoinsPubkeysRequested,
       transformer: concurrent(),
     );
+    on<CoinsPubkeysLoaded>(_onCoinsPubkeysLoaded, transformer: sequential());
+    _pubkeysLoader = PubkeysRetryLoader(
+      fetch: _fetchPubkeys,
+      watch: _watchPubkeys,
+      isWaiting: () => _isInitialActivationInProgress,
+      onLoaded: (coinId, pubkeys) {
+        if (!isClosed) add(CoinsPubkeysLoaded(coinId, pubkeys));
+      },
+    );
   }
+
+  late final PubkeysRetryLoader _pubkeysLoader;
 
   final KomodoDefiSdk _kdfSdk;
   final CoinsRepo _coinsRepo;
@@ -53,6 +65,7 @@ class CoinsBloc extends Bloc<CoinsEvent, CoinsState> {
 
   @override
   Future<void> close() async {
+    await _pubkeysLoader.close();
     await _enabledCoinsSubscription?.cancel();
     await _balanceChangesSubscription?.cancel();
     _updateBalancesTimer?.cancel();
@@ -65,35 +78,50 @@ class CoinsBloc extends Bloc<CoinsEvent, CoinsState> {
     CoinsPubkeysRequested event,
     Emitter<CoinsState> emit,
   ) async {
-    try {
-      if (_isInitialActivationInProgress) {
-        _log.info(
-          'Skipping pubkeys request for ${event.coinId} while initial activation is in progress.',
-        );
-        return;
-      }
+    // The loader waits while the coins are still starting, tries again by
+    // itself when a read fails or brings no address, and then keeps the
+    // addresses up to date, the same way the coin page reads them.
+    _pubkeysLoader.request(event.coinId);
+  }
 
-      // Coins are added to walletCoins before activation even starts
-      // to show them in the UI regardless of activation state.
-      // If the coin is not found here, it means the auth state handler
-      // has not pre-populated the list with activating coins yet.
-      final coin = state.walletCoins[event.coinId];
-      if (coin == null) {
-        _log.warning(
-          'Coin ${event.coinId} not found in wallet coins, cannot fetch pubkeys',
-        );
-        return;
-      }
+  void _onCoinsPubkeysLoaded(
+    CoinsPubkeysLoaded event,
+    Emitter<CoinsState> emit,
+  ) {
+    if (!state.walletCoins.containsKey(event.coinId)) return;
+    if (state.pubkeys[event.coinId] == event.pubkeys) return;
+    emit(
+      state.copyWith(
+        pubkeys: {...state.pubkeys, event.coinId: event.pubkeys},
+      ),
+    );
+  }
 
-      // Get pubkeys from the SDK through the repo
-      final asset = _kdfSdk.assets.available[coin.id]!;
-      final pubkeys = await _kdfSdk.pubkeys.getPubkeys(asset);
-
-      // Update state with new pubkeys
-      emit(state.copyWith(pubkeys: {...state.pubkeys, event.coinId: pubkeys}));
-    } catch (e, s) {
-      _log.shout('Failed to get pubkeys for ${event.coinId}', e, s);
+  Asset _walletAsset(String coinId) {
+    // Coins are added to walletCoins before activation even starts, so a
+    // missing coin means the sign-in has not listed it yet.
+    final coin = state.walletCoins[coinId];
+    if (coin == null) {
+      throw StateError('Coin $coinId is not in the wallet yet');
     }
+    final asset = _kdfSdk.assets.available[coin.id];
+    if (asset == null) throw StateError('Coin $coinId is not available');
+    return asset;
+  }
+
+  Future<AssetPubkeys> _fetchPubkeys(String coinId) async {
+    try {
+      final asset = _walletAsset(coinId);
+      return await _kdfSdk.pubkeys.getPubkeys(asset);
+    } catch (e, s) {
+      _log.warning('Failed to get pubkeys for $coinId; will retry', e, s);
+      rethrow;
+    }
+  }
+
+  Stream<AssetPubkeys> _watchPubkeys(String coinId) {
+    final asset = _walletAsset(coinId);
+    return _kdfSdk.pubkeys.watchPubkeys(asset, activateIfNeeded: false);
   }
 
   Future<void> _onCoinsStarted(
@@ -380,6 +408,7 @@ class CoinsBloc extends Bloc<CoinsEvent, CoinsState> {
     try {
       // Ensure any cached addresses/pubkeys from a previous wallet are cleared
       // so that UI fetches fresh pubkeys for the newly logged-in wallet.
+      await _pubkeysLoader.reset();
       emit(state.copyWith(pubkeys: {}));
       _coinsRepo.flushCache();
       final Wallet currentWallet = event.signedInUser.wallet;
@@ -428,6 +457,7 @@ class CoinsBloc extends Bloc<CoinsEvent, CoinsState> {
     Emitter<CoinsState> emit,
   ) async {
     _resetInitialActivationState();
+    await _pubkeysLoader.reset();
     add(CoinsBalanceMonitoringStopped());
 
     emit(

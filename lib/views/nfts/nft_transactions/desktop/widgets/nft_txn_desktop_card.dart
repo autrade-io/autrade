@@ -1,5 +1,5 @@
 import 'package:app_theme/app_theme.dart';
-import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:komodo_ui_kit/komodo_ui_kit.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
@@ -198,10 +198,12 @@ class _AdditionalTxnData extends StatelessWidget {
                     Text(
                       transaction.fromAddress,
                       style: textScheme?.bodyXS,
+                      textDirection: TextDirection.ltr,
                     ),
                     Text(
                       transaction.toAddress,
                       style: textScheme?.bodyXS,
+                      textDirection: TextDirection.ltr,
                     ),
                     false,
                   ),
@@ -219,6 +221,7 @@ class _AdditionalTxnData extends StatelessWidget {
                   Text(
                     transaction.transactionHash,
                     style: textScheme?.bodyXS,
+                    textDirection: TextDirection.ltr,
                   ),
                 ],
               ),

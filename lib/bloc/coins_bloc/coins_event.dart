@@ -91,3 +91,14 @@ class CoinsPubkeysRequested extends CoinsEvent {
   @override
   List<Object> get props => [coinId];
 }
+
+/// Addresses of one coin arrived, from a load or a later update.
+class CoinsPubkeysLoaded extends CoinsEvent {
+  const CoinsPubkeysLoaded(this.coinId, this.pubkeys);
+
+  final String coinId;
+  final AssetPubkeys pubkeys;
+
+  @override
+  List<Object> get props => [coinId, pubkeys];
+}

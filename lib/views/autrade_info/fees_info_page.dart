@@ -1,4 +1,4 @@
-import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
 import 'package:web_dex/model/autrade/dynamic_minimum.dart';
@@ -160,10 +160,14 @@ class FeeScheduleView extends StatelessWidget {
                   ],
                   valueWidgets: {
                     if (schedule.feeAddressBtc != null)
-                      'Bitcoin (BTC)': SelectableText(schedule.feeAddressBtc!),
+                      'Bitcoin (BTC)': SelectableText(
+                        schedule.feeAddressBtc!,
+                        textDirection: TextDirection.ltr,
+                      ),
                     if (schedule.feeAddressEth != null)
                       'Ethereum (ETH, USDC)': SelectableText(
                         schedule.feeAddressEth!,
+                        textDirection: TextDirection.ltr,
                       ),
                   },
                 )

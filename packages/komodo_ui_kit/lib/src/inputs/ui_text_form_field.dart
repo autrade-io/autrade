@@ -57,6 +57,7 @@ class UiTextFormField extends StatefulWidget {
     this.errorStyle,
     this.validationMode = InputValidationMode.eager,
     this.autofillHints,
+    this.textDirection,
   });
 
   final String? initialValue;
@@ -97,6 +98,10 @@ class UiTextFormField extends StatefulWidget {
   final TextStyle? errorStyle;
   final InputValidationMode validationMode;
   final Iterable<String>? autofillHints;
+
+  /// Direction of the typed text, for example left to right for an address
+  /// in every language. Null follows the page.
+  final TextDirection? textDirection;
 
   @override
   State<UiTextFormField> createState() => _UiTextFormFieldState();
@@ -215,6 +220,7 @@ class _UiTextFormFieldState extends State<UiTextFormField> {
       maxLengthEnforcement: widget.maxLengthEnforcement,
       inputFormatters: widget.inputFormatters,
       autofillHints: widget.autofillHints,
+      textDirection: widget.textDirection,
       validator: (value) {
         // Always return the validator result so FormState.validate() reflects correctness
         final error = widget.validator?.call(value) ?? widget.errorText;

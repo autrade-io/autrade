@@ -36,6 +36,7 @@ class AddressBar extends StatelessWidget {
                 Expanded(
                   child: Text(
                     truncateMiddleSymbols(receiveAddress ?? ''),
+                    textDirection: TextDirection.ltr,
                   ),
                 ),
               ],

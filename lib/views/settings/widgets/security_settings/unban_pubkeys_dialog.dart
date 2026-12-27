@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:komodo_defi_rpc_methods/komodo_defi_rpc_methods.dart';
 import 'package:komodo_ui_kit/komodo_ui_kit.dart';
-import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:web_dex/generated/codegen_loader.g.dart';
 
 /// Dialog to display the results of a pubkey unban operation.
@@ -109,6 +109,7 @@ class UnbanPubkeysResultDialog extends StatelessWidget {
                       Text(
                         address,
                         style: Theme.of(context).textTheme.bodySmall,
+                        textDirection: TextDirection.ltr,
                       ),
                       if (info != null) ...[
                         const SizedBox(height: 2),

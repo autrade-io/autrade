@@ -14,6 +14,7 @@ import 'package:web_dex/shared/utils/formatters.dart';
 import 'package:web_dex/views/wallet/common/address_copy_button.dart';
 import 'package:web_dex/views/wallet/common/address_icon.dart';
 import 'package:komodo_ui_kit/komodo_ui_kit.dart';
+import 'package:web_dex/shared/widgets/ltr_value.dart';
 
 class TransactionListRow extends StatefulWidget {
   const TransactionListRow({
@@ -322,9 +323,11 @@ class _TransactionAddress extends StatelessWidget {
         AddressIcon(address: transaction.myAddress),
         const SizedBox(width: 8),
         Expanded(
-          child: AutoScrollText(
-            text: transaction.myAddress,
-            style: Theme.of(context).textTheme.bodySmall,
+          child: LtrValue(
+            child: AutoScrollText(
+              text: transaction.myAddress,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
           ),
         ),
         const SizedBox(width: 4),

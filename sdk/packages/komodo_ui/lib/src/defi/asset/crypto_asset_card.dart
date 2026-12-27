@@ -170,7 +170,11 @@ class _AddressRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(address.address, style: theme.textTheme.bodyMedium),
+                Text(
+                  address.address,
+                  style: theme.textTheme.bodyMedium,
+                  textDirection: TextDirection.ltr,
+                ),
                 Text(
                   '${address.balance} $assetCode',
                   style: theme.textTheme.bodySmall,

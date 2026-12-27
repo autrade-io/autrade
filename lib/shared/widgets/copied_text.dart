@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:komodo_ui_kit/komodo_ui_kit.dart';
 import 'package:web_dex/shared/utils/utils.dart';
 import 'package:web_dex/shared/widgets/truncate_middle_text.dart';
+import 'package:web_dex/shared/widgets/ltr_value.dart';
 
 class CopiedText extends StatelessWidget {
   const CopiedText({
@@ -68,13 +69,15 @@ class CopiedText extends StatelessWidget {
                         ),
                       )
                     : Flexible(
-                        child: AutoScrollText(
-                          text: showingText,
-                          style: TextStyle(
-                            fontSize: fontSize,
-                            fontWeight: fontWeight,
-                            color: fontColor,
-                            height: height,
+                        child: LtrValue(
+                          child: AutoScrollText(
+                            text: showingText,
+                            style: TextStyle(
+                              fontSize: fontSize,
+                              fontWeight: fontWeight,
+                              color: fontColor,
+                              height: height,
+                            ),
                           ),
                         ),
                       ),
@@ -151,12 +154,14 @@ class CopiedTextV2 extends StatelessWidget {
                             color: textColor ?? const Color(0xFFADAFC4),
                           ),
                         )
-                      : AutoScrollText(
-                          text: copiedValue,
-                          style: TextStyle(
-                            fontSize: fontSize,
-                            fontWeight: FontWeight.w700,
-                            color: textColor ?? const Color(0xFFADAFC4),
+                      : LtrValue(
+                          child: AutoScrollText(
+                            text: copiedValue,
+                            style: TextStyle(
+                              fontSize: fontSize,
+                              fontWeight: FontWeight.w700,
+                              color: textColor ?? const Color(0xFFADAFC4),
+                            ),
                           ),
                         ),
                 ),

@@ -78,6 +78,7 @@ class CopyableAddressDialog extends StatelessWidget {
                             )
                           : Text(
                               addressText,
+                              textDirection: TextDirection.ltr,
                               style: TextStyle(
                                 fontSize: fontSize,
                                 fontWeight: fontWeight,

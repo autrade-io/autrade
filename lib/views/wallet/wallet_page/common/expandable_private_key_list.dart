@@ -11,6 +11,7 @@ import 'package:web_dex/common/screen.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
 import 'package:web_dex/shared/utils/utils.dart';
 import 'package:web_dex/views/wallet/coin_details/receive/qr_code_address.dart';
+import 'package:web_dex/shared/widgets/ltr_value.dart';
 
 /// Widget for displaying private keys in an expandable list format.
 ///
@@ -455,7 +456,8 @@ class _PrivateKeyListItemState extends State<PrivateKeyListItem> {
           child: Text(label, style: labelStyle),
         ),
         const SizedBox(width: 8),
-        Expanded(child: value),
+        // Paths, addresses and keys read left to right in every language.
+        Expanded(child: LtrValue(child: value)),
         if (actions.isNotEmpty) ...[
           const SizedBox(width: 8),
           Row(mainAxisSize: MainAxisSize.min, children: actions),

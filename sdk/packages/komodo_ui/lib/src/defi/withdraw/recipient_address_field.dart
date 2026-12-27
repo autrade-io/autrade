@@ -249,6 +249,8 @@ class _RecipientAddressFieldState extends State<RecipientAddressField> {
         ),
         const SizedBox(height: 8),
         TextFormField(
+          // Addresses are typed and shown left to right in every language.
+          textDirection: TextDirection.ltr,
           controller: _controller,
           focusNode: _focusNode,
           decoration: InputDecoration(

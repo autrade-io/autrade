@@ -1,5 +1,5 @@
 import 'package:decimal/decimal.dart';
-import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:komodo_defi_sdk/komodo_defi_sdk.dart';
@@ -22,6 +22,7 @@ import 'package:web_dex/views/wallet/common/address_icon.dart';
 import 'package:web_dex/views/wallet/common/address_text.dart';
 import 'package:web_dex/views/wallet/wallet_page/common/expandable_coin_list_item.dart';
 import 'package:web_dex/views/wallet/wallet_page/common/zhtlc/zhtlc_activation_status_bar.dart';
+import 'package:web_dex/shared/widgets/ltr_value.dart';
 
 class ActiveCoinsList extends StatelessWidget {
   const ActiveCoinsList({
@@ -273,7 +274,7 @@ class AddressBalanceCard extends StatelessWidget {
                       ),
                       if (pubkey.derivationPath != null)
                         Text(
-                          '${LocaleKeys.auiDerivationPath.tr()}: ${pubkey.derivationPath}',
+                          '${LocaleKeys.auiDerivationPath.tr()}: ${ltrIsolate(pubkey.derivationPath!)}',
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                     ],
@@ -323,7 +324,10 @@ class AddressBalanceCard extends StatelessWidget {
                                 coinAbbr: coin.abbr,
                               ),
                               const SizedBox(height: 16),
-                              SelectableText(pubkey.address),
+                              SelectableText(
+                                pubkey.address,
+                                textDirection: TextDirection.ltr,
+                              ),
                             ],
                           ),
                         ),
