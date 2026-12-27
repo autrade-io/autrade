@@ -284,6 +284,33 @@ void testInstallApp() {
     expect(find.text('auiInstallMenuRetry'), findsNothing);
   });
 
+  test('the browser can find the installed app from the manifest', () {
+    final manifest =
+        jsonDecode(File('web/manifest.json').readAsStringSync())
+            as Map<String, dynamic>;
+    // false keeps the browser offering to install this site itself.
+    expect(manifest['prefer_related_applications'], isFalse);
+    final apps = (manifest['related_applications'] as List)
+        .cast<Map<String, dynamic>>()
+        .where((a) => a['platform'] == 'webapp')
+        .toList();
+    expect(apps, hasLength(1));
+    expect(apps.single['url'], '/manifest.json');
+    expect(apps.single['id'], isNotNull);
+    final js = File(
+      'web/services/install_app/install_app.js',
+    ).readAsStringSync();
+    expect(js.contains('getInstalledRelatedApps'), isTrue);
+    expect(js.contains('askBrowser();'), isTrue);
+    // A "no" must not clear the mark: older browsers always say no.
+    final ask = js.substring(
+      js.indexOf('function askBrowser'),
+      js.indexOf('askBrowser();'),
+    );
+    expect(ask.contains('mark(INSTALLED_KEY, false)'), isFalse);
+    expect(ask.contains('mark(INSTALLED_KEY, true)'), isTrue);
+  });
+
   test('the install mark is cleared when the browser offers to install', () {
     final js = File(
       'web/services/install_app/install_app.js',

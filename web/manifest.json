@@ -8,6 +8,13 @@
     "description": "A non-custodial wallet and peer-to-peer exchange for BTC, ETH and USDC.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
+    "related_applications": [
+        {
+            "platform": "webapp",
+            "url": "/manifest.json",
+            "id": "/"
+        }
+    ],
     "icons": [
         {
             "src": "/icons/android-chrome-96x96.png",

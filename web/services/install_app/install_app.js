@@ -71,6 +71,26 @@
     }
   };
 
+  // Chrome and Edge (140+ on computers, 84+ on Android) can say whether
+  // this site's own app is installed, from the related_applications entry
+  // in manifest.json. A yes sets the mark at once; a no changes nothing,
+  // because older browsers always answer no.
+  function askBrowser() {
+    var n = window.navigator;
+    if (!n.getInstalledRelatedApps || window.autradeInstallStandalone()) return;
+    try {
+      n.getInstalledRelatedApps().then(function (apps) {
+        var found = (apps || []).some(function (a) {
+          return a && a.platform === "webapp";
+        });
+        if (found) {
+          mark(INSTALLED_KEY, true);
+          changed();
+        }
+      }, function () {});
+    } catch (e) {}
+  }
+
   /** True once after the browser has installed the site; reading clears it. */
   window.autradeInstallTakeInstalled = function () {
     var v = state.installed;
@@ -111,4 +131,6 @@
       return "dismissed";
     });
   };
+
+  askBrowser();
 })();
