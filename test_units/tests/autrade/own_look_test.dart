@@ -62,7 +62,16 @@ void testOwnLook() {
       final en =
           jsonDecode(_read('assets/translations/en.json'))
               as Map<String, dynamic>;
-      expect(en['auiHelpOpenSource'], contains('Komodo DeFi Framework'));
+      // Open source and GPL, with no third-party project named.
+      expect(en['auiHelpOpenSource'], contains('open-source atomic swap'));
+      expect(en['auiHelpOpenSource'], contains('GPL'));
+      for (final lang in ['en', 'es', 'fr', 'de', 'ru', 'zh', 'ar', 'he']) {
+        final t =
+            jsonDecode(_read('assets/translations/$lang.json'))
+                as Map<String, dynamic>;
+        expect(t['auiHelpOpenSource'], isNot(contains('Komodo')), reason: lang);
+      }
+      expect(_read('web/help/index.html'), isNot(contains('Komodo')));
       expect(
         _read('lib/views/autrade_info/help_info_page.dart'),
         contains('auiHelpOpenSource'),

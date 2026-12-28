@@ -1168,7 +1168,7 @@
   "auiKeyResExplorer": "区块浏览器",
   "auiKeyResWallets": "钱包",
   "auiKeyResWebsite": "官网",
-  "auiHelpOpenSource": "AuTrade 基于开源的 Komodo DeFi Framework 及其原子交换技术构建，采用 GPL 许可证。AuTrade 自己的代码公开在 github.com/autrade-io/autrade。",
+  "auiHelpOpenSource": "AuTrade 基于开源的原子交换技术构建，采用 GPL 许可证。AuTrade 自己的代码公开在 github.com/autrade-io/autrade。",
   "auiWalletAuTitle": "AU 手续费折扣",
   "auiHomeMenu": "首页",
   "auiLandingKicker": "非托管钱包与交易平台",
