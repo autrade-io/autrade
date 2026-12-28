@@ -190,6 +190,8 @@ void testLandingPage() {
       // coin's own rules.
       expect(en['auiRoadmapGetAu'], startsWith('Convert 0.001 BTC'));
       expect(en['auiRoadmapAuTrading'], contains('enforcement rules'));
+      expect(en['auiLandingStep3'], startsWith("AurumCoin's aim is an open"));
+      expect(en['auiLandingStep3'], isNot(contains('describes')));
       // The charter says the gold line is a vision, not something that
       // exists today.
       final charter = _read('CHARTER.md');
@@ -220,6 +222,32 @@ void testLandingPage() {
       await tester.pump();
     }
 
+    // Highlighted (shade, strong frame, filled number) or plain.
+    bool highlighted(WidgetTester tester, int n) {
+      final card = find.byKey(Key('au-landing-step-$n'));
+      final box = tester.widget<AnimatedContainer>(
+        find.descendant(of: card, matching: find.byType(AnimatedContainer)),
+      );
+      final deco = box.decoration! as BoxDecoration;
+      final surface = Theme.of(tester.element(card)).colorScheme.surface;
+      final badge = tester
+          .widgetList<Container>(
+            find.descendant(of: card, matching: find.byType(Container)),
+          )
+          .firstWhere(
+            (c) =>
+                c.decoration is BoxDecoration &&
+                (c.decoration! as BoxDecoration).shape == BoxShape.circle,
+          );
+      final filled = (badge.decoration! as BoxDecoration).color!.a == 1.0;
+      final shaded = deco.color != surface;
+      final strong = ((deco.border! as Border).top.width) == 2;
+      // All three parts always go together.
+      expect(shaded, filled, reason: 'card $n shade vs number');
+      expect(strong, filled, reason: 'card $n frame vs number');
+      return filled;
+    }
+
     Color borderOf(WidgetTester tester, int n) {
       final box = tester.widget<AnimatedContainer>(
         find.descendant(
@@ -243,6 +271,10 @@ void testLandingPage() {
         final soft = borderOf(tester, 1);
         expect(strong, isNot(soft));
         expect(borderOf(tester, 2), soft);
+        expect(
+          [for (var n = 1; n <= 3; n++) highlighted(tester, n)],
+          [false, false, true],
+        );
 
         await tester.ensureVisible(find.byKey(const Key('au-landing-step-1')));
         await tester.tap(find.byKey(const Key('au-landing-step-1')));
@@ -250,8 +282,13 @@ void testLandingPage() {
         expect(tester.takeException(), isNull);
         expect(find.byKey(const Key('au-landing-checklist-1')), findsOneWidget);
         expect(borderOf(tester, 1), strong);
-        expect(borderOf(tester, 2), soft); // unclicked steps keep their look
-        expect(borderOf(tester, 3), strong);
+        // Only the open step is highlighted; the goal turns plain too.
+        expect(borderOf(tester, 2), soft);
+        expect(borderOf(tester, 3), soft);
+        expect(
+          [for (var n = 1; n <= 3; n++) highlighted(tester, n)],
+          [true, false, false],
+        );
         expect(
           find.byKey(const Key('au-roadmap-done-auiRoadmapWallet')),
           findsOneWidget,
@@ -261,8 +298,8 @@ void testLandingPage() {
           findsOneWidget,
         );
 
-        // Every card stays near-white with no grey tint, and an open card
-        // does not stretch the closed ones.
+        // No grey hover or focus tint, and an open card does not stretch
+        // the closed ones.
         for (var n = 1; n <= 3; n++) {
           final box = tester.widget<AnimatedContainer>(
             find.descendant(
@@ -270,9 +307,7 @@ void testLandingPage() {
               matching: find.byType(AnimatedContainer),
             ),
           );
-          final deco = box.decoration! as BoxDecoration;
-          final context = tester.element(find.byKey(Key('au-landing-step-$n')));
-          expect(deco.color, Theme.of(context).colorScheme.surface);
+          expect(box.decoration, isNotNull);
           final ink = tester.widget<InkWell>(
             find.byKey(Key('au-landing-step-$n')),
           );
@@ -284,23 +319,6 @@ void testLandingPage() {
             ink.overlayColor?.resolve({WidgetState.focused}),
             Colors.transparent,
           );
-        }
-        // Each number badge keeps its own color: only step 3 is filled.
-        for (var n = 1; n <= 3; n++) {
-          final badge = tester
-              .widgetList<Container>(
-                find.descendant(
-                  of: find.byKey(Key('au-landing-step-$n')),
-                  matching: find.byType(Container),
-                ),
-              )
-              .firstWhere(
-                (c) =>
-                    c.decoration is BoxDecoration &&
-                    (c.decoration! as BoxDecoration).shape == BoxShape.circle,
-              );
-          final fill = (badge.decoration! as BoxDecoration).color!;
-          expect(fill.a == 1.0, n == 3, reason: 'badge $n');
         }
         if (size.width > 720) {
           final open = tester.getSize(
@@ -320,7 +338,11 @@ void testLandingPage() {
         expect(find.byKey(const Key('au-landing-checklist-2')), findsOneWidget);
         expect(borderOf(tester, 2), strong);
         expect(borderOf(tester, 1), soft);
-        expect(borderOf(tester, 3), strong);
+        expect(borderOf(tester, 3), soft);
+        expect(
+          [for (var n = 1; n <= 3; n++) highlighted(tester, n)],
+          [false, true, false],
+        );
 
         // The same step again closes it and the page is as on load.
         await tester.ensureVisible(find.byKey(const Key('au-landing-step-2')));
@@ -329,6 +351,10 @@ void testLandingPage() {
         expect(find.byKey(const Key('au-landing-checklist-2')), findsNothing);
         expect(borderOf(tester, 3), strong);
         expect(borderOf(tester, 2), soft);
+        expect(
+          [for (var n = 1; n <= 3; n++) highlighted(tester, n)],
+          [false, false, true],
+        );
       });
     }
 

@@ -195,9 +195,9 @@ class _Hero extends StatelessWidget {
 }
 
 /// The numbered steps of the AuTrade vision, in a row or, when [narrow], a
-/// column. Step 3 (the goal) has the stronger look. Tapping a step gives it
-/// that look too and opens its checklist ([auRoadmap]); tapping it again
-/// closes it. One step is open at a time, and the others keep their look.
+/// column. On load step 3 (the goal) has the highlighted look. Tapping a
+/// step opens its checklist ([auRoadmap]) and gives only that step the
+/// highlighted look; tapping it again closes it and the page is as on load.
 class _VisionSteps extends StatefulWidget {
   const _VisionSteps({required this.narrow});
 
@@ -225,15 +225,15 @@ class _VisionStepsState extends State<_VisionSteps> {
       LocaleKeys.auiLandingStep2.tr(),
       LocaleKeys.auiLandingStep3.tr(),
     ];
-    // The goal (step 3) always has the stronger look; an open step takes it
-    // too. The other steps keep their own look.
+    // One step has the highlighted look: the open one, or step 3 (the goal)
+    // when none is open. All others have the plain look.
     final steps = [
       for (var i = 0; i < 3; i++)
         _StepCard(
           number: i + 1,
           title: titles[i],
           text: texts[i],
-          goal: i == 2 || _open == i,
+          goal: _open == null ? i == 2 : _open == i,
           open: _open == i,
           items: auRoadmap[i],
           onTap: () => _toggle(i),
@@ -266,9 +266,10 @@ class _VisionStepsState extends State<_VisionSteps> {
   }
 }
 
-/// One numbered step card; [goal] gives it the stronger gold look, and
-/// [open] shows its checklist under the text. The card is always near-white:
-/// no grey hover or press tint. Keyboard focus shows as a gold ring.
+/// One numbered step card. [goal]: the highlighted look (gold shade,
+/// strong frame, filled number); otherwise the plain look (near-white, light
+/// frame, outlined number). [open] shows its checklist under the text. No
+/// grey hover or press tint; keyboard focus shows as a gold ring.
 class _StepCard extends StatefulWidget {
   const _StepCard({
     required this.number,
@@ -286,7 +287,7 @@ class _StepCard extends StatefulWidget {
   final List<AuRoadmapItem> items;
   final VoidCallback onTap;
 
-  /// The highlighted step gets a stronger gold frame.
+  /// The highlighted look.
   final bool goal;
 
   /// Shows the checklist.
@@ -304,8 +305,8 @@ class _StepCardState extends State<_StepCard> {
     final theme = Theme.of(context);
     final radius = BorderRadius.circular(16);
     final goal = widget.goal;
-    // Each number keeps its own look: only step 3, the goal, is filled.
-    final filled = widget.number == 3;
+    // The number is filled gold on the highlighted step only.
+    final filled = goal;
     return Semantics(
       button: true,
       expanded: widget.open,
@@ -322,7 +323,13 @@ class _StepCardState extends State<_StepCard> {
             duration: const Duration(milliseconds: 200),
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: theme.colorScheme.surface,
+              // Highlighted: a warm gold shade; plain: the near-white surface.
+              color: goal
+                  ? Color.alphaBlend(
+                      autradeGold.withValues(alpha: 0.10),
+                      theme.colorScheme.surface,
+                    )
+                  : theme.colorScheme.surface,
               borderRadius: radius,
               border: Border.all(
                 color: autradeGold.withValues(alpha: goal ? 0.9 : 0.35),
