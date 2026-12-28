@@ -23,6 +23,10 @@ const List<List<AuRoadmapItem>> auRoadmap = [
     AuRoadmapItem(LocaleKeys.auiRoadmapAuFee, done: true),
     AuRoadmapItem(LocaleKeys.auiRoadmapWebApps, done: true),
     AuRoadmapItem(LocaleKeys.auiRoadmapGuides, done: true),
+    // Ticked: the code goes to GitHub with signed versions on launch day.
+    AuRoadmapItem(LocaleKeys.auiRoadmapOpenSource, done: true),
+    // Tick when the project's bot starts quoting.
+    AuRoadmapItem(LocaleKeys.auiRoadmapBot),
     // Ticks itself in a build with Bitcoin turned on.
     AuRoadmapItem(LocaleKeys.auiRoadmapBtc, done: autradeBtcEnabled),
   ],
@@ -32,6 +36,8 @@ const List<List<AuRoadmapItem>> auRoadmap = [
     AuRoadmapItem(LocaleKeys.auiRoadmapFiat),
     AuRoadmapItem(LocaleKeys.auiRoadmapNativeApps),
     AuRoadmapItem(LocaleKeys.auiRoadmapMoreCoins),
+    AuRoadmapItem(LocaleKeys.auiRoadmapWallets),
+    AuRoadmapItem(LocaleKeys.auiRoadmapDesktop),
   ],
   [
     AuRoadmapItem(LocaleKeys.auiRoadmapGold),

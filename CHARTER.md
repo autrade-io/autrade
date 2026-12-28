@@ -14,7 +14,7 @@ AurumCoin (AU) and AuTrade.io exist to create **net-positive value** for people,
 - **Neutrality.** The project serves no nation-state, central bank or closed company.
 - **A familiar reference for value.** For millennia, gold has been a measure of value that people everywhere understand. AU takes inspiration from that role and brings it to open blockchain infrastructure, with AuTrade.io as a fast, zero-custody place to trade.
 
-> **Important:** AU is an independent cryptocurrency. It is not backed by gold, is not a claim on physical gold, and cannot be exchanged for gold through this project. Its price is set by the market.
+> **Important:** AU is an independent cryptocurrency. Today it is not backed by gold and is not a claim on physical gold. Converting AU to physical gold through a third party is part of our vision, not something that exists today. Its price is set by the market.
 
 ## 2. Principles
 

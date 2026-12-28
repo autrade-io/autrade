@@ -1185,6 +1185,10 @@ abstract class  LocaleKeys {
   static const auiRoadmapMoreCoins = 'auiRoadmapMoreCoins';
   static const auiRoadmapGold = 'auiRoadmapGold';
   static const auiRoadmapAgents = 'auiRoadmapAgents';
+  static const auiRoadmapOpenSource = 'auiRoadmapOpenSource';
+  static const auiRoadmapBot = 'auiRoadmapBot';
+  static const auiRoadmapWallets = 'auiRoadmapWallets';
+  static const auiRoadmapDesktop = 'auiRoadmapDesktop';
   static const auiLandingNote = 'auiLandingNote';
   static const auiLandingPrinciplesTitle = 'auiLandingPrinciplesTitle';
   static const auiLandingPrinciple1 = 'auiLandingPrinciple1';

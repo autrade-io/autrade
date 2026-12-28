@@ -171,14 +171,18 @@ void testLandingPage() {
 
     test('the checklist marks what works today', () {
       expect(auRoadmap.length, 3);
-      expect(auRoadmap[0].where((i) => i.done).length, 5);
+      expect(auRoadmap[0].where((i) => i.done).length, 6);
       final btc = auRoadmap[0].last;
+      expect(
+        auRoadmap[0].firstWhere((i) => i.textKey == 'auiRoadmapBot').done,
+        isFalse,
+      );
       expect(btc.textKey, 'auiRoadmapBtc');
       expect(btc.done, isFalse); // Bitcoin is off in this build.
       for (final step in auRoadmap.skip(1)) {
         expect(step.every((i) => !i.done), isTrue);
       }
-      expect(auRoadmap[1].length, 5);
+      expect(auRoadmap[1].length, 7);
       final en =
           jsonDecode(_read('assets/translations/en.json'))
               as Map<String, dynamic>;
@@ -186,6 +190,14 @@ void testLandingPage() {
       // coin's own rules.
       expect(en['auiRoadmapGetAu'], startsWith('Convert 0.001 BTC'));
       expect(en['auiRoadmapAuTrading'], contains('enforcement rules'));
+      // The charter says the gold line is a vision, not something that
+      // exists today.
+      final charter = _read('CHARTER.md');
+      expect(
+        charter,
+        contains('part of our vision, not something that exists today'),
+      );
+      expect(charter, isNot(contains('cannot be exchanged for gold')));
       expect(auRoadmap[2].length, 2);
     });
 
