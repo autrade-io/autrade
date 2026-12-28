@@ -1,3 +1,4 @@
+# Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 """Offline tests for autrade-bot-guard.py: offer sizes from gas, the ETH gas
 reserve, pausing when gas is too high, out-of-funds alert sent once, no
 needless restarts, and the start/stop flag. Fake engine, prices and gas; no

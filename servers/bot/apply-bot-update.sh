@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 # AuTrade bot update for btc1 (Dec 24): new engine (cost floor: never below
 # the average buy price plus 2%), bot CLI, and the guard (offer sizes for
 # gas, ETH kept for gas, one alert when out of funds).

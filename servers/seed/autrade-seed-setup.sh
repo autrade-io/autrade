@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 # AuTrade seed node setup for Ubuntu 26.04 (a small VPS).
 # Usage:  sudo bash autrade-seed-setup.sh seed1     (the first seed)
 #         sudo bash autrade-seed-setup.sh seed2     (connects to seed1)

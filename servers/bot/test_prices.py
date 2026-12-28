@@ -1,3 +1,4 @@
+# Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 """Offline tests for autrade-prices.py: agreement rule, outlier, disagreement
 keeps the price stale, USDC depeg refused. Uses fake sources; no network.
 Run: python3 test_prices.py (from any folder)."""

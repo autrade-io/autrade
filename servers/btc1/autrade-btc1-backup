@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 # AuTrade btc1 backup: one encrypted file with everything that cannot be
 # downloaded again (bot wallet, relay keys, passwords and settings).
 #

@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // Applies the AuTrade explorer display choices of Dec 24 to eIquidus settings.json.
 // Usage (on btc1): sudo /opt/node/bin/node apply-explorer-1224.js [path]
 // Default path: /opt/autrade-explorer/settings.json. Keeps owner and mode.

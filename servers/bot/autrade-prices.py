@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 """AuTrade price feed for the market maker bot.
 
 Serves ETH and USDC prices in the format the swap engine's bot reads,

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 # AuTrade market maker bot setup for Ubuntu 26.04.
 # Usage: sudo bash autrade-bot-setup.sh
 # Put next to this script: kdf (engine with the AuTrade fee key), autrade-prices.py,

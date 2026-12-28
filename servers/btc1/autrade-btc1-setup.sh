@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 # AuTrade btc1 setup for Ubuntu 26.04 (a dedicated server with two disks in RAID1).
 #
 # Installs, each in its own system user with a locked-down systemd service:
