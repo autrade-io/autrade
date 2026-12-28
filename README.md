@@ -108,7 +108,7 @@ terms, set out in [ADDITIONAL-TERMS](ADDITIONAL-TERMS):
   these lines and their links in the source notices and in an About or version
   screen of the user interface:
 
-  > Based on AuTrade.io and AurumCoin:
+  > Based on AuTrade.io and AurumCoin.com:
   > AuTrade.io and AurumCoin.com work toward two goals: a gold standard
   > through crypto, and a place in it for the future AI ecosystem in all its
   > forms.
@@ -117,5 +117,5 @@ terms, set out in [ADDITIONAL-TERMS](ADDITIONAL-TERMS):
   > [github.com/autrade-io/autrade](https://github.com/autrade-io/autrade)
 
 - **Names and marks:** no right is granted to use the names or marks
-  AuTrade, AuTrade.io or AurumCoin or their logos. A modified version must
+  AuTrade, AuTrade.io, AurumCoin or AurumCoin.com or their logos. A modified version must
   not be called by those names, and must be marked as modified.

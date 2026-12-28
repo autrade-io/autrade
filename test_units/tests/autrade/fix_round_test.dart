@@ -207,7 +207,7 @@ void testFixRound() {
   });
 
   test('the GPL section 7 terms and attribution are in every notice', () {
-    const attribution = 'Based on AuTrade.io and AurumCoin';
+    const attribution = 'Based on AuTrade.io and AurumCoin.com';
     const links = [
       'https://autrade.io',
       'https://aurumcoin.com',

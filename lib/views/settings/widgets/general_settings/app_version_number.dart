@@ -192,7 +192,7 @@ class _MetadataRow extends StatelessWidget {
 class AutradeAttribution extends StatelessWidget {
   const AutradeAttribution({super.key});
 
-  static const String text = 'Based on AuTrade.io and AurumCoin';
+  static const String text = 'Based on AuTrade.io and AurumCoin.com';
   static const String vision =
       'AuTrade.io and AurumCoin.com work toward two goals: a gold standard '
       'through crypto, and a place in it for the future AI ecosystem in all '

@@ -150,7 +150,7 @@ void testOneLanguage() {
         }
         // The attribution keeps both names as written, in every language.
         expect(file['auiBasedOn'], contains('AuTrade.io'), reason: l);
-        expect(file['auiBasedOn'], contains('AurumCoin'), reason: l);
+        expect(file['auiBasedOn'], contains('AurumCoin.com'), reason: l);
         expect(file['auiAuClub'], isNot(contains('Member Club')), reason: l);
       }
       expect(read('en')['auiBasedOn'], AutradeAttribution.text);
