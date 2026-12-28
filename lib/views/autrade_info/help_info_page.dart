@@ -60,7 +60,6 @@ class HelpInfoPage extends StatelessWidget {
           title: LocaleKeys.auiHelpAgentsTitle.tr(),
           paragraphs: [LocaleKeys.auiHelpAgents1.tr()],
         ),
-        const InfoFullPageLink(path: '/help/'),
       ],
     );
   }
