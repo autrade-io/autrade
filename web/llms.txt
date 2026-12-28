@@ -39,8 +39,7 @@ The same status is in /fees/fees.json under `trading_status`.
   bot is not running yet, so the order book is empty until someone posts an
   offer. BTC balances and BTC swaps need AuTrade's own Bitcoin server, not
   running yet. ETH and USDC
-  balances come from public Ethereum RPC nodes. The app contacts no
-  Komodo- or Gleec-run server.
+  balances come from public Ethereum RPC nodes.
 
 ## Assets and pairs
 

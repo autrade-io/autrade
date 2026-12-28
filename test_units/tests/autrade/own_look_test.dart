@@ -72,6 +72,30 @@ void testOwnLook() {
         expect(t['auiHelpOpenSource'], isNot(contains('Komodo')), reason: lang);
       }
       expect(_read('web/help/index.html'), isNot(contains('Komodo')));
+      // No third-party project named in texts users and agents read. The
+      // KMD rewards box only shows for KMD, which AuTrade does not offer.
+      for (final lang in ['en', 'es', 'fr', 'de', 'ru', 'zh', 'ar', 'he']) {
+        final t =
+            jsonDecode(_read('assets/translations/$lang.json'))
+                as Map<String, dynamic>;
+        final named = t.entries
+            .where(
+              (e) =>
+                  e.value is String && (e.value as String).contains('Komodo'),
+            )
+            .map((e) => e.key)
+            .toList();
+        expect(named, ['rewardBoxTitle'], reason: lang);
+      }
+      for (final page in [
+        'web/llms.txt',
+        'web/fees/fees.json',
+        'web/fees/index.html',
+        'web/agents/index.html',
+        'web/terms/index.html',
+      ]) {
+        expect(_read(page), isNot(contains('Komodo')), reason: page);
+      }
       expect(
         _read('lib/views/autrade_info/help_info_page.dart'),
         contains('auiHelpOpenSource'),

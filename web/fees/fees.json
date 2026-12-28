@@ -33,7 +33,7 @@
       "btc_swaps": "they need the BTC Electrum server too",
       "market_maker_bot": "AuTrade's own maker bot is not running yet, so the order book is empty until someone posts an offer"
     },
-    "network": "AuTrade seed nodes seed1.autrade.io and seed2.autrade.io (netid 7979, running); no Komodo or Gleec servers"
+    "network": "AuTrade seed nodes seed1.autrade.io and seed2.autrade.io (netid 7979, running)"
   },
   "units": {
     "bps": "basis points; 1 bps = 0.01%, so 10 bps = 0.10%",
