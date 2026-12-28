@@ -74,21 +74,30 @@ class AutradeLicensesPage extends StatelessWidget {
   const AutradeLicensesPage({super.key});
 
   /// Shown under the version.
-  static const String legalese = '\u00A9 2027 AuTrade.io \u00B7 GPL-3.0';
+  // Kept left to right (U+2066 to U+2069), so Hebrew and Arabic screens do
+  // not move the copyright sign to the end.
+  static const String legalese =
+      '\u2066\u00A9 2027 AuTrade.io \u00B7 GPL-3.0\u2069';
 
   @override
   Widget build(BuildContext context) {
     final base = Theme.of(context);
     final scheme = base.colorScheme;
+    // The colour of the page's own text: the app's onSurface is too light
+    // for the top bar's title and back arrow.
+    final ink =
+        base.textTheme.bodyLarge?.color ??
+        (base.brightness == Brightness.dark ? Colors.white : autradeCharcoal);
     return Theme(
       data: base.copyWith(
         colorScheme: scheme.copyWith(primary: autradeGold),
         appBarTheme: base.appBarTheme.copyWith(
           backgroundColor: scheme.surface,
-          foregroundColor: scheme.onSurface,
-          iconTheme: IconThemeData(color: scheme.onSurface),
+          foregroundColor: ink,
+          iconTheme: IconThemeData(color: ink),
+          actionsIconTheme: IconThemeData(color: ink),
           titleTextStyle: base.textTheme.titleLarge?.copyWith(
-            color: scheme.onSurface,
+            color: ink,
             fontWeight: FontWeight.w600,
           ),
           elevation: 0,
