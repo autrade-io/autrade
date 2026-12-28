@@ -19,42 +19,63 @@ class _SettingsDownloadLogsState extends State<SettingsDownloadLogs> {
   bool _isDownloadFile = false;
   bool _isLogFloodBusy = false;
 
+  /// AuTrade: what the last press did, shown under the button: true saved,
+  /// false failed, null not pressed yet.
+  bool? _saved;
+
   @override
   Widget build(BuildContext context) {
+    final saved = _saved;
     return SettingsSection(
       title: LocaleKeys.logs.tr(),
-      child: Wrap(
-        spacing: 16,
-        runSpacing: 16,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          UiBorderButton(
-            width: 146,
-            height: 32,
-            borderWidth: 1,
-            borderColor: theme.custom.specificButtonBorderColor,
-            backgroundColor: theme.custom.specificButtonBackgroundColor,
-            fontWeight: FontWeight.w500,
-            text: LocaleKeys.debugSettingsDownloadButton.tr(),
-            icon: _isDownloadFile
-                ? const UiSpinner()
-                : Icon(
-                    Icons.file_download,
-                    color: Theme.of(context).textTheme.bodyMedium?.color,
-                    size: 18,
-                  ),
-            onPressed: _isDownloadFile ? null : _downloadLogs,
+          Wrap(
+            spacing: 16,
+            runSpacing: 16,
+            children: [
+              UiBorderButton(
+                width: 146,
+                height: 32,
+                borderWidth: 1,
+                borderColor: theme.custom.specificButtonBorderColor,
+                backgroundColor: theme.custom.specificButtonBackgroundColor,
+                fontWeight: FontWeight.w500,
+                text: LocaleKeys.debugSettingsDownloadButton.tr(),
+                icon: _isDownloadFile
+                    ? const UiSpinner()
+                    : Icon(
+                        Icons.file_download,
+                        color: Theme.of(context).textTheme.bodyMedium?.color,
+                        size: 18,
+                      ),
+                onPressed: _isDownloadFile ? null : _downloadLogs,
+              ),
+              if (shouldShowFloodLogsButton)
+                FilledButton.icon(
+                  label: Text(LocaleKeys.floodLogs.tr()),
+                  icon: _isLogFloodBusy
+                      ? const UiSpinner()
+                      : Icon(
+                          Icons.warning,
+                          color: Theme.of(context).textTheme.bodyMedium?.color,
+                          size: 18,
+                        ),
+                  onPressed: _isLogFloodBusy ? null : _runDebugFloodLogs,
+                ),
+            ],
           ),
-          if (shouldShowFloodLogsButton)
-            FilledButton.icon(
-              label: Text(LocaleKeys.floodLogs.tr()),
-              icon: _isLogFloodBusy
-                  ? const UiSpinner()
-                  : Icon(
-                      Icons.warning,
-                      color: Theme.of(context).textTheme.bodyMedium?.color,
-                      size: 18,
-                    ),
-              onPressed: _isLogFloodBusy ? null : _runDebugFloodLogs,
+          if (saved != null)
+            Padding(
+              key: const Key('settings-download-logs-result'),
+              padding: const EdgeInsets.only(top: 10),
+              child: Text(
+                saved
+                    ? LocaleKeys.auiLogsSaved.tr()
+                    : LocaleKeys.auiLogsSaveFailed.tr(),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             ),
         ],
       ),
@@ -64,11 +85,22 @@ class _SettingsDownloadLogsState extends State<SettingsDownloadLogs> {
   bool get shouldShowFloodLogsButton => kDebugMode || kProfileMode;
 
   Future<void> _downloadLogs() async {
-    setState(() => _isDownloadFile = true);
-
-    await logger
-        .getLogFile()
-        .whenComplete(() => setState(() => _isDownloadFile = false));
+    setState(() {
+      _isDownloadFile = true;
+      _saved = null;
+    });
+    bool ok;
+    try {
+      await logger.getLogFile();
+      ok = true;
+    } catch (_) {
+      ok = false;
+    }
+    if (!mounted) return;
+    setState(() {
+      _isDownloadFile = false;
+      _saved = ok;
+    });
   }
 
   Future<void> _runDebugFloodLogs() async {

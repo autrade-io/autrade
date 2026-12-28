@@ -74,6 +74,7 @@ import 'tests/autrade/pubkeys_retry_loader_test.dart';
 import 'tests/autrade/ltr_values_test.dart';
 import 'tests/autrade/install_app_test.dart';
 import 'tests/autrade/au_restore_test.dart';
+import 'tests/autrade/download_logs_test.dart';
 import 'tests/autrade/official_build_test.dart';
 import 'tests/wallet/coin_details/withdraw_form_bloc_test.dart';
 import 'tests/wallet/coin_details/withdraw_form_fill_section_test.dart';
@@ -110,6 +111,7 @@ void main() {
     testLtrValues();
     testInstallApp();
     testAuRestore();
+    testDownloadLogs();
     testOfficialBuild();
     testAppIdentity();
     testAuHold();

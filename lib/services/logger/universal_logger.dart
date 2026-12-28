@@ -86,13 +86,14 @@ class UniversalLogger with LoggerMetadataMixin implements LoggerInterface {
     if (!_isInitialized) {
       // ignore: avoid_print
       print('Logger not initialized, cannot export log file');
-      return;
+      // AuTrade: tell the screen, so it can say the file was not saved.
+      throw StateError('Logger not initialized');
     }
 
     final String date = DateFormat(
       'dd.MM.yyyy_HH-mm-ss',
     ).format(DateTime.now());
-    final String filename = 'komodo_wallet_log_$date';
+    final String filename = 'autrade_log_$date';
 
     await FileLoader.fromPlatform().save(
       fileName: filename,
