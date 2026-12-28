@@ -72,8 +72,16 @@ void testLicensesPage() {
       expect(src.contains('showLicensePage('), isFalse);
       expect(src.contains('AuTradeLogo(height: 48)'), isTrue);
       expect(src.contains('BorderSide(color: autradeGold, width: 2)'), isTrue);
-      expect(src.contains('foregroundColor: scheme.onSurface'), isTrue);
-      expect(src.contains(r"'\u00A9 2027 AuTrade.io \u00B7 GPL-3.0'"), isTrue);
+      // The title and back arrow use the page's text colour, not the light
+      // onSurface.
+      expect(src.contains('foregroundColor: ink'), isTrue);
+      expect(src.contains('iconTheme: IconThemeData(color: ink)'), isTrue);
+      expect(src.contains('foregroundColor: scheme.onSurface'), isFalse);
+      // The copyright line stays left to right on Hebrew and Arabic screens.
+      expect(
+        src.contains(r"'\u2066\u00A9 2027 AuTrade.io \u00B7 GPL-3.0\u2069'"),
+        isTrue,
+      );
       // Our own notices are still added to the list.
       expect(src.contains('registerAutradeLicenses();'), isTrue);
       for (final f in [
