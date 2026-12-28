@@ -30,6 +30,8 @@ import 'package:web_dex/views/common/main_menu/info_links.dart';
 
 /// The coin's name and ticker. Brand names, not translated.
 const String auCoinName = 'AurumCoin';
+
+/// AurumCoin's ticker.
 const String auCoinTicker = 'AU';
 
 /// True when the asset search [phrase] should still show the AU row.
@@ -88,6 +90,8 @@ String auShortAddress(String address) => address.length <= 12
 /// confirmed and nothing on its way.
 bool auCoinRowIsEmpty(AuBalance? balance) {
   if (balance == null) return true;
+
+  /// True when the amount [v] is zero or cannot be read.
   bool zero(String v) => (double.tryParse(v) ?? 0) == 0;
   return zero(balance.confirmed) && zero(balance.waiting);
 }
@@ -227,6 +231,8 @@ TextStyle? auOfferStyle(
   TextScaler textScaler = TextScaler.noScaling,
 }) {
   if (!maxWidth.isFinite) return base;
+
+  /// True when the offer fits on one line in [style].
   bool fits(TextStyle? style) {
     final painter = TextPainter(
       text: TextSpan(text: text, style: style),
@@ -411,6 +417,7 @@ class AuWalletCoinRow extends StatefulWidget {
   State<AuWalletCoinRow> createState() => _AuWalletCoinRowState();
 }
 
+/// Reads the AU balance of the shown address and redraws the row.
 class _AuWalletCoinRowState extends State<AuWalletCoinRow> {
   late final AuDiscountService _service = widget.service ?? AuDiscountService();
   late final ValueNotifier<String?> _linked =
@@ -457,6 +464,8 @@ class _AuWalletCoinRowState extends State<AuWalletCoinRow> {
     }
   }
 
+  /// Reads the wallet's own AU address once, then the balance of the address
+  /// the row shows. A newer load wins over an older one.
   Future<void> _load() async {
     final load = ++_loads;
     final reader = widget.readAddress;

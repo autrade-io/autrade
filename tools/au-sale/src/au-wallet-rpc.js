@@ -41,6 +41,7 @@ export function encodeRequest(id, method, params) {
   return json.replace(/"__AUTRADE_EXACT_(\d+)__"/g, (_m, i) => marks[Number(i)]);
 }
 
+/** An error the AU node returned for an RPC call. */
 export class RpcError extends Error {
   /**
    * @param {string} method RPC method that failed.

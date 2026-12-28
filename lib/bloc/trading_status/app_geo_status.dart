@@ -21,6 +21,7 @@ class AppGeoStatus extends Equatable {
       !disallowedFeatures.contains(DisallowedFeature.trading);
 
   bool isAssetBlocked(AssetId asset) {
+    // AuTrade: a coming-soon coin, such as BTC before its server runs, is not tradable.
     return disallowedAssets.contains(asset) || isAutradeComingSoon(asset.id);
   }
 

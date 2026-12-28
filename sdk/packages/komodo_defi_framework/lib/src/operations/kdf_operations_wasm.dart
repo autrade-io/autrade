@@ -234,6 +234,7 @@ class KdfOperationsWasm implements IKdfOperations {
 
   /// Makes the JavaScript RPC call and returns the raw JS response
   Future<js_interop.JSAny?> _makeJsCall(JsonMap request) async {
+    // AuTrade: requests are logged without the RPC password and other secrets.
     _debugLog('mm2Rpc request: ${request.censored()}');
     request['userpass'] = _config.rpcPassword;
 
@@ -270,6 +271,7 @@ class KdfOperationsWasm implements IKdfOperations {
       );
     }
 
+    // AuTrade: answers holding keys or the recovery phrase skip the logged checks below.
     if (kdfSecretResponseMethods.contains(request['method'])) {
       return jsResponse;
     }
@@ -298,6 +300,7 @@ class KdfOperationsWasm implements IKdfOperations {
       );
     }
 
+    // AuTrade: never log an answer that holds keys or the recovery phrase.
     if (!kdfSecretResponseMethods.contains(request['method'])) {
       _debugLog('JS response validated: $dartResponse');
     }

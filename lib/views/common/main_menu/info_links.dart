@@ -77,6 +77,7 @@ void openAuTradeInfoScreen(SettingsMenuValue screen) {
 class InfoLinks extends StatelessWidget {
   const InfoLinks({super.key});
 
+  /// The links, in the order they show.
   static const List<_InfoLink> _links = [
     _InfoLink(
       'info-link-help',

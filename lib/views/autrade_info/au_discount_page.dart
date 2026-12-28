@@ -497,6 +497,7 @@ Color? auServiceStatusColor(BuildContext context, bool? ok) {
       : const Color(0xFF2E7D32);
 }
 
+/// Whether the AU discount service answers, with a button to check again.
 class _ServiceStatus extends StatelessWidget {
   const _ServiceStatus({required this.health, required this.onCheck});
 

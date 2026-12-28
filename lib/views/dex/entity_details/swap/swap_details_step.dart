@@ -54,6 +54,7 @@ class SwapDetailsStep extends StatelessWidget {
       return theme.custom.tradingDetailsTheme.swapStepTextCurrentColor;
     }
 
+    // AuTrade: dark gold in place of purple.
     return const Color.fromRGBO(166, 127, 28, 1);
   }
 

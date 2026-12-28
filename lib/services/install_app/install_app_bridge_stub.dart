@@ -3,7 +3,10 @@
 class InstallAppBridge {
   const InstallAppBridge();
 
+  /// True when the browser can show its install dialog now.
   bool get promptReady => false;
+
+  /// True when the page runs as an installed app.
   bool get standalone => false;
 
   /// userAgent, platform and maxTouchPoints of the browser, as JSON.
@@ -19,8 +22,10 @@ class InstallAppBridge {
   /// deletes the wallet.
   bool get noteSeen => true;
 
+  /// Records that the note about removing the app was shown.
   void markNoteSeen() {}
 
+  /// Shows the browser's install dialog: accepted, dismissed or unavailable.
   Future<String> runPrompt() async => 'unavailable';
 
   /// Calls [onChange] when the install state changes; returns a function

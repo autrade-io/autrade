@@ -87,6 +87,7 @@ class _MakerFormLayoutState extends State<MakerFormLayout> {
         stream: makerFormBloc.outShowConfirmation,
         builder: (context, snapshot) {
           if (snapshot.data == true) {
+            // AuTrade: the confirmation scrolls on its own, so it gets a bounded height.
             return BoundedConfirmation(
               child: MakerOrderConfirmation(
                 onCreateOrder: () => bloc.add(const TabChanged(2)),
@@ -143,6 +144,7 @@ class _MakerFormDesktopLayoutState extends State<_MakerFormDesktopLayout> {
 
   @override
   Widget build(BuildContext context) {
+    // AuTrade: the swap card and the order book side by side, shrinking together.
     return DexFormColumns(
       formScrollKey: const Key('maker-form-layout-scroll'),
       formScrollController: _mainScrollController,

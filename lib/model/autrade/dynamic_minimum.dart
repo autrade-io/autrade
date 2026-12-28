@@ -63,6 +63,7 @@ class DynamicMinimumConfig {
   /// The engine's minimum order volume per coin, in whole coins.
   final Map<String, double> engineMinVolumeByTicker;
 
+  /// The rules AuTrade uses.
   static const DynamicMinimumConfig standard = DynamicMinimumConfig();
 
   /// The dollar floor for the pair of [sellTicker] and [buyTicker], or

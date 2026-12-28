@@ -107,9 +107,11 @@ class AuDiscountSwapStatus extends StatefulWidget {
   State<AuDiscountSwapStatus> createState() => _AuDiscountSwapStatusState();
 }
 
+/// Refreshes the AU proof while the swap form is open.
 class _AuDiscountSwapStatusState extends State<AuDiscountSwapStatus> {
   Timer? _timer;
 
+  /// Asks the keeper to renew the AU proof when a wallet is signed in.
   void _refresh() {
     if (!mounted) return;
     if (context.read<AuthBloc>().state.currentUser == null) return;

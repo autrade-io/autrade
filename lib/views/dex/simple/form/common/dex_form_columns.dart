@@ -15,11 +15,17 @@ const double autradeOrderbookWidth = 360;
 /// screen between the narrow and the full widths shrinks both, so the order
 /// book stays in view on common laptop screens.
 const double autradeSwapFormMinWidth = 460;
+
+/// Smallest order book width beside the swap card.
 const double autradeOrderbookMinWidth = 300;
 
+/// Space between the swap card and the order book.
 const double _gap = 24;
 
+/// Width from which both columns have their full size.
 const double _fullWidth = autradeSwapFormWidth + _gap + autradeOrderbookWidth;
+
+/// Width below which the two columns no longer sit side by side.
 const double _minWidth =
     autradeSwapFormMinWidth + _gap + autradeOrderbookMinWidth;
 
@@ -89,6 +95,7 @@ class DexFormColumns extends StatefulWidget {
   State<DexFormColumns> createState() => _DexFormColumnsState();
 }
 
+/// Lays out the swap card and the order book for the width at hand.
 class _DexFormColumnsState extends State<DexFormColumns> {
   final GlobalKey _orderbookKey = GlobalKey();
 

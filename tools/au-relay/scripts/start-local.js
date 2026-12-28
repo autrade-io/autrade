@@ -137,6 +137,7 @@ export function withLocalWalletCoins(relay, rpc, { log = () => {}, onNodeError =
   const addressByChallenge = new Map();
   const create = relay.createChallenge.bind(relay);
   const attest = relay.attest.bind(relay);
+  /** Turns a node failure into the relay's error: auth failed or unavailable. */
   const nodeError = (err) => {
     onNodeError();
     const auth = /authentication failed|HTTP 401/i.test(String(err && err.message));
@@ -235,6 +236,7 @@ async function main() {
   const rpc = new AuRpcClient({ host: "127.0.0.1", port, user: conf.rpcuser, pass: conf.rpcpassword, timeoutMs: 60000 });
 
   let nodeState = await checkNode(rpc);
+  /** Checks the node again and says so when its state changed. */
   const refresh = async () => {
     const next = await checkNode(rpc);
     if (next.node !== nodeState.node) say(describeNode(next, port, confPath));

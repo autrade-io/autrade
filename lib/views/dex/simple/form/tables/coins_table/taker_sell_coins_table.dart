@@ -22,6 +22,7 @@ class TakerSellCoinsTable extends StatelessWidget {
       builder: (context, state) {
         if (!state.showCoinSelector) return const SizedBox();
 
+        // AuTrade: a tap outside the list, or Escape, closes it.
         return PickerDismissRegion(
           onDismiss: () {
             final bloc = context.read<TakerBloc>();

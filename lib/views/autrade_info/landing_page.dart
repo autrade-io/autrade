@@ -22,6 +22,7 @@ class AuLandingPage extends StatefulWidget {
   State<AuLandingPage> createState() => _AuLandingPageState();
 }
 
+/// Keeps the landing page's scroll position.
 class _AuLandingPageState extends State<AuLandingPage> {
   final ScrollController _scroll = ScrollController();
 
@@ -207,9 +208,11 @@ class _VisionSteps extends StatefulWidget {
   State<_VisionSteps> createState() => _VisionStepsState();
 }
 
+/// Remembers which vision step is open; at most one at a time.
 class _VisionStepsState extends State<_VisionSteps> {
   int? _open;
 
+  /// Opens step [index], or closes it when it is already open.
   void _toggle(int index) =>
       setState(() => _open = _open == index ? null : index);
 
@@ -297,6 +300,7 @@ class _StepCard extends StatefulWidget {
   State<_StepCard> createState() => _StepCardState();
 }
 
+/// Tracks keyboard focus, to draw the focus ring.
 class _StepCardState extends State<_StepCard> {
   bool _focused = false;
 

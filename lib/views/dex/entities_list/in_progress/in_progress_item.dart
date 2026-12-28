@@ -87,6 +87,7 @@ class InProgressItem extends StatelessWidget {
     );
   }
 
+  // AuTrade: gold shades for taker and maker, in place of blue and purple.
   Color get _protocolColor => swap.isTaker
       ? const Color.fromRGBO(197, 155, 39, 1)
       : const Color.fromRGBO(166, 127, 28, 1);

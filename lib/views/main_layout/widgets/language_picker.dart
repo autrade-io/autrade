@@ -85,7 +85,9 @@ class SideMenuLanguagePicker extends StatefulWidget {
   State<SideMenuLanguagePicker> createState() => _SideMenuLanguagePickerState();
 }
 
+/// Tracks the mouse, to show the hover look.
 class _SideMenuLanguagePickerState extends State<SideMenuLanguagePicker> {
+  /// Corner radius of the picker.
   static const _radius = BorderRadius.all(Radius.circular(20));
   bool _hovered = false;
 

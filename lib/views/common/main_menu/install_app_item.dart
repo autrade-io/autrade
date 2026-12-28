@@ -19,6 +19,7 @@ class InstallAppController extends ValueNotifier<InstallOffer> {
     refresh();
   }
 
+  /// The one controller the menu item and the dialogs share.
   static final InstallAppController instance = InstallAppController();
 
   final InstallAppBridge _bridge;
@@ -26,6 +27,8 @@ class InstallAppController extends ValueNotifier<InstallOffer> {
 
   bool _noteShown = false;
 
+  /// Reads the browser's install state again and updates [value]. After an
+  /// install, shows once that removing the app deletes the wallet.
   void refresh() {
     final browser = installBrowserFromAgent(_bridge.agent);
     final standalone = _bridge.standalone;
@@ -50,6 +53,7 @@ class InstallAppController extends ValueNotifier<InstallOffer> {
     }
   }
 
+  /// Shows the note about removing the app, once per device.
   Future<void> _showNote(BuildContext context) async {
     if (_noteShown || !context.mounted) return;
     _noteShown = true;
@@ -221,6 +225,8 @@ Widget _alreadyHint(Widget Function(String, {Key? key}) note) => note(
   key: const Key('install-app-already-hint'),
 );
 
+/// Shown after an install: removing the app also deletes the wallet on
+/// this device.
 class InstallAppDoneDialog extends StatelessWidget {
   const InstallAppDoneDialog({super.key});
 
@@ -243,6 +249,7 @@ class InstallAppDoneDialog extends StatelessWidget {
   }
 }
 
+/// The install steps for a browser with no install dialog of its own.
 class InstallAppStepsDialog extends StatelessWidget {
   const InstallAppStepsDialog({required this.offer, super.key});
 

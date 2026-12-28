@@ -162,6 +162,7 @@ class _OrderbookTableItemState extends State<OrderbookTableItem> {
             ),
           ),
           SizedBox(
+            // AuTrade: the running total, from the best price down to this offer.
             width: orderbookTotalColumnWidth,
             child: Text(
               widget.total == null ? '' : formatAmt(widget.total!.toDouble()),

@@ -15,6 +15,7 @@ import 'package:web_dex/services/au_hold/au_message_signer.dart';
 class AuHoldWallet {
   AuHoldWallet._();
 
+  /// AurumCoin's ticker in the engine.
   static const String ticker = 'AU';
 
   /// The address of the signed-in wallet, once read. Not secret.

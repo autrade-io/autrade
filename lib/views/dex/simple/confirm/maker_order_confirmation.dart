@@ -83,6 +83,7 @@ class _MakerOrderConfirmationState extends State<MakerOrderConfirmation> {
               }
               // AuTrade: the same dynamic minimum as a taker trade, so an
               // offer below it cannot be posted.
+              // AuTrade: the same dynamic minimum as for a taker.
               final minimum = evaluateTradePreimage(preimage, coinsRepository);
 
               return SingleChildScrollView(
@@ -108,6 +109,7 @@ class _MakerOrderConfirmationState extends State<MakerOrderConfirmation> {
                     const SizedBox(height: 10),
                     const MakerFormTotalFees(),
                     const SizedBox(height: 24),
+                    // AuTrade: says why an order below the minimum cannot be posted.
                     TakerDynamicMinimumNotice(result: minimum),
                     const SwapConfirmNotice.maker(),
                     _buildError(),
@@ -179,6 +181,7 @@ class _MakerOrderConfirmationState extends State<MakerOrderConfirmation> {
                 ),
               )
             : null,
+        // Below the AuTrade dynamic minimum the order cannot be posted.
         onPressed: _inProgress || !tradingEnabled || !minimumAllowsTrade
             ? null
             : _startSwap,

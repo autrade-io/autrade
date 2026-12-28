@@ -36,6 +36,7 @@ export function buildChallengeText({ address, takerKey, nonce, issuedAt, expires
  * @returns {{ok: boolean, reason?: string, fields?: object}} Never throws.
  */
 export function parseChallengeText(text) {
+  /** A failed parse with its reason. */
   const fail = (reason) => ({ ok: false, reason });
   if (typeof text !== "string" || text.length > 400) return fail("MALFORMED_CHALLENGE");
   const parts = text.split(" | ");

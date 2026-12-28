@@ -27,6 +27,7 @@ class PubkeysRetryLoader {
     this.maxWait = const Duration(seconds: 45),
   }) : isWaiting = isWaiting ?? _never;
 
+  /// The default [isWaiting]: never waits.
   static bool _never(String _) => false;
 
   /// Reads the addresses of one coin.
@@ -76,6 +77,9 @@ class PubkeysRetryLoader {
     unawaited(_run(coinId, _generation));
   }
 
+  /// Loads [coinId]'s addresses: waits while the engine is still busy with
+  /// the coin, then tries up to [maxAttempts] times with growing pauses. Stops
+  /// when [reset] or [close] started a new generation.
   Future<void> _run(String coinId, int generation) async {
     bool current() => !_closed && generation == _generation;
     try {
@@ -106,6 +110,7 @@ class PubkeysRetryLoader {
     }
   }
 
+  /// Keeps [coinId]'s addresses up to date through [watch], once per coin.
   void _startWatch(String coinId, int generation) {
     final watchFor = watch;
     if (watchFor == null || _watchers.containsKey(coinId)) return;

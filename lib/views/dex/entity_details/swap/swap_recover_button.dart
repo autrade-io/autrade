@@ -168,6 +168,7 @@ class _SwapRecoverButtonState extends State<SwapRecoverButton> {
             padding: const EdgeInsets.only(top: 5.0),
             child: InkWell(
               child: Text(
+                // AuTrade: the hash stays left to right in right-to-left languages.
                 '${LocaleKeys.transactionHash.tr()}: ${ltrIsolate(response.result.txHash)}',
               ),
               onTap: () {

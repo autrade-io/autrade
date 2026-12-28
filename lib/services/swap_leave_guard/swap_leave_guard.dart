@@ -57,6 +57,7 @@ class SwapLeaveGuard {
     active.value = false;
   }
 
+  /// Turns the browser's leave-page warning on or off (web only).
   static void _applyBrowserWarning(bool on) {
     if (!kIsWeb) return;
     setLeaveWarning(on, swapLeaveWarningMessage);

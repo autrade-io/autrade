@@ -99,6 +99,7 @@ class AuSaleError implements Exception {
 
   final String code;
 
+  /// The sale service did not answer.
   static const String unreachable = 'UNREACHABLE';
 
   /// Shows the error code, for logs and tests.
@@ -165,6 +166,7 @@ class AuSaleService {
   /// offer as not open yet instead.
   bool get enabled => saleServiceUsable(_base, _pageHost);
 
+  /// The status shown when the service cannot be used: the offer is not open.
   static const AuSaleStatus _closed = AuSaleStatus(
     open: false,
     payBtc: '0.001',

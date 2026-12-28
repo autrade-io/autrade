@@ -87,6 +87,7 @@ class AuCurrentFeeLine extends StatefulWidget {
   State<AuCurrentFeeLine> createState() => _AuCurrentFeeLineState();
 }
 
+/// Refreshes the AU proof once after the first frame.
 class _AuCurrentFeeLineState extends State<AuCurrentFeeLine> {
   @override
   void initState() {

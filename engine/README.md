@@ -59,6 +59,22 @@ commit `d56a7bc5028f10b9c1bb8370bb2ee16444796a23` plus `autrade-kdf.patch`.
   refuses `buy`, `sell`, `setprice` and swap start. Quotes still work, so the
   app can show prices and fees.
 
+## Helper functions in `au_discount.rs`
+
+The patch is kept exactly as the published engine was built from it, so
+these short notes live here instead of in the patch:
+
+- `is_lower_hex`: true when a string is lowercase hex of the given length.
+- `is_safe_kid`: true when a key id is 1 to 64 letters, digits, `-`, `_` or `.`.
+- `x_coordinate`: the 32-byte x coordinate of a 33-byte compressed key.
+- `refusal_active`: true while a maker's refusal is less than an hour old.
+- `maker_refused_recently`: true when this maker refused the attestation in
+  the last hour, so the taker leaves it out.
+- `stored_attestation`: the attestation the app gave the engine, if any.
+- `my_mm2_pubkey`: the wallet key that swap messages are signed with.
+- `status_of`: whether the held attestation gives 0.05% now, and if not, why.
+- `au_discount_status_rpc`: the `autrade_au_discount_status` RPC.
+
 ## Build
 
 Requires Rust 1.94.0 with the `wasm32-unknown-unknown` target, wasm-pack and

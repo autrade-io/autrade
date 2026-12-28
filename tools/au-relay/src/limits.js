@@ -74,6 +74,7 @@ export class ConcurrencyGate {
    */
   run(task) {
     return new Promise((resolve, reject) => {
+      /** Runs the task now and starts the next queued one when it ends. */
       const start = () => {
         this.active++;
         Promise.resolve().then(task).then(resolve, reject).finally(() => {
@@ -119,6 +120,7 @@ export class BalanceCache {
     const hit = this.done.get(key);
     if (hit && this.ttlMs > 0 && nowMs - hit.at < this.ttlMs) return { ...hit.value, cached: true, checkedAtMs: hit.at };
     if (this.inFlight.has(key)) return { ...(await this.inFlight.get(key)), cached: true };
+    /** The one load for this key; callers that come meanwhile share it. */
     const p = (async () => loader())();
     this.inFlight.set(key, p);
     try {

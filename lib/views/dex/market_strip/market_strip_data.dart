@@ -26,6 +26,7 @@ class MarketStripData {
   /// Lowest price someone in our order book sells the base coin for.
   final Rational? bestSell;
 
+  /// A strip with no values yet.
   static const empty = MarketStripData();
 
   /// Builds the strip from the USD prices and 24 hour changes (in percent)

@@ -11,6 +11,7 @@
   var NOTE_KEY = "autrade-install-note-seen";
   var INSTALLED_KEY = "autrade-installed";
 
+  /** Sets or clears a flag in this browser's storage. */
   function mark(key, on) {
     try {
       if (on) window.localStorage.setItem(key, "1");
@@ -18,6 +19,7 @@
     } catch (e) {}
   }
 
+  /** Tells the app that the install state changed. */
   function changed() {
     window.dispatchEvent(new Event("autrade-install-change"));
   }
@@ -109,6 +111,7 @@
     }
   };
 
+  /** Records that the note about removing the app was shown. */
   window.autradeInstallMarkNoteSeen = function () {
     try {
       window.localStorage.setItem(NOTE_KEY, "1");

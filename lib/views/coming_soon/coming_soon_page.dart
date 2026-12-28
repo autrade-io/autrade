@@ -24,6 +24,7 @@ class ComingSoonPage extends StatefulWidget {
   State<ComingSoonPage> createState() => _ComingSoonPageState();
 }
 
+/// Keeps the page's scroll position.
 class _ComingSoonPageState extends State<ComingSoonPage> {
   // A visible scrollbar, so it is clear that the page goes on below.
   final ScrollController _scroll = ScrollController();

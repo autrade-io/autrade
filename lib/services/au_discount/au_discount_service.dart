@@ -66,6 +66,7 @@ class AuDiscountProof {
   /// True when a swap started at [now] pays the 0.05% rate.
   bool discountAt(DateTime now) => eligible && applied && isValidAt(now);
 
+  /// A copy of this proof with [applied] set to [value].
   AuDiscountProof withApplied(bool value) => AuDiscountProof(
     address: address,
     eligible: eligible,
@@ -130,10 +131,19 @@ class AuDiscountError implements Exception {
       kind == 'rate_limited' ||
       (kind == null && isServiceDown(code));
 
+  /// The relay did not answer.
   static const String unreachable = 'UNREACHABLE';
+
+  /// The engine could not give the wallet's taker key.
   static const String noTakerKey = 'NO_TAKER_KEY';
+
+  /// The relay's answer names another taker key than this wallet's.
   static const String takerKeyMismatch = 'TAKER_KEY_MISMATCH';
+
+  /// The relay's answer has already expired.
   static const String expired = 'EXPIRED';
+
+  /// The relay's answer could not be read.
   static const String badResponse = 'BAD_RESPONSE';
 
   /// True when the service itself is down or busy (timeout, no answer, a
@@ -149,6 +159,7 @@ class AuDiscountError implements Exception {
       _serviceDownCodes.contains(code) ||
       RegExp(r'^HTTP_(5\d\d|429)$').hasMatch(code);
 
+  /// Relay error codes that mean the service is down or busy.
   static const Set<String> _serviceDownCodes = {
     // service_unavailable
     'NODE_UNAVAILABLE',

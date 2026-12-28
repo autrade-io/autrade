@@ -101,6 +101,7 @@ export async function proveOnce({ rpc, address, sign, takerKey, log = console.lo
  */
 async function main() {
   const args = process.argv.slice(2);
+  /** The value after the command-line option name, if given. */
   const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
   const confPath = opt("--conf") || `${process.env.APPDATA || "."}\\AurumCoin\\aurumcoin.conf`;
   const conf = readConf(confPath);

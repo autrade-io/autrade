@@ -31,6 +31,7 @@ class AvailableBalance extends StatelessWidget {
           color: theme.colorScheme.onSurfaceVariant,
         );
 
+    // AuTrade: without a wallet, say to connect one instead of showing 0.
     return WalletConnectedBuilder(
       builder: (context, connected) {
         if (!connected) {

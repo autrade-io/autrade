@@ -30,6 +30,7 @@ export class ElectrumClient {
     if (this.sock && !this.sock.destroyed) return Promise.resolve();
     return new Promise((resolve, reject) => {
       const { host, port, useTls, rejectUnauthorized } = this.opt;
+      /** Fails every waiting call and the connect itself. */
       const onError = (err) => { this.#failAll(err); reject(err); };
       const sock = useTls
         ? tls.connect({ host, port, servername: host, rejectUnauthorized }, () => resolve())

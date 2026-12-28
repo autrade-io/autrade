@@ -41,10 +41,12 @@ class AuRestoreKey {
   final String id;
   final Uint8List _boxKey;
 
+  /// Fixed extra data bound into each box, so a box from elsewhere fails.
   static final Uint8List _aad = Uint8List.fromList(
     utf8.encode('AuTrade AU restore box v1'),
   );
 
+  /// AES-GCM with a 128-bit tag, for sealing or opening a box.
   static GCMBlockCipher _gcm(bool encrypt, Uint8List key, Uint8List nonce) =>
       GCMBlockCipher(AESEngine())
         ..init(encrypt, AEADParameters(KeyParameter(key), 128, nonce, _aad));

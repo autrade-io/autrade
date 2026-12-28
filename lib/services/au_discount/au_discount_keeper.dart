@@ -68,8 +68,11 @@ class AuLinkStore {
   Future<void> remove(String takerKey) async =>
       (await SharedPreferences.getInstance()).remove(_key(takerKey));
 
+  /// Storage key for the address whose restore entry the relay stored.
   static String _savedKey(String takerKey) =>
       'autrade.auRestoreSaved.$takerKey';
+
+  /// Storage key for turning off the automatic AU link restore.
   static String _offKey(String takerKey) => 'autrade.auRestoreOff.$takerKey';
 
   /// The AU address whose restore entry this device has seen the relay
@@ -77,6 +80,7 @@ class AuLinkStore {
   Future<String?> restoreSavedFor(String takerKey) async =>
       (await SharedPreferences.getInstance()).getString(_savedKey(takerKey));
 
+  /// Records [address] as stored at the relay for this wallet, or clears it.
   Future<void> setRestoreSaved(String takerKey, String? address) async {
     final prefs = await SharedPreferences.getInstance();
     if (address == null) {
@@ -93,6 +97,7 @@ class AuLinkStore {
       (await SharedPreferences.getInstance()).getBool(_offKey(takerKey)) ??
       false;
 
+  /// Turns the automatic AU link restore off or on for this wallet.
   Future<void> setRestoreOff(String takerKey, bool off) async {
     final prefs = await SharedPreferences.getInstance();
     if (off) {

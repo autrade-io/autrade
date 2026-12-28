@@ -18,12 +18,15 @@ class AuMessageSigner {
   /// AuTrade relay also accepts the 0.12 wallets' "Aurumcoin Signed
   /// Message:\n".
   static const String bitcoinMagic = 'Bitcoin Signed Message:\n';
+  /// The prefix of AurumCoin 0.12 wallets.
   static const String aurumcoinMagic = 'Aurumcoin Signed Message:\n';
 
   /// AU mainnet: P2PKH version 0 (addresses start with "1"), WIF 128.
   static const int p2pkhVersion = 0x00;
+  /// Version byte of AU private keys in WIF.
   static const int wifVersion = 0x80;
 
+  /// The secp256k1 curve, used for signing and key recovery.
   static final ECDomainParameters _curve = ECCurve_secp256k1();
 
   /// Base64 signature of [message] with the key in [wif].
@@ -157,6 +160,7 @@ class AuMessageSigner {
     return q;
   }
 
+  /// The field prime p of secp256k1.
   static final BigInt _secp256k1P = BigInt.parse(
     'fffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffc2f',
     radix: 16,
@@ -197,6 +201,7 @@ class AuMessageSigner {
     return out;
   }
 
+  /// The Base58 alphabet (no 0, O, I or l).
   static const String _alphabet =
       '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 

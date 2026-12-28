@@ -201,6 +201,7 @@ export class AuRelay {
     return wrapped;
   }
 
+  /** The public keys document at /v1/keys: the relay's keys and the attestation format. */
   keysDocument() {
     return {
       status: "live",

@@ -14,6 +14,7 @@ class TakerOrdersTable extends StatelessWidget {
       builder: (context, showOrdersSelector) {
         if (!showOrdersSelector) return const SizedBox();
 
+        // AuTrade: a tap outside the list, or Escape, closes it.
         return PickerDismissRegion(
           onDismiss: () {
             final bloc = context.read<TakerBloc>();

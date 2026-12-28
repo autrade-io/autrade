@@ -65,6 +65,7 @@ export function createSaleServer(sale, { allowedOrigins = [], ordersPerHour = 5,
     if (origin && allowedOrigins.includes(origin)) {
       Object.assign(headers, { "Access-Control-Allow-Origin": origin, Vary: "Origin", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Allow-Methods": "GET, POST, OPTIONS" });
     }
+    /** Sends obj as JSON with the given status. */
     const send = (status, obj) => { res.writeHead(status, headers); res.end(JSON.stringify(obj)); };
     try {
       if (req.method === "OPTIONS") { res.writeHead(204, headers); res.end(); return; }

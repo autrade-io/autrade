@@ -168,6 +168,7 @@ class TradingStatusService {
       _isInitialized,
       'TradingStatusService must be initialized before use. Call initialize() first.',
     );
+    // AuTrade: filter whenever a coin is listed as coming soon.
     if (_currentStatus.tradingEnabled &&
         _currentStatus.disallowedAssets.isEmpty &&
         autradeComingSoonCoins.isEmpty) {
@@ -186,6 +187,7 @@ class TradingStatusService {
       _isInitialized,
       'TradingStatusService must be initialized before use. Call initialize() first.',
     );
+    // AuTrade: filter whenever a coin is listed as coming soon.
     if (_currentStatus.tradingEnabled &&
         _currentStatus.disallowedAssets.isEmpty &&
         autradeComingSoonCoins.isEmpty) {

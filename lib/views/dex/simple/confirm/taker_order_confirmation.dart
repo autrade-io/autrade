@@ -65,6 +65,9 @@ class _TakerOrderConfirmationState extends State<TakerOrderConfirmation> {
           if (sellCoin == null || buyCoin == null) {
             return Center(child: Text(LocaleKeys.dexErrorMessage.tr()));
           }
+          // AuTrade: the dynamic minimum, from the engine's own trade preimage:
+          // the engine minimum, a dollar floor per pair, and network fees kept
+          // within 2% of the trade.
           final minimum = evaluateTradePreimage(preimage, coinsBloc);
           final scrollController = ScrollController();
           return DexScrollbar(
@@ -91,12 +94,14 @@ class _TakerOrderConfirmationState extends State<TakerOrderConfirmation> {
                   const TakerFormExchangeRate(),
                   const SizedBox(height: 10),
                   const SizedBox(height: 6),
+                  // AuTrade: every cost of the swap: exchange fee, network fees, total and time.
                   TakerCostBreakdown(
                     preimage: preimage,
                     sellAmount: sellAmount,
                     minimum: minimum,
                   ),
                   const SizedBox(height: 24),
+                  // AuTrade: says why a trade below the minimum cannot start.
                   TakerDynamicMinimumNotice(result: minimum),
                   const SwapConfirmNotice.taker(),
                   _buildError(),

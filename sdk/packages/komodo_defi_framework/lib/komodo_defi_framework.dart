@@ -272,6 +272,7 @@ class KomodoDefiFramework implements ApiClient {
       final response = (await _kdfOperations.mm2Rpc(
         request..setIfAbsentOrEmpty('userpass', _hostConfig.rpcPassword),
       )).ensureJson();
+      // AuTrade: never log an answer that holds keys or the recovery phrase.
       if (KdfLoggingConfig.verboseLogging &&
           !kdfSecretResponseMethods.contains(request['method'])) {
         _log('RPC response: ${response.toJsonString()}');
@@ -306,6 +307,7 @@ class KomodoDefiFramework implements ApiClient {
         _logElectrumConnectionInfo(method, response);
       }
 
+      // AuTrade: never log an answer that holds keys or the recovery phrase.
       if (KdfLoggingConfig.verboseLogging &&
           !kdfSecretResponseMethods.contains(request['method'])) {
         _log('RPC response: ${response.toJsonString()}');

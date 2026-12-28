@@ -138,6 +138,7 @@ export function signAttestation(fields, { kid, secretKeyHex }) {
  * Never throws: every failure comes back as ok false.
  */
 export function verifyAttestation(att, { keys, takerKey, nowSec, maxTtlSec = 900, clockSkewSec = 60 }) {
+  /** A failed check with its reason; never a discount. */
   const fail = (reason) => ({ ok: false, reason, eligible: false, discount: false });
   if (!att || typeof att !== "object" || Array.isArray(att)) return fail("MALFORMED");
   for (const k of Object.keys(att)) if (!ALL_FIELDS.has(k)) return fail("UNKNOWN_FIELD");

@@ -24,9 +24,11 @@ class OfficialBuildLine extends StatefulWidget {
   State<OfficialBuildLine> createState() => _OfficialBuildLineState();
 }
 
+/// Loads the official-build status once and shows it.
 class _OfficialBuildLineState extends State<OfficialBuildLine> {
   OfficialBuildStatus? _status;
 
+  /// The site's host: the one given, or the page's own on the web.
   String? get _host => widget.host ?? (kIsWeb ? Uri.base.host : null);
 
   @override

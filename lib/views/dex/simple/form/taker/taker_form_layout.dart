@@ -21,6 +21,7 @@ class TakerFormLayout extends StatelessWidget {
       selector: (state) => state.step,
       builder: (context, step) {
         return step == TakerStep.confirm
+            // AuTrade: the confirmation scrolls on its own, so it gets a bounded height.
             ? const BoundedConfirmation(child: TakerOrderConfirmation())
             : isMobile
             ? const _TakerFormMobileLayout()
@@ -65,6 +66,7 @@ class _TakerFormDesktopLayoutState extends State<_TakerFormDesktopLayout> {
 
   @override
   Widget build(BuildContext context) {
+    // AuTrade: the swap card and the order book side by side, shrinking together.
     return DexFormColumns(
       formScrollKey: const Key('taker-form-layout-scroll'),
       formScrollController: _mainScrollController,

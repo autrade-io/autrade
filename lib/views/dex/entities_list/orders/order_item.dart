@@ -96,6 +96,7 @@ class _OrderItemState extends State<OrderItem> {
     );
   }
 
+  // AuTrade: gold shades for taker and maker, in place of blue and purple.
   Color get _protocolColor => widget.order.orderType == TradeSide.taker
       ? const Color.fromRGBO(197, 155, 39, 1)
       : const Color.fromRGBO(166, 127, 28, 1);

@@ -125,6 +125,7 @@ export function createRelayServer(relay, { allowedOrigins = [], perMinute = 30, 
       headers["Access-Control-Allow-Headers"] = "Content-Type";
       headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS";
     }
+    /** Sends obj as JSON with the given status. */
     const send = (status, obj) => { res.writeHead(status, headers); res.end(JSON.stringify(obj)); };
     try {
       if (req.method === "OPTIONS") { res.writeHead(204, headers); res.end(); return; }

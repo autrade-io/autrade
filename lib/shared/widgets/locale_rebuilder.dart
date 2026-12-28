@@ -19,6 +19,7 @@ class LocaleRebuilder extends StatefulWidget {
   State<LocaleRebuilder> createState() => _LocaleRebuilderState();
 }
 
+/// Rebuilds everything below when the language changes.
 class _LocaleRebuilderState extends State<LocaleRebuilder> {
   String? _shownLocale;
 
@@ -37,6 +38,7 @@ class _LocaleRebuilderState extends State<LocaleRebuilder> {
 
 /// Marks every element below [context] as needing a rebuild.
 void rebuildAllBelow(BuildContext context) {
+  /// Marks [element] and all below it.
   void mark(Element element) {
     element.markNeedsBuild();
     element.visitChildren(mark);

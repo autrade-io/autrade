@@ -49,6 +49,7 @@ class OrderbookTable extends StatelessWidget {
               height: 30,
               child: Row(
                 children: [
+                  // AuTrade: the spread between the best offers, beside the price.
                   Expanded(child: _buildSpotPrice(context)),
                   _buildSpread(),
                 ],
@@ -119,6 +120,7 @@ class OrderbookTable extends StatelessWidget {
       child: Column(
         children: [
           Row(
+            // AuTrade: three columns: price, amount and running total.
             key: const Key('orderbook-header'),
             mainAxisSize: MainAxisSize.max,
             crossAxisAlignment: CrossAxisAlignment.end,

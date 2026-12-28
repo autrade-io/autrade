@@ -21,6 +21,7 @@ class FeesInfoPage extends StatefulWidget {
   State<FeesInfoPage> createState() => _FeesInfoPageState();
 }
 
+/// Loads the fee schedule once.
 class _FeesInfoPageState extends State<FeesInfoPage> {
   late final Future<FeeSchedule> _schedule = widget.loader();
 

@@ -33,6 +33,7 @@ class MarketStrip extends StatefulWidget {
   State<MarketStrip> createState() => _MarketStripState();
 }
 
+/// Follows the order book of the pair shown.
 class _MarketStripState extends State<MarketStrip> {
   late final OrderbookModel _model;
 
@@ -101,6 +102,7 @@ class MarketStripView extends StatelessWidget {
   final MarketStripData data;
   final String? relAbbr;
 
+  /// [v] with the quote coin's ticker, or the no-value mark.
   String _price(double? v) {
     if (v == null) return marketStripNoValue;
     final unit = relAbbr == null ? '' : ' $relAbbr';
@@ -179,6 +181,7 @@ class MarketStripView extends StatelessWidget {
   }
 }
 
+/// One label and value of the strip.
 class _Cell extends StatelessWidget {
   const _Cell({
     super.key,
