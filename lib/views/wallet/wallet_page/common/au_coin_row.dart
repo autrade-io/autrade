@@ -211,6 +211,72 @@ class AuJoinClubButton extends StatelessWidget {
   }
 }
 
+/// The smaller sizes the AU offer tries, in order, when the normal one
+/// does not fit on one line. The last is the size of the "AU" line under
+/// the name.
+const List<double> auOfferSmallerFontSizes = [14, 12];
+
+/// The style for the AU offer [text] in [maxWidth]: [base] when the text
+/// fits on one line, else the first of [auOfferSmallerFontSizes] (below
+/// the base size) that fits, else the smallest.
+TextStyle? auOfferStyle(
+  String text,
+  TextStyle? base,
+  double maxWidth, {
+  required TextDirection textDirection,
+  TextScaler textScaler = TextScaler.noScaling,
+}) {
+  if (!maxWidth.isFinite) return base;
+  bool fits(TextStyle? style) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: textDirection,
+      textScaler: textScaler,
+      maxLines: 1,
+    )..layout(maxWidth: maxWidth);
+    final result = !painter.didExceedMaxLines;
+    painter.dispose();
+    return result;
+  }
+
+  if (fits(base)) return base;
+  final baseSize = base?.fontSize ?? 14;
+  final smaller = auOfferSmallerFontSizes.where((s) => s < baseSize);
+  if (smaller.isEmpty) return base;
+  final start = base ?? const TextStyle();
+  for (final size in smaller) {
+    final style = start.copyWith(fontSize: size);
+    if (fits(style)) return style;
+  }
+  return start.copyWith(fontSize: smaller.last);
+}
+
+/// The AU offer line: normal size where it fits on one line, smaller
+/// where the row is narrow, as on a folded phone.
+class AuOfferText extends StatelessWidget {
+  const AuOfferText(this.text, {super.key, this.style});
+
+  final String text;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) => Text(
+        text,
+        key: const Key('au-coin-offer'),
+        style: auOfferStyle(
+          text,
+          DefaultTextStyle.of(context).style.merge(style),
+          constraints.maxWidth,
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+        ),
+      ),
+    );
+  }
+}
+
 /// The AU row for the asset list before a wallet is connected: logo and
 /// name, the one-time offer in place of price, change and chart, and the
 /// join button. The logo, the name and the button open the AU page.
@@ -221,9 +287,8 @@ class AuOfferCoinRow extends StatelessWidget {
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
     final theme = Theme.of(context);
-    final offer = Text(
+    final offer = AuOfferText(
       LocaleKeys.auiCoinOffer.tr(),
-      key: const Key('au-coin-offer'),
       style: theme.textTheme.bodyMedium,
     );
     final name = InkWell(

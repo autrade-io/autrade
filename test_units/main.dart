@@ -68,6 +68,7 @@ import 'tests/autrade/trend_colors_test.dart';
 import 'tests/autrade/menu_no_bar_test.dart';
 import 'tests/autrade/market_strip_test.dart';
 import 'tests/autrade/au_coin_row_test.dart';
+import 'tests/autrade/narrow_coin_rows_test.dart';
 import 'tests/autrade/btc_coming_soon_test.dart';
 import 'tests/autrade/pubkeys_retry_loader_test.dart';
 import 'tests/autrade/ltr_values_test.dart';
@@ -103,6 +104,7 @@ void main() {
     testMenuNoBar();
     testMarketStrip();
     testAuCoinRow();
+    testNarrowCoinRows();
     testBtcComingSoon();
     testPubkeysRetryLoader();
     testLtrValues();

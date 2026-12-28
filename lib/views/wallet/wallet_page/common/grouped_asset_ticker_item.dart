@@ -16,6 +16,40 @@ import 'package:web_dex/shared/widgets/asset_item/asset_item.dart';
 import 'package:web_dex/shared/widgets/asset_item/asset_item_size.dart';
 import 'package:web_dex/views/wallet/coin_details/coin_details_info/charts/coin_sparkline.dart';
 
+/// AuTrade: the least room the coin's logo and one-line name need
+/// ("Ethereum" in the app font is about 72 pixels, the logo and gap 42).
+const double tickerRowMinNameWidth = 116;
+
+/// AuTrade: the least room the phone's price and 24h change need. They
+/// take about 152 pixels for ETH; slightly less is scaled down to fit.
+const double tickerRowMinPriceWidth = 146;
+
+/// AuTrade: which optional parts of a coin row fit in [width] (the row's
+/// inner width). The name column takes 3 of the flex shares, price and
+/// change 4 (2 + 2 on desktop), the 7-day chart 2, and the end slot 48
+/// pixels. On a phone the end slot goes first when it holds no expand
+/// button, then the chart, until the name and the price have their room.
+/// Desktop and wide phones keep everything.
+({bool chart, bool gap}) tickerRowParts(
+  double width, {
+  required bool mobile,
+  required bool expandButton,
+}) {
+  if (!mobile) return (chart: true, gap: true);
+  bool fits({required bool chart, required bool gap}) {
+    final shares = 3 + 4 + (chart ? 2 : 0);
+    final room = width - (gap ? 48 : 0);
+    return room * 3 / shares >= tickerRowMinNameWidth &&
+        room * 4 / shares >= tickerRowMinPriceWidth;
+  }
+
+  if (fits(chart: true, gap: true)) return (chart: true, gap: true);
+  if (!expandButton && fits(chart: true, gap: false)) {
+    return (chart: true, gap: false);
+  }
+  return (chart: false, gap: expandButton);
+}
+
 /// A widget that displays a group of assets sharing the same ticker symbol.
 ///
 /// Shows the same layout as AssetListItemDesktop but adds an expansion button
@@ -107,124 +141,153 @@ class _GroupedAssetTickerItemState extends State<GroupedAssetTickerItem> {
                   horizontal: 16.0,
                   vertical: 16,
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      flex: 3,
-                      child: AssetItem(
-                        assetId: _primaryAsset,
-                        size: AssetItemSize.large,
-                      ),
-                    ),
-                    if (!isMobile)
-                      Expanded(
-                        flex: 2,
-                        child: BlocBuilder<CoinsBloc, CoinsState>(
-                          builder: (context, state) {
-                            // Double conversion required to fix the
-                            // `noSuchMethod` error in the `format` method.
-                            final priceValue = price?.price?.toDouble();
-                            final formattedPrice = priceValue != null
-                                ? priceFormatter.format(priceValue)
-                                : '';
-                            return Text(
-                              formattedPrice,
-                              style: theme.textTheme.bodyMedium,
-                              overflow: TextOverflow.ellipsis,
-                            );
-                          },
-                        ),
-                      ),
-                    Expanded(
-                      flex: isMobile ? 4 : 2,
-                      child: BlocBuilder<CoinsBloc, CoinsState>(
-                        builder: (context, state) {
-                          final change24hPercent = state.get24hChangeForAsset(
-                            _primaryAsset,
-                          );
-                          return change24hPercent == null
-                              ? const SizedBox.shrink()
-                              : Tooltip(
-                                  message: LocaleKeys.change24h.tr(),
-                                  child: InkWell(
-                                    onTap: () => widget.onStatisticsTap?.call(
-                                      _primaryAsset,
-                                      const Duration(days: 1),
-                                    ),
-                                    child: TrendPercentageText(
-                                      percentage: change24hPercent,
-                                      upColor:
-                                          Theme.of(context).brightness ==
-                                              Brightness.dark
-                                          ? Theme.of(context)
-                                                .extension<ThemeCustomDark>()!
-                                                .increaseColor
-                                          : Theme.of(context)
-                                                .extension<ThemeCustomLight>()!
-                                                .increaseColor,
-                                      downColor:
-                                          Theme.of(context).brightness ==
-                                              Brightness.dark
-                                          ? Theme.of(context)
-                                                .extension<ThemeCustomDark>()!
-                                                .decreaseColor
-                                          : Theme.of(context)
-                                                .extension<ThemeCustomLight>()!
-                                                .decreaseColor,
-                                      iconSize: 16,
-                                      percentagePrecision: 2,
-                                      value: isMobile
-                                          ? price?.price?.toDouble()
-                                          : null,
-                                      valueFormatter: (price?.price != null)
-                                          ? (value) =>
-                                                priceFormatter.format(value)
-                                          : null,
-                                    ),
-                                  ),
-                                );
-                        },
-                      ),
-                    ),
-                    Expanded(
-                      flex: 2,
-                      child: Align(
-                        alignment: Alignment.centerRight,
-                        child: Container(
-                          constraints: const BoxConstraints(maxWidth: 200),
-                          child: InkWell(
-                            onTap: () => widget.onStatisticsTap?.call(
-                              _primaryAsset,
-                              const Duration(days: 7),
-                            ),
-                            child: CoinSparkline(
-                              coinId: _primaryAsset,
-                              repository: sparklineRepository,
-                            ),
+                // AuTrade: on narrow screens the 7-day chart and the empty
+                // end gap give their room to the name and price.
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final parts = tickerRowParts(
+                      constraints.maxWidth,
+                      mobile: isMobile,
+                      expandButton: widget.assets.length > 1,
+                    );
+                    return Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          flex: 3,
+                          child: AssetItem(
+                            assetId: _primaryAsset,
+                            size: AssetItemSize.large,
                           ),
                         ),
-                      ),
-                    ),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(minWidth: 48),
-                      child: !(widget.assets.length > 1)
-                          ? null
-                          : IconButton(
-                              iconSize: 32,
-                              icon: Icon(
-                                _isExpanded
-                                    ? Icons.expand_less
-                                    : Icons.expand_more,
-                                color: theme.colorScheme.secondary,
-                              ),
-                              onPressed: _toggleExpanded,
-                              tooltip: _isExpanded
-                                  ? 'Hide related assets'
-                                  : 'Show related assets',
+                        if (!isMobile)
+                          Expanded(
+                            flex: 2,
+                            child: BlocBuilder<CoinsBloc, CoinsState>(
+                              builder: (context, state) {
+                                // Double conversion required to fix the
+                                // `noSuchMethod` error in the `format` method.
+                                final priceValue = price?.price?.toDouble();
+                                final formattedPrice = priceValue != null
+                                    ? priceFormatter.format(priceValue)
+                                    : '';
+                                return Text(
+                                  formattedPrice,
+                                  style: theme.textTheme.bodyMedium,
+                                  overflow: TextOverflow.ellipsis,
+                                );
+                              },
                             ),
-                    ),
-                  ],
+                          ),
+                        Expanded(
+                          flex: isMobile ? 4 : 2,
+                          child: BlocBuilder<CoinsBloc, CoinsState>(
+                            builder: (context, state) {
+                              final change24hPercent = state
+                                  .get24hChangeForAsset(_primaryAsset);
+                              return change24hPercent == null
+                                  ? const SizedBox.shrink()
+                                  : Tooltip(
+                                      message: LocaleKeys.change24h.tr(),
+                                      child: InkWell(
+                                        onTap: () =>
+                                            widget.onStatisticsTap?.call(
+                                              _primaryAsset,
+                                              const Duration(days: 1),
+                                            ),
+                                        // AuTrade: on a phone the price and
+                                        // change shrink a little rather than
+                                        // run into the chart.
+                                        child: _ShrinkOnPhone(
+                                          child: TrendPercentageText(
+                                            percentage: change24hPercent,
+                                            upColor:
+                                                Theme.of(context).brightness ==
+                                                    Brightness.dark
+                                                ? Theme.of(context)
+                                                      .extension<
+                                                        ThemeCustomDark
+                                                      >()!
+                                                      .increaseColor
+                                                : Theme.of(context)
+                                                      .extension<
+                                                        ThemeCustomLight
+                                                      >()!
+                                                      .increaseColor,
+                                            downColor:
+                                                Theme.of(context).brightness ==
+                                                    Brightness.dark
+                                                ? Theme.of(context)
+                                                      .extension<
+                                                        ThemeCustomDark
+                                                      >()!
+                                                      .decreaseColor
+                                                : Theme.of(context)
+                                                      .extension<
+                                                        ThemeCustomLight
+                                                      >()!
+                                                      .decreaseColor,
+                                            iconSize: 16,
+                                            percentagePrecision: 2,
+                                            value: isMobile
+                                                ? price?.price?.toDouble()
+                                                : null,
+                                            valueFormatter:
+                                                (price?.price != null)
+                                                ? (value) => priceFormatter
+                                                      .format(value)
+                                                : null,
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                            },
+                          ),
+                        ),
+                        if (parts.chart)
+                          Expanded(
+                            flex: 2,
+                            child: Align(
+                              alignment: Alignment.centerRight,
+                              child: Container(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 200,
+                                ),
+                                child: InkWell(
+                                  onTap: () => widget.onStatisticsTap?.call(
+                                    _primaryAsset,
+                                    const Duration(days: 7),
+                                  ),
+                                  child: CoinSparkline(
+                                    coinId: _primaryAsset,
+                                    repository: sparklineRepository,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        if (parts.gap)
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(minWidth: 48),
+                            child: !(widget.assets.length > 1)
+                                ? null
+                                : IconButton(
+                                    iconSize: 32,
+                                    icon: Icon(
+                                      _isExpanded
+                                          ? Icons.expand_less
+                                          : Icons.expand_more,
+                                      color: theme.colorScheme.secondary,
+                                    ),
+                                    onPressed: _toggleExpanded,
+                                    tooltip: _isExpanded
+                                        ? 'Hide related assets'
+                                        : 'Show related assets',
+                                  ),
+                          ),
+                      ],
+                    );
+                  },
                 ),
               ),
               if (_isExpanded)
@@ -330,6 +393,25 @@ class _AssetIconItem extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// AuTrade: on a phone, scales [child] down when its column is too narrow
+/// for it, so it never paints over the next column. Elsewhere it does
+/// nothing.
+class _ShrinkOnPhone extends StatelessWidget {
+  const _ShrinkOnPhone({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!isMobile) return child;
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: child,
     );
   }
 }
