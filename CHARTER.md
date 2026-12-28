@@ -22,8 +22,8 @@ AurumCoin (AU) and AuTrade.io exist to create **net-positive value** for people,
 2. **No middlemen.** Trades happen directly between the two parties by atomic swap. No exchange operator, broker or clearing house stands between them, and no one has to trust a counterparty with their funds. Public services that help along the way, such as seed nodes and the balance relay, only pass information. They are not a party to any trade and have no authority to approve, change or cancel one.
 3. **Zero custody and data minimization.** Users and agents keep their private keys and assets at all times. The system collects only the minimum technical data needed to perform an operation.
 4. **No administrator.** The code contains no admin keys, no backdoors and no override switch. Nobody, including the project's authors, can freeze an account, stop or reverse a swap, move a user's funds, or change the rules of a running copy remotely.
-   - This is about control, not about code changes. Bug fixes and new versions are published openly, and each user decides whether to adopt them. The mobile apps and the swap engine run on the user's own device and change only when the user updates them.
-   - The website is different: when a new version is published to the main website, visitors get it automatically. Every released version is also kept on IPFS, so anyone can keep using an earlier one.
+   - This is about control, not about code changes. Bug fixes and new versions are published openly, and each user decides whether to adopt them. Native apps run on the user's own device and change only when the user updates them.
+   - The website is different: when a new version is published to the main website, visitors get it automatically. Every released version will also be kept on IPFS, so anyone can keep using an earlier one.
 5. **Efficiency over waste.** The infrastructure is designed to be light, fast and cheap to run, so value moves smoothly and sustainably.
 6. **Do no harm and resist fraud.** Openness is not lawlessness. The system is designed to reduce fraud and manipulation through deterministic rules, cryptographic verification and a fully visible state, without limiting the freedom of honest participants.
 
@@ -42,12 +42,12 @@ Traditional exchanges were built for legacy systems, with heavy friction, paperw
 
 The 0.05% tier is an incentive rule written in the code. It is not a legal right, a promise of return, or a promise about the future market price of AU. It can change only through a new, public version of the code, which each user chooses whether to adopt.
 
-The relay is a point of trust for the 0.05% discount only. It can never hold funds or keys, block a swap or change the 0.10% fee. If an attestation is missing or rejected, the taker simply pays the regular 0.10%. The 0.05% tier is not active yet. It turns on once the infrastructure is ready: a swap-protocol update that carries the discount proof between the two sides, and the relay.
+The relay is a point of trust for the 0.05% discount only. It can never hold funds or keys, block a swap or change the 0.10% fee. If an attestation is missing or rejected, the taker simply pays the regular 0.10%. The 0.05% tier is active: the swap protocol carries the discount proof between the two sides, and the relay runs at relay.autrade.io.
 
 ## 4. What we are honest about
 
 - **The relay server.** Browsers cannot read the AU explorer directly, so a small open-source server relays and cross-checks AU balance lookups. It sees IP addresses and the AU addresses being checked. It never holds funds or keys. It keeps no log of normal requests. Requests blocked by its rate limit are logged with their IP address for up to 30 days, to protect against attacks, and that configuration is published with the code. The hosting and network providers it runs on may keep their own records, which this project does not control.
-- **You can skip the relay.** The mobile apps can check balances against your own AU node. In the browser, you can run your own copy of the relay, since its code is open.
+- **You can skip the relay.** You can run your own copy of the relay, since its code is open. The planned desktop app will be able to check balances against your own AU node.
 - **AU swaps.** Safe atomic swaps need time-locks (CLTV/CSV) on the AU chain. AU swaps go live only once these are active on AU mainnet. Until then, AU is used only for the fee discount.
 - **Total cost of a trade.** The exchange fee is paid by the taker in a separate on-chain transaction, so every trade also carries network fees (gas on Ethereum, mining fees on Bitcoin). On small trades these can be larger than the exchange fee. The app shows the full estimated cost before you confirm, including an "up to" amount, and blocks trades below a minimum that rises with network fees, so that network fees stay within 2% of the trade.
 - **How the fee is applied.** The fee is a rule in the client code. Makers running AuTrade's code accept only takers who paid it. Because the code is open, other builds without the fee can exist and trade with each other. The project does not assume that every trade pays.
