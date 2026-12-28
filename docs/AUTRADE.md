@@ -135,13 +135,12 @@ to `/help/`, so the static pages open instead of the app.
 
 ## Trading status
 
-Trading is on: the bundled engine has AuTrade's fee key, and the preview
-runs on real networks with real funds. A strip at the top of every screen
-says so and asks for small amounts only, and `web/fees/fees.json`
-(`trading_status`) and `web/llms.txt` give the same status for agents
-(`status: trading_enabled`, `stage: preview_real_funds`). A test checks that
-the three agree. Build with `--dart-define=AUTRADE_TRADING_ENABLED=false` to
-turn trading off; the strip then says trading is off.
+Trading is on: the bundled engine has AuTrade's fee key, and the app runs
+on real networks with real funds. `web/fees/fees.json` (`trading_status`)
+and `web/llms.txt` give the status for agents (`status: trading_enabled`,
+`stage: live_real_funds`). A test checks that they agree. Build with
+`--dart-define=AUTRADE_TRADING_ENABLED=false` to turn trading off; a strip
+at the top of every screen then says trading is off.
 
 ## Tests
 

@@ -40,7 +40,7 @@ h1::after{background:linear-gradient(90deg,#9C8B27,#C9A227 60%,transparent)}
 <main>
 <h1>AuTrade fees</h1>
 <p>Every fee in one place. People and AI agents read the same text. The same rules are available as JSON at <a href="/fees/fees.json"><code>/fees/fees.json</code></a>.</p>
-<p class="note">Early preview (phase A) on real networks. Trading is on and every swap uses real money, so use small amounts only. The code is new and may contain bugs. A taker who proves they hold AU pays 0.05%.</p>
+<p class="note">AuTrade runs on real networks, and every swap uses real funds. Check the fee in the quote before you confirm. A taker who proves they hold AU pays 0.05%.</p>
 
 <h2>The fee in one table</h2>
 <table>
@@ -125,7 +125,7 @@ h1::after{background:linear-gradient(90deg,#9C8B27,#C9A227 60%,transparent)}
 <table>
 <tr><th>Field</th><th>Type</th><th>Meaning</th></tr>
 <tr><td><code>live</code></td><td>boolean</td><td><code>true</code>: the fees apply to real swaps. <code>false</code> in a build with trading off.</td></tr>
-<tr><td><code>trading_status</code></td><td>object</td><td>Whether this build can trade: <code>code</code> (<code>trading_disabled</code> or <code>trading_enabled</code>), <code>trading_enabled</code>, <code>stage</code> (now <code>preview_real_funds</code>), <code>real_funds</code>, a short <code>message</code>, what <code>works_now</code>, what is <code>not_running_yet</code> and why, and the <code>pairs</code>. <code>reason</code> says why when trading is off.</td></tr>
+<tr><td><code>trading_status</code></td><td>object</td><td>Whether this build can trade: <code>code</code> (<code>trading_disabled</code> or <code>trading_enabled</code>), <code>trading_enabled</code>, <code>stage</code> (now <code>live_real_funds</code>), <code>real_funds</code>, a short <code>message</code>, what <code>works_now</code>, what is <code>not_running_yet</code> and why, and the <code>pairs</code>. <code>reason</code> says why when trading is off.</td></tr>
 <tr><td><code>taker_fee_bps</code></td><td>number</td><td>Standard taker fee: <code>10</code> (0.10%).</td></tr>
 <tr><td><code>discount_fee_bps</code></td><td>number</td><td>Taker fee with a valid AU attestation: <code>5</code> (0.05%). Active; see <code>discount</code>.</td></tr>
 <tr><td><code>maker_fee_bps</code></td><td>number</td><td><code>0</code>.</td></tr>

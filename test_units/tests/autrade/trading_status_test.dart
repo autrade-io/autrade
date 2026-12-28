@@ -140,7 +140,38 @@ void testTradingStatus() {
     final en =
         jsonDecode(File('assets/translations/en.json').readAsStringSync())
             as Map<String, dynamic>;
-    expect(en['auiPreviewNote'], contains('real money'));
+    expect(en['auiPreviewNote'], contains('real funds'));
+    // Calm, honest wording, no fear words, in every language.
+    for (final key in [
+      'auiPreviewNote',
+      'alphaVersionWarningTitle',
+      'alphaVersionWarningDescription',
+      'auiPhaseNow',
+      'seedPhraseSuccessBody',
+    ]) {
+      final v = en[key] as String;
+      for (final word in [
+        'small amounts',
+        'bugs',
+        'preview',
+        'Preview',
+        'testers',
+        'Be careful',
+      ]) {
+        expect(v, isNot(contains(word)), reason: key);
+      }
+    }
+    for (final page in [
+      'web/help/index.html',
+      'web/fees/index.html',
+      'web/agents/index.html',
+      'web/llms.txt',
+      'web/fees/fees.json',
+    ]) {
+      final text = File(page).readAsStringSync();
+      expect(text, isNot(contains('may contain bugs')), reason: page);
+      expect(text, isNot(contains('small amounts')), reason: page);
+    }
     for (final entry in en.entries) {
       final v = entry.value;
       if (v is String) {

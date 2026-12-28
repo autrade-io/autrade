@@ -42,11 +42,11 @@ export function tradingStatus() {
   return {
     trading_enabled: TRADING_ENABLED,
     code: TRADING_ENABLED ? "trading_enabled" : "trading_disabled",
-    stage: "preview_real_funds",
+    stage: "live_real_funds",
     real_funds: TRADING_ENABLED,
     open_trade_enabled: OPEN_TRADE_ENABLED,
     message: TRADING_ENABLED
-      ? "Preview on real networks: trading is on in AuTrade's engine and swaps use real funds, so use small amounts only. AuTrade's network (seed1.autrade.io and seed2.autrade.io, netid 7979) is running. This MCP server does not open trades yet: open_trade runs the checks and reports them."
+      ? "Trading is on in AuTrade's engine, on real networks, and swaps use real funds. AuTrade's network (seed1.autrade.io and seed2.autrade.io, netid 7979) is running. This MCP server does not open trades yet: open_trade runs the checks and reports them."
       : "Trading is off in this build. Balances, the order book and quotes still work."
   };
 }

@@ -23,9 +23,9 @@ const bool autradeTradingBotAvailable = false;
 /// `trading_status.reason` in fees.json for such a build.
 const String autradeTradingDisabledReason = 'trading_turned_off';
 
-/// The stage of a build with trading on: real networks and real funds, for
-/// small amounts. The same value as `trading_status.stage` in fees.json.
-const String autradeTradingStage = 'preview_real_funds';
+/// The stage of a build with trading on: real networks and real funds.
+/// The same value as `trading_status.stage` in fees.json.
+const String autradeTradingStage = 'live_real_funds';
 
 /// The pairs AuTrade offers: BTC and ETH, each against USDC.
 const Set<String> autradePairs = {'BTC/USDC', 'ETH/USDC'};

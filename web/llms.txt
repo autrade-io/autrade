@@ -21,7 +21,7 @@ Charter (linked from the website).
 
 ```
 status: trading_enabled
-stage: preview_real_funds
+stage: live_real_funds
 trading_enabled: true
 real_funds: true
 works_now: wallet, prices, fee_estimates, order_book, eth_usdc_swaps, au_discount
@@ -31,10 +31,8 @@ pairs: BTC/USDC, ETH/USDC
 
 The same status is in /fees/fees.json under `trading_status`.
 
-- Early preview (phase A) on real networks. Trading is on and every swap
-  uses real funds. The code is new and may contain bugs: use small amounts
-  only, never funds you cannot afford to lose. Always read the fee from the
-  quote the engine returns, not from this file.
+- AuTrade runs on real networks, and every swap uses real funds. Always
+  read the fee from the quote the engine returns, not from this file.
 - Features that are not available yet link to a coming-soon page.
 - Network: the order book uses AuTrade's own seed nodes, seed1.autrade.io
   and seed2.autrade.io (netid 7979), which are running. AuTrade's own maker
