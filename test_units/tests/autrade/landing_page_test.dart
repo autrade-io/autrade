@@ -1,14 +1,17 @@
 // Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' show Tristate;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:web_dex/model/main_menu_value.dart';
 import 'package:web_dex/router/routes.dart';
 import 'package:web_dex/shared/widgets/autrade_logo.dart';
 import 'package:web_dex/views/autrade_info/info_page_parts.dart';
 import 'package:web_dex/views/autrade_info/landing_page.dart';
+import 'package:web_dex/views/autrade_info/landing_roadmap.dart';
 
 const _landingKeys = [
   'auiHomeMenu',
@@ -76,9 +79,13 @@ void testLandingPage() {
           jsonDecode(_read('assets/translations/en.json'))
               as Map<String, dynamic>;
       final note = en['auiLandingNote'] as String;
-      expect(note, contains('not a promise'));
-      expect(note, contains('not an investment offer'));
-      final all = _landingKeys.map((k) => en[k] as String).join(' ');
+      // The vision line, then how the checklist works.
+      expect(note, startsWith(en['auiVision'] as String));
+      expect(note, endsWith('the checklist shows what works today.'));
+      final all = [
+        ..._landingKeys,
+        for (final step in auRoadmap) ...step.map((i) => i.textKey),
+      ].map((k) => en[k] as String).join(' ');
       for (final word in [
         'guarantee',
         'profit',
@@ -140,6 +147,156 @@ void testLandingPage() {
         en['auiDisclaimerText'],
         contains('financial or investment advice'),
       );
+    });
+
+    test('every checklist line is in all 8 languages', () {
+      final keys = [
+        'auiRoadmapDone',
+        'auiRoadmapNotYet',
+        for (final step in auRoadmap) ...step.map((i) => i.textKey),
+      ];
+      for (final locale in ['en', 'es', 'fr', 'de', 'ru', 'zh', 'ar', 'he']) {
+        final map =
+            jsonDecode(_read('assets/translations/$locale.json'))
+                as Map<String, dynamic>;
+        for (final key in keys) {
+          expect(
+            (map[key] as String?)?.trim(),
+            isNotEmpty,
+            reason: '$locale $key',
+          );
+        }
+      }
+    });
+
+    test('the checklist marks what works today', () {
+      expect(auRoadmap.length, 3);
+      expect(auRoadmap[0].where((i) => i.done).length, 5);
+      final btc = auRoadmap[0].last;
+      expect(btc.textKey, 'auiRoadmapBtc');
+      expect(btc.done, isFalse); // Bitcoin is off in this build.
+      for (final step in auRoadmap.skip(1)) {
+        expect(step.every((i) => !i.done), isTrue);
+      }
+      expect(auRoadmap[1].length, 5);
+      expect(auRoadmap[2].length, 2);
+    });
+
+    Future<void> pumpPage(
+      WidgetTester tester,
+      Size size, {
+      bool rtl = false,
+    }) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Directionality(
+            textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+            child: const Scaffold(body: AuLandingPage()),
+          ),
+        ),
+      );
+      await tester.pump();
+    }
+
+    Color borderOf(WidgetTester tester, int n) {
+      final box = tester.widget<AnimatedContainer>(
+        find.descendant(
+          of: find.byKey(Key('au-landing-step-$n')),
+          matching: find.byType(AnimatedContainer),
+        ),
+      );
+      final border = (box.decoration! as BoxDecoration).border! as Border;
+      return border.top.color;
+    }
+
+    for (final size in const [Size(1100, 800), Size(390, 700)]) {
+      testWidgets('a tap opens a step and its checklist at '
+          '${size.width.toInt()}', (tester) async {
+        await pumpPage(tester, size);
+        // On load: no checklist, the goal (step 3) has the strong frame.
+        for (var n = 1; n <= 3; n++) {
+          expect(find.byKey(Key('au-landing-checklist-$n')), findsNothing);
+        }
+        final strong = borderOf(tester, 3);
+        final soft = borderOf(tester, 1);
+        expect(strong, isNot(soft));
+        expect(borderOf(tester, 2), soft);
+
+        await tester.ensureVisible(find.byKey(const Key('au-landing-step-1')));
+        await tester.tap(find.byKey(const Key('au-landing-step-1')));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(find.byKey(const Key('au-landing-checklist-1')), findsOneWidget);
+        expect(borderOf(tester, 1), strong);
+        expect(borderOf(tester, 3), soft);
+        expect(
+          find.byKey(const Key('au-roadmap-done-auiRoadmapWallet')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('au-roadmap-todo-auiRoadmapBtc')),
+          findsOneWidget,
+        );
+
+        // Another step: only one open at a time.
+        await tester.ensureVisible(find.byKey(const Key('au-landing-step-2')));
+        await tester.tap(find.byKey(const Key('au-landing-step-2')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('au-landing-checklist-1')), findsNothing);
+        expect(find.byKey(const Key('au-landing-checklist-2')), findsOneWidget);
+        expect(borderOf(tester, 2), strong);
+        expect(borderOf(tester, 1), soft);
+
+        // The same step again closes it and the page is as on load.
+        await tester.ensureVisible(find.byKey(const Key('au-landing-step-2')));
+        await tester.tap(find.byKey(const Key('au-landing-step-2')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('au-landing-checklist-2')), findsNothing);
+        expect(borderOf(tester, 3), strong);
+        expect(borderOf(tester, 2), soft);
+      });
+    }
+
+    testWidgets('a step opens from the keyboard and says it is expanded', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpPage(tester, const Size(1100, 800));
+      final step = find.byKey(const Key('au-landing-step-3'));
+      Focus.of(
+        tester.element(
+          find.descendant(of: step, matching: find.byType(AnimatedContainer)),
+        ),
+      ).requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('au-landing-checklist-3')), findsOneWidget);
+      final data = tester.getSemantics(step).getSemanticsData();
+      expect(data.flagsCollection.isExpanded, Tristate.isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('au-landing-checklist-3')), findsNothing);
+      handle.dispose();
+    });
+
+    testWidgets('right to left: steps open and lay out without errors', (
+      tester,
+    ) async {
+      for (final size in const [Size(1100, 800), Size(390, 700)]) {
+        await pumpPage(tester, size, rtl: true);
+        for (var n = 1; n <= 3; n++) {
+          final step = find.byKey(Key('au-landing-step-$n'));
+          await tester.ensureVisible(step);
+          await tester.tap(step);
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          expect(find.byKey(Key('au-landing-checklist-$n')), findsOneWidget);
+        }
+      }
     });
 
     for (final size in const [Size(1100, 700), Size(390, 640)]) {

@@ -9,6 +9,7 @@ import 'package:web_dex/router/state/routing_state.dart';
 import 'package:web_dex/shared/ui/fit_label_width.dart';
 import 'package:web_dex/shared/widgets/autrade_logo.dart';
 import 'package:web_dex/views/autrade_info/info_page_parts.dart';
+import 'package:web_dex/views/autrade_info/landing_roadmap.dart';
 import 'package:web_dex/views/common/main_menu/info_links.dart';
 
 /// The opening page of AuTrade. It is the first screen at "/" and the place
@@ -193,33 +194,52 @@ class _Hero extends StatelessWidget {
   }
 }
 
-/// The numbered steps of the AuTrade vision, in a row or, when [narrow], a column.
-class _VisionSteps extends StatelessWidget {
+/// The numbered steps of the AuTrade vision, in a row or, when [narrow], a
+/// column. On load step 3 (the goal) has the stronger look. Tapping a step
+/// gives it that look and opens its checklist ([auRoadmap]); tapping it again
+/// closes it. One step is open at a time.
+class _VisionSteps extends StatefulWidget {
   const _VisionSteps({required this.narrow});
 
   final bool narrow;
 
   @override
+  State<_VisionSteps> createState() => _VisionStepsState();
+}
+
+class _VisionStepsState extends State<_VisionSteps> {
+  int? _open;
+
+  void _toggle(int index) =>
+      setState(() => _open = _open == index ? null : index);
+
+  @override
   Widget build(BuildContext context) {
-    final steps = [
-      _StepCard(
-        number: 1,
-        title: LocaleKeys.auiLandingStep1Title.tr(),
-        text: LocaleKeys.auiLandingStep1.tr(),
-      ),
-      _StepCard(
-        number: 2,
-        title: LocaleKeys.auiLandingStep2Title.tr(),
-        text: LocaleKeys.auiLandingStep2.tr(),
-      ),
-      _StepCard(
-        number: 3,
-        title: LocaleKeys.auiLandingStep3Title.tr(),
-        text: LocaleKeys.auiLandingStep3.tr(),
-        goal: true,
-      ),
+    final titles = [
+      LocaleKeys.auiLandingStep1Title.tr(),
+      LocaleKeys.auiLandingStep2Title.tr(),
+      LocaleKeys.auiLandingStep3Title.tr(),
     ];
-    if (narrow) {
+    final texts = [
+      LocaleKeys.auiLandingStep1.tr(),
+      LocaleKeys.auiLandingStep2.tr(),
+      LocaleKeys.auiLandingStep3.tr(),
+    ];
+    // The highlighted step: the open one, or the goal when none is open.
+    final highlighted = _open ?? 2;
+    final steps = [
+      for (var i = 0; i < 3; i++)
+        _StepCard(
+          number: i + 1,
+          title: titles[i],
+          text: texts[i],
+          goal: i == highlighted,
+          open: _open == i,
+          items: auRoadmap[i],
+          onTap: () => _toggle(i),
+        ),
+    ];
+    if (widget.narrow) {
       return Column(
         key: const Key('au-landing-steps'),
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -228,93 +248,190 @@ class _VisionSteps extends StatelessWidget {
         ],
       );
     }
-    return IntrinsicHeight(
-      key: const Key('au-landing-steps'),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < steps.length; i++) ...[
-            if (i > 0) const SizedBox(width: 16),
-            Expanded(child: steps[i]),
-          ],
+    final row = Row(
+      // Equal heights while all are closed; an open step grows on its own.
+      crossAxisAlignment: _open == null
+          ? CrossAxisAlignment.stretch
+          : CrossAxisAlignment.start,
+      children: [
+        for (var i = 0; i < steps.length; i++) ...[
+          if (i > 0) const SizedBox(width: 16),
+          Expanded(child: steps[i]),
         ],
-      ),
+      ],
     );
+    // The same widgets stay in place when a step opens, so keyboard focus
+    // stays on the step.
+    return IntrinsicHeight(key: const Key('au-landing-steps'), child: row);
   }
 }
 
-/// One numbered step card; [goal] marks the last step (the aim).
+/// One numbered step card; [goal] gives it the stronger gold look, and
+/// [open] shows its checklist under the text.
 class _StepCard extends StatelessWidget {
   const _StepCard({
     required this.number,
     required this.title,
     required this.text,
+    required this.items,
+    required this.onTap,
     this.goal = false,
+    this.open = false,
   });
 
   final int number;
   final String title;
   final String text;
+  final List<AuRoadmapItem> items;
+  final VoidCallback onTap;
 
-  /// The last step, the long-term goal, gets a stronger gold frame.
+  /// The highlighted step gets a stronger gold frame and a filled number.
   final bool goal;
+
+  /// Shows the checklist.
+  final bool open;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Container(
-      key: Key('au-landing-step-$number'),
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
+    final radius = BorderRadius.circular(16);
+    return Semantics(
+      button: true,
+      expanded: open,
+      child: Material(
         color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: autradeGold.withValues(alpha: goal ? 0.9 : 0.35),
-          width: goal ? 2 : 1,
-        ),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0F000000),
-            blurRadius: 10,
-            offset: Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 30,
-            height: 30,
-            alignment: Alignment.center,
+        borderRadius: radius,
+        child: InkWell(
+          key: Key('au-landing-step-$number'),
+          borderRadius: radius,
+          onTap: onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: goal ? autradeGold : autradeGold.withValues(alpha: 0.15),
-              border: Border.all(color: autradeGold),
+              borderRadius: radius,
+              border: Border.all(
+                color: autradeGold.withValues(alpha: goal ? 0.9 : 0.35),
+                width: goal ? 2 : 1,
+              ),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x0F000000),
+                  blurRadius: 10,
+                  offset: Offset(0, 3),
+                ),
+              ],
             ),
-            child: Text(
-              '$number',
-              style: theme.textTheme.labelLarge?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: goal ? autradeCharcoal : autradeHeadingColor(context),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 30,
+                      height: 30,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: goal
+                            ? autradeGold
+                            : autradeGold.withValues(alpha: 0.15),
+                        border: Border.all(color: autradeGold),
+                      ),
+                      child: Text(
+                        '$number',
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: goal
+                              ? autradeCharcoal
+                              : autradeHeadingColor(context),
+                        ),
+                      ),
+                    ),
+                    const Spacer(),
+                    ExcludeSemantics(
+                      child: Icon(
+                        open
+                            ? Icons.expand_less_rounded
+                            : Icons.expand_more_rounded,
+                        color: autradeGold,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  title,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: autradeHeadingColor(context),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  text,
+                  style: theme.textTheme.bodyMedium?.copyWith(height: 1.55),
+                ),
+                if (open) ...[
+                  const SizedBox(height: 14),
+                  _Checklist(number: number, items: items),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The checklist of one step: a ticked box for what is done, an empty box
+/// for what is still to come.
+class _Checklist extends StatelessWidget {
+  const _Checklist({required this.number, required this.items});
+
+  final int number;
+  final List<AuRoadmapItem> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final body = theme.textTheme.bodyMedium?.copyWith(height: 1.45);
+    return Column(
+      key: Key('au-landing-checklist-$number'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final item in items)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: MergeSemantics(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Semantics(
+                    label: item.done
+                        ? LocaleKeys.auiRoadmapDone.tr()
+                        : LocaleKeys.auiRoadmapNotYet.tr(),
+                    child: Icon(
+                      item.done
+                          ? Icons.check_box_rounded
+                          : Icons.check_box_outline_blank_rounded,
+                      key: Key(
+                        item.done
+                            ? 'au-roadmap-done-${item.textKey}'
+                            : 'au-roadmap-todo-${item.textKey}',
+                      ),
+                      size: 20,
+                      color: autradeGold,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(item.textKey.tr(), style: body)),
+                ],
               ),
             ),
           ),
-          const SizedBox(height: 12),
-          Text(
-            title,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: autradeHeadingColor(context),
-            ),
-          ),
-          const SizedBox(height: 8),
-          SelectableText(
-            text,
-            style: theme.textTheme.bodyMedium?.copyWith(height: 1.55),
-          ),
-        ],
-      ),
+      ],
     );
   }
 }
