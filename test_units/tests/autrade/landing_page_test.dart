@@ -179,6 +179,13 @@ void testLandingPage() {
         expect(step.every((i) => !i.done), isTrue);
       }
       expect(auRoadmap[1].length, 5);
+      final en =
+          jsonDecode(_read('assets/translations/en.json'))
+              as Map<String, dynamic>;
+      // AU is bought with BTC, not given away, and AU trading waits for the
+      // coin's own rules.
+      expect(en['auiRoadmapGetAu'], startsWith('Convert 0.001 BTC'));
+      expect(en['auiRoadmapAuTrading'], contains('enforcement rules'));
       expect(auRoadmap[2].length, 2);
     });
 
@@ -231,7 +238,8 @@ void testLandingPage() {
         expect(tester.takeException(), isNull);
         expect(find.byKey(const Key('au-landing-checklist-1')), findsOneWidget);
         expect(borderOf(tester, 1), strong);
-        expect(borderOf(tester, 3), soft);
+        expect(borderOf(tester, 2), soft); // unclicked steps keep their look
+        expect(borderOf(tester, 3), strong);
         expect(
           find.byKey(const Key('au-roadmap-done-auiRoadmapWallet')),
           findsOneWidget,
@@ -249,6 +257,7 @@ void testLandingPage() {
         expect(find.byKey(const Key('au-landing-checklist-2')), findsOneWidget);
         expect(borderOf(tester, 2), strong);
         expect(borderOf(tester, 1), soft);
+        expect(borderOf(tester, 3), strong);
 
         // The same step again closes it and the page is as on load.
         await tester.ensureVisible(find.byKey(const Key('au-landing-step-2')));

@@ -195,9 +195,9 @@ class _Hero extends StatelessWidget {
 }
 
 /// The numbered steps of the AuTrade vision, in a row or, when [narrow], a
-/// column. On load step 3 (the goal) has the stronger look. Tapping a step
-/// gives it that look and opens its checklist ([auRoadmap]); tapping it again
-/// closes it. One step is open at a time.
+/// column. Step 3 (the goal) has the stronger look. Tapping a step gives it
+/// that look too and opens its checklist ([auRoadmap]); tapping it again
+/// closes it. One step is open at a time, and the others keep their look.
 class _VisionSteps extends StatefulWidget {
   const _VisionSteps({required this.narrow});
 
@@ -225,15 +225,15 @@ class _VisionStepsState extends State<_VisionSteps> {
       LocaleKeys.auiLandingStep2.tr(),
       LocaleKeys.auiLandingStep3.tr(),
     ];
-    // The highlighted step: the open one, or the goal when none is open.
-    final highlighted = _open ?? 2;
+    // The goal (step 3) always has the stronger look; an open step takes it
+    // too. The other steps keep their own look.
     final steps = [
       for (var i = 0; i < 3; i++)
         _StepCard(
           number: i + 1,
           title: titles[i],
           text: texts[i],
-          goal: i == highlighted,
+          goal: i == 2 || _open == i,
           open: _open == i,
           items: auRoadmap[i],
           onTap: () => _toggle(i),
@@ -304,6 +304,12 @@ class _StepCard extends StatelessWidget {
         child: InkWell(
           key: Key('au-landing-step-$number'),
           borderRadius: radius,
+          // Gold tints, so a card under the mouse or with keyboard focus
+          // keeps its near-white look.
+          hoverColor: autradeGold.withValues(alpha: 0.05),
+          focusColor: autradeGold.withValues(alpha: 0.10),
+          highlightColor: autradeGold.withValues(alpha: 0.08),
+          splashColor: autradeGold.withValues(alpha: 0.12),
           onTap: onTap,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
