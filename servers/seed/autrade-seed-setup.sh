@@ -88,6 +88,38 @@ ufw allow ${P2P_TCP}/tcp comment 'AuTrade P2P TCP' >/dev/null
 ufw allow ${P2P_WSS}/tcp comment 'AuTrade P2P WSS (browsers)' >/dev/null
 ufw --force enable >/dev/null
 
+# ---------- 3b. log limits ----------
+say "Limiting how long logs with IP addresses are kept"
+# Log limits (Dec 25): logs that hold IP addresses are kept at most 30 days
+# (system log) or 4 weeks (text logs). See logs-1225/apply-logs.sh.
+install -d /etc/systemd/journald.conf.d
+JCAP=500M; [ "$(df -BG --output=size / | tail -1 | tr -dc 0-9)" -ge 200 ] && JCAP=2G
+cat > /etc/systemd/journald.conf.d/00-autrade.conf <<JRN
+# AuTrade: keep the system log at most 30 days, one file per day.
+[Journal]
+MaxRetentionSec=30day
+MaxFileSec=1day
+SystemMaxUse=$JCAP
+JRN
+systemctl restart systemd-journald
+python3 -I - /etc/logrotate.d/rsyslog /etc/logrotate.d/ufw /etc/logrotate.d/btmp /etc/logrotate.d/wtmp <<'PY'
+# Weekly files with 3 old ones kept (at most 4 weeks); no size rules.
+import os, re, sys
+for p in sys.argv[1:]:
+    if not os.path.isfile(p):
+        continue
+    t = open(p).read(); o = t
+    t = re.sub(r"(?m)^(\s*)(daily|weekly|monthly|yearly)\s*$", r"\1weekly", t)
+    t = re.sub(r"(?m)^(\s*)rotate\s+\d+\s*$", r"\1rotate 3", t)
+    t = re.sub(r"(?m)^\s*(minsize|maxsize|size)\s+\S+\s*\n", "", t)
+    if not re.search(r"(?m)^\s*rotate\s+\d+", t):
+        t = t.replace("{", "{\n\trotate 3", 1)
+    if not re.search(r"(?m)^\s*(daily|weekly|monthly|yearly)\s*$", t):
+        t = t.replace("{", "{\n\tweekly", 1)
+    if t != o:
+        open(p, "w").write(t)
+PY
+
 # ---------- 4. service user and folders ----------
 say "Creating service user '$SVC_USER' (no login)"
 id "$SVC_USER" >/dev/null 2>&1 || useradd --system --home-dir "$DATA_DIR" --shell /usr/sbin/nologin "$SVC_USER"

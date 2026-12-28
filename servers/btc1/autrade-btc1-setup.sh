@@ -125,6 +125,8 @@ if [ "$AU_ENABLED" = 1 ]; then
   [ -f "$HERE/au-relay.tar.gz" ] || fail "au-relay.tar.gz is not next to this script."
   [ -f "$HERE/explorer-img/logo.png" ] || fail "The explorer-img folder is not next to this script."
   [ -f "$HERE/explorer-update/custom.js" ] || fail "The explorer-update folder is not next to this script."
+  [ -f "$HERE/explorer-update-1225/explorer-1225.patch" ] || fail "The explorer-update-1225 folder is not next to this script."
+  [ -f "$HERE/explorer-api-1225/explorer-api-settings.js" ] || fail "The explorer-api-1225 folder is not next to this script."
   note "AurumCoin node $AU_VERSION from: $AU_SOURCE"
 else
   note "AU_SOURCE is none: the AurumCoin node, relay and explorer are skipped this time."
@@ -327,6 +329,53 @@ $NGX_TOKENS
 limit_req_zone \$binary_remote_addr zone=autrade_relay:10m rate=5r/s;
 limit_req_zone \$binary_remote_addr zone=autrade_explorer:10m rate=10r/s;
 NGX
+cat > /etc/nginx/conf.d/02-autrade-limit-log.conf <<'NGX'
+# AuTrade: requests blocked for going too fast are not written to the error
+# log (they would carry the visitor's IP and the requested address).
+limit_req_log_level warn;
+NGX
+cat > /etc/nginx/conf.d/01-autrade-explorer-api.conf <<'NGX'
+# AuTrade explorer API limits per IP: /api/ goes to the AU node, /ext/ to the
+# explorer database. The explorer's own pages use /ext/ a few times a minute.
+limit_req_zone $binary_remote_addr zone=autrade_explorer_api:10m rate=1r/s;
+limit_req_zone $binary_remote_addr zone=autrade_explorer_ext:10m rate=3r/s;
+NGX
+# Log limits (Dec 25): logs that hold IP addresses are kept at most 30 days
+# (system log) or 4 weeks (text logs). See logs-1225/apply-logs.sh.
+install -d /etc/systemd/journald.conf.d
+JCAP=500M; [ "$(df -BG --output=size / | tail -1 | tr -dc 0-9)" -ge 200 ] && JCAP=2G
+cat > /etc/systemd/journald.conf.d/00-autrade.conf <<JRN
+# AuTrade: keep the system log at most 30 days, one file per day.
+[Journal]
+MaxRetentionSec=30day
+MaxFileSec=1day
+SystemMaxUse=$JCAP
+JRN
+systemctl restart systemd-journald
+python3 -I - /etc/logrotate.d/rsyslog /etc/logrotate.d/ufw /etc/logrotate.d/btmp /etc/logrotate.d/wtmp <<'PY'
+# Weekly files with 3 old ones kept (at most 4 weeks); no size rules.
+import os, re, sys
+for p in sys.argv[1:]:
+    if not os.path.isfile(p):
+        continue
+    t = open(p).read(); o = t
+    t = re.sub(r"(?m)^(\s*)(daily|weekly|monthly|yearly)\s*$", r"\1weekly", t)
+    t = re.sub(r"(?m)^(\s*)rotate\s+\d+\s*$", r"\1rotate 3", t)
+    t = re.sub(r"(?m)^\s*(minsize|maxsize|size)\s+\S+\s*\n", "", t)
+    if not re.search(r"(?m)^\s*rotate\s+\d+", t):
+        t = t.replace("{", "{\n\trotate 3", 1)
+    if not re.search(r"(?m)^\s*(daily|weekly|monthly|yearly)\s*$", t):
+        t = t.replace("{", "{\n\tweekly", 1)
+    if t != o:
+        open(p, "w").write(t)
+PY
+# No nginx access log (Dec 25): it would record visitors' IPs and the
+# addresses they look up. The error log stays (14 days).
+if grep -Eq '^[[:space:]]*access_log[[:space:]]' /etc/nginx/nginx.conf; then
+  sed -i -E 's/^([[:space:]]*)access_log[[:space:]][^;]*;/\1access_log off;/' /etc/nginx/nginx.conf
+else
+  echo "access_log off;" > /etc/nginx/conf.d/00-autrade-access-log.conf
+fi
 cat > /etc/nginx/sites-available/autrade-http <<NGX
 server {
   listen 80 default_server;
@@ -821,6 +870,13 @@ PY
   # Our logo and icons in their own folder, so an explorer update does not overwrite them.
   install -d -m 0755 -o explorer -g explorer "$EXP/public/img/autrade"
   install -m 0644 -o explorer -g explorer "$HERE"/explorer-img/*.png "$EXP/public/img/autrade/"
+  # Our two small changes to eIquidus (explorer-update-1225/explorer-1225.patch):
+  # no Top 100 work on each sync while that page is off, and the top logo
+  # links to www.aurumcoin.com. Applied once; skipped when already in place.
+  install -m 0644 "$HERE/explorer-update-1225/explorer-1225.patch" /tmp/explorer-1225.patch
+  if as_user explorer git -C "$EXP" apply --reverse --check /tmp/explorer-1225.patch 2>/dev/null; then :
+  else as_user explorer git -C "$EXP" apply /tmp/explorer-1225.patch || fail "The explorer patch did not apply. Send me the lines above."; fi
+  rm -f /tmp/explorer-1225.patch
   # Our custom.js: DataTables errors are never shown to visitors as popups.
   install -m 0644 -o explorer -g explorer "$HERE/explorer-update/custom.js" "$EXP/public/js/custom.js"
   EXP_SETTINGS="$EXP/settings.json" MONGO_PW="$MONGO_PW" AU_RPC_PW="$AU_RPC_PW" AU_RPC_PORT="$AU_RPC_PORT" \
@@ -868,6 +924,15 @@ const want = {
   // No masternodes on AurumCoin, and no claim-address page.
   "masternodes_page.enabled": false,
   "claim_address_page.enabled": false,
+  // Movement and Top 100 pages off (Dec 25): they load the server. The
+  // address count for the Top 100 is skipped too.
+  "movement_page.enabled": false,
+  "richlist_page.enabled": false,
+  "richlist_page.wealth_distribution.show_address_count": false,
+  // Network page off (Dec 25): it would publish other people's node IPs.
+  // The API endpoints that do not fit AurumCoin are turned off after this
+  // file is written, by explorer-api-1225/explorer-api-settings.js.
+  "network_page.enabled": false,
   // Top boxes (at most 5): supply, hashrate, difficulty, USD price, USD market cap.
   "shared_pages.page_header.panels.coin_supply_panel.enabled": true,
   "shared_pages.page_header.panels.coin_supply_panel.display_order": 1,
@@ -909,6 +974,9 @@ console.log("    explorer settings written (" + found + " genesis fields set)");
 fs.writeFileSync(p, JSON.stringify(s, null, 2) + "\n", { mode: 0o640 });
 JS
   chown explorer:explorer "$EXP/settings.json"; chmod 0640 "$EXP/settings.json"
+  # API page (Dec 25): endpoints off, real AU examples from the node when it
+  # answers (otherwise the template examples stay until the next run).
+  /opt/node/bin/node "$HERE/explorer-api-1225/explorer-api-settings.js" "$EXP/settings.json" || note "Explorer API settings could not be applied; run explorer-api-1225/apply-explorer-api.sh later."
   cat > /etc/systemd/system/autrade-explorer.service <<'UNIT'
 [Unit]
 Description=AuTrade AU explorer (eIquidus)
@@ -988,12 +1056,31 @@ server {
   listen 443 ssl;
   listen [::]:443 ssl;
   server_name $EXPLORER_HOST;
+  error_log /var/log/nginx/error.log crit;  # autrade: no visitor details (IP, address) in the error log
   ssl_certificate $LIVE/fullchain.pem;
   ssl_certificate_key $LIVE/privkey.pem;
   ssl_protocols TLSv1.2 TLSv1.3;
   add_header Strict-Transport-Security "max-age=31536000" always;
   add_header X-Content-Type-Options nosniff always;
   location ^~ /.well-known/acme-challenge/ { root $ACME_ROOT; }
+  location /api/ {
+    limit_req zone=autrade_explorer burst=40 nodelay;
+    limit_req zone=autrade_explorer_api burst=20 nodelay;
+    limit_req_status 429;
+    proxy_pass http://127.0.0.1:3001;
+    proxy_set_header Host \$host;
+    proxy_set_header X-Real-IP \$remote_addr;
+    proxy_set_header X-Forwarded-Proto https;
+  }
+  location /ext/ {
+    limit_req zone=autrade_explorer burst=40 nodelay;
+    limit_req zone=autrade_explorer_ext burst=30 nodelay;
+    limit_req_status 429;
+    proxy_pass http://127.0.0.1:3001;
+    proxy_set_header Host \$host;
+    proxy_set_header X-Real-IP \$remote_addr;
+    proxy_set_header X-Forwarded-Proto https;
+  }
   location / {
     limit_req zone=autrade_explorer burst=40 nodelay;
     proxy_pass http://127.0.0.1:3001;
@@ -1006,6 +1093,7 @@ server {
   listen 443 ssl;
   listen [::]:443 ssl;
   server_name $RELAY_HOST;
+  error_log /var/log/nginx/error.log crit;  # autrade: no visitor details (IP, address) in the error log
   ssl_certificate $LIVE/fullchain.pem;
   ssl_certificate_key $LIVE/privkey.pem;
   ssl_protocols TLSv1.2 TLSv1.3;

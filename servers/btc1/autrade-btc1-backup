@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 # AuTrade btc1 backup: one encrypted file with everything that cannot be
-# downloaded again (bot wallet, relay keys, passwords and settings).
+# downloaded again (bot wallet, relay keys, passwords, settings, AU sale
+# records).
 #
 #   sudo autrade-btc1-backup            make a new encrypted backup
 #   sudo autrade-btc1-backup --verify FILE
@@ -9,6 +10,13 @@
 #                                       throwaway folder, check every file
 #                                       against its sha256 and against the
 #                                       live server, then delete the folder
+#   sudo autrade-btc1-backup --restore FILE
+#                                       disaster recovery on a NEW server,
+#                                       after autrade-btc1-setup.sh has run
+#                                       once: puts the keys, passwords,
+#                                       settings and records from FILE back
+#                                       (see RESTORE-btc1.md), then run the
+#                                       setup again
 #
 # The backup is a tar archive encrypted with gpg (AES-256) using a passphrase
 # typed on this server only. The unencrypted archive is never written to
@@ -36,6 +44,14 @@ PATHS=(
   /etc/fulcrum/rpc.secret                # Fulcrum's Bitcoin RPC password
   /etc/aurumcoin/aurumcoin.conf          # AurumCoin node settings
   /opt/autrade-explorer/settings.json    # explorer settings
+  /etc/au-sale                           # AU sale settings (watch-only BTC key, switches)
+)
+# Live SQLite databases, copied with SQLite's backup API so the copy is
+# consistent while the service runs. The sale records are kept for 7 years:
+# the sale never deletes them, and every backup carries a full copy.
+DBS=(
+  /var/lib/au-relay/autrade-relay.db     # AU discount links (hashed AU addresses)
+  /var/lib/au-sale/autrade-sale.db       # AU sale orders and deliveries
 )
 
 # say TEXT: prints a step heading.
@@ -61,9 +77,10 @@ make_snapshot() {
       echo "$p" >> "$dir/MISSING.txt"
     fi
   done
-  if [ -f /var/lib/au-relay/autrade-relay.db ]; then
-    install -d -m 0700 "$dir/var/lib/au-relay"
-    python3 -I - /var/lib/au-relay/autrade-relay.db "$dir/var/lib/au-relay/autrade-relay.db" <<'PY'
+  for p in "${DBS[@]}"; do
+    if [ ! -f "$p" ]; then echo "$p" >> "$dir/MISSING.txt"; continue; fi
+    install -d -m 0700 "$dir$(dirname "$p")"
+    python3 -I - "$p" "$dir$p" <<'PY'
 # Consistent copy of a live SQLite database (WAL included) with the backup API.
 import sqlite3, sys
 src = sqlite3.connect(f"file:{sys.argv[1]}?mode=ro", uri=True)
@@ -71,9 +88,9 @@ dst = sqlite3.connect(sys.argv[2])
 src.backup(dst)
 dst.close(); src.close()
 PY
-    chown --reference=/var/lib/au-relay/autrade-relay.db "$dir/var/lib/au-relay/autrade-relay.db"
-    chmod 0600 "$dir/var/lib/au-relay/autrade-relay.db"
-  fi
+    chown --reference="$p" "$dir$p"
+    chmod 0600 "$dir$p"
+  done
   {
     echo "AuTrade btc1 backup"
     echo "made:     $(date -u '+%Y-%m-%d %H:%M:%S UTC')"
@@ -108,6 +125,9 @@ make_backup() {
   tmp="$(mktemp -d /root/autrade-backup.XXXXXX)"
   chmod 0700 "$tmp"
   trap 'rm -rf "${tmp:?}"' EXIT
+  say "This backup holds keys, passwords, settings and records that cannot be downloaded again:"
+  printf '%s\n' "${PATHS[@]}" "${DBS[@]}" | sed 's/^/      /'
+  echo "    Chain data (Bitcoin, Fulcrum, AurumCoin, explorer database) is left out: it can be rebuilt."
   say "Collecting the files"
   make_snapshot "$tmp"
   if [ -s "$tmp/MISSING.txt" ]; then
@@ -159,10 +179,13 @@ verify_backup() {
   [ -f "$tmp/etc/autrade-bot/kdf.json" ] && echo "    bot wallet: present" || echo "    bot wallet: MISSING"
   [ -f "$tmp/etc/au-relay/relay-key.json" ] && echo "    relay signing key: present" || echo "    relay signing key: MISSING"
   [ -f "$tmp/var/lib/au-relay/autrade-relay.db.hashkey" ] && echo "    relay hash key: present" || echo "    relay hash key: MISSING"
+  if [ -f /var/lib/au-sale/autrade-sale.db ]; then
+    [ -f "$tmp/var/lib/au-sale/autrade-sale.db" ] && echo "    AU sale records: present" || echo "    AU sale records: MISSING"
+  fi
   say "Comparing with the live server (a difference means something changed since this backup)"
   while read -r _ f; do
     f="${f#./}"
-    case "$f" in MANIFEST.sha256|INFO.txt|MISSING.txt|var/lib/autrade-bot/db/*|var/lib/au-relay/autrade-relay.db) continue ;; esac
+    case "$f" in MANIFEST.sha256|INFO.txt|MISSING.txt|var/lib/autrade-bot/db/*|var/lib/au-relay/autrade-relay.db|var/lib/au-sale/autrade-sale.db) continue ;; esac
     if [ ! -f "/$f" ]; then echo "    not on server now: /$f"; diffcount=$((diffcount+1))
     elif ! cmp -s "$tmp/$f" "/$f"; then echo "    changed since backup: /$f"; diffcount=$((diffcount+1)); fi
   done < "$tmp/MANIFEST.sha256"
@@ -172,8 +195,62 @@ verify_backup() {
   [ "$diffcount" = 0 ] || echo "    $diffcount file(s) changed since this backup: make a new backup."
 }
 
+# restore_backup FILE
+#   Disaster recovery on a new server where autrade-btc1-setup.sh has run
+#   once (so the service users exist). Decrypts FILE (asks for the backup
+#   passphrase), checks MANIFEST.sha256, asks the person to type RESTORE,
+#   stops the services, saves the server's current copies to
+#   /root/before-restore-DATE, and copies every file from the backup into
+#   place with its owner and mode. Two files are left as the new setup made
+#   them: the explorer database password (the new database has its own
+#   user) and the explorer settings (the setup writes them again). Then the
+#   person runs the setup again, which starts everything with the restored
+#   keys. AUTRADE_RESTORE_ROOT (tests only) restores under another folder and
+#   touches no service.
+restore_backup() {
+  local file="$1" tmp f keep root="${AUTRADE_RESTORE_ROOT:-}" ans
+  [ -f "$file" ] || fail "No such file: $file"
+  tmp="$(mktemp -d /root/autrade-restore.XXXXXX)"
+  chmod 0700 "$tmp"
+  trap 'rm -rf "${tmp:?}"' EXIT
+  say "Decrypting the backup"
+  if [ -n "${AUTRADE_RESTORE_PASS_FD:-}" ]; then read -r PASS <&"$AUTRADE_RESTORE_PASS_FD"; else read -r -s -p "Backup passphrase: " PASS; echo; fi
+  { gpg --batch --pinentry-mode loopback --passphrase-fd 3 --no-symkey-cache -d "$file" 3< <(printf '%s\n' "$PASS") 2>/dev/null; } \
+    | tar -C "$tmp" -xzf - \
+    || { unset PASS; fail "Could not decrypt or unpack. Wrong passphrase or a damaged file."; }
+  unset PASS
+  (cd "$tmp" && sha256sum -c --quiet MANIFEST.sha256) || fail "Some files do not match their sha256: the backup is damaged. Nothing was changed."
+  sed 's/^/    /' "$tmp/INFO.txt"
+  say "These files will be put back on this server:"
+  awk '{print $2}' "$tmp/MANIFEST.sha256" | sed 's#^\./#/#' \
+    | grep -Ev '^/(MANIFEST.sha256|INFO.txt|MISSING.txt|etc/autrade-btc1/mongo.secret|opt/autrade-explorer/settings.json)$' \
+    | sed 's/^/      /'
+  if [ -n "${AUTRADE_RESTORE_YES:-}" ]; then ans=RESTORE; else read -r -p "Type RESTORE to go on (anything else stops): " ans; fi
+  [ "$ans" = RESTORE ] || fail "Stopped. Nothing was changed."
+  if [ -z "$root" ]; then
+    say "Stopping the services"
+    for f in autrade-bot-engine au-sale au-relay autrade-explorer autrade-explorer-sync.timer fulcrum aurumcoind bitcoind; do
+      systemctl stop "$f" 2>/dev/null || true
+    done
+  fi
+  keep="/root/before-restore-$(date -u +%Y%m%d-%H%M%S)"
+  install -d -m 0700 "$keep"
+  say "Putting the files back (the server's own copies go to $keep)"
+  while read -r _ f; do
+    f="${f#./}"
+    case "$f" in MANIFEST.sha256|INFO.txt|MISSING.txt|etc/autrade-btc1/mongo.secret|opt/autrade-explorer/settings.json) continue ;; esac
+    [ -e "$root/$f" ] && (cd "${root:-/}" && cp -a --parents "$f" "$keep/")
+    (cd "$tmp" && cp -a --parents "$f" "${root:-/}")
+  done < "$tmp/MANIFEST.sha256"
+  rm -rf "${tmp:?}"; trap - EXIT
+  say "Restored. Next: run the setup again, so every service starts with the restored keys:"
+  echo "    cd ~/autrade-btc1 && sudo bash autrade-btc1-setup.sh"
+  echo "    Then check: sudo autrade-btc1-status"
+}
+
 case "${1:-}" in
   "") make_backup ;;
   --verify) [ -n "${2:-}" ] || fail "Use: sudo autrade-btc1-backup --verify FILE"; verify_backup "$2" ;;
-  *) sed -n '2,10p' "$0"; exit 1 ;;
+  --restore) [ -n "${2:-}" ] || fail "Use: sudo autrade-btc1-backup --restore FILE"; restore_backup "$2" ;;
+  *) sed -n '2,17p' "$0"; exit 1 ;;
 esac

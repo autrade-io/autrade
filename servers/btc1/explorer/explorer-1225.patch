@@ -1,0 +1,38 @@
+# Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
+diff --git a/lib/database.js b/lib/database.js
+index 5c8704d..a89ab29 100644
+--- a/lib/database.js
++++ b/lib/database.js
+@@ -955,6 +955,10 @@ module.exports = {
+ 
+   // 'list' variable can be either 'received' or 'balance'
+   update_richlist: function(list, cb) {
++    // AuTrade: with the Top 100 page turned off, skip this work on every sync.
++    if (settings.richlist_page.enabled != true)
++      return cb();
++
+     // number of addresses to lookup
+     const total_addresses = 100;
+ 
+diff --git a/views/layout.pug b/views/layout.pug
+index 2dcc435..89186cd 100644
+--- a/views/layout.pug
++++ b/views/layout.pug
+@@ -1439,7 +1439,7 @@ html(lang='en')
+             else if settings.shared_pages.page_header.home_link == 'coin'
+               a.navbar-brand(href='/', style='order:-1;') #{settings.coin.name}
+             else if settings.shared_pages.page_header.home_link == 'logo'
+-              a(href='/', alt=settings.coin.name + ' Home', title=settings.coin.name + ' Home', style='order:-1;', data-bs-toggle='tooltip', data-bs-placement='bottom')
++              a(href='https://www.aurumcoin.com', target='_blank', rel='noopener noreferrer', alt=settings.coin.name + ' Home', title=settings.coin.name + ' Home', style='order:-1;', data-bs-toggle='tooltip', data-bs-placement='bottom')
+                 img.logo-main(src=(settings.shared_pages.page_header.home_link_logo == null || settings.shared_pages.page_header.home_link_logo == '' ? settings.shared_pages.logo : settings.shared_pages.page_header.home_link_logo), style='margin:0;max-height:' + settings.shared_pages.page_header.home_link_logo_height + 'px;')
+             .collapse.navbar-collapse(id='navbar-collapse')
+               ul.navbar-nav(style='width:100%;')
+@@ -1545,7 +1545,7 @@ html(lang='en')
+             else if settings.shared_pages.page_header.home_link == 'coin'
+               a.navbar-brand.nav-link(href='/', style='order:-1;') #{settings.coin.name}
+             else if settings.shared_pages.page_header.home_link == 'logo'
+-              a(href='/', alt=settings.coin.name + ' Home', title=settings.coin.name + ' Home', style='order:-1;', data-bs-toggle='tooltip', data-bs-placement='bottom')
++              a(href='https://www.aurumcoin.com', target='_blank', rel='noopener noreferrer', alt=settings.coin.name + ' Home', title=settings.coin.name + ' Home', style='order:-1;', data-bs-toggle='tooltip', data-bs-placement='bottom')
+                 img.logo-main(src=(settings.shared_pages.page_header.home_link_logo == null || settings.shared_pages.page_header.home_link_logo == '' ? settings.shared_pages.logo : settings.shared_pages.page_header.home_link_logo), style='margin:0;max-height:' + settings.shared_pages.page_header.home_link_logo_height + 'px;')
+             a#side-header-toggle.side-header-toggle(href='#')
+               span.fa-solid.fa-bars(alt='Expand Menu', title='Expand Menu', data-bs-toggle='tooltip', data-bs-placement='right', style='width: 24px;')
