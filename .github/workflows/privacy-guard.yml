@@ -1,0 +1,59 @@
+# Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
+#
+# Privacy guard: fails when a file, a commit message or a commit author
+# contains a word from the private block list. The list is the repository
+# secret PRIVACY_BLOCKLIST (one entry per line); it is not in the code, and
+# a finding names only the file or the commit, never the word.
+name: Privacy guard
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check files and commits against the block list
+        env:
+          PRIVACY_BLOCKLIST: ${{ secrets.PRIVACY_BLOCKLIST }}
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # Pull requests from forks get no secrets, so there is no list to check.
+          if [ -z "$PRIVACY_BLOCKLIST" ]; then
+            echo "::notice::No block list available here; the privacy guard was skipped."
+            exit 0
+          fi
+          PRIVACY_BLOCKLIST_FILE=$(mktemp)
+          export PRIVACY_BLOCKLIST_FILE
+          printf '%s\n' "$PRIVACY_BLOCKLIST" > "$PRIVACY_BLOCKLIST_FILE"
+          unset PRIVACY_BLOCKLIST
+
+          # The commits to check: the pushed range, the pull request, or the
+          # whole history for a new branch or a forced push.
+          if [ "$EVENT" = "pull_request" ]; then
+            range="$PR_BASE..$PR_HEAD"
+          elif [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] \
+               && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            range="$BEFORE..$AFTER"
+          else
+            range="$AFTER"
+          fi
+
+          status=0
+          sh tools/privacy-guard/guard.sh tree HEAD || status=1
+          sh tools/privacy-guard/guard.sh log "$range" || status=1
+          rm -f "$PRIVACY_BLOCKLIST_FILE"
+          exit $status

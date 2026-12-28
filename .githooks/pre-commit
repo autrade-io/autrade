@@ -1,0 +1,13 @@
+#!/bin/sh
+# Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
+# Runs the privacy guard on the staged files before each commit.
+# Turn on with: git config core.hooksPath .githooks
+top=$(git rev-parse --show-toplevel) || exit 1
+# With autrade.requireNoreply set, commits must use a GitHub noreply address.
+if [ "$(git config --bool autrade.requireNoreply)" = "true" ]; then
+  case "$(git config user.email)" in
+    *@users.noreply.github.com) ;;
+    *) echo "privacy-guard: use the AuTrade noreply address as user.email (see tools/privacy-guard/README.md)" >&2; exit 1 ;;
+  esac
+fi
+exec sh "$top/tools/privacy-guard/guard.sh" staged

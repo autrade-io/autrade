@@ -125,3 +125,6 @@ node_modules/
 tools/au-relay/*.db
 tools/au-relay/*.db-shm
 tools/au-relay/*.db-wal
+
+# Privacy guard block list: private, never committed (tools/privacy-guard)
+.privacy-blocklist
