@@ -1168,7 +1168,7 @@
   "auiKeyResExplorer": "Explorer",
   "auiKeyResWallets": "Wallets",
   "auiKeyResWebsite": "Website",
-  "auiHelpOpenSource": "AuTrade is built on the open-source Komodo DeFi Framework and its atomic swap technology, under the GPL license. AuTrade’s own code is public at github.com/autrade-io/autrade.",
+  "auiHelpOpenSource": "AuTrade is built on open-source atomic swap technology, under the GPL license. AuTrade’s own code is public at github.com/autrade-io/autrade.",
   "auiWalletAuTitle": "AU fee discount",
   "auiHomeMenu": "Home",
   "auiLandingKicker": "Non-custodial wallet and exchange",
