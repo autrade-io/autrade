@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:komodo_ui_kit/komodo_ui_kit.dart';
 import 'package:web_dex/app_config/package_information.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
+import 'package:web_dex/shared/widgets/autrade_logo.dart';
 import 'package:web_dex/views/settings/widgets/common/settings_section.dart';
 
 /// The notices that the licenses of the code AuTrade builds on require it to
@@ -53,14 +54,56 @@ class SettingsLicenses extends StatelessWidget {
             text: LocaleKeys.auiLicensesOpen.tr(),
             onPressed: () {
               registerAutradeLicenses();
-              showLicensePage(
-                context: context,
-                applicationName: 'AuTrade',
-                applicationVersion: packageInformation.packageVersion,
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const AutradeLicensesPage(),
+                ),
               );
             },
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The open-source licenses screen in the site's look: the AuTrade logo and
+/// gold line at the top, a back button, and the copyright line. The list of
+/// licenses itself is Flutter's, as the licenses require.
+class AutradeLicensesPage extends StatelessWidget {
+  const AutradeLicensesPage({super.key});
+
+  /// Shown under the version.
+  static const String legalese = '\u00A9 2027 AuTrade.io \u00B7 GPL-3.0';
+
+  @override
+  Widget build(BuildContext context) {
+    final base = Theme.of(context);
+    final scheme = base.colorScheme;
+    return Theme(
+      data: base.copyWith(
+        colorScheme: scheme.copyWith(primary: autradeGold),
+        appBarTheme: base.appBarTheme.copyWith(
+          backgroundColor: scheme.surface,
+          foregroundColor: scheme.onSurface,
+          iconTheme: IconThemeData(color: scheme.onSurface),
+          titleTextStyle: base.textTheme.titleLarge?.copyWith(
+            color: scheme.onSurface,
+            fontWeight: FontWeight.w600,
+          ),
+          elevation: 0,
+          shape: const Border(bottom: BorderSide(color: autradeGold, width: 2)),
+        ),
+      ),
+      child: LicensePage(
+        key: const Key('autrade-licenses-page'),
+        applicationName: 'AuTrade',
+        applicationVersion: packageInformation.packageVersion,
+        applicationIcon: const Padding(
+          padding: EdgeInsets.only(bottom: 8),
+          child: AuTradeLogo(height: 48),
+        ),
+        applicationLegalese: legalese,
       ),
     );
   }
