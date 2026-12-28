@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // A linked wallet keeps working on up to 3 devices (browsers or installed
 // apps): signing on a new device must not cancel the link on the others.
 import test from "node:test";

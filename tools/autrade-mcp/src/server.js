@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // MCP wiring for the AuTrade tools.
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";

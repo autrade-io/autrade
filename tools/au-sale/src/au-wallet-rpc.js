@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // JSON-RPC client for the sale's own AU hot wallet (an AurumCoin node wallet
 // that holds only a small stock of AU). Only the calls the sale needs are
 // allowed, so a bug here cannot, for example, dump keys or change settings.

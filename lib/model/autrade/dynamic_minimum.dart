@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 /// Dynamic minimum trade size for AuTrade taker swaps.
 ///
 /// The exchange fee is paid up front and is not refunded if a swap fails,

@@ -1,4 +1,5 @@
 @echo off
+rem Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 setlocal
 rem Starts the AuTrade AU discount service on this computer, for the local
 rem preview at http://localhost:8080. Close this window to stop it.

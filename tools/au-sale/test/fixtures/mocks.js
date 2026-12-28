@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // TEST ONLY: a test-network account key, an in-memory BTC chain, a TCP
 // Electrum server over it, and a fake AU hot wallet.
 import net from "node:net";

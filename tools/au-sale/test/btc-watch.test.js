@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { pbkdf2 } from "@noble/hashes/pbkdf2.js";

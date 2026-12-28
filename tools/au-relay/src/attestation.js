@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // AuTrade discount attestation: build, sign and verify.
 //
 // Format (also documented on /fees/#attestation):

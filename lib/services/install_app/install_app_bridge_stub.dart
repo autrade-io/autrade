@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 /// Outside a browser there is nothing to install.
 class InstallAppBridge {
   const InstallAppBridge();

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // Writes the sale records as CSV, for the books (accountant). Read only.
 //   node scripts/export-sales.js [path to autrade-sale.db] > sales.csv
 import { SaleStore } from "../src/store.js";

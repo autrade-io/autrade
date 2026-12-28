@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // Checks a Bitcoin-style signed message ("Sign message" in the AurumCoin
 // wallet, `signmessage` in its console) without asking the AU node.
 //

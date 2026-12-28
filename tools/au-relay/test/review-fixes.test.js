@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // Scenarios from the Dec 24 logic review: link tokens, at most three linked
 // wallets per AU address, a keyed auRef, one node scan at a time, dust, and
 // the balance limit.

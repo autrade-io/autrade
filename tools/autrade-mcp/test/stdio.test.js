@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // Runs the real entry point (src/index.js) over stdio, as an agent would.
 import { test } from "node:test";
 import assert from "node:assert/strict";

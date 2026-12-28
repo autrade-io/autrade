@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // The real-node check script, run against the mock node (no user input).
 import { test } from "node:test";
 import assert from "node:assert/strict";

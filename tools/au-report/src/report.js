@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // Checks a report from the app and turns it into an email.
 
 export const MAX_TEXT = 4000;

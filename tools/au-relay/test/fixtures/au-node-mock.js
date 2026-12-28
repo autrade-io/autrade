@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // TEST ONLY: a mock AU node that speaks Bitcoin-style JSON-RPC over HTTP on
 // 127.0.0.1. Unlike the old integration_v1 mock, verifymessage does real
 // secp256k1 signature recovery, so the relay is tested against real crypto.

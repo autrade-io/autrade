@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 import 'dart:convert';
 import 'dart:io';
 
@@ -170,8 +171,8 @@ void testOneLanguage() {
           text,
           contains(
             'On a screen shown in another language, the words may be shown '
-            'in that language, as long as the names AuTrade.io and AurumCoin '
-            'and the links stay as written above.',
+            'in that language, as long as the names AuTrade.io, AurumCoin '
+            'and AurumCoin.com and the links stay as written above.',
           ),
           reason: f,
         );

@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // Dec 24 outside review: a late payment that the service first sees between
 // two scan rounds.
 import { test } from "node:test";

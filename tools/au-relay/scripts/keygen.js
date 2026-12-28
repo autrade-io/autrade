@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // Makes a new relay signing key. Run it on the relay machine itself.
 // Usage: node scripts/keygen.js <kid> <output-key-file>
 // Writes the secret to the file with mode 600 and prints only the public

@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // The HTTP handler, without the listening socket (see server.js).
 import { randomUUID } from "node:crypto";
 import { parseReport, buildMessage, ReportError } from "./report.js";

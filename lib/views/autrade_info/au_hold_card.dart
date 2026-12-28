@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 import 'dart:async';
 
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;

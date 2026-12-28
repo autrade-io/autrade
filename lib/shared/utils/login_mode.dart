@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 import 'dart:convert';
 
 import 'package:komodo_defi_types/komodo_defi_types.dart';

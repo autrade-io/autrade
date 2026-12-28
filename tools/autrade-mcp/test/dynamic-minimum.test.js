@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // Same cases as test_units/tests/autrade/dynamic_minimum_test.dart, so the
 // MCP server and the web app agree.
 import { test } from "node:test";

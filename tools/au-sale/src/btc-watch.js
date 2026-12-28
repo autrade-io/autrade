@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // Watch-only BTC receiving addresses for the sale: one new address per order,
 // derived from an account extended PUBLIC key (zpub / vpub, BIP84 P2WPKH).
 // The server never holds a BTC private key, so it can see payments but can

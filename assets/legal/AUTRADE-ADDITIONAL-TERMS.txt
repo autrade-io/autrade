@@ -12,16 +12,21 @@ whose own notices are kept in NOTICE and engine/LEGAL/COPYRIGHT.
    following author attribution, with its links:
 
        Based on AuTrade.io and AurumCoin
+       AuTrade.io and AurumCoin.com work toward two goals: a gold standard
+       through crypto, and a place in it for the future AI ecosystem in all
+       its forms.
        https://autrade.io
        https://aurumcoin.com
        https://github.com/autrade-io/autrade
 
    Keep it in the source notices (this file, NOTICE and README) and, where
    the program has an interactive user interface, in an About, version or
-   legal notices screen that users can reach.
+   legal notices screen that users can reach. Also keep the short line at
+   the top of each source file that AuTrade contributors wrote, which points
+   to NOTICE.
    On a screen shown in another language, the words may be shown in that
-   language, as long as the names AuTrade.io and AurumCoin and the links stay
-   as written above.
+   language, as long as the names AuTrade.io, AurumCoin and AurumCoin.com and
+   the links stay as written above.
 
 2. Names and marks (section 7(e))
 

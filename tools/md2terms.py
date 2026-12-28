@@ -1,3 +1,4 @@
+# Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 """Builds web/terms/index.html from the Terms of Service in Markdown.
 
 Usage: python3 tools/md2terms.py <terms.md> <page-with-head.html> > web/terms/index.html

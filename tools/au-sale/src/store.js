@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // The sale's records, in one SQLite file (Node's built-in node:sqlite).
 // Kept: orders (AU address, BTC deposit address, payments with the paying
 // BTC addresses, AU txid, times), for the once-per-AU-address rule and for

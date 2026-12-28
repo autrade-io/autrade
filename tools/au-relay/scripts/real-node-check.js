@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // Checks the relay against a real AU wallet/node on this machine. Read-only:
 // it sends no coins and never asks for a private key or seed words.
 //

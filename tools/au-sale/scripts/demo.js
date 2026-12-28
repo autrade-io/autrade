@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // Local demo for testing the app's "Get 0.001 AU" screen with no real money:
 // a made-up BTC test chain in memory, a test-network key, and AU "sent" in
 // dry-run mode (nothing leaves this computer). Pretend to pay with:

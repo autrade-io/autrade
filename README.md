@@ -1,5 +1,8 @@
 # AuTrade
 
+> AuTrade.io and AurumCoin.com work toward two goals: a gold standard through
+> crypto, and a place in it for the future AI ecosystem in all its forms.
+
 AuTrade is a zero-custody, agent-native exchange. Trades settle by atomic swap
 directly between two wallets. Keys stay on the user's or agent's own device,
 and there are no accounts.
@@ -14,6 +17,13 @@ first and a desktop app follows. There are no mobile apps yet.
 > **Status: early preview (phase A) on real networks.** Trading is on and
 > every swap uses real funds. The code is new and may contain bugs: use small
 > amounts only, never funds you cannot afford to lose.
+
+**Official places:** [autrade.io](https://autrade.io) ·
+[aurumcoin.com](https://aurumcoin.com) ·
+[github.com/autrade-io/autrade](https://github.com/autrade-io/autrade).
+Security: [SECURITY.md](SECURITY.md). Contributing:
+[CONTRIBUTING.md](CONTRIBUTING.md). Names and logos:
+[TRADEMARKS.md](TRADEMARKS.md).
 
 ## What it does today
 
@@ -65,6 +75,10 @@ patch and its build steps are in [engine/](engine/).
 
 ## Verifying a release
 
+Official releases are signed with the AuTrade release key, and the app says
+in Settings whether it is the official build. See
+[docs/RELEASES.md](docs/RELEASES.md).
+
 - Every release names the git commit it was built from, and the app shows
   that commit in Settings, next to the version number.
 - Each release publishes SHA-256 checksums of its files. The swap engine
@@ -91,10 +105,13 @@ The material that AuTrade contributors added comes with two additional
 terms, set out in [ADDITIONAL-TERMS](ADDITIONAL-TERMS):
 
 - **Attribution:** if you convey this program or a modified version, keep
-  this line and its links in the source notices and in an About or version
+  these lines and their links in the source notices and in an About or version
   screen of the user interface:
 
   > Based on AuTrade.io and AurumCoin:
+  > AuTrade.io and AurumCoin.com work toward two goals: a gold standard
+  > through crypto, and a place in it for the future AI ecosystem in all its
+  > forms.
   > [autrade.io](https://autrade.io),
   > [aurumcoin.com](https://aurumcoin.com),
   > [github.com/autrade-io/autrade](https://github.com/autrade-io/autrade)

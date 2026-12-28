@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // AuTrade bug report service. Settings come from the environment:
 //   AUTRADE_REPORT_PORT     port on 127.0.0.1 (default 8789; the AU relay uses 8787 and the AU sale 8788); put a TLS
 //                           reverse proxy such as Caddy or nginx in front

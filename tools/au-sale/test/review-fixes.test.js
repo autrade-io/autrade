@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // Scenarios from the Dec 24 logic review: restore from an older backup,
 // payments older than the order, payments stuck unconfirmed, open-order slots.
 import test from "node:test";

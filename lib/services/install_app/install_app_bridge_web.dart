@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 import 'dart:js_interop';
 
 import 'package:web/web.dart' as web;

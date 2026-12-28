@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // Protections added before the relay goes on a public server: limits per IP
 // and per AU address, a cap on node checks for everyone together, the
 // balance cache with in-flight joining, a clear split between "service

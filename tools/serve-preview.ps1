@@ -1,3 +1,4 @@
+# Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 # Serves the AuTrade web build on this computer only, at http://localhost:8080
 # Usage, after `flutter build web` (see docs/AUTRADE.md):
 #   powershell -ExecutionPolicy Bypass -File .\tools\serve-preview.ps1

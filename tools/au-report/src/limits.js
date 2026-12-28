@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // In-memory rate limits. Nothing is written to disk and the client address
 // is used only as a map key while its window is open, then forgotten.
 

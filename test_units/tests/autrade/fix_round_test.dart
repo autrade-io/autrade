@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -245,12 +246,45 @@ void testFixRound() {
     expect(AutradeAttribution.links.map((l) => l.$2), links);
   });
 
+  test('the vision line is part of the attribution everywhere', () {
+    const vision = AutradeAttribution.vision;
+    expect(vision, contains('AurumCoin.com'));
+    expect(vision, contains('gold standard'));
+    for (final f in [
+      'ADDITIONAL-TERMS',
+      'assets/legal/AUTRADE-ADDITIONAL-TERMS.txt',
+      'NOTICE',
+      'assets/legal/AUTRADE-NOTICE.txt',
+      'README.md',
+    ]) {
+      final text = File(f)
+          .readAsStringSync()
+          .replaceAll(RegExp(r'\n\s*>?\s*'), ' ')
+          .replaceAll(RegExp(r'\s+'), ' ');
+      expect(text, contains(vision), reason: f);
+    }
+    final en =
+        jsonDecode(File('assets/translations/en.json').readAsStringSync())
+            as Map<String, dynamic>;
+    expect(en['auiVision'], vision);
+    for (final l in ['he', 'es', 'fr', 'de', 'ru', 'zh', 'ar']) {
+      final t =
+          jsonDecode(File('assets/translations/$l.json').readAsStringSync())
+              as Map<String, dynamic>;
+      final v = t['auiVision'] as String;
+      expect(v, isNot(vision), reason: l);
+      expect(v, contains('AuTrade.io'), reason: l);
+      expect(v, contains('AurumCoin.com'), reason: l);
+    }
+  });
+
   testWidgets('the version card always shows the attribution', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
           body: AppVersionCard(
             state: VersionInfoLoaded(appVersion: '0.1.0', commitHash: 'abc'),
+            fetchReleases: _noList,
           ),
         ),
       ),
@@ -258,6 +292,8 @@ void testFixRound() {
     expect(find.byKey(const Key('autrade-attribution')), findsOneWidget);
     // Shown through the translations (the key is shown when none loaded).
     expect(find.text(LocaleKeys.auiBasedOn), findsOneWidget);
+    expect(find.byKey(const Key('autrade-vision')), findsOneWidget);
+    expect(find.text(LocaleKeys.auiVision), findsOneWidget);
   });
 
   test('the app uses the hosted relay and its published key', () {
@@ -350,3 +386,5 @@ void testFixRound() {
     );
   });
 }
+
+Future<Set<String>?> _noList() async => null;

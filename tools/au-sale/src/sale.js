@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // The one-time AU sale, without HTTP. server.js wraps it.
 //
 // Flow: a user names an AU address and gets a fresh BTC address of ours.

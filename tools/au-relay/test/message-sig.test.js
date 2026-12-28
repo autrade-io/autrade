@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // The relay's own check of AurumCoin "Sign message" signatures (both wallet kinds),
 // and the read-only balance answer.
 import { test } from "node:test";

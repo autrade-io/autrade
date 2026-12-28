@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // Checks an attestation the way a maker or engine would.
 // Usage: node scripts/verify-attestation.js <attestation.json> <relay-keys.json> <takerKey hex>
 import { readFileSync } from "node:fs";

@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // Remembers which taker keys each AU address vouched for in the last 24 hours,
 // so one AU address cannot give the discount to more than N wallets a day.
 // It also keeps the lasting links: an AU address and a taker key whose owner

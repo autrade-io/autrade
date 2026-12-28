@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // A small Electrum protocol client (newline JSON-RPC over TCP or TLS), for our
 // own Fulcrum/Electrum server on the VPS. Used read only: tip height, an
 // address's history, and transactions.

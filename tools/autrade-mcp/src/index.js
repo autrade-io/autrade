@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // Runs the AuTrade MCP server over stdio, next to the owner's own swap engine.
 //
 // Settings (environment, set by the owner, not by the agent):

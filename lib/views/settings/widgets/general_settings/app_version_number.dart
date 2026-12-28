@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:web_dex/bloc/version_info/version_info_bloc.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
+import 'package:web_dex/services/official_build/official_build.dart';
 import 'package:url_launcher/link.dart';
 import 'package:web_dex/shared/widgets/autrade_logo.dart';
 import 'package:web_dex/shared/widgets/copied_text.dart';
+import 'package:web_dex/views/settings/widgets/general_settings/official_build_line.dart';
 
 /// The version card at the bottom of the settings menu.
 class AppVersionNumber extends StatelessWidget {
@@ -36,9 +38,16 @@ class AppVersionNumber extends StatelessWidget {
 /// shows the build date, commits and bundled coin list, each copyable, for
 /// checking a release.
 class AppVersionCard extends StatefulWidget {
-  const AppVersionCard({super.key, required this.state});
+  const AppVersionCard({
+    super.key,
+    required this.state,
+    this.fetchReleases = fetchOfficialReleases,
+  });
 
   final VersionInfoLoaded state;
+
+  /// Reads the list of official releases (replaced in tests).
+  final Future<Set<String>?> Function() fetchReleases;
 
   @override
   State<AppVersionCard> createState() => _AppVersionCardState();
@@ -62,6 +71,10 @@ class _AppVersionCardState extends State<AppVersionCard> {
           style: _textStyle,
         ),
         const AutradeAttribution(),
+        OfficialBuildLine(
+          commit: state.commitHash,
+          fetch: widget.fetchReleases,
+        ),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: TextButton(
@@ -174,11 +187,16 @@ class _MetadataRow extends StatelessWidget {
 /// The author attribution that ADDITIONAL-TERMS (GPL-3.0 section 7(b))
 /// requires on an About or version screen. The words are shown in the
 /// app language (ADDITIONAL-TERMS allows this); [text] is the English
-/// original, and the names and links stay as written there.
+/// original, and the names and links stay as written there. [vision] is
+/// the vision line that the same term requires, in English.
 class AutradeAttribution extends StatelessWidget {
   const AutradeAttribution({super.key});
 
   static const String text = 'Based on AuTrade.io and AurumCoin';
+  static const String vision =
+      'AuTrade.io and AurumCoin.com work toward two goals: a gold standard '
+      'through crypto, and a place in it for the future AI ecosystem in all '
+      'its forms.';
   static const List<(String, String)> links = [
     ('autrade.io', 'https://autrade.io'),
     ('aurumcoin.com', 'https://aurumcoin.com'),
@@ -195,22 +213,36 @@ class AutradeAttribution extends StatelessWidget {
     return Padding(
       key: const Key('autrade-attribution'),
       padding: const EdgeInsets.only(top: 2),
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 2,
-        crossAxisAlignment: WrapCrossAlignment.center,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Text(LocaleKeys.auiBasedOn.tr(), style: style),
-          for (final (label, url) in links)
-            Link(
-              uri: Uri.parse(url),
-              target: LinkTarget.blank,
-              builder: (context, follow) => InkWell(
-                onTap: follow,
-                mouseCursor: SystemMouseCursors.click,
-                child: Text(label, style: linkStyle),
-              ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 2,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(LocaleKeys.auiBasedOn.tr(), style: style),
+              for (final (label, url) in links)
+                Link(
+                  uri: Uri.parse(url),
+                  target: LinkTarget.blank,
+                  builder: (context, follow) => InkWell(
+                    onTap: follow,
+                    mouseCursor: SystemMouseCursors.click,
+                    child: Text(label, style: linkStyle),
+                  ),
+                ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Text(
+              LocaleKeys.auiVision.tr(),
+              key: const Key('autrade-vision'),
+              style: style,
             ),
+          ),
         ],
       ),
     );

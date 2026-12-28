@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // Dec 24 outside review: parallel requests for one AU address. The relay is
 // single-threaded, but attest() and renew() wait for the AU node, so other
 // requests for the same address can run in between.

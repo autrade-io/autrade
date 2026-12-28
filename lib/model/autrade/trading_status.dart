@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 import 'package:web_dex/model/autrade/dynamic_minimum.dart';
 
 /// Whether this build can trade.

@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // The text an AU holder signs with their AU wallet's "Sign message"
 // (signmessage). It names AuTrade, AU mainnet, the address, the taker's
 // swap key and an expiry, so a signature cannot be reused for anything else.

@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // The relay's logic, without HTTP. server.js wraps it.
 import { ChallengeStore, parseChallengeText } from "./challenge.js";
 import { checkAuBalance } from "./au-balance.js";

@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // ignore_for_file: invalid_use_of_visible_for_testing_member
 
 import 'dart:convert';

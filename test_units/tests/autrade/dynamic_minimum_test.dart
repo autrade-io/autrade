@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';

@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 import 'package:flutter/widgets.dart';
 
 /// Material marks these icons to flip in right-to-left languages, but they

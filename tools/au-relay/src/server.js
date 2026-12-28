@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // HTTP front end for the AU balance relay.
 //
 //   POST /v1/challenge  {address, takerKey}                 -> {challengeId, message, expiresAt}

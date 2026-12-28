@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // TEST ONLY: a mock of the swap engine (KDF) RPC, with response shapes taken
 // from the app's own models (trade_preimage, orderbook, my_balance,
 // get_enabled_coins, task::account_balance).

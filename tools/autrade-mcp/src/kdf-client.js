@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // Talks to the swap engine (KDF) RPC on the owner's own machine.
 // Loopback only: the engine RPC holds the wallet, so it must never be reached
 // over a network. The RPC password is never returned or logged.

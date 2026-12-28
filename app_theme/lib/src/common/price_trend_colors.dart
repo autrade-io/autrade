@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 import 'package:flutter/painting.dart';
 
 /// The one place that sets the colors for a price that went up or down.

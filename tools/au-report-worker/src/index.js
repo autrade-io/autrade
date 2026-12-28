@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // AuTrade bug report Worker: takes a report from the web app's Report a bug
 // window and emails it to the developers through Cloudflare's send_email
 // binding. It stores nothing and logs nothing about a report or its sender.

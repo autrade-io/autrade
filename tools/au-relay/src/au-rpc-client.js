@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // AU node JSON-RPC client. Ported from the earlier AuTrade integration_v1/au-rpc-client.js.
 // Keeps exact decimal values (valueExact) so AU amounts never pass through floats.
 import http from "node:http";

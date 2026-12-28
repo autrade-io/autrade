@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // The tools the MCP server offers, without the MCP wiring (see server.js).
 // Read-only against the engine. open_trade never calls the engine in this
 // version: it runs the owner's limit and the dynamic minimum, then reports

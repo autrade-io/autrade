@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // TEST ONLY: a tiny AU-style wallet that signs messages the way Bitcoin-family
 // wallets do (signmessage: compact recoverable secp256k1 signature, base64).
 // The address version byte (0x17) is a placeholder for the mock, not AU

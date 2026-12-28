@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // HTTP front for the AU sale.
 //   GET  /health                 -> {ok}
 //   GET  /v1/sale                -> {open, offer, rules, stock, network}

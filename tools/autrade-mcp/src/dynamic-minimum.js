@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // JavaScript copy of lib/model/autrade/dynamic_minimum.dart, so the MCP
 // server blocks the same trades the web app blocks. Keep the numbers in sync
 // with that file, web/fees/fees.json and web/llms.txt.

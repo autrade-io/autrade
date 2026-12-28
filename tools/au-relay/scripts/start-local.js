@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // Starts the AU balance relay on this computer, to try the AU discount
 // screen of a local AuTrade preview (http://localhost:8080). For testing
 // only; a public relay runs with src/server.js behind TLS.

@@ -1286,6 +1286,12 @@ abstract class  LocaleKeys {
   static const auiOrderBookSpread = 'auiOrderBookSpread';
   static const auiReportErrUnreachable = 'auiReportErrUnreachable';
   static const auiBasedOn = 'auiBasedOn';
+  static const auiVision = 'auiVision';
+  static const auiOfficialBuild = 'auiOfficialBuild';
+  static const auiOfficialCopy = 'auiOfficialCopy';
+  static const auiOfficialTest = 'auiOfficialTest';
+  static const auiOfficialUnlisted = 'auiOfficialUnlisted';
+  static const auiOfficialUnknown = 'auiOfficialUnknown';
   static const auiKeyCount = 'auiKeyCount';
   static const auiKeyPath = 'auiKeyPath';
   static const auiDerivationPath = 'auiDerivationPath';

@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // Request limits and the node cache, all in memory. Nothing here is written
 // to disk, and keys are salted hashes, so memory holds no plain IP address
 // or AU address and never links the two.

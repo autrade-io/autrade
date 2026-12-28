@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // Checks how much AU an address holds in mature, confirmed UTXOs.
 // Adapted from the earlier AuTrade integration_v1/au-utxo-verifier.js: exact decimals,
 // script and address checks, coinbase maturity, and a chain-tip check so the

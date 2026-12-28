@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // Lists orders that wait for a person, and, when the AU wallet settings are
 // set, looks in the hot wallet for a send with that order's comment. It only
 // reads; it never sends, refunds or changes an order.

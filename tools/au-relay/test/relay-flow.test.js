@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // End to end: HTTP relay <-> mock AU node (JSON-RPC over HTTP, real signmessage crypto).
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";

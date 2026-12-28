@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 import 'package:flutter/widgets.dart';
 
 /// Shows an address, transaction id, hash or other code left to right in

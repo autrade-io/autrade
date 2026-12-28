@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // USD prices for the dynamic minimum and the per-trade limit.
 // Same sources as the web app: Binance, with CoinGecko as the backup.
 // No Komodo or Gleec price hosts.

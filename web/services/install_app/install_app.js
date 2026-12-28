@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // Install AuTrade as an app.
 //
 // Chrome and Edge (Android and computers) fire "beforeinstallprompt" when the

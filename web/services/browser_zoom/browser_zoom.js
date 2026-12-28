@@ -1,3 +1,4 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // Lets the browser's own zoom work: Ctrl (or Cmd) with + - = 0, and
 // Ctrl + mouse wheel. Flutter would otherwise take these events and stop the
 // browser from zooming. Runs in the capture phase on window, before Flutter's
