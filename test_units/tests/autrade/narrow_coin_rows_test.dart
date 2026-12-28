@@ -1,4 +1,5 @@
 // Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -8,8 +9,12 @@ import 'package:web_dex/views/wallet/wallet_page/common/au_coin_row.dart';
 import 'package:web_dex/views/wallet/wallet_page/common/grouped_asset_ticker_item.dart';
 
 const _offerEn = '0.001 AU for 0.001 BTC, once per user';
-const _offerHe =
-    '\u20660.001 AU\u2069 תמורת \u20660.001 BTC\u2069, פעם אחת לכל משתמש';
+
+/// The Hebrew offer, read from the app's own translation.
+final String _offerHe =
+    (jsonDecode(File('assets/translations/he.json').readAsStringSync())
+            as Map<String, dynamic>)['auiCoinOffer']
+        as String;
 
 /// Loads the app's own fonts, so widths are measured as on a phone.
 Future<void> _loadAppFonts() async {
