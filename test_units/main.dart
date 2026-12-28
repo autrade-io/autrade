@@ -112,6 +112,7 @@ void main() {
     testInstallApp();
     testAuRestore();
     testDownloadLogs();
+    testLicensesPage();
     testOfficialBuild();
     testAppIdentity();
     testAuHold();

@@ -57,3 +57,32 @@ void testDownloadLogs() {
     }
   });
 }
+
+/// Settings > General > Licenses opens in the site's look (Dec 28).
+void testLicensesPage() {
+  test(
+    'the licenses screen has the logo, gold line, back button and copyright',
+    () {
+      final src = File(
+        'lib/views/settings/widgets/general_settings/settings_licenses.dart',
+      ).readAsStringSync();
+      // Opened as its own page, so it gets a back button.
+      expect(src.contains('MaterialPageRoute<void>('), isTrue);
+      expect(src.contains('const AutradeLicensesPage()'), isTrue);
+      expect(src.contains('showLicensePage('), isFalse);
+      expect(src.contains('AuTradeLogo(height: 48)'), isTrue);
+      expect(src.contains('BorderSide(color: autradeGold, width: 2)'), isTrue);
+      expect(src.contains('foregroundColor: scheme.onSurface'), isTrue);
+      expect(src.contains(r"'\u00A9 2027 AuTrade.io \u00B7 GPL-3.0'"), isTrue);
+      // Our own notices are still added to the list.
+      expect(src.contains('registerAutradeLicenses();'), isTrue);
+      for (final f in [
+        'assets/legal/AUTRADE-NOTICE.txt',
+        'assets/legal/GPL-3.0.txt',
+        'assets/legal/COPYRIGHT.txt',
+      ]) {
+        expect(File(f).existsSync(), isTrue, reason: f);
+      }
+    },
+  );
+}
