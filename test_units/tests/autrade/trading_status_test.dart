@@ -103,7 +103,7 @@ void testTradingStatus() {
     expect(keepAutradePairOrders(null, orders), orders);
   });
 
-  testWidgets('the banner says trading is off, or warns of real money', (
+  testWidgets('the banner says trading is off, and is gone while it is on', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -120,25 +120,26 @@ void testTradingStatus() {
       ),
     );
     expect(find.byKey(const Key('trading-status-banner')), findsNothing);
-    expect(find.byKey(const Key('real-money-banner')), findsOneWidget);
-    expect(find.byKey(const Key('trading-status-details')), findsOneWidget);
+    expect(find.byKey(const Key('real-money-banner')), findsNothing);
+    expect(find.byKey(const Key('trading-status-details')), findsNothing);
   });
 
-  test('trading is on by default and every text warns of real money', () {
+  test('trading is on by default, with no warning strip texts left', () {
     expect(autradeTradingEnabled, isTrue);
     for (final lang in ['en', 'es', 'fr', 'de', 'ru', 'zh', 'ar', 'he']) {
       final texts =
           jsonDecode(File('assets/translations/$lang.json').readAsStringSync())
               as Map<String, dynamic>;
       for (final key in ['auiRealMoneyBanner', 'auiRealMoneyShort']) {
+        expect(texts.containsKey(key), isFalse, reason: '$lang $key');
+      }
+      for (final key in ['auiTradingOffBanner', 'auiTradingOffShort']) {
         expect(texts[key], isA<String>(), reason: '$lang $key');
       }
     }
     final en =
         jsonDecode(File('assets/translations/en.json').readAsStringSync())
             as Map<String, dynamic>;
-    expect(en['auiRealMoneyBanner'], contains('real money'));
-    expect(en['auiRealMoneyBanner'], contains('small amounts'));
     expect(en['auiPreviewNote'], contains('real money'));
     for (final entry in en.entries) {
       final v = entry.value;

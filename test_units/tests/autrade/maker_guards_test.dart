@@ -229,15 +229,7 @@ void testPhoneBanner() {
         home: Scaffold(body: TradingStatusBanner(enabled: true)),
       ),
     );
-    final realMoney = tester.widget<Text>(
-      find
-          .descendant(
-            of: find.byKey(const Key('real-money-banner')),
-            matching: find.byType(Text),
-          )
-          .first,
-    );
-    expect(realMoney.maxLines, 1);
+    expect(find.byType(Text), findsNothing);
   });
 
   test('wallet tabs scroll sideways on a phone', () {

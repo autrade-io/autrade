@@ -147,6 +147,22 @@ void testLandingPage() {
         en['auiDisclaimerText'],
         contains('financial or investment advice'),
       );
+      // Calm wording, the same on the app and the web pages.
+      const disclaimer =
+          'Nothing on AuTrade is financial or investment advice. AuTrade is '
+          'open-source, non-custodial software, provided as is. Do your own '
+          'research before making financial decisions.';
+      expect(en['auiDisclaimerText'], disclaimer);
+      for (final page in ['agents', 'fees', 'help']) {
+        expect(_read('web/$page/index.html'), contains(disclaimer));
+      }
+      for (final lang in ['he', 'es', 'fr', 'de', 'ru', 'zh', 'ar']) {
+        final texts =
+            jsonDecode(_read('assets/translations/$lang.json'))
+                as Map<String, dynamic>;
+        expect(texts['auiDisclaimerText'], isNot(en['auiDisclaimerText']));
+        expect(texts['auiDisclaimerText'], contains('AuTrade'), reason: lang);
+      }
     });
 
     test('every checklist line is in all 8 languages', () {

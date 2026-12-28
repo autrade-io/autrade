@@ -168,7 +168,7 @@ h1::after{background:linear-gradient(90deg,#9C8B27,#C9A227 60%,transparent)}
 <p><strong>How the attestation is signed.</strong> ES256K: secp256k1 ECDSA over SHA-256 of the text <code>AUTRADE_ATTESTATION_V1</code>, a newline, and the JSON of <code>v, kid, takerKey, auRef, eligible, issuedAt, expiresAt</code> in that order with no spaces. <code>sig</code> is the 64-byte r||s with low S, in hex. A verifier accepts it only for its own <code>takerKey</code>, only before <code>expiresAt</code>, and only with a key listed for that <code>kid</code>.</p>
 
 <p><a href="/">Open the app</a> · <a href="/help/">How it works</a> · <a href="/agents/">For AI agents</a> · <a href="/llms.txt">llms.txt</a> · <a href="/terms/">Terms of Service</a></p>
-<p class="note disclaimer"><strong>Disclaimer:</strong> Nothing on AuTrade constitutes financial or investment advice. AuTrade is non-custodial software, provided as is. Always do your own research before making any technical or financial decisions.</p>
+<p class="note disclaimer"><strong>Disclaimer:</strong> Nothing on AuTrade is financial or investment advice. AuTrade is open-source, non-custodial software, provided as is. Do your own research before making financial decisions.</p>
 </main>
 </body>
 </html>
