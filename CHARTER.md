@@ -53,7 +53,7 @@ The relay is a point of trust for the 0.05% discount only. It can never hold fun
 - **How the fee is applied.** The fee is a rule in the client code. Makers running AuTrade's code accept only takers who paid it. Because the code is open, other builds without the fee can exist and trade with each other. The project does not assume that every trade pays.
 - **Swap time.** An atomic swap waits for blockchain confirmations. Swaps involving Bitcoin usually take about 20 minutes to an hour. The app shows this before you start.
 - **The project as a market maker.** At launch, the project runs a small market-making bot with its own modest funds and its own keys, so there are prices to trade against. It follows the same public rules as every other maker, has no special access, and its trading addresses are published.
-- **Experimental software.** The code is new and may contain bugs. Use it at your own risk.
+- **Software provided as is.** You use it at your own risk.
 - **Not advice.** Nothing here is investment, legal or tax advice.
 - **Your keys, your responsibility.** Whoever holds the private keys controls the funds. Lost keys cannot be recovered by anyone.
 

@@ -15,9 +15,8 @@ here; holding AU is used only as proof for a fee discount. The web app comes
 first and a desktop app follows. On phones the site can be installed as an
 app (Install app in the menu); there are no native mobile apps yet.
 
-> **Status: early preview (phase A) on real networks.** Trading is on and
-> every swap uses real funds. The code is new and may contain bugs: use small
-> amounts only, never funds you cannot afford to lose.
+> **Status: phase A.** AuTrade runs on real networks, and every swap uses
+> real funds. Check the fee in the quote before you confirm.
 
 **Official places:** [autrade.io](https://autrade.io) ·
 [aurumcoin.com](https://aurumcoin.com) ·
