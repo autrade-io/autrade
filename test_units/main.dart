@@ -113,6 +113,7 @@ void main() {
     testAuRestore();
     testDownloadLogs();
     testLicensesPage();
+    testHelpPageNoFullLink();
     testOfficialBuild();
     testAppIdentity();
     testAuHold();

@@ -1014,7 +1014,7 @@
   "dynMinTotalUpTo": "Coût total jusqu'à",
   "dynMinUpToNote": "Les frais de réseau sont estimés maintenant et peuvent augmenter avant la fin de l'échange. Le total prévoit qu'ils doublent.",
   "auiFullPage": "Ouvrir la page complète",
-  "auiPreviewNote": "AuTrade fonctionne sur les vrais réseaux, et chaque échange utilise des fonds réels. Vérifiez les frais dans le devis avant de confirmer.",
+  "auiPreviewNote": "AuTrade fonctionne sur les vrais réseaux, et chaque échange utilise des fonds réels.",
   "auiHelpIntro": "AuTrade est un wallet doté d'une plateforme d'échange intégrée. Vous gardez vos propres clés et les échanges se font directement entre deux wallets. Personne ne détient vos cryptos entre-temps.",
   "auiHelpWalletTitle": "1. Créer ou restaurer un wallet",
   "auiHelpWallet1": "Ouvrez Wallet dans le menu et choisissez Créer un wallet pour un nouveau wallet, ou Importer un wallet pour en restaurer un à partir de sa phrase de récupération.",

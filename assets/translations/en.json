@@ -1014,7 +1014,7 @@
   "dynMinTotalUpTo": "Total cost up to",
   "dynMinUpToNote": "Network fees are estimated now and can rise before the swap ends. The total allows for them to double.",
   "auiFullPage": "Open the full page",
-  "auiPreviewNote": "AuTrade runs on real networks, and every swap uses real funds. Check the fee in the quote before you confirm.",
+  "auiPreviewNote": "AuTrade runs on real networks, and every swap uses real funds.",
   "auiHelpIntro": "AuTrade is a wallet with a built-in exchange. You keep your own keys, and swaps go directly between two wallets. Nobody holds your coins in between.",
   "auiHelpWalletTitle": "1. Create or restore a wallet",
   "auiHelpWallet1": "Open Wallet in the menu and choose Create wallet for a new wallet, or Import wallet to restore one from its seed phrase.",

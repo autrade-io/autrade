@@ -94,3 +94,42 @@ void testLicensesPage() {
     },
   );
 }
+
+void testHelpPageNoFullLink() {
+  test('in-app help has no full-page link; fees and agents keep it', () {
+    final help = File(
+      'lib/views/autrade_info/help_info_page.dart',
+    ).readAsStringSync();
+    expect(help.contains('InfoFullPageLink'), isFalse);
+    expect(
+      File(
+        'lib/views/autrade_info/fees_info_page.dart',
+      ).readAsStringSync().contains("InfoFullPageLink(path: '/fees/')"),
+      isTrue,
+    );
+    expect(
+      File(
+        'lib/views/autrade_info/agents_info_page.dart',
+      ).readAsStringSync().contains("InfoFullPageLink(path: '/agents/')"),
+      isTrue,
+    );
+  });
+
+  test('the real-funds note no longer asks to check the fee in the quote', () {
+    for (final lang in ['en', 'es', 'fr', 'de', 'ru', 'zh', 'ar', 'he']) {
+      final texts =
+          jsonDecode(File('assets/translations/$lang.json').readAsStringSync())
+              as Map<String, dynamic>;
+      final note = texts['auiPreviewNote'] as String;
+      expect(note.contains('AuTrade'), isTrue, reason: lang);
+      expect(RegExp(r'[.。]').allMatches(note).length, 1, reason: lang);
+    }
+    for (final page in ['web/help/index.html', 'web/fees/index.html']) {
+      expect(
+        File(page).readAsStringSync().contains('Check the fee in the quote'),
+        isFalse,
+        reason: page,
+      );
+    }
+  });
+}

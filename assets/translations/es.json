@@ -1014,7 +1014,7 @@
   "dynMinTotalUpTo": "Coste total de hasta",
   "dynMinUpToNote": "Las comisiones de red se estiman ahora y pueden subir antes de que termine el intercambio. El total prevé que lleguen a duplicarse.",
   "auiFullPage": "Abrir la página completa",
-  "auiPreviewNote": "AuTrade funciona en redes reales, y cada intercambio usa fondos reales. Revisa la comisión en la cotización antes de confirmar.",
+  "auiPreviewNote": "AuTrade funciona en redes reales, y cada intercambio usa fondos reales.",
   "auiHelpIntro": "AuTrade es un monedero con un exchange integrado. Tú guardas tus propias claves y los intercambios se hacen directamente entre dos monederos. Nadie retiene tus monedas por el camino.",
   "auiHelpWalletTitle": "1. Crea o restaura un monedero",
   "auiHelpWallet1": "Abre Monedero en el menú y elige Crear monedero para uno nuevo, o Importar monedero para restaurar uno con su frase semilla.",

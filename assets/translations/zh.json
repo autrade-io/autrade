@@ -1014,7 +1014,7 @@
   "dynMinTotalUpTo": "总成本最高",
   "dynMinUpToNote": "网络手续费为当前估算，兑换结束前可能上涨。总额已按翻倍预留。",
   "auiFullPage": "打开完整页面",
-  "auiPreviewNote": "AuTrade 运行在真实网络上，每笔兑换都使用真实资金。确认前请查看报价中的手续费。",
+  "auiPreviewNote": "AuTrade 运行在真实网络上，每笔兑换都使用真实资金。",
   "auiHelpIntro": "AuTrade 是内置交易所的钱包。密钥由你自己保管，兑换直接在两个钱包之间进行。期间没有任何人持有你的币。",
   "auiHelpWalletTitle": "1. 创建或恢复钱包",
   "auiHelpWallet1": "在菜单中打开“钱包”，选择“创建钱包”新建钱包，或选择“导入钱包”用助记词恢复钱包。",

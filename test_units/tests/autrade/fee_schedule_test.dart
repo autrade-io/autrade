@@ -124,7 +124,8 @@ void testFeeSchedule() {
 
   testWidgets('help and agents screens render with links', (tester) async {
     await tester.pumpWidget(_wrap(const HelpInfoPage()));
-    expect(find.byKey(const Key('info-file-link-/help/')), findsOneWidget);
+    // The in-app help is complete in 8 languages, so it has no full-page link.
+    expect(find.byKey(const Key('info-file-link-/help/')), findsNothing);
 
     await tester.pumpWidget(_wrap(const AgentsInfoPage()));
     for (final path in [

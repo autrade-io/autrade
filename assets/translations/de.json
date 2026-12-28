@@ -1014,7 +1014,7 @@
   "dynMinTotalUpTo": "Gesamtkosten bis zu",
   "dynMinUpToNote": "Die Netzwerkgebühren werden jetzt geschätzt und können bis zum Ende des Swaps steigen. Die Summe berücksichtigt eine Verdopplung.",
   "auiFullPage": "Vollständige Seite öffnen",
-  "auiPreviewNote": "AuTrade läuft auf echten Netzen, und jeder Swap nutzt echtes Guthaben. Prüfe die Gebühr im Angebot, bevor du bestätigst.",
+  "auiPreviewNote": "AuTrade läuft auf echten Netzen, und jeder Swap nutzt echtes Guthaben.",
   "auiHelpIntro": "AuTrade ist ein Wallet mit integrierter Börse. Du behältst deine eigenen Schlüssel, und Swaps laufen direkt zwischen zwei Wallets. Niemand hält deine Coins zwischendurch.",
   "auiHelpWalletTitle": "1. Wallet erstellen oder wiederherstellen",
   "auiHelpWallet1": "Öffne Wallet im Menü und wähle Wallet erstellen für ein neues Wallet oder Wallet importieren, um eines mit seiner Seed-Phrase wiederherzustellen.",
