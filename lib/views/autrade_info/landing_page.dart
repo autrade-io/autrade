@@ -286,7 +286,7 @@ class _StepCard extends StatefulWidget {
   final List<AuRoadmapItem> items;
   final VoidCallback onTap;
 
-  /// The highlighted step gets a stronger gold frame and a filled number.
+  /// The highlighted step gets a stronger gold frame.
   final bool goal;
 
   /// Shows the checklist.
@@ -304,6 +304,8 @@ class _StepCardState extends State<_StepCard> {
     final theme = Theme.of(context);
     final radius = BorderRadius.circular(16);
     final goal = widget.goal;
+    // Each number keeps its own look: only step 3, the goal, is filled.
+    final filled = widget.number == 3;
     return Semantics(
       button: true,
       expanded: widget.open,
@@ -353,7 +355,7 @@ class _StepCardState extends State<_StepCard> {
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: goal
+                        color: filled
                             ? autradeGold
                             : autradeGold.withValues(alpha: 0.15),
                         border: Border.all(color: autradeGold),
@@ -362,7 +364,7 @@ class _StepCardState extends State<_StepCard> {
                         '${widget.number}',
                         style: theme.textTheme.labelLarge?.copyWith(
                           fontWeight: FontWeight.w800,
-                          color: goal
+                          color: filled
                               ? autradeCharcoal
                               : autradeHeadingColor(context),
                         ),

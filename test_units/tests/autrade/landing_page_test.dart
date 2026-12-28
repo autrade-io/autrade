@@ -285,6 +285,23 @@ void testLandingPage() {
             Colors.transparent,
           );
         }
+        // Each number badge keeps its own color: only step 3 is filled.
+        for (var n = 1; n <= 3; n++) {
+          final badge = tester
+              .widgetList<Container>(
+                find.descendant(
+                  of: find.byKey(Key('au-landing-step-$n')),
+                  matching: find.byType(Container),
+                ),
+              )
+              .firstWhere(
+                (c) =>
+                    c.decoration is BoxDecoration &&
+                    (c.decoration! as BoxDecoration).shape == BoxShape.circle,
+              );
+          final fill = (badge.decoration! as BoxDecoration).color!;
+          expect(fill.a == 1.0, n == 3, reason: 'badge $n');
+        }
         if (size.width > 720) {
           final open = tester.getSize(
             find.byKey(const Key('au-landing-step-1')),
