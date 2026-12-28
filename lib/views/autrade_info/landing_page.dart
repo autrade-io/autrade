@@ -267,8 +267,9 @@ class _VisionStepsState extends State<_VisionSteps> {
 }
 
 /// One numbered step card; [goal] gives it the stronger gold look, and
-/// [open] shows its checklist under the text.
-class _StepCard extends StatelessWidget {
+/// [open] shows its checklist under the text. The card is always near-white:
+/// no grey hover or press tint. Keyboard focus shows as a gold ring.
+class _StepCard extends StatefulWidget {
   const _StepCard({
     required this.number,
     required this.title,
@@ -292,43 +293,56 @@ class _StepCard extends StatelessWidget {
   final bool open;
 
   @override
+  State<_StepCard> createState() => _StepCardState();
+}
+
+class _StepCardState extends State<_StepCard> {
+  bool _focused = false;
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final radius = BorderRadius.circular(16);
+    final goal = widget.goal;
     return Semantics(
       button: true,
-      expanded: open,
+      expanded: widget.open,
       child: Material(
-        color: theme.colorScheme.surface,
-        borderRadius: radius,
+        type: MaterialType.transparency,
         child: InkWell(
-          key: Key('au-landing-step-$number'),
+          key: Key('au-landing-step-${widget.number}'),
           borderRadius: radius,
-          // Gold tints, so a card under the mouse or with keyboard focus
-          // keeps its near-white look.
-          hoverColor: autradeGold.withValues(alpha: 0.05),
-          focusColor: autradeGold.withValues(alpha: 0.10),
-          highlightColor: autradeGold.withValues(alpha: 0.08),
-          splashColor: autradeGold.withValues(alpha: 0.12),
-          onTap: onTap,
+          overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+          splashFactory: NoSplash.splashFactory,
+          onFocusChange: (f) => setState(() => _focused = f),
+          onTap: widget.onTap,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
+              color: theme.colorScheme.surface,
               borderRadius: radius,
               border: Border.all(
                 color: autradeGold.withValues(alpha: goal ? 0.9 : 0.35),
                 width: goal ? 2 : 1,
               ),
-              boxShadow: const [
-                BoxShadow(
+              boxShadow: [
+                const BoxShadow(
                   color: Color(0x0F000000),
                   blurRadius: 10,
                   offset: Offset(0, 3),
                 ),
+                if (_focused)
+                  BoxShadow(
+                    color: autradeGold.withValues(alpha: 0.45),
+                    spreadRadius: 3,
+                  ),
               ],
             ),
             child: Column(
+              // Its own height when the row lets it, so an open neighbour
+              // does not stretch it.
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
@@ -345,7 +359,7 @@ class _StepCard extends StatelessWidget {
                         border: Border.all(color: autradeGold),
                       ),
                       child: Text(
-                        '$number',
+                        '${widget.number}',
                         style: theme.textTheme.labelLarge?.copyWith(
                           fontWeight: FontWeight.w800,
                           color: goal
@@ -357,7 +371,7 @@ class _StepCard extends StatelessWidget {
                     const Spacer(),
                     ExcludeSemantics(
                       child: Icon(
-                        open
+                        widget.open
                             ? Icons.expand_less_rounded
                             : Icons.expand_more_rounded,
                         color: autradeGold,
@@ -367,7 +381,7 @@ class _StepCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  title,
+                  widget.title,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                     color: autradeHeadingColor(context),
@@ -375,12 +389,12 @@ class _StepCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  text,
+                  widget.text,
                   style: theme.textTheme.bodyMedium?.copyWith(height: 1.55),
                 ),
-                if (open) ...[
+                if (widget.open) ...[
                   const SizedBox(height: 14),
-                  _Checklist(number: number, items: items),
+                  _Checklist(number: widget.number, items: widget.items),
                 ],
               ],
             ),

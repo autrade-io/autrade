@@ -261,6 +261,40 @@ void testLandingPage() {
           findsOneWidget,
         );
 
+        // Every card stays near-white with no grey tint, and an open card
+        // does not stretch the closed ones.
+        for (var n = 1; n <= 3; n++) {
+          final box = tester.widget<AnimatedContainer>(
+            find.descendant(
+              of: find.byKey(Key('au-landing-step-$n')),
+              matching: find.byType(AnimatedContainer),
+            ),
+          );
+          final deco = box.decoration! as BoxDecoration;
+          final context = tester.element(find.byKey(Key('au-landing-step-$n')));
+          expect(deco.color, Theme.of(context).colorScheme.surface);
+          final ink = tester.widget<InkWell>(
+            find.byKey(Key('au-landing-step-$n')),
+          );
+          expect(
+            ink.overlayColor?.resolve({WidgetState.hovered}),
+            Colors.transparent,
+          );
+          expect(
+            ink.overlayColor?.resolve({WidgetState.focused}),
+            Colors.transparent,
+          );
+        }
+        if (size.width > 720) {
+          final open = tester.getSize(
+            find.byKey(const Key('au-landing-step-1')),
+          );
+          final closed = tester.getSize(
+            find.byKey(const Key('au-landing-step-2')),
+          );
+          expect(closed.height, lessThan(open.height));
+        }
+
         // Another step: only one open at a time.
         await tester.ensureVisible(find.byKey(const Key('au-landing-step-2')));
         await tester.tap(find.byKey(const Key('au-landing-step-2')));
