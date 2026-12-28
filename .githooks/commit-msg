@@ -1,0 +1,5 @@
+#!/bin/sh
+# Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
+# Runs the privacy guard on the commit message.
+top=$(git rev-parse --show-toplevel) || exit 1
+exec sh "$top/tools/privacy-guard/guard.sh" message "$1"
