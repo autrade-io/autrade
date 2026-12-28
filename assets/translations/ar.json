@@ -1281,6 +1281,8 @@
   "auiInstallAlreadyTitle": "⁦AuTrade⁩ مثبّت بالفعل",
   "auiInstallAlreadyBody": "⁦AuTrade⁩ مثبّت بالفعل على هذا الجهاز. افتحه من تطبيقاتك، أو من زر \"فتح في التطبيق\" في شريط عنوان المتصفح.",
   "auiInstallAlreadyHint": "إذا ظهر في شريط العنوان \"فتح في التطبيق\"، فإن ⁦AuTrade⁩ مثبّت بالفعل. انقر عليه لفتح التطبيق.",
+  "auiLogsSaved": "تم حفظ ملف السجلات في مجلد التنزيلات.",
+  "auiLogsSaveFailed": "تعذّر حفظ ملف السجلات. يرجى المحاولة مرة أخرى.",
   "auiCoinJoin": "انضم إلى نادي أعضاء ⁦AU⁩",
   "auiCoinHoldGives": "مع ⁦0.001 AU⁩ تصبح الرسوم 0.05%",
   "auiCoinMember": "عضو",

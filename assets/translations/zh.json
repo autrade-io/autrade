@@ -1281,6 +1281,8 @@
   "auiInstallAlreadyTitle": "AuTrade 已安装",
   "auiInstallAlreadyBody": "AuTrade 已安装在这台设备上。请从你的应用中打开它，或点击浏览器地址栏中的“在应用中打开”按钮。",
   "auiInstallAlreadyHint": "如果地址栏显示“在应用中打开”，说明 AuTrade 已安装。点击它即可打开应用。",
+  "auiLogsSaved": "日志文件已保存到你的“下载”文件夹。",
+  "auiLogsSaveFailed": "无法保存日志文件，请重试。",
   "auiCoinJoin": "加入 AU 会员俱乐部",
   "auiCoinHoldGives": "持有 0.001 AU，手续费为 0.05%",
   "auiCoinMember": "会员",

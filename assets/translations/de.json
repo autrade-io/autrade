@@ -1281,6 +1281,8 @@
   "auiInstallAlreadyTitle": "AuTrade ist bereits installiert",
   "auiInstallAlreadyBody": "AuTrade ist auf diesem Gerät bereits installiert. Öffne es über deine Apps oder mit der Schaltfläche „In App öffnen“ in der Adressleiste des Browsers.",
   "auiInstallAlreadyHint": "Wenn die Adressleiste „In App öffnen“ zeigt, ist AuTrade bereits installiert. Klicke darauf, um die App zu öffnen.",
+  "auiLogsSaved": "Die Protokolldatei wurde in deinem Download-Ordner gespeichert.",
+  "auiLogsSaveFailed": "Die Protokolldatei konnte nicht gespeichert werden. Bitte versuche es erneut.",
   "auiCoinJoin": "Dem AU-Mitgliederclub beitreten",
   "auiCoinHoldGives": "Mit 0,001 AU zahlst du 0,05 % Gebühr",
   "auiCoinMember": "Mitglied",

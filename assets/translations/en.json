@@ -1281,6 +1281,8 @@
   "auiInstallAlreadyTitle": "AuTrade is already installed",
   "auiInstallAlreadyBody": "AuTrade is already installed on this device. Open it from your apps, or with the \"Open in app\" button in the browser's address bar.",
   "auiInstallAlreadyHint": "If the address bar shows \"Open in app\", AuTrade is already installed. Click it to open the app.",
+  "auiLogsSaved": "The log file was saved to your Downloads folder.",
+  "auiLogsSaveFailed": "The log file could not be saved. Please try again.",
   "auiCoinJoin": "Join the AU members club",
   "auiCoinHoldGives": "Hold 0.001 AU to pay a 0.05% fee",
   "auiCoinMember": "Member",

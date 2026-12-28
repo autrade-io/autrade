@@ -1283,6 +1283,8 @@
   "auiInstallAlreadyTitle": "⁦AuTrade⁩ כבר מותקן",
   "auiInstallAlreadyBody": "⁦AuTrade⁩ כבר מותקן במכשיר הזה. פותחים אותו מרשימת האפליקציות, או בלחצן \"פתח ביישום\" שבשורת הכתובת של הדפדפן.",
   "auiInstallAlreadyHint": "אם בשורת הכתובת מופיע \"פתח ביישום\", ⁦AuTrade⁩ כבר מותקן. לוחצים עליו כדי לפתוח את האפליקציה.",
+  "auiLogsSaved": "קובץ היומנים נשמר בתיקיית ההורדות.",
+  "auiLogsSaveFailed": "לא ניתן היה לשמור את קובץ היומנים. נסו שוב.",
   "auiCoinJoin": "להצטרף למועדון חברי ⁦AU⁩",
   "auiCoinHoldGives": "עם ⁦0.001 AU⁩ העמלה היא 0.05%",
   "auiCoinMember": "חבר מועדון",

@@ -1281,6 +1281,8 @@
   "auiInstallAlreadyTitle": "AuTrade est déjà installé",
   "auiInstallAlreadyBody": "AuTrade est déjà installé sur cet appareil. Ouvrez-le depuis vos applications, ou avec le bouton « Ouvrir dans l'application » de la barre d'adresse du navigateur.",
   "auiInstallAlreadyHint": "Si la barre d'adresse affiche « Ouvrir dans l'application », AuTrade est déjà installé. Cliquez dessus pour ouvrir l'app.",
+  "auiLogsSaved": "Le fichier journal a été enregistré dans votre dossier Téléchargements.",
+  "auiLogsSaveFailed": "Le fichier journal n'a pas pu être enregistré. Veuillez réessayer.",
   "auiCoinJoin": "Rejoindre le club des membres AU",
   "auiCoinHoldGives": "Avec 0,001 AU, tes frais passent à 0,05 %",
   "auiCoinMember": "Membre",

@@ -120,9 +120,11 @@ class FileLoaderWeb implements FileLoader {
       final compressedBlob = await compressedResponse.blob().toDart;
       final url = web.URL.createObjectURL(compressedBlob);
 
+      // AuTrade: the file is gzip, so it ends in .gz (it was named .zip,
+      // which made it fail to open as a zip file).
       final anchor = web.HTMLAnchorElement()
         ..href = url
-        ..download = '$fileNameWithExt.zip'
+        ..download = '$fileNameWithExt.gz'
         ..style.display = 'none';
 
       web.document.body?.append(anchor);
@@ -130,9 +132,15 @@ class FileLoaderWeb implements FileLoader {
         ..click()
         ..remove();
 
-      web.URL.revokeObjectURL(url);
+      // Revoke a little later, so the browser has started the download.
+      Future<void>.delayed(
+        const Duration(seconds: 30),
+        () => web.URL.revokeObjectURL(url),
+      );
     } catch (e) {
       log('Error compressing and saving file: $e').ignore();
+      // AuTrade: the screen says the file was not saved.
+      rethrow;
     }
   }
 
