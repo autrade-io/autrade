@@ -194,6 +194,7 @@ class Engine:
     """The local swap engine's RPC (127.0.0.1 only). Password from kdf.json."""
 
     def __init__(self, conf_path):
+        """Reads the engine's RPC port and password from conf_path."""
         conf = json.load(open(conf_path))
         self.url = f"http://127.0.0.1:{conf['rpcport']}/"
         self.userpass = conf["rpc_password"]
@@ -267,6 +268,7 @@ def prices():
 
 
 def load_state():
+    """The guard's saved state, or an empty one."""
     try:
         return json.load(open(STATE))
     except Exception:
@@ -274,6 +276,7 @@ def load_state():
 
 
 def save_state(s):
+    """Saves the guard's state; a temporary file and a rename keep it whole."""
     tmp = STATE + ".tmp"
     with open(tmp, "w") as f:
         json.dump(s, f, indent=2)

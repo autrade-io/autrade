@@ -20,6 +20,7 @@ checks = 0
 
 
 def ok(cond, what):
+    """Counts one check and stops the run with a message when cond is false."""
     global checks
     checks += 1
     if not cond:
@@ -86,14 +87,19 @@ ok(g.same_offers(None, None) and not g.same_offers(a, None), "None handling")
 # ---- full passes with a fake engine and fake network
 class FakeEngine:
     def __init__(self, path):
+        """Ignores the config path; records the calls made."""
         self.calls = []
     def balance(self, coin):
+        """The test balance of coin and a fixed address."""
         return BAL[coin], "0x1111111111111111111111111111111111111111"
     def enable_coins(self, nodes):
+        """Records that coins were enabled."""
         self.calls.append("enable")
     def stop_bot(self):
+        """Records a stop and marks the bot stopped."""
         CALLS.append("stop"); RUNNING[0] = False
     def start_bot(self, config):
+        """Records a start; answers running when the bot already runs."""
         CALLS.append("start")
         if RUNNING[0]:
             return "running"
