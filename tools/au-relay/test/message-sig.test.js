@@ -63,7 +63,7 @@ async function withRelay(fn) {
   const rpc = new AuRpcClient({ host: "127.0.0.1", port: node.port, user: node.user, pass: node.pass });
   const clock = { t: 1_800_000_000 };
   const relay = new AuRelay({ rpc, key: { kid: "t", secretKeyHex: bytesToHex(secp256k1.utils.randomSecretKey()) }, options: { balanceCacheSec: 0, addressRequestsPerMinute: 1000 }, now: () => clock.t });
-  const server = createRelayServer(relay, { perMinute: 1000, checksPerMinute: 1000 });
+  const server = createRelayServer(relay, { perMinute: 1000, checksPerMinute: 1000, challengesPerMinute: 1000 });
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
   const base = `http://127.0.0.1:${server.address().port}`;
   const post = async (path, body) => {

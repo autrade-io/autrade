@@ -255,7 +255,7 @@ test("over HTTP: sign with a restore entry, restore on a new device, renew there
   const { createRelayServer } = await import("../src/server.js");
   const clock = { t: 1_900_000_000 };
   const relay = makeRelay(new MemoryVouchStore({ hashKey: HASH_KEY }), clock);
-  const server = createRelayServer(relay, { perMinute: 1000, checksPerMinute: 1000 });
+  const server = createRelayServer(relay, { perMinute: 1000, checksPerMinute: 1000, challengesPerMinute: 1000 });
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
   const base = `http://127.0.0.1:${server.address().port}`;
   const post = async (path, body) => {

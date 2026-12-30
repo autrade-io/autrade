@@ -2,7 +2,7 @@
 // The text an AU holder signs with their AU wallet's "Sign message"
 // (signmessage). It names AuTrade, AU mainnet, the address, the taker's
 // swap key and an expiry, so a signature cannot be reused for anything else.
-import { randomBytes } from "node:crypto";
+import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { normalizeTakerKey } from "./attestation.js";
 
 export const CHALLENGE_PREFIX = "AuTrade.io fee discount proof v1";
@@ -67,61 +67,137 @@ export function parseChallengeText(text) {
   return { ok: true, fields };
 }
 
+/** Longest challenge id accepted (an issued id is about 400 characters). */
+const MAX_ID_LENGTH = 1024;
+
+/** base64url text of a Buffer or string. */
+const b64u = (v) => Buffer.from(v).toString("base64url");
+
 /**
- * In-memory, single-use challenge store. A challenge can be redeemed once,
- * and only before it expires. Restarting the relay forgets all challenges,
- * which is safe: users just ask for a new one.
+ * Single-use challenges that the relay does not keep while they are open.
+ *
+ * The challenge id carries the challenge text itself and an HMAC-SHA256 of
+ * it, made with a key only the relay knows. So issuing a challenge stores
+ * nothing, and no number of open challenges can fill the relay or make it
+ * answer BUSY. A challenge is marked as used only after its signature was
+ * checked, so only someone who holds an AU address's key can add to that
+ * list. The list keeps a used challenge until it expires; if it ever grows
+ * past maxUsed, the oldest entries make way (a challenge's signature is seen
+ * only by its signer and the relay, so this costs nothing in practice).
  */
 export class ChallengeStore {
   /**
    * @param {object} [opts] ttlSec: challenge lifetime (default 300 s);
-   *   maxOpen: most open challenges at once (default 10000).
+   *   secret: HMAC key (Buffer, at least 32 bytes; default a random key, so
+   *   challenges then end with a restart); maxUsed: most used challenges kept
+   *   (default 100000).
    */
-  constructor({ ttlSec = 300, maxOpen = 10000 } = {}) {
+  constructor({ ttlSec = 300, secret = null, maxUsed = 100000 } = {}) {
     this.ttlSec = ttlSec;
-    this.maxOpen = maxOpen;
-    this.open = new Map();
+    this.maxUsed = maxUsed;
+    this.secret = secret && secret.length >= 32 ? Buffer.from(secret) : randomBytes(32);
+    this.used = new Map(); // nonce -> expiresAt, oldest first
   }
 
   /**
-   * Creates a new challenge with a random id and nonce.
+   * The HMAC of a challenge text.
+   * @param {string} text Challenge text.
+   * @returns {Buffer} 32 bytes.
+   */
+  #mac(text) {
+    return createHmac("sha256", this.secret).update("autrade-challenge-v1\0").update(text).digest();
+  }
+
+  /**
+   * Creates a new challenge with a random nonce. Stores nothing.
    * @param {object} req address, takerKey and nowSec (unix seconds).
    * @returns {{challengeId: string, message: string, expiresAt: number}}
-   * @throws {Error} With code BUSY when maxOpen challenges are open, or a plain
-   *   Error when takerKey is not a valid compressed public key.
+   * @throws {Error} A plain Error when takerKey is not a valid compressed public key.
    */
   issue({ address, takerKey, nowSec }) {
-    this.sweep(nowSec);
-    if (this.open.size >= this.maxOpen) throw Object.assign(new Error("Too many open challenges."), { code: "BUSY" });
-    const id = randomBytes(16).toString("hex");
     const nonce = randomBytes(16).toString("hex");
     const issuedAt = nowSec;
     const expiresAt = nowSec + this.ttlSec;
     const text = buildChallengeText({ address, takerKey: normalizeTakerKey(takerKey), nonce, issuedAt, expiresAt });
-    this.open.set(id, { id, text, address, expiresAt });
-    return { challengeId: id, message: text, expiresAt };
+    return { challengeId: `${b64u(text)}.${b64u(this.#mac(text))}`, message: text, expiresAt };
   }
 
   /**
-   * Removes the challenge and returns it, or a reason. One try per challenge.
+   * Checks a challenge id without using it up: its HMAC, its text, that it
+   * has not expired and that it was not used.
    * @param {string} id Challenge id from issue().
    * @param {number} nowSec Current unix time.
-   * @returns {{ok: boolean, reason?: string, rec?: object}} reason is
-   *   UNKNOWN_OR_USED_CHALLENGE or CHALLENGE_EXPIRED.
+   * @returns {{ok: boolean, reason?: string, rec?: object}} rec holds text,
+   *   address, nonce and expiresAt. reason is UNKNOWN_OR_USED_CHALLENGE or
+   *   CHALLENGE_EXPIRED.
    */
-  take(id, nowSec) {
-    const rec = typeof id === "string" ? this.open.get(id) : undefined;
-    if (!rec) return { ok: false, reason: "UNKNOWN_OR_USED_CHALLENGE" };
-    this.open.delete(id);
-    if (nowSec >= rec.expiresAt) return { ok: false, reason: "CHALLENGE_EXPIRED" };
-    return { ok: true, rec };
+  check(id, nowSec) {
+    const unknown = { ok: false, reason: "UNKNOWN_OR_USED_CHALLENGE" };
+    if (typeof id !== "string" || id.length > MAX_ID_LENGTH) return unknown;
+    const parts = id.split(".");
+    if (parts.length !== 2 || !/^[A-Za-z0-9_-]+$/.test(parts[0]) || !/^[A-Za-z0-9_-]{43}$/.test(parts[1])) return unknown;
+    const text = Buffer.from(parts[0], "base64url").toString("utf8");
+    const given = Buffer.from(parts[1], "base64url");
+    const want = this.#mac(text);
+    if (given.length !== want.length || !timingSafeEqual(given, want)) return unknown;
+    // Only the relay can make a valid HMAC, so the text is the relay's own;
+    // parse it anyway so a key change can never let a strange text through.
+    const parsed = parseChallengeText(text);
+    if (!parsed.ok) return unknown;
+    const { address, nonce, expiresAt } = parsed.fields;
+    if (nowSec >= expiresAt) return { ok: false, reason: "CHALLENGE_EXPIRED" };
+    if (this.used.has(nonce)) return unknown;
+    return { ok: true, rec: { id, text, address, nonce, expiresAt } };
   }
 
   /**
-   * Drops expired challenges.
+   * Marks a checked challenge as used. Call it once its signature is good.
+   * @param {object} rec From check().
+   * @param {number} nowSec Current unix time.
+   * @returns {boolean} False when it was used meanwhile (two requests at once).
+   */
+  claim(rec, nowSec) {
+    if (this.used.has(rec.nonce)) return false;
+    // Drop expired entries from the oldest end; a full pass only when full.
+    for (const [nonce, exp] of this.used) { if (nowSec < exp) break; this.used.delete(nonce); }
+    if (this.used.size >= this.maxUsed) this.sweep(nowSec);
+    while (this.used.size >= this.maxUsed) this.used.delete(this.used.keys().next().value);
+    this.used.set(rec.nonce, rec.expiresAt);
+    return true;
+  }
+
+  /**
+   * Makes a claimed challenge usable again, when the node could not answer,
+   * so its holder can retry without signing again.
+   * @param {object} rec From check().
+   */
+  release(rec) {
+    this.used.delete(rec.nonce);
+  }
+
+  /**
+   * check() and claim() in one step.
+   * @param {string} id Challenge id from issue().
+   * @param {number} nowSec Current unix time.
+   * @returns {{ok: boolean, reason?: string, rec?: object}}
+   */
+  take(id, nowSec) {
+    const r = this.check(id, nowSec);
+    if (!r.ok) return r;
+    if (!this.claim(r.rec, nowSec)) return { ok: false, reason: "UNKNOWN_OR_USED_CHALLENGE" };
+    return r;
+  }
+
+  /** @returns {number} Used challenges the store still keeps (open ones are never kept). */
+  storedCount() {
+    return this.used.size;
+  }
+
+  /**
+   * Drops used challenges that have expired.
    * @param {number} nowSec Current unix time.
    */
   sweep(nowSec) {
-    for (const [id, rec] of this.open) if (nowSec >= rec.expiresAt) this.open.delete(id);
+    for (const [nonce, exp] of this.used) if (nowSec >= exp) this.used.delete(nonce);
   }
 }

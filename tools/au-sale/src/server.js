@@ -36,15 +36,47 @@ export class IpLimiter {
 }
 
 /**
- * The key a per-IP limit counts by: the IPv4 address, or the first four
- * groups of an IPv6 address as written (a /64).
- * @param {string} ip Socket address.
- * @returns {string}
+ * The key a per-IP limit counts by. IPv4 counts per address; IPv6 per /64,
+ * because one home or server usually gets a whole /64 and can rotate inside
+ * it. Short IPv6 forms such as 2001:db8::1 are expanded first, so every
+ * address of one /64 counts together. (Same as the AU relay's ipBucket.)
+ * @param {string} ip Client IP address.
+ * @returns {string} IPv4 address, or the IPv6 /64 prefix such as "2001:db8:0:1::/64".
  */
 export function ipBucket(ip) {
-  const s = String(ip || "").replace(/^::ffff:/, "");
-  if (!s.includes(":")) return s;
-  return s.split(":").slice(0, 4).join(":") + "::/64";
+  let a = String(ip || "?");
+  if (a.startsWith("::ffff:") && a.includes(".")) return a.slice(7); // IPv4 in IPv6 form
+  if (!a.includes(":")) return a;
+  a = a.split("%")[0];
+  const [head, tail = ""] = a.split("::");
+  const h = head ? head.split(":") : [];
+  const t = tail ? tail.split(":") : [];
+  const groups = [...h, ...Array(Math.max(0, 8 - h.length - t.length)).fill("0"), ...t];
+  return groups.slice(0, 4).map((g) => parseInt(g || "0", 16).toString(16)).join(":") + "::/64";
+}
+
+// When the sale sits behind a reverse proxy on the same machine (nginx on
+// btc1), every request arrives from 127.0.0.1, so per-IP limits would count
+// all customers as one: 5 new orders an hour for everyone together. With
+// trustProxy, a request that comes from this machine's loopback address is
+// counted by the X-Real-IP header the proxy sets. A request from anywhere
+// else is always counted by its own address, and a missing or malformed
+// header falls back to the socket address. (Same rule as the AU relay.)
+const LOOPBACK = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
+const IP_SHAPE = /^(?:\d{1,3}(?:\.\d{1,3}){3}|[0-9a-fA-F:]{2,39})$/;
+/**
+ * The client address a request is counted by (see the note above).
+ * @param {http.IncomingMessage} req
+ * @param {boolean} trustProxy Read X-Real-IP for requests from loopback.
+ * @returns {string} IP address. Used only for in-memory limits; never logged.
+ */
+export function clientIp(req, trustProxy) {
+  const sock = req.socket.remoteAddress;
+  if (!trustProxy || !LOOPBACK.has(sock)) return sock;
+  const h = req.headers["x-real-ip"];
+  if (typeof h !== "string") return sock;
+  const v = h.trim();
+  return IP_SHAPE.test(v) ? v : sock;
 }
 
 /**
@@ -53,10 +85,11 @@ export function ipBucket(ip) {
  * Errors come back as {error: code}; unexpected errors as SERVICE_ERROR.
  * @param {AuSale} sale Sale logic.
  * @param {object} [opts] allowedOrigins, ordersPerHour (default 5),
- *   requestsPerMinute (default 60) and demoPay (adds POST /demo/pay; demo only).
+ *   requestsPerMinute (default 60), trustProxy (default false; see
+ *   clientIp) and demoPay (adds POST /demo/pay; demo only).
  * @returns {http.Server} Not yet listening.
  */
-export function createSaleServer(sale, { allowedOrigins = [], ordersPerHour = 5, requestsPerMinute = 60, demoPay = null } = {}) {
+export function createSaleServer(sale, { allowedOrigins = [], ordersPerHour = 5, requestsPerMinute = 60, trustProxy = false, demoPay = null } = {}) {
   const orderLimiter = new IpLimiter({ limit: ordersPerHour, windowMs: 3600000 });
   const reqLimiter = new IpLimiter({ limit: requestsPerMinute, windowMs: 60000 });
   return http.createServer(async (req, res) => {
@@ -69,7 +102,7 @@ export function createSaleServer(sale, { allowedOrigins = [], ordersPerHour = 5,
     const send = (status, obj) => { res.writeHead(status, headers); res.end(JSON.stringify(obj)); };
     try {
       if (req.method === "OPTIONS") { res.writeHead(204, headers); res.end(); return; }
-      const ip = ipBucket(req.socket.remoteAddress);
+      const ip = ipBucket(clientIp(req, trustProxy));
       if (!reqLimiter.allow(ip)) throw new SaleError("RATE_LIMITED", 429);
       const url = new URL(req.url, "http://sale.local");
       if (req.method === "GET" && url.pathname === "/health") return send(200, { ok: true });
@@ -147,7 +180,12 @@ async function main() {
     log: (m) => console.log(new Date().toISOString(), m)
   });
   await sale.syncBtc(); // orders wait until the BTC height is known
-  const server = createSaleServer(sale, { allowedOrigins: (env.AUTRADE_SALE_ORIGINS || "").split(",").filter(Boolean) });
+  const server = createSaleServer(sale, {
+    allowedOrigins: (env.AUTRADE_SALE_ORIGINS || "").split(",").filter(Boolean),
+    // Set AUTRADE_SALE_TRUST_PROXY=1 when nginx on the same machine forwards
+    // to the sale, so each customer is counted by their own address.
+    trustProxy: env.AUTRADE_SALE_TRUST_PROXY === "1"
+  });
   const port = Number(env.AUTRADE_SALE_PORT || 8788);
   server.listen(port, env.AUTRADE_SALE_BIND || "127.0.0.1", () => console.log(`AU sale on ${port}: open=${sale.opt.saleOpen} send=${sendMode} network=${sale.opt.btcNetwork}`));
   // One sale round; errors are logged and the next round still runs.

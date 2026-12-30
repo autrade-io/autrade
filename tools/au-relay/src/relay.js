@@ -2,7 +2,7 @@
 // The relay's logic, without HTTP. server.js wraps it.
 import { ChallengeStore, parseChallengeText } from "./challenge.js";
 import { checkAuBalance } from "./au-balance.js";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { ALG, auRefFor, auRefKeyFor, normalizeTakerKey, publicKeyHexFromSecret, signAttestation } from "./attestation.js";
 import { decimalAuToBaseUnits } from "./au-rpc-client.js";
 import { MemoryVouchStore } from "./vouch-store.js";
@@ -23,7 +23,13 @@ export const DEFAULTS = Object.freeze({
   // A discount may last a few minutes after AU moves; this leans toward
   // protecting the node.
   balanceCacheSec: 300,
-  // Requests that name one AU address, from all callers together.
+  // Per minute and per AU address, from all callers together. Each kind of
+  // request counts on its own, and only after it shows it may: an attest
+  // only once its signature is good, a renew or unlink only with the link's
+  // token (counted per link). So nobody who lacks the AU key or the link
+  // token can use up the limit the address's holder relies on. The
+  // read-only balance has its own count. Challenges are not counted per
+  // address: they cost the relay nothing (see challenge.js).
   addressRequestsPerMinute: 12,
   // Node checks at once, and how many may wait; the rest get BUSY.
   maxConcurrentNodeChecks: 4,
@@ -31,6 +37,10 @@ export const DEFAULTS = Object.freeze({
   // Node checks per minute from all callers together, so many IP addresses
   // or many AU addresses cannot overload the node.
   nodeChecksPerMinute: 120,
+  // A separate node budget for renewals of linked wallets, so requests that
+  // anyone can send (balance, new proofs) cannot use up what linked wallets
+  // need to keep their discount.
+  renewNodeChecksPerMinute: 120,
   // P2PKH version byte for the local signature check (AU mainnet: 0).
   p2pkhVersion: AU_P2PKH_VERSION
 });
@@ -114,7 +124,12 @@ export class AuRelay {
     this.opt = { ...DEFAULTS, ...options };
     this.minBaseUnits = decimalAuToBaseUnits(this.opt.minAu);
     this.now = now;
-    this.challenges = new ChallengeStore({ ttlSec: this.opt.challengeTtlSec });
+    // The challenge HMAC key comes from the relay key, so open challenges
+    // stay good across a restart and differ between relays.
+    this.challenges = new ChallengeStore({
+      ttlSec: this.opt.challengeTtlSec,
+      secret: createHash("sha256").update("autrade-challenge-key\n").update(Buffer.from(key.secretKeyHex, "hex")).digest()
+    });
     // Pass a SqliteVouchStore in production so the daily limit survives restarts.
     this.vouchStore = vouchStore || new MemoryVouchStore();
     this.addressLimiter = new SlidingWindowLimiter({ limit: this.opt.addressRequestsPerMinute, windowMs: 60000 });
@@ -124,26 +139,32 @@ export class AuRelay {
     // the relay queues them.
     this.scanGate = new ConcurrencyGate({ max: 1, queueMax: this.opt.nodeQueueMax });
     this.nodeRate = new SlidingWindowLimiter({ limit: this.opt.nodeChecksPerMinute, windowMs: 60000, maxKeys: 1 });
+    this.renewNodeRate = new SlidingWindowLimiter({ limit: this.opt.renewNodeChecksPerMinute, windowMs: 60000, maxKeys: 1 });
   }
 
   /**
-   * Counts one request for an AU address across all callers.
-   * @param {string} address AU address.
+   * Counts one request of one kind for an AU address across all callers.
+   * @param {string} kind attest, balance or link (renew and unlink, which
+   *   also name the taker key).
+   * @param {string} key The address, or the address and taker key for a link.
    * @throws {RelayError} ADDRESS_RATE_LIMITED (429) when over the per-minute limit.
    */
-  #limitAddress(address) {
-    if (!this.addressLimiter.allow(`addr:${address}`, this.now() * 1000)) throw new RelayError("ADDRESS_RATE_LIMITED", 429);
+  #limitAddress(kind, key) {
+    if (!this.addressLimiter.allow(`${kind}:${key}`, this.now() * 1000)) throw new RelayError("ADDRESS_RATE_LIMITED", 429);
   }
 
   /**
    * Runs one node call through the gate; a node that does not answer is a service problem.
    * @param {function(): Promise} task Node call.
+   * @param {string} [budget] "renew" for renewals of a linked wallet, which
+   *   have their own node budget; anything else uses the shared one.
    * @returns {Promise} The task's result.
    * @throws {RelayError} BUSY (503) when over the node rate or queue limit,
    *   NODE_AUTH_FAILED or NODE_UNAVAILABLE (503) when the node fails.
    */
-  async #node(task) {
-    if (!this.nodeRate.allow("all", this.now() * 1000)) throw new RelayError("BUSY", 503);
+  async #node(task, budget = "shared") {
+    const rate = budget === "renew" ? this.renewNodeRate : this.nodeRate;
+    if (!rate.allow("all", this.now() * 1000)) throw new RelayError("BUSY", 503);
     try {
       return await this.nodeGate.run(task);
     } catch (err) {
@@ -155,11 +176,12 @@ export class AuRelay {
 
   /**
    * Balance with the cache and in-flight joining: a burst on one address reaches the node once.
-   * @param {object} req address and optional outpoints [{txid, vout}].
+   * @param {object} req address, optional outpoints [{txid, vout}] and
+   *   budget (see #node).
    * @returns {Promise<object>} checkAuBalance result plus cached and checkedAtMs.
    * @throws {RelayError} From #node when the node cannot answer.
    */
-  #balance({ address, outpoints }) {
+  #balance({ address, outpoints, budget = "shared" }) {
     const opKey = Array.isArray(outpoints) && outpoints.length
       ? outpoints.map((o) => `${String(o && o.txid).toLowerCase()}:${o && o.vout}`).sort().join(",")
       : "scan";
@@ -170,7 +192,7 @@ export class AuRelay {
       minConfirmations: this.opt.minConfirmations,
       coinbaseMaturity: this.opt.coinbaseMaturity,
       expectedChain: this.opt.expectedChain
-    })));
+    }), budget));
   }
 
   /**
@@ -221,19 +243,15 @@ export class AuRelay {
    * Issues a challenge for an AU address and a taker key.
    * @param {object} req address (base58, 25-40 characters) and takerKey.
    * @returns {{challengeId: string, message: string, expiresAt: number}}
-   * @throws {RelayError} BAD_TAKER_KEY, BAD_ADDRESS, ADDRESS_RATE_LIMITED or BUSY.
+   * @throws {RelayError} BAD_TAKER_KEY or BAD_ADDRESS.
    */
   createChallenge({ address, takerKey }) {
     let tk;
     try { tk = normalizeTakerKey(takerKey); } catch { throw new RelayError("BAD_TAKER_KEY"); }
     if (typeof address !== "string" || !/^[1-9A-HJ-NP-Za-km-z]{25,40}$/.test(address)) throw new RelayError("BAD_ADDRESS");
-    this.#limitAddress(address);
-    try {
-      return this.challenges.issue({ address, takerKey: tk, nowSec: this.now() });
-    } catch (err) {
-      if (err.code === "BUSY") throw new RelayError("BUSY", 503);
-      throw err;
-    }
+    // Not counted per address: a challenge stores nothing and proves
+    // nothing, so a flood of them cannot block the address's holder.
+    return this.challenges.issue({ address, takerKey: tk, nowSec: this.now() });
   }
 
   /**
@@ -251,18 +269,17 @@ export class AuRelay {
   async attest({ challengeId, signature, outpoints = null, previousLinkToken = null, restoreId = null, restoreBox = null }) {
     const nowSec = this.now();
     if (typeof signature !== "string" || signature.length < 80 || signature.length > 120) throw new RelayError("BAD_SIGNATURE_FORMAT");
-    const taken = this.challenges.take(challengeId, nowSec);
+    const taken = this.challenges.check(challengeId, nowSec);
     if (!taken.ok) throw new RelayError(taken.reason);
     const parsed = parseChallengeText(taken.rec.text);
     if (!parsed.ok) throw new RelayError(parsed.reason);
     const { address, takerKey, expiresAt } = parsed.fields;
     if (nowSec >= expiresAt) throw new RelayError("CHALLENGE_EXPIRED");
-    this.#limitAddress(address);
 
     // Checked here first, for both kinds of AurumCoin wallet (see
     // message-sig.js). Only when that says no is the node asked.
     let sigOk = verifySignedMessage(address, signature, taken.rec.text, { version: this.opt.p2pkhVersion });
-    if (!sigOk) try {
+    if (!sigOk) {
       sigOk = await this.#node(async () => {
         try {
           return (await this.rpc.verifyMessage(address, signature, taken.rec.text)) === true;
@@ -274,12 +291,14 @@ export class AuRelay {
           return false;
         }
       });
-    } catch (err) {
-      // The node did not answer: the holder may retry with the same signature.
-      this.challenges.open.set(challengeId, taken.rec);
-      throw err;
     }
+    // If the node did not answer, the error above leaves the challenge
+    // unused, so the holder may retry with the same signature.
     if (!sigOk) throw new RelayError("INVALID_SIGNATURE");
+    // The signature is good: only now does the request count for this
+    // address, and only now is the challenge used up.
+    this.#limitAddress("attest", address);
+    if (!this.challenges.claim(taken.rec, nowSec)) throw new RelayError("UNKNOWN_OR_USED_CHALLENGE");
 
     const limit = this.opt.maxTakerKeysPerAddressPerDay;
     // The daily limit counts new links only; a pair that is already linked
@@ -291,12 +310,12 @@ export class AuRelay {
     try {
       bal = await this.#balance({ address, outpoints });
     } catch (err) {
-      this.challenges.open.set(challengeId, taken.rec); // node problem: retry without signing again
+      this.challenges.release(taken.rec); // node problem: retry without signing again
       throw err;
     }
     if (!bal.ok) {
       // The signature was good, so let the holder retry without signing again.
-      if (errorKind(bal.reason) !== "bad_request") this.challenges.open.set(challengeId, taken.rec);
+      if (errorKind(bal.reason) !== "bad_request") this.challenges.release(taken.rec);
       throw new RelayError(bal.reason, errorKind(bal.reason) === "service_unavailable" ? 503 : 400);
     }
 
@@ -348,10 +367,12 @@ export class AuRelay {
     let tk;
     try { tk = normalizeTakerKey(takerKey); } catch { throw new RelayError("BAD_TAKER_KEY"); }
     if (typeof address !== "string" || !/^[1-9A-HJ-NP-Za-km-z]{25,40}$/.test(address)) throw new RelayError("BAD_ADDRESS");
-    this.#limitAddress(address);
     const tokenState = this.vouchStore.checkToken({ address, takerKey: tk, token: linkToken });
     if (tokenState === "not_linked" || tokenState === "bad_token") throw new RelayError("NOT_LINKED", 404);
-    const bal = await this.#balance({ address, outpoints });
+    // Counted per link, and only with the link's token, so a request
+    // without it cannot use up the link's renewals.
+    this.#limitAddress("link", `${address}|${tk}`);
+    const bal = await this.#balance({ address, outpoints, budget: "renew" });
     if (!bal.ok) throw new RelayError(bal.reason, errorKind(bal.reason) === "service_unavailable" ? 503 : 400);
     // Look again: while this request waited for the node, a new signature
     // may have replaced this link, or another renew may have given it a
@@ -401,7 +422,9 @@ export class AuRelay {
    */
   async balance({ address, outpoints = null }) {
     if (typeof address !== "string" || !/^[1-9A-HJ-NP-Za-km-z]{25,40}$/.test(address)) throw new RelayError("BAD_ADDRESS");
-    this.#limitAddress(address);
+    // Its own count per address: anyone may ask, so it never shares a
+    // count with the holder's own requests.
+    this.#limitAddress("balance", address);
     const bal = await this.#balance({ address, outpoints });
     if (!bal.ok) throw new RelayError(bal.reason, errorKind(bal.reason) === "service_unavailable" ? 503 : 400);
     // Formats base units as an AU decimal string without trailing zeros.
@@ -440,9 +463,9 @@ export class AuRelay {
     let tk;
     try { tk = normalizeTakerKey(takerKey); } catch { throw new RelayError("BAD_TAKER_KEY"); }
     if (typeof address !== "string" || !/^[1-9A-HJ-NP-Za-km-z]{25,40}$/.test(address)) throw new RelayError("BAD_ADDRESS");
-    this.#limitAddress(address);
     const tokenState = this.vouchStore.checkToken({ address, takerKey: tk, token: linkToken });
     if (tokenState !== "ok" && tokenState !== "no_token") return { unlinked: false };
+    this.#limitAddress("link", `${address}|${tk}`);
     return { unlinked: this.vouchStore.removeLink({ address, takerKey: tk }) };
   }
 
