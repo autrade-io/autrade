@@ -25,12 +25,17 @@ Windows 10 and 11):
 
 ```powershell
 Invoke-WebRequest https://autrade.io/release-key.txt -OutFile release-key.txt
-Get-Content SHA256SUMS -Raw | ssh-keygen -Y verify -f release-key.txt -I AuTrade-release -n autrade-release -s SHA256SUMS.sig
+cmd /c "ssh-keygen -Y verify -f release-key.txt -I AuTrade-release -n autrade-release -s SHA256SUMS.sig < SHA256SUMS"
 Get-Content SHA256SUMS | ForEach-Object { $h, $f = $_ -split '  ', 2; if ((Get-FileHash $f -Algorithm SHA256).Hash -ne $h.ToUpper()) { "MISMATCH $f" } }
 ```
 
-The first command prints `Good "autrade-release" signature`, and the second
-prints nothing when every file matches.
+The `ssh-keygen` line prints `Good "autrade-release" signature`, and the last
+line prints nothing when every file matches.
+
+The signature line runs through `cmd /c` on purpose: a PowerShell pipe
+(`Get-Content SHA256SUMS | ssh-keygen ...`) can change the file's bytes on
+the way (line endings, text encoding), and then a good signature fails with
+"incorrect signature". `cmd`'s `<` hands `ssh-keygen` the file exactly as it is.
 
 ## In the app
 
