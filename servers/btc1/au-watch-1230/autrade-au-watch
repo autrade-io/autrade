@@ -14,6 +14,11 @@ What counts as a problem:
              they had when they connected (startingheight), and the
              reference explorers in the settings
   no_peers   the node answers but has no connections
+  no_au_peers the node has connections, but none is an AurumCoin node (user
+             agent /Aurum:.../). AurumCoin uses the same network bytes as
+             Bitcoin, so Bitcoin nodes can connect and fill every slot
+             (Dec 30: all 10 peers were Bitcoin nodes for 3.5 days).
+Only AurumCoin peers count for the heights taken from peers.
 AU blocks can be hours apart, so "no new block for a while" is not a problem.
 
 Alerts: one mail per problem once it has lasted no_answer_minutes or
@@ -104,9 +109,10 @@ def reference_height(url, timeout=15):
 
 def observe(cfg, password):
     """Collects what the checks need. Returns a dict: answer (bool), error,
-    height, headers, peers, peers_headers, peers_start_median, references."""
+    height, headers, peers, au_peers, peers_headers, peers_start_median,
+    references. Peer heights come from AurumCoin peers only."""
     obs = {"answer": False, "error": None, "height": None, "headers": None, "peers": None,
-           "peers_headers": None, "peers_start_median": None, "references": []}
+           "au_peers": None, "peers_headers": None, "peers_start_median": None, "references": []}
     try:
         info = rpc(cfg, password, "getblockchaininfo")
         obs.update(answer=True, height=int(info["blocks"]), headers=int(info["headers"]))
@@ -116,6 +122,8 @@ def observe(cfg, password):
         try:
             peers = rpc(cfg, password, "getpeerinfo")
             obs["peers"] = len(peers)
+            peers = [p for p in peers if is_au_peer(p)]
+            obs["au_peers"] = len(peers)
             sh = [p.get("synced_headers", -1) for p in peers if isinstance(p.get("synced_headers"), int)]
             st = [p.get("startingheight", -1) for p in peers if isinstance(p.get("startingheight"), int)]
             obs["peers_headers"] = max(sh) if sh and max(sh) > 0 else None
@@ -125,6 +133,11 @@ def observe(cfg, password):
             pass
     obs["references"] = [reference_height(u) for u in cfg.get("reference_urls", [])]
     return obs
+
+
+def is_au_peer(peer):
+    """True for a peer whose user agent says it is an AurumCoin node."""
+    return str(peer.get("subver", "")).lower().startswith("/aurum:")
 
 
 def network_best(obs):
@@ -145,7 +158,10 @@ def condition(obs, cfg):
         return "behind", f"our node is at block {obs['height']}, the network is at {best} ({best - obs['height']} behind)"
     if obs.get("peers") == 0:
         return "no_peers", f"the node is at block {obs['height']} with no connections"
-    return "ok", f"block {obs['height']}, {obs.get('peers')} peers"
+    if obs.get("peers") and obs.get("au_peers") == 0:
+        return "no_au_peers", (f"the node is at block {obs['height']} with {obs['peers']} connections, "
+                               "none of them an AurumCoin node")
+    return "ok", f"block {obs['height']}, {obs.get('au_peers')} AurumCoin peers of {obs.get('peers')}"
 
 
 def evaluate(prev, kind, detail, now, cfg):
@@ -167,7 +183,8 @@ def evaluate(prev, kind, detail, now, cfg):
     wait = cfg["no_answer_minutes"] if s["problem"] == "no_answer" and kind == "no_answer" else cfg["problem_minutes"]
     if not s.get("alerted") and now - s["since"] >= wait * 60:
         mins = int((now - s["since"]) / 60)
-        what = {"no_answer": "is not answering", "behind": "is behind the network", "no_peers": "has no connections"}[kind]
+        what = {"no_answer": "is not answering", "behind": "is behind the network", "no_peers": "has no connections",
+                "no_au_peers": "has no AurumCoin peers"}[kind]
         text = (f"The AurumCoin node on btc1 {what} (for about {mins} minutes): {detail}.\n\n"
                 "While this lasts, the AU discount check may give users the normal fee, and the explorer stops updating.\n"
                 "Check on btc1: sudo autrade-btc1-status\n"

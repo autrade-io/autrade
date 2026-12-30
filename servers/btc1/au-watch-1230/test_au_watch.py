@@ -19,15 +19,17 @@ w = importlib.util.module_from_spec(spec)
 loader.exec_module(w)
 
 FAILS = []
+COUNT = [0]
 
 
 def ok(cond, name):
+    COUNT[0] += 1
     print(("  ok   " if cond else "  FAIL ") + name)
     if not cond:
         FAILS.append(name)
 
 
-NODE = {"blocks": 100, "headers": 100, "peers": [{"synced_headers": 100, "startingheight": 100}], "hang": 0}
+NODE = {"blocks": 100, "headers": 100, "peers": [{"synced_headers": 100, "startingheight": 100, "subver": "/Aurum:32.1.0/"}], "hang": 0}
 SENT = []
 REPORT_STATUS = [200]
 
@@ -89,21 +91,31 @@ print("conditions")
 ok(w.condition(w.observe(cfg, "x"), cfg)[0] == "ok", "all sources agree -> ok")
 NODE["headers"] = 101
 ok(w.condition(w.observe(cfg, "x"), cfg)[0] == "behind", "own headers ahead of blocks -> behind")
-NODE["headers"] = 100; NODE["peers"] = [{"synced_headers": 101, "startingheight": 100}]
+NODE["headers"] = 100; NODE["peers"] = [{"synced_headers": 101, "startingheight": 100, "subver": "/Aurum:32.1.0/"}]
 ok(w.condition(w.observe(cfg, "x"), cfg)[0] == "behind", "a peer sent a newer header -> behind")
-NODE["peers"] = [{"synced_headers": -1, "startingheight": 100}, {"synced_headers": -1, "startingheight": 100},
-                 {"synced_headers": -1, "startingheight": 9999999}]
+NODE["peers"] = [{"synced_headers": -1, "startingheight": 100, "subver": "/Aurum:32.1.0/"}, {"synced_headers": -1, "startingheight": 100, "subver": "/Aurum:32.1.0/"},
+                 {"synced_headers": -1, "startingheight": 9999999, "subver": "/Aurum:32.1.0/"}]
 ok(w.condition(w.observe(cfg, "x"), cfg)[0] == "ok", "one peer claiming a huge height does not count (median)")
-NODE["peers"] = [{"synced_headers": 100, "startingheight": 101}, {"synced_headers": 100, "startingheight": 101}]
+NODE["peers"] = [{"synced_headers": 100, "startingheight": 101, "subver": "/Aurum:32.1.0/"}, {"synced_headers": 100, "startingheight": 101, "subver": "/Aurum:32.1.0/"}]
 ok(w.condition(w.observe(cfg, "x"), cfg)[0] == "behind", "most peers started higher -> behind")
-NODE["peers"] = [{"synced_headers": 100, "startingheight": 100}]; REF[0] = 102
+NODE["peers"] = [{"synced_headers": 100, "startingheight": 100, "subver": "/Aurum:32.1.0/"}]; REF[0] = 102
 k, d = w.condition(w.observe(cfg, "x"), cfg)
 ok(k == "behind" and "102" in d and "2 behind" in d, "reference explorer ahead -> behind, with the numbers")
 REF[0] = "not a number"
 ok(w.condition(w.observe(cfg, "x"), cfg)[0] == "ok", "a reference that gives no number is ignored")
+REF[0] = 100; NODE["peers"] = [{"synced_headers": -1, "startingheight": 930000, "subver": "/Satoshi:29.0.0/"}] * 10
+k, d = w.condition(w.observe(cfg, "x"), cfg)
+ok(k == "no_au_peers" and "10 connections" in d, "only Bitcoin peers -> no_au_peers")
+NODE["peers"] = [{"synced_headers": 200, "startingheight": 200, "subver": "/Satoshi:29.0.0/"},
+                 {"synced_headers": 100, "startingheight": 100, "subver": "/Aurum:32.1.0/"}]
+k, d = w.condition(w.observe(cfg, "x"), cfg)
+ok(k == "ok" and "1 AurumCoin peers of 2" in d, "a Bitcoin peer's heights are not counted")
+s, m = w.evaluate({}, "no_au_peers", "y", 0, cfg)
+s, m = w.evaluate(s, "no_au_peers", "y", 20 * 60, cfg)
+ok(m is not None and "no AurumCoin peers" in m[0], "mail after 20 minutes with no AurumCoin peers")
 REF[0] = 100; NODE["peers"] = []
 ok(w.condition(w.observe(cfg, "x"), cfg)[0] == "no_peers", "no connections -> no_peers")
-NODE["peers"] = [{"synced_headers": 100, "startingheight": 100}]; NODE["hang"] = 3
+NODE["peers"] = [{"synced_headers": 100, "startingheight": 100, "subver": "/Aurum:32.1.0/"}]; NODE["hang"] = 3
 t0 = time.time(); k, d = w.condition(w.observe(cfg, "x"), cfg)
 ok(k == "no_answer" and time.time() - t0 < 2.9 + 15, "a node that hangs -> no_answer (" + d + ")")
 NODE["hang"] = 0
@@ -157,5 +169,5 @@ ok(len(SENT) == 2 and "OK again" in SENT[1]["text"] and st["problem"] is None, "
 w.main(["--test-mail"])
 ok(len(SENT) == 3 and "test mail" in SENT[2]["text"], "--test-mail sends one mail")
 
-print(("ALL TESTS PASSED" if not FAILS else f"{len(FAILS)} FAILED: " + ", ".join(FAILS)))
+print((f"ALL {COUNT[0]} TESTS PASSED" if not FAILS else f"{len(FAILS)} FAILED: " + ", ".join(FAILS)))
 sys.exit(1 if FAILS else 0)

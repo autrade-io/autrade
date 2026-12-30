@@ -1,0 +1,13 @@
+# Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
+# AuTrade btc1 (Dec 30): the AurumCoin node may open TCP connections only to
+# AurumCoin's P2P port 11080 (and DNS on 53). AurumCoin uses the same network
+# bytes as Bitcoin, so without this Bitcoin nodes (port 8333) can take every
+# peer slot and leave the node with no AurumCoin peer. Only new connections
+# made by the node's own user are checked; RPC answers and other services
+# (bitcoind, Fulcrum) are not affected.
+table inet autrade_au_peers {
+  chain out {
+    type filter hook output priority filter; policy accept;
+    meta skuid "aurumcoin" meta l4proto tcp ct state new tcp dport != { 11080, 53 } counter reject with tcp reset
+  }
+}

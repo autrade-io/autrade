@@ -1,0 +1,16 @@
+# Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
+[Unit]
+Description=AuTrade: let the AurumCoin node connect only to AurumCoin peers (port 11080)
+Before=aurumcoind.service
+After=nftables.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStartPre=-/usr/sbin/nft delete table inet autrade_au_peers
+ExecStart=/usr/sbin/nft -f /etc/autrade-au-peerfilter.nft
+ExecStop=/usr/sbin/nft delete table inet autrade_au_peers
+
+[Install]
+WantedBy=multi-user.target
+RequiredBy=aurumcoind.service

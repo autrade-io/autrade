@@ -166,7 +166,7 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get update -q
 apt-get -y -q -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold upgrade
 apt-get -y -q install ufw nginx certbot gnupg git curl ca-certificates openssl python3 \
-  iproute2 xz-utils unattended-upgrades jq
+  iproute2 xz-utils unattended-upgrades jq nftables
 if [ -f /var/run/reboot-required ]; then
   fail "Updates need a restart first. Run: sudo reboot   Then log in again and run this script again (nothing is lost)."
 fi
@@ -732,6 +732,18 @@ SystemCallArchitectures=native
 [Install]
 WantedBy=multi-user.target
 UNIT
+  # The node may open connections only to AurumCoin's P2P port (Dec 30):
+  # AurumCoin uses Bitcoin's network bytes, so Bitcoin nodes could otherwise
+  # take every peer slot. See au-peers-1230/autrade-au-peerfilter.nft.
+  if [ -f "$HERE/au-peers-1230/autrade-au-peerfilter.nft" ] && command -v nft >/dev/null; then
+    install -m 0644 "$HERE/au-peers-1230/autrade-au-peerfilter.nft" /etc/autrade-au-peerfilter.nft
+    install -m 0644 "$HERE/au-peers-1230/autrade-au-peerfilter.service" /etc/systemd/system/autrade-au-peerfilter.service
+    systemctl daemon-reload
+    systemctl enable autrade-au-peerfilter.service >/dev/null
+    systemctl restart autrade-au-peerfilter.service || fail "The AurumCoin peer firewall rule did not load. Send me the lines above."
+  else
+    note "AurumCoin peer firewall rule not installed (nft or au-peers-1230 missing)"
+  fi
   systemctl daemon-reload
   systemctl enable aurumcoind.service >/dev/null
   systemctl restart aurumcoind.service
