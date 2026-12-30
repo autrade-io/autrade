@@ -13,8 +13,9 @@ cancelled, and never stays on the book.
 
 **What you need:** your own AuTrade swap engine running on the same machine
 (a native build of [`engine/`](../../engine/), which carries AuTrade's fee
-rules and joins AuTrade's network, netid 7979). A ready-to-run engine download
-is not published yet.
+rules and joins AuTrade's network, netid 7979).
+[`tools/autrade-engine`](../autrade-engine/) sets it up and runs it, with an
+HD wallet that stays on your machine (Linux x86-64 for now).
 
 ## Tools
 

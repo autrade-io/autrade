@@ -1,0 +1,415 @@
+#!/usr/bin/env python3
+# Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
+"""Runs AuTrade's swap engine on your own machine, for you or your AI agent.
+
+    ./autrade-engine init           create a new HD wallet and the engine settings
+    ./autrade-engine init --restore use your own 12 or 24 words instead
+    ./autrade-engine start          start the engine and connect ETH and USDC
+    ./autrade-engine status         engine version, balances and running swaps
+    ./autrade-engine address        your ETH and USDC deposit address (public)
+    ./autrade-engine backup         show your wallet's words (write on paper, never send)
+    ./autrade-engine stop           stop the engine (running swaps go on at next start)
+    ./autrade-engine mcp-config     the settings for AuTrade's MCP server
+
+Everything stays in one folder, ~/.autrade-engine (or AUTRADE_ENGINE_HOME),
+readable only by you. The engine RPC listens on 127.0.0.1 only. Keys and
+words never leave this machine, and this script sends them nowhere.
+
+The engine is AuTrade's build of the swap engine (engine/ in the source):
+AuTrade's fee rules, AuTrade's network (netid 7979, seed1 and seed2.autrade.io).
+Its SHA-256 is checked before every start.
+"""
+import getpass
+import hashlib
+import json
+import os
+import re
+import secrets
+import signal
+import string
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+
+VERSION = "0.1.0"
+KDF_SHA256 = "6a933b7abd403188646b89d45ee7ca3e4b1114b98ac9136ed779194ccb056cf6"
+NETID = 7979
+SEEDNODES = ["seed1.autrade.io", "seed2.autrade.io"]
+DEFAULT_PORT = 7783
+WALLET_NAME = "autrade-agent"
+# Ethereum RPC nodes and swap contracts: the same as the AuTrade web app and bot.
+ETH_NODES = [{"url": "https://ethereum-rpc.publicnode.com"}, {"url": "https://eth.drpc.org"}, {"url": "https://1rpc.io/eth"}]
+SWAP_CONTRACT = "0x61EEC68Cf64d1b31e41EA713356De2563fB6D3F1"
+FALLBACK_SWAP_CONTRACT = "0x24ABE4c71FC658C91313b6552cd40cD808b3Ea80"
+CONFIRMATIONS = 3
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+class Stop(Exception):
+    """A problem the person can fix; printed as STOPPED: message, exit 1."""
+
+
+def home():
+    """The engine folder: AUTRADE_ENGINE_HOME, or ~/.autrade-engine."""
+    return os.path.abspath(os.environ.get("AUTRADE_ENGINE_HOME") or os.path.join(os.path.expanduser("~"), ".autrade-engine"))
+
+
+def paths():
+    """Every file the script uses, by name."""
+    h = home()
+    return {
+        "home": h,
+        "conf": os.path.join(h, "kdf.json"),
+        "userpass": os.path.join(h, "userpass"),
+        "db": os.path.join(h, "db"),
+        "log": os.path.join(h, "kdf.log"),
+        "pid": os.path.join(h, "kdf.pid"),
+        # AUTRADE_KDF_BIN: another engine file (its SHA-256 then goes in
+        # AUTRADE_KDF_SHA256). Without them: ./kdf next to this script.
+        "kdf": os.environ.get("AUTRADE_KDF_BIN") or os.path.join(HERE, "kdf"),
+        "coins": os.path.join(HERE, "coins.json"),
+    }
+
+
+def random_secret(length=40):
+    """A random password that meets the engine's rules: lower and upper case,
+    a digit, a special character, no character three times in a row, and not
+    containing the word "password"."""
+    alphabet = string.ascii_letters + string.digits + "-_.~!"
+    while True:
+        p = "".join(secrets.choice(alphabet) for _ in range(length))
+        if (re.search("[a-z]", p) and re.search("[A-Z]", p) and re.search("[0-9]", p)
+                and re.search("[^A-Za-z0-9]", p) and not re.search(r"(.)\1\1", p) and "password" not in p.lower()):
+            return p
+
+
+def write_private(path, text):
+    """Creates a file only its owner can read (0600). Never overwrites one."""
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w") as f:
+        f.write(text)
+
+
+def replace_private(path, text):
+    """Replaces a 0600 file in one step (write a new file, then rename)."""
+    tmp = path + ".new"
+    if os.path.exists(tmp):
+        os.remove(tmp)
+    write_private(tmp, text)
+    os.replace(tmp, path)
+
+
+def load_conf():
+    """Reads kdf.json, or stops with a hint to run init."""
+    p = paths()
+    if not os.path.exists(p["conf"]):
+        raise Stop("No engine settings yet. Run: ./autrade-engine init")
+    with open(p["conf"]) as f:
+        return json.load(f)
+
+
+def check_words(words):
+    """Checks that a restored phrase looks like 12, 15, 18, 21 or 24 lower-case
+    words. The engine itself checks the BIP39 checksum when it starts."""
+    w = words.split()
+    if len(w) not in (12, 15, 18, 21, 24) or not all(re.fullmatch("[a-z]+", x) for x in w):
+        raise Stop("The words must be 12 to 24 lower-case English words, separated by spaces.")
+    return " ".join(w)
+
+
+def cmd_init(args, read_words=None):
+    """Creates the engine folder and kdf.json once: an HD wallet (BIP44) whose
+    12 words the engine creates at first start and keeps encrypted in db/,
+    a random wallet password, a random RPC password on 127.0.0.1, and
+    AuTrade's network. With --restore, uses words the person types instead.
+    Never overwrites an existing wallet."""
+    p = paths()
+    if os.path.exists(p["conf"]):
+        raise Stop(f"A wallet already exists in {p['home']}. Nothing was changed.")
+    port = DEFAULT_PORT
+    for a in args:
+        if a.startswith("--port="):
+            port = int(a.split("=", 1)[1])
+            if not 1024 <= port <= 65535:
+                raise Stop("The port must be between 1024 and 65535.")
+    restore = "--restore" in args
+    words = None
+    if restore:
+        reader = read_words or (lambda: getpass.getpass("Type your words (they are not shown), then Enter: "))
+        words = check_words(reader())
+    with open(p["coins"]) as f:
+        coins = json.load(f)
+    os.makedirs(p["home"], mode=0o700, exist_ok=True)
+    os.chmod(p["home"], 0o700)
+    os.makedirs(p["db"], mode=0o700, exist_ok=True)
+    rpc_password = random_secret()
+    conf = {
+        "gui": f"autrade-engine-{VERSION}",
+        "netid": NETID,
+        "seednodes": SEEDNODES,
+        "rpcip": "127.0.0.1",
+        "rpcport": port,
+        "rpc_password": rpc_password,
+        "wallet_name": WALLET_NAME,
+        "wallet_password": random_secret(),
+        "enable_hd": True,
+        "dbdir": p["db"],
+        "coins": coins,
+    }
+    if words:
+        conf["passphrase"] = words
+    write_private(p["conf"], json.dumps(conf, indent=2) + "\n")
+    write_private(p["userpass"], rpc_password + "\n")
+    print(f"Created {p['home']} (only you can read it).")
+    print("Next: ./autrade-engine start")
+    if not restore:
+        print("Then: ./autrade-engine backup, and write the words on paper. Without them a lost folder means lost funds.")
+    return 0
+
+
+def rpc(conf, req, timeout=60):
+    """Sends one request to the engine on 127.0.0.1 and returns its JSON
+    answer. The RPC password is added here and never printed."""
+    body = dict(req)
+    body["userpass"] = conf["rpc_password"]
+    url = f"http://127.0.0.1:{conf['rpcport']}/"
+    r = urllib.request.Request(url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    try:
+        with opener.open(r, timeout=timeout) as resp:
+            return json.loads(resp.read().decode())
+    except urllib.error.HTTPError as e:
+        try:
+            return json.loads(e.read().decode())
+        except ValueError:
+            return {"error": f"engine answered HTTP {e.code}"}
+    except (urllib.error.URLError, OSError, ValueError) as e:
+        return {"error": "engine not reachable", "error_type": "EngineUnreachable", "detail": type(e).__name__}
+
+
+def engine_up(conf):
+    """True when the engine answers version."""
+    return "result" in rpc(conf, {"method": "version"}, timeout=5)
+
+
+def sha256_file(path):
+    """SHA-256 of a file, in hex."""
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def run_task(conf, method, params, tries=120, wait=1.0):
+    """Runs an engine task (method::init, then method::status until it ends)."""
+    init = rpc(conf, {"mmrpc": "2.0", "method": f"{method}::init", "params": params})
+    if "result" not in init:
+        return init
+    task_id = init["result"]["task_id"]
+    for _ in range(tries):
+        st = rpc(conf, {"mmrpc": "2.0", "method": f"{method}::status", "params": {"task_id": task_id, "forget_if_finished": True}})
+        status = (st.get("result") or {}).get("status")
+        if status in ("Ok", "Error") or "error" in st:
+            return st
+        time.sleep(wait)
+    return {"error": f"{method} took too long"}
+
+
+def connect_coins(conf):
+    """Connects ETH and USDC in HD mode, with AuTrade's Ethereum nodes and
+    swap contracts. Already connected counts as success. Sends nothing on
+    chain and moves no money. Returns the first ETH address, or None."""
+    enabled = rpc(conf, {"mmrpc": "2.0", "method": "get_enabled_coins"})
+    tickers = [c.get("ticker") for c in (enabled.get("result") or {}).get("coins", [])]
+    if "ETH" in tickers and "USDC-ERC20" in tickers:
+        return eth_address(conf)
+    st = run_task(conf, "task::enable_eth", {
+        "ticker": "ETH",
+        "nodes": ETH_NODES,
+        "swap_contract_address": SWAP_CONTRACT,
+        "fallback_swap_contract": FALLBACK_SWAP_CONTRACT,
+        "required_confirmations": CONFIRMATIONS,
+        "erc20_tokens_requests": [{"ticker": "USDC-ERC20", "required_confirmations": CONFIRMATIONS}],
+        "priv_key_policy": {"type": "ContextPrivKey"},
+        "get_balances": True,
+    })
+    result = st.get("result") or {}
+    if result.get("status") != "Ok":
+        detail = result.get("details") if result else st
+        if "already" in json.dumps(detail).lower():
+            return eth_address(conf)
+        raise Stop("Could not connect ETH and USDC: " + json.dumps(detail)[:400])
+    return first_address(result.get("details"))
+
+
+def first_address(details):
+    """Finds the first address in an engine answer (HD wallet balance)."""
+    if isinstance(details, dict):
+        if isinstance(details.get("address"), str) and details["address"].startswith("0x"):
+            return details["address"]
+        for v in details.values():
+            a = first_address(v)
+            if a:
+                return a
+    elif isinstance(details, list):
+        for v in details:
+            a = first_address(v)
+            if a:
+                return a
+    return None
+
+
+def eth_address(conf):
+    """The wallet's first ETH address (the same one holds USDC)."""
+    st = run_task(conf, "task::account_balance", {"coin": "ETH", "account_index": 0})
+    return first_address((st.get("result") or {}).get("details"))
+
+
+def cmd_start(args):
+    """Checks the engine file, starts the engine in the background, waits for
+    it, and connects ETH and USDC (skip with --no-coins). After a restore it
+    removes the words from kdf.json once the engine has stored them
+    encrypted in db/."""
+    p = paths()
+    conf = load_conf()
+    if engine_up(conf):
+        print("The engine is already running.")
+    else:
+        if not os.path.exists(p["kdf"]):
+            raise Stop(f"The engine file is missing: {p['kdf']}")
+        want = os.environ.get("AUTRADE_KDF_SHA256") or KDF_SHA256
+        got = sha256_file(p["kdf"])
+        if got != want:
+            raise Stop(f"The engine file does not match. Expected {want}, got {got}.")
+        log = open(p["log"], "ab")
+        os.chmod(p["log"], 0o600)
+        env = dict(os.environ, MM_CONF_PATH=p["conf"])
+        proc = subprocess.Popen([p["kdf"]], cwd=p["home"], env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True)
+        replace_private(p["pid"], f"{proc.pid}\n")
+        for _ in range(60):
+            if engine_up(conf):
+                break
+            if proc.poll() is not None:
+                raise Stop(f"The engine stopped right away. See {p['log']}")
+            time.sleep(1)
+        else:
+            raise Stop(f"The engine did not answer within a minute. See {p['log']}")
+        print(f"Engine started (RPC on 127.0.0.1:{conf['rpcport']}).")
+    if "passphrase" in conf:
+        names = rpc(conf, {"mmrpc": "2.0", "method": "get_wallet_names"})
+        if WALLET_NAME in ((names.get("result") or {}).get("wallet_names") or []):
+            conf.pop("passphrase")
+            replace_private(p["conf"], json.dumps(conf, indent=2) + "\n")
+            print("Your words are stored encrypted in the engine's folder and removed from kdf.json.")
+    if "--no-coins" not in args:
+        addr = connect_coins(conf)
+        print("ETH and USDC connected." + (f" Deposit address: {addr}" if addr else ""))
+    return 0
+
+
+def cmd_stop(args):
+    """Asks the engine to stop and waits for it to exit."""
+    p = paths()
+    conf = load_conf()
+    if not engine_up(conf):
+        print("The engine is not running.")
+        return 0
+    rpc(conf, {"method": "stop"}, timeout=10)
+    for _ in range(30):
+        if not engine_up(conf):
+            print("Engine stopped. Swaps that were running go on at the next start.")
+            if os.path.exists(p["pid"]):
+                os.remove(p["pid"])
+            return 0
+        time.sleep(1)
+    raise Stop("The engine did not stop within 30 seconds.")
+
+
+def cmd_status(args):
+    """Prints the engine version, balances and running swaps. Read only."""
+    conf = load_conf()
+    v = rpc(conf, {"method": "version"}, timeout=5)
+    if "result" not in v:
+        print("engine: not running (start it with ./autrade-engine start)")
+        return 1
+    print(f"engine:  {v['result']} on 127.0.0.1:{conf['rpcport']}, netid {conf['netid']}")
+    for coin in ("ETH", "USDC-ERC20"):
+        st = run_task(conf, "task::account_balance", {"coin": coin, "account_index": 0}, tries=30)
+        tb = (((st.get("result") or {}).get("details") or {}).get("total_balance") or {}).get(coin)
+        print(f"{coin:11}  " + (f"{tb.get('spendable')} (locked in swaps {tb.get('unspendable')})" if tb else "not connected"))
+    act = rpc(conf, {"method": "active_swaps"})
+    print(f"running swaps: {len(act.get('uuids', []))}")
+    return 0
+
+
+def cmd_address(args):
+    """Prints the ETH and USDC deposit address. An address is public."""
+    conf = load_conf()
+    if not engine_up(conf):
+        raise Stop("The engine is not running. Run: ./autrade-engine start")
+    addr = connect_coins(conf)
+    if not addr:
+        raise Stop("The engine did not report an address.")
+    print(f"ETH and USDC deposit address: {addr}")
+    return 0
+
+
+def cmd_backup(args, confirm=None):
+    """Shows the wallet's words after the person types YES."""
+    conf = load_conf()
+    if not engine_up(conf):
+        raise Stop("The engine is not running. Run: ./autrade-engine start")
+    print("These words are your wallet. Write them on paper. Never photograph them, type them into a website or send them to anyone.")
+    ask = confirm or (lambda: input("Show them now? Type YES: "))
+    if ask().strip() != "YES":
+        return 0
+    r = rpc(conf, {"mmrpc": "2.0", "method": "get_mnemonic", "params": {"format": "plaintext", "password": conf["wallet_password"]}})
+    words = (r.get("result") or {}).get("mnemonic")
+    if not words:
+        raise Stop("The engine did not return the words.")
+    print(words)
+    return 0
+
+
+def cmd_mcp_config(args):
+    """Prints the MCP server settings for this engine. The per-trade limit
+    and the trading switch are yours to set; trading stays off until you
+    change AUTRADE_MCP_TRADING to on."""
+    p = paths()
+    conf = load_conf()
+    cfg = {"mcpServers": {"autrade": {"command": "node", "args": ["/path/to/autrade-mcp/src/index.js"], "env": {
+        "AUTRADE_KDF_RPC_URL": f"http://127.0.0.1:{conf['rpcport']}",
+        "AUTRADE_KDF_USERPASS_FILE": p["userpass"],
+        "AUTRADE_MCP_MAX_TRADE_USD": "100",
+        "AUTRADE_MCP_TRADING": "off",
+        "AUTRADE_PRICES": "web"}}}}
+    print(json.dumps(cfg, indent=2))
+    return 0
+
+
+COMMANDS = {"init": cmd_init, "start": cmd_start, "stop": cmd_stop, "status": cmd_status,
+            "address": cmd_address, "backup": cmd_backup, "mcp-config": cmd_mcp_config}
+
+
+def main(argv):
+    """Runs one command; prints the usage for none or an unknown one."""
+    if argv and argv[0] == "--version":
+        print(VERSION)
+        return 0
+    if not argv or argv[0] not in COMMANDS:
+        print(__doc__)
+        return 0 if not argv or argv[0] in ("-h", "--help", "help") else 2
+    try:
+        return COMMANDS[argv[0]](argv[1:])
+    except Stop as e:
+        print(f"STOPPED: {e}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    signal.signal(signal.SIGINT, signal.SIG_DFL)
+    sys.exit(main(sys.argv[1:]))
