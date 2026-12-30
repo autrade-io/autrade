@@ -1,6 +1,9 @@
 import 'package:web_dex/app_config/app_config.dart';
 import 'package:web_dex/views/main_layout/widgets/language_picker.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:web_dex/generated/codegen_loader.g.dart';
+import 'package:web_dex/views/autrade_info/info_page_parts.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:web_dex/bloc/trading_status/trading_status_bloc.dart';
 import 'package:web_dex/common/screen.dart';
@@ -23,11 +26,17 @@ class GeneralSettings extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    // Depend on the locale so the title follows a language change.
+    EasyLocalization.of(context);
+    final column = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (isMobile) const SizedBox(height: 20),
+        // AuTrade: the same gold title as How it works, Fees and the AU
+        // fee discount page.
+        AuTitleBar(title: LocaleKeys.settingsMenuGeneral.tr()),
+        const SizedBox(height: 12),
+        if (isMobile) const SizedBox(height: 8),
         if (isMobile && localeList.length > 1) ...[
           const SettingsLanguagePicker(),
           const SizedBox(height: 16),
@@ -61,6 +70,18 @@ class GeneralSettings extends StatelessWidget {
         const HiddenWithoutWallet(isHiddenForHw: true, child: ShowSwapData()),
         const HiddenWithoutWallet(isHiddenForHw: true, child: ImportSwaps()),
       ],
+    );
+    // On a phone the page already sits in a card (SettingsContentWrapper);
+    // on a computer it gets the same card as the info pages.
+    if (isMobile) return column;
+    return Container(
+      key: const Key('general-settings-card'),
+      padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 20),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(18),
+        color: Theme.of(context).colorScheme.surface,
+      ),
+      child: column,
     );
   }
 }

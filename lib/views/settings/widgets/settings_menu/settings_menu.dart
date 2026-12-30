@@ -12,6 +12,8 @@ import 'package:web_dex/views/settings/widgets/general_settings/app_version_numb
 import 'package:web_dex/views/settings/widgets/settings_menu/settings_logout_button.dart';
 import 'package:web_dex/views/common/main_menu/info_links.dart';
 import 'package:web_dex/views/settings/widgets/settings_menu/settings_menu_item.dart';
+import 'package:web_dex/app_config/app_config.dart';
+import 'package:web_dex/views/main_layout/widgets/language_picker.dart';
 
 class SettingsMenu extends StatelessWidget {
   const SettingsMenu({
@@ -47,9 +49,17 @@ class SettingsMenu extends StatelessWidget {
           SettingsMenuValue.auDiscount,
           if (noSideMenu) SettingsMenuValue.agents,
         };
-        final items = menuItems
-            .map((item) => _buildItem(item, isMobile, context))
-            .toList();
+        final items = <Widget>[];
+        for (final item in menuItems) {
+          items.add(_buildItem(item, isMobile, context));
+          // AuTrade: on a phone the language is easy to miss inside
+          // General, so it also has its own row right under General.
+          if (isMobile &&
+              item == SettingsMenuValue.general &&
+              localeList.length > 1) {
+            items.add(const _MobileLanguageItem());
+          }
+        }
         // AuTrade: on a phone the list scrolls as one, includes llms.txt (it
         // opens in a new tab, as in the desktop side menu), and leaves room
         // at the bottom so the last row is not under the bottom bar.
@@ -135,6 +145,40 @@ class SettingsMenu extends StatelessWidget {
       return HiddenWithoutWallet(child: item);
     }
     return item;
+  }
+}
+
+/// "Choose language" in the phone Settings list, right under General. It
+/// shows the current language and opens the same language menu as the
+/// picker inside General.
+class _MobileLanguageItem extends StatelessWidget {
+  const _MobileLanguageItem();
+
+  @override
+  Widget build(BuildContext context) {
+    EasyLocalization.of(context);
+    final muted = Theme.of(context).textTheme.bodySmall?.color;
+    return Builder(
+      builder: (rowContext) => InkWell(
+        key: const Key('settings-menu-item-language'),
+        onTap: () => showLanguageMenu(rowContext),
+        borderRadius: BorderRadius.circular(18.0),
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Row(
+            children: [
+              Expanded(child: Text(LocaleKeys.auiChooseLanguage.tr())),
+              Text(
+                languageNativeName(context.locale.languageCode),
+                style: TextStyle(color: muted),
+              ),
+              const SizedBox(width: 8),
+              Icon(Icons.language, size: 18, color: muted),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 

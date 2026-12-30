@@ -1162,6 +1162,7 @@
   "auiFiatNotYet": "This is not available yet.",
   "auiFiatToday": "What you can do today: swap BTC, ETH or USDC straight from your own wallet.",
   "auiFiatGoSwap": "Go to Swap",
+  "auiChooseLanguage": "Choose language",
   "auiTradingOffShort": "Preview: trading is off.",
   "auiKeyResourcesTitle": "AurumCoin key resources",
   "auiKeyResSource": "Source code",

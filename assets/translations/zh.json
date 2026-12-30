@@ -1162,6 +1162,7 @@
   "auiFiatNotYet": "此功能尚未开放。",
   "auiFiatToday": "您今天可以：直接从自己的钱包兑换 BTC、ETH 或 USDC。",
   "auiFiatGoSwap": "前往兑换",
+  "auiChooseLanguage": "选择语言",
   "auiTradingOffShort": "预览版：交易已关闭。",
   "auiKeyResourcesTitle": "AurumCoin 关键资源",
   "auiKeyResSource": "源代码",
