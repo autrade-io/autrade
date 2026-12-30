@@ -6,6 +6,7 @@ import 'package:web_dex/generated/codegen_loader.g.dart';
 import 'package:web_dex/model/main_menu_value.dart';
 import 'package:web_dex/router/state/routing_state.dart';
 import 'package:web_dex/shared/utils/utils.dart';
+import 'package:web_dex/views/autrade_info/info_page_parts.dart';
 
 /// Shown in place of any feature that AuTrade has not built yet.
 ///
@@ -56,12 +57,9 @@ class _ComingSoonPageState extends State<ComingSoonPage> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (title != null)
-                    Text(
-                      title,
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.titleMedium,
-                    ),
+                  // AuTrade: the page title in the gold style of How it
+                  // works and Fees (a gold line on each side).
+                  if (title != null) AuTitleBar(title: title),
                   const SizedBox(height: 8),
                   Text(
                     LocaleKeys.comingSoon.tr(),

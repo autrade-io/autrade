@@ -1148,6 +1148,7 @@ abstract class  LocaleKeys {
   static const auiFiatNotYet = 'auiFiatNotYet';
   static const auiFiatToday = 'auiFiatToday';
   static const auiFiatGoSwap = 'auiFiatGoSwap';
+  static const auiChooseLanguage = 'auiChooseLanguage';
   static const auiTradingOffShort = 'auiTradingOffShort';
   static const auiKeyResourcesTitle = 'auiKeyResourcesTitle';
   static const auiKeyResSource = 'auiKeyResSource';

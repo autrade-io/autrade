@@ -76,6 +76,7 @@ import 'tests/autrade/install_app_test.dart';
 import 'tests/autrade/au_restore_test.dart';
 import 'tests/autrade/download_logs_test.dart';
 import 'tests/autrade/official_build_test.dart';
+import 'tests/autrade/titles_language_row_test.dart';
 import 'tests/wallet/coin_details/withdraw_form_bloc_test.dart';
 import 'tests/wallet/coin_details/withdraw_form_fill_section_test.dart';
 import 'tests/utils/convert_double_to_string_tests.dart';
@@ -115,6 +116,7 @@ void main() {
     testLicensesPage();
     testHelpPageNoFullLink();
     testOfficialBuild();
+    testTitlesAndLanguageRow();
     testAppIdentity();
     testAuHold();
     testUnmirroredIcons();

@@ -1162,6 +1162,7 @@
   "auiFiatNotYet": "Ce n’est pas encore disponible.",
   "auiFiatToday": "Ce que vous pouvez faire aujourd’hui : échanger des BTC, des ETH ou des USDC directement depuis votre propre portefeuille.",
   "auiFiatGoSwap": "Aller à l’échange",
+  "auiChooseLanguage": "Choisir la langue",
   "auiTradingOffShort": "Aperçu : le trading est désactivé.",
   "auiKeyResourcesTitle": "Ressources clés d’AurumCoin",
   "auiKeyResSource": "Code source",

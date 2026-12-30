@@ -1162,6 +1162,7 @@
   "auiFiatNotYet": "هذه الميزة غير متاحة بعد.",
   "auiFiatToday": "ما يمكنك فعله اليوم: مبادلة BTC أو ETH أو USDC مباشرةً من محفظتك الخاصة.",
   "auiFiatGoSwap": "الانتقال إلى المبادلة",
+  "auiChooseLanguage": "اختيار اللغة",
   "auiTradingOffShort": "معاينة: التداول متوقف.",
   "auiKeyResourcesTitle": "موارد AurumCoin الأساسية",
   "auiKeyResSource": "الشيفرة المصدرية",
