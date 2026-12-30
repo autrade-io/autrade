@@ -2,11 +2,17 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.autrade/mcp",
   "title": "AuTrade",
-  "description": "Balances, order book and full-cost quotes from your own AuTrade atomic swap engine. Read-only.",
+  "description": "Balances, order book, full-cost quotes and owner-limited trades via your own AuTrade swap engine.",
   "version": "0.2.0",
   "websiteUrl": "https://autrade.io/agents/",
   "icons": [
-    { "src": "https://autrade.io/icons/android-chrome-512x512.png", "mimeType": "image/png", "sizes": ["512x512"] }
+    {
+      "src": "https://autrade.io/icons/android-chrome-512x512.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    }
   ],
   "repository": {
     "url": "https://github.com/autrade-io/autrade",
@@ -19,7 +25,9 @@
       "registryBaseUrl": "https://github.com",
       "identifier": "https://github.com/autrade-io/autrade/releases/download/mcp-v0.2.0/autrade-mcp-0.2.0.mcpb",
       "version": "0.2.0",
-      "transport": { "type": "stdio" },
+      "transport": {
+        "type": "stdio"
+      },
       "environmentVariables": [
         {
           "name": "AUTRADE_KDF_USERPASS_FILE",
@@ -40,6 +48,13 @@
           "description": "Per-trade limit in USD, set by the owner. Without it no trade can be opened",
           "format": "number",
           "isRequired": false
+        },
+        {
+          "name": "AUTRADE_MCP_TRADING",
+          "description": "on lets open_trade take offers with real funds, within the per-trade limit. Default off",
+          "format": "string",
+          "isRequired": false,
+          "default": "off"
         },
         {
           "name": "AUTRADE_PRICES",

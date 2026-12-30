@@ -1,17 +1,17 @@
 // Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
 // The tools the MCP server offers, without the MCP wiring (see server.js).
-// Read-only against the engine. open_trade never calls the engine in this
-// version: it runs the owner's limit and the dynamic minimum, then reports
-// that opening trades is not released yet.
+// Only open_trade can change anything: when the owner has turned trading on
+// and every check passes, it takes one offer from the order book with the
+// engine's sell (FillOrKill, so nothing is left on the book). Every other
+// tool only reads.
 import { evaluateDynamicMinimum, pairKey, baseTicker, STATUS } from "./dynamic-minimum.js";
 import { KdfError, engineDown } from "./kdf-client.js";
 
-// Trading is on in AuTrade's engine (a preview on real networks with real
-// funds), but this server does not open trades yet. Turning that on needs a
-// code change here, tests against a real engine, and the project owner's
-// go-ahead. It is not a setting an agent can change.
+// Trading is on in AuTrade's engine (real networks, real funds). Whether
+// this server may open trades is the agent owner's setting
+// (AUTRADE_MCP_TRADING=on), off by default. An agent cannot change it.
 export const TRADING_ENABLED = true;
-export const OPEN_TRADE_ENABLED = false;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const TAKER_FEE_BPS = 10;
 const DECIMAL_RE = /^(?:0|[1-9]\d{0,15})(?:\.\d{1,18})?$/;
@@ -35,19 +35,23 @@ export class ToolError extends Error {
 }
 
 /**
- * What this build allows: trading on in the engine, open_trade not released.
+ * What this build allows: trading on in the engine, and whether the owner
+ * lets open_trade open trades.
+ * @param {boolean} [ownerTradingOn] The owner's AUTRADE_MCP_TRADING setting.
  * @returns {object} trading_enabled, code, stage, real_funds, open_trade_enabled and message.
  */
-export function tradingStatus() {
+export function tradingStatus(ownerTradingOn = false) {
   return {
     trading_enabled: TRADING_ENABLED,
     code: TRADING_ENABLED ? "trading_enabled" : "trading_disabled",
     stage: "live_real_funds",
     real_funds: TRADING_ENABLED,
-    open_trade_enabled: OPEN_TRADE_ENABLED,
-    message: TRADING_ENABLED
-      ? "Trading is on in AuTrade's engine, on real networks, and swaps use real funds. AuTrade's network (seed1.autrade.io and seed2.autrade.io, netid 7979) is running. This MCP server does not open trades yet: open_trade runs the checks and reports them."
-      : "Trading is off in this build. Balances, the order book and quotes still work."
+    open_trade_enabled: TRADING_ENABLED && ownerTradingOn,
+    message: !TRADING_ENABLED
+      ? "Trading is off in this build. Balances, the order book and quotes still work."
+      : ownerTradingOn
+        ? "Trading is on in AuTrade's engine, on real networks, and swaps use real funds. The owner lets open_trade take offers within the per-trade limit. AuTrade's network (seed1.autrade.io and seed2.autrade.io, netid 7979) is running."
+        : "Trading is on in AuTrade's engine, on real networks, and swaps use real funds. The owner has not turned on trading for this server (AUTRADE_MCP_TRADING), so open_trade runs the checks and reports them without opening a trade."
   };
 }
 
@@ -55,11 +59,15 @@ export function tradingStatus() {
  * Builds the tool functions over the owner's engine.
  * @param {object} deps kdf (KdfClient), prices (provider), maxTradeUsd (owner's
  *   per-trade limit; without a positive number no trade can open),
+ *   tradingOn (owner's switch; without it open_trade never calls sell),
  *   allowedPairs, pollMs and pollTries (for HD balance tasks).
- * @returns {{getStatus, getBalances, getOrderbook, getQuote, openTrade}}
- * Security: only read calls reach the engine; no tool sends coins or opens orders.
+ * @returns {{getStatus, getBalances, getOrderbook, getQuote, openTrade, getTradeStatus}}
+ * Security: only open_trade can reach the engine's sell, and only after the
+ *   owner's switch, the owner's limit, a USD price and the dynamic minimum
+ *   all pass. No tool sends coins to an address or posts a maker order.
  */
-export function createTools({ kdf, prices, maxTradeUsd = null, allowedPairs = ["BTC/USDC", "ETH/USDC"], pollMs = 500, pollTries = 40 }) {
+export function createTools({ kdf, prices, maxTradeUsd = null, tradingOn = false, allowedPairs = ["BTC/USDC", "ETH/USDC"], pollMs = 500, pollTries = 40 }) {
+  const ownerTradingOn = tradingOn === true;
   const limit = Number.isFinite(maxTradeUsd) && maxTradeUsd > 0 ? maxTradeUsd : null;
 
   /**
@@ -209,7 +217,7 @@ export function createTools({ kdf, prices, maxTradeUsd = null, allowedPairs = ["
     if (limit == null) blockedBy.push("no_limit_set");
     else if (withinLimit === false) blockedBy.push("over_trade_limit");
     if (!TRADING_ENABLED) blockedBy.push("trading_disabled");
-    if (!OPEN_TRADE_ENABLED) blockedBy.push("open_trade_not_released");
+    if (!ownerTradingOn) blockedBy.push("trading_off_by_owner");
 
     return {
       pair,
@@ -228,29 +236,89 @@ export function createTools({ kdf, prices, maxTradeUsd = null, allowedPairs = ["
       can_open_now: blockedBy.length === 0,
       blocked_by: blockedBy,
       price_source: prices.source,
-      trading_status: tradingStatus()
+      trading_status: tradingStatus(ownerTradingOn)
     };
   }
 
   /**
-   * Runs the same checks as getQuote and reports why no trade was opened.
-   * Never calls the engine's sell or buy in this build.
+   * Runs the same checks as getQuote. When none blocks the trade, takes the
+   * offer with the engine's sell at the quoted price as FillOrKill: it either
+   * matches an offer now or is cancelled, and never stays on the book.
    * @param {object} args Same as getQuote.
-   * @returns {Promise<{opened: false, blocked_by: string[], message: string, quote: object}>}
-   * @throws Same as getQuote.
+   * @returns {Promise<object>} opened (true with uuid, or false with
+   *   blocked_by and message), and the quote it was based on.
+   * @throws Same as getQuote; ToolError engine_refused_trade when the engine
+   *   refuses the sell; KdfError when the engine cannot be used.
    */
   async function openTrade(args) {
     const q = await getQuote(args);
-    // Never calls the engine's sell/buy in this build.
+    if (q.blocked_by.length) {
+      const b = q.blocked_by;
+      return {
+        opened: false,
+        blocked_by: b,
+        message: b.includes("over_trade_limit")
+          ? `This trade is $${q.trade_usd}, above the owner's per-trade limit of $${limit}. Ask the owner.`
+          : b.includes("no_limit_set")
+            ? "The owner has not set a per-trade limit (AUTRADE_MCP_MAX_TRADE_USD), so no trade can be opened."
+            : b.includes("price_unavailable")
+              ? "No USD price is available, so the limit and the minimum cannot be checked and no trade can be opened."
+              : b.includes("below_dynamic_minimum") || b.includes("fee_too_high")
+                ? `This trade is below the minimum of $${q.dynamic_minimum.minimum_usd} right now, because network fees would take too large a share.`
+                : tradingStatus(ownerTradingOn).message,
+        quote: q
+      };
+    }
+    let r;
+    try {
+      r = await kdf.legacy("sell", { base: args.base, rel: args.rel, volume: args.volume, price: q.price.value, order_type: { type: "FillOrKill" } });
+    } catch (err) {
+      if (err instanceof KdfError && !engineDown(err)) throw new ToolError("engine_refused_trade", err.message, { engine_error_type: err.errorType });
+      throw err;
+    }
+    const uuid = r?.result?.uuid ?? null;
+    if (!uuid) throw new ToolError("engine_refused_trade", "The engine did not return a trade id.");
     return {
-      opened: false,
-      blocked_by: q.blocked_by,
-      message: q.blocked_by.includes("over_trade_limit")
-        ? `This trade is $${q.trade_usd}, above the owner's per-trade limit of $${limit}. Ask the owner.`
-        : q.blocked_by.includes("no_limit_set")
-          ? "The owner has not set a per-trade limit (AUTRADE_MCP_MAX_TRADE_USD), so no trade can be opened."
-          : tradingStatus().message,
+      opened: true,
+      uuid,
+      message: "The order was sent as FillOrKill. If an offer matches, the swap starts within about a minute; if none does, it is cancelled and nothing is paid. Follow it with get_trade_status.",
       quote: q
+    };
+  }
+
+  /**
+   * Where one swap stands, from the engine's my_swap_status.
+   * @param {object} q uuid of the trade, as open_trade returned it.
+   * @returns {Promise<object>} uuid, state (running, finished or failed),
+   *   the coins and amounts, the event names so far, and the last event.
+   * @throws {ToolError} bad_uuid, trade_not_found; KdfError when the engine cannot be used.
+   */
+  async function getTradeStatus({ uuid }) {
+    if (typeof uuid !== "string" || !UUID_RE.test(uuid)) throw new ToolError("bad_uuid", "uuid must be the id open_trade returned.");
+    let r;
+    try {
+      r = await kdf.legacy("my_swap_status", { params: { uuid } });
+    } catch (err) {
+      if (err instanceof KdfError && !engineDown(err)) throw new ToolError("trade_not_found", err.message);
+      throw err;
+    }
+    const sw = r?.result ?? {};
+    const events = (sw.events ?? []).map((e) => e?.event?.type).filter(Boolean);
+    const errorEvents = new Set(sw.error_events ?? []);
+    const failedAt = events.find((e) => errorEvents.has(e)) ?? null;
+    const last = events[events.length - 1] ?? null;
+    const state = failedAt ? "failed" : last === "Finished" ? "finished" : "running";
+    const mi = sw.my_info ?? {};
+    return {
+      uuid,
+      type: sw.type ?? null,
+      state,
+      failed_at: failedAt,
+      sent: { coin: mi.my_coin ?? null, amount: mi.my_amount != null ? String(mi.my_amount) : null },
+      received: { coin: mi.other_coin ?? null, amount: mi.other_amount != null ? String(mi.other_amount) : null },
+      last_event: last,
+      events,
+      note: state === "failed" ? "The swap failed. Funds already locked return by themselves after the time-lock; the exchange fee and network fees already paid are not refunded." : undefined
     };
   }
 
@@ -268,7 +336,7 @@ export function createTools({ kdf, prices, maxTradeUsd = null, allowedPairs = ["
       engine = { reachable: false, configured: kdf.configured !== false, error: err.message };
     }
     return {
-      trading_status: tradingStatus(),
+      trading_status: tradingStatus(ownerTradingOn),
       engine,
       per_trade_limit_usd: limit,
       pairs: allowedPairs,
@@ -279,7 +347,7 @@ export function createTools({ kdf, prices, maxTradeUsd = null, allowedPairs = ["
     };
   }
 
-  return { getStatus, getBalances, getOrderbook, getQuote, openTrade };
+  return { getStatus, getBalances, getOrderbook, getQuote, openTrade, getTradeStatus };
 }
 
 export { STATUS };

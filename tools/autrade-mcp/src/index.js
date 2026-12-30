@@ -8,6 +8,7 @@
 //                              without it the server still starts and lists its tools,
 //                              and every engine call fails with EngineNotConfigured
 //   AUTRADE_MCP_MAX_TRADE_USD  per-trade limit in USD; without it no trade can be opened
+//   AUTRADE_MCP_TRADING        "on" lets open_trade take offers (real funds); default off
 //   AUTRADE_PRICES             "web" (Binance, CoinGecko backup; default), "none",
 //                              or fixed prices like "BTC=100000,ETH=3000,USDC=1"
 import { readFileSync } from "node:fs";
@@ -36,7 +37,8 @@ function main() {
   const p = env.AUTRADE_PRICES || "web";
   const prices = p === "web" ? webPrices() : p === "none" ? noPrices() : fixedPrices(p);
   const maxTradeUsd = env.AUTRADE_MCP_MAX_TRADE_USD ? Number(env.AUTRADE_MCP_MAX_TRADE_USD) : null;
-  const tools = createTools({ kdf, prices, maxTradeUsd });
+  const tradingOn = /^(on|true|1|yes)$/i.test(String(env.AUTRADE_MCP_TRADING || "").trim());
+  const tools = createTools({ kdf, prices, maxTradeUsd, tradingOn });
   return buildMcpServer(tools, { version }).connect(new StdioServerTransport());
 }
 

@@ -37,6 +37,17 @@ export async function startMockKdf({ userpass = "test-pass", bids = [], asks = [
         asks: state.asks.map((p) => ({ coin: req.params.base, price: { decimal: String(p) }, base_max_volume: { decimal: "1" }, base_min_volume: { decimal: "0.0001" } }))
       }
     }),
+    sell: (req) => {
+      state.sells = [...(state.sells ?? []), { base: req.base, rel: req.rel, volume: req.volume, price: req.price, order_type: req.order_type }];
+      if (state.sellError) return { error: state.sellError, error_type: "Internal" };
+      return { result: { uuid: "5b1f2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d", base: req.base, rel: req.rel, method: "request" } };
+    },
+    my_swap_status: (req) => {
+      const uuid = req.params?.uuid;
+      if (uuid !== "5b1f2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d") return { error: `swap ${uuid} not found`, error_type: "NoSwapWithUuid" };
+      const types = state.swapEvents ?? ["Started", "Negotiated", "TakerFeeSent"];
+      return { result: { type: "Taker", uuid, events: types.map((t, i) => ({ timestamp: i, event: { type: t, data: {} } })), error_events: ["StartFailed", "NegotiateFailed", "TakerFeeSendFailed", "MakerPaymentValidateFailed", "TakerPaymentTransactionFailed", "MakerPaymentSpendFailed", "TakerPaymentRefunded"], success_events: ["Started", "Negotiated", "TakerFeeSent", "MakerPaymentReceived", "TakerPaymentSent", "MakerPaymentSpent", "Finished"], my_info: { my_coin: "ETH", other_coin: "USDC-ERC20", my_amount: "0.1", other_amount: "300", started_at: 1 } } };
+    },
     trade_preimage: (req) => {
       const { base, rel, volume } = req.params;
       const v = Number(volume);

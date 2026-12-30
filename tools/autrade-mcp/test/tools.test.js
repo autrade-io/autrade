@@ -72,7 +72,7 @@ test("quote: $995 BTC sale at the best bid, with every fee and the total cost", 
   assert.equal(q.dynamic_minimum.status, "ok");
   assert.equal(q.dynamic_minimum.minimum_usd, 490);
   assert.equal(q.within_limit, true);
-  assert.deepEqual(q.blocked_by, ["open_trade_not_released"]);
+  assert.deepEqual(q.blocked_by, ["trading_off_by_owner"]);
   assert.equal(q.can_open_now, false);
 });
 
@@ -126,10 +126,12 @@ test("open_trade: with no limit set, nothing can be opened", async () => {
   assert.equal(r.opened, false);
 });
 
-test("open_trade: within limit and above the minimum, it still reports open_trade_not_released", async () => {
+test("open_trade: within limit and above the minimum, with trading off by the owner, it reports trading_off_by_owner and never sells", async () => {
+  const before = kdfMock.state.calls.length;
   const r = await tools().openTrade({ base: "ETH", rel: "USDC-ERC20", volume: "0.1", price: "3000" });
-  assert.deepEqual(r.blocked_by, ["open_trade_not_released"]);
+  assert.deepEqual(r.blocked_by, ["trading_off_by_owner"]);
   assert.equal(r.opened, false);
+  assert.ok(!kdfMock.state.calls.slice(before).includes("sell"));
 });
 
 test("web prices: Binance first, CoinGecko fills gaps, and the cache holds", async () => {
@@ -156,7 +158,7 @@ test("over MCP: tools are listed and get_quote / open_trade answer", async () =>
   const client = new Client({ name: "test-agent", version: "1.0.0" });
   await Promise.all([server.connect(a), client.connect(b)]);
   const names = (await client.listTools()).tools.map((t) => t.name).sort();
-  assert.deepEqual(names, ["get_balances", "get_orderbook", "get_quote", "get_status", "open_trade"]);
+  assert.deepEqual(names, ["get_balances", "get_orderbook", "get_quote", "get_status", "get_trade_status", "open_trade"]);
   const q = await client.callTool({ name: "get_quote", arguments: { base: "BTC-segwit", rel: "USDC-ERC20", volume: "0.01" } });
   assert.equal(q.structuredContent.total_cost_up_to_usd, 10.8);
   const o = await client.callTool({ name: "open_trade", arguments: { base: "BTC-segwit", rel: "USDC-ERC20", volume: "0.01" } });

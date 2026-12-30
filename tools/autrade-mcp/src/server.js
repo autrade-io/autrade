@@ -27,8 +27,9 @@ function wrap(fn) {
 }
 
 /**
- * Registers the five AuTrade tools (get_status, get_balances, get_orderbook,
- * get_quote, open_trade) with input checks. All are marked read-only.
+ * Registers the six AuTrade tools (get_status, get_balances, get_orderbook,
+ * get_quote, open_trade, get_trade_status) with input checks. All but
+ * open_trade are marked read-only.
  * @param {object} tools Result of createTools().
  * @param {object} [opts] version reported to clients (index.js passes the
  *   package.json version; default "0.0.0").
@@ -65,11 +66,18 @@ export function buildMcpServer(tools, { version = "0.0.0" } = {}) {
   }, wrap((a) => tools.getQuote(a)));
 
   mcp.registerTool("open_trade", {
-    title: "Open a trade (off in this build)",
-    description: "Checks the owner's per-trade limit and the dynamic minimum. This first version never opens a trade; it reports the checks and what blocks the trade.",
-    inputSchema: { base: ticker, rel: ticker, volume: decimal, price: decimal.optional() },
-    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false }
+    title: "Open a trade (real funds)",
+    description: "Sells `volume` of `base` for `rel` as a taker, at `price` or the best bid, as FillOrKill: it matches an offer now or is cancelled. It runs only when the owner has turned trading on and the trade is within the owner's per-trade limit, has a USD price and is above the dynamic minimum; otherwise it reports what blocks it. Real funds: the exchange fee and network fees are not refunded if the swap fails.",
+    inputSchema: { base: ticker, rel: ticker, volume: decimal.describe("Amount of base to sell, whole coins"), price: decimal.optional().describe("Lowest price you accept, in rel per base") },
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true }
   }, wrap((a) => tools.openTrade(a)));
+
+  mcp.registerTool("get_trade_status", {
+    title: "Trade status",
+    description: "Where a swap opened by open_trade stands: running, finished or failed, the coins and amounts, and its events so far.",
+    inputSchema: { uuid: z.string().max(64).describe("The uuid open_trade returned") },
+    annotations: ro
+  }, wrap((a) => tools.getTradeStatus(a)));
 
   return mcp;
 }

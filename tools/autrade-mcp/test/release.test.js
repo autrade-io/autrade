@@ -64,7 +64,9 @@ test("the server registers exactly the tools the listings name", async () => {
   try {
     const tools = (await client.listTools()).tools;
     assert.deepEqual(tools.map((t) => t.name), EXPECTED_TOOLS);
-    for (const t of tools) assert.equal(t.annotations?.readOnlyHint, true, `${t.name} must stay read-only`);
+    for (const t of tools) assert.equal(t.annotations?.readOnlyHint, t.name !== "open_trade", `${t.name}: only open_trade may change anything`);
+    const ot = tools.find((t) => t.name === "open_trade");
+    assert.equal(ot.annotations.destructiveHint, true);
   } finally {
     await client.close();
   }

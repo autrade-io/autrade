@@ -9,7 +9,7 @@
 // clean folder, install only its runtime packages from package-lock.json
 // (npm ci --omit=dev --ignore-scripts), validate and pack with the MCPB tool,
 // write dist/server.json with the bundle's SHA-256, then unpack the bundle
-// and start it over stdio to check that it lists its five tools.
+// and start it over stdio to check that it lists its six tools.
 //
 // MCPB tool: MCPB_CLI if set (a path to its dist/cli/cli.js), else
 // npx @anthropic-ai/mcpb@2.1.2.

@@ -3,8 +3,8 @@
   "name": "autrade-mcp",
   "display_name": "AuTrade",
   "version": "0.2.0",
-  "description": "Balances, order book and full-cost quotes from your own AuTrade swap engine, for AI agents. Read-only.",
-  "long_description": "AuTrade.io is a zero-custody exchange that settles trades by atomic swap between two parties. Keys stay on your machine and there are no accounts.\n\nThis server runs on your own machine and talks only to your own AuTrade swap engine (KDF) on 127.0.0.1. It shows the balances of your enabled coins, the order book for BTC/USDC and ETH/USDC, and a quote with the full cost of a trade: the exchange fee (0.10%, or 0.05% with an AU holder proof), every network fee, the total cost \"up to\" with a 2x buffer, and the dynamic minimum trade size. You set a per-trade limit in USD; the agent cannot change it.\n\nThis version does not open trades: open_trade runs the same checks and reports what blocks the trade. Swaps on AuTrade use real funds on real networks.",
+  "description": "Balances, order book, full-cost quotes and owner-limited trades through your own AuTrade swap engine, for AI agents.",
+  "long_description": "AuTrade.io is a zero-custody exchange that settles trades by atomic swap between two parties. Keys stay on your machine and there are no accounts.\n\nThis server runs on your own machine and talks only to your own AuTrade swap engine on 127.0.0.1. It shows the balances of your enabled coins, the order book for BTC/USDC and ETH/USDC, and a quote with the full cost of a trade: the exchange fee (0.10%, or 0.05% with an AU holder proof), every network fee, the total cost \"up to\" with a 2x buffer, and the dynamic minimum trade size.\n\nopen_trade takes an offer from the order book as FillOrKill, and get_trade_status follows the swap. Trading is off until you turn it on, and every trade must be within the per-trade limit in USD that you set. The agent cannot change either setting. Swaps on AuTrade use real funds on real networks, and fees already paid are not refunded if a swap fails.",
   "author": {
     "name": "AuTrade",
     "url": "https://autrade.io"
@@ -29,6 +29,7 @@
         "AUTRADE_KDF_RPC_URL": "${user_config.kdf_rpc_url}",
         "AUTRADE_KDF_USERPASS_FILE": "${user_config.kdf_userpass_file}",
         "AUTRADE_MCP_MAX_TRADE_USD": "${user_config.max_trade_usd}",
+        "AUTRADE_MCP_TRADING": "${user_config.trading_on}",
         "AUTRADE_PRICES": "${user_config.prices}"
       }
     }
@@ -52,7 +53,11 @@
     },
     {
       "name": "open_trade",
-      "description": "Runs the trade checks and reports what blocks the trade. Does not open trades in this version."
+      "description": "Takes an offer from the order book as FillOrKill, only when you have turned trading on and the trade is within your limit and above the minimum. Real funds."
+    },
+    {
+      "name": "get_trade_status",
+      "description": "Where a swap opened by open_trade stands: running, finished or failed."
     }
   ],
   "keywords": [
@@ -100,6 +105,13 @@
       "description": "The largest trade the agent may open, in USD. Without it no trade can be opened. The agent cannot change it.",
       "required": false,
       "min": 1
+    },
+    "trading_on": {
+      "type": "boolean",
+      "title": "Let the agent open trades",
+      "description": "Off: the agent can read balances, the order book and quotes, but open_trade never trades. On: open_trade can take offers with real funds, within your per-trade limit.",
+      "required": false,
+      "default": false
     },
     "prices": {
       "type": "string",

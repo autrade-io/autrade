@@ -4,10 +4,10 @@
 // Used by build-mcpb.mjs and by test/release.test.js.
 
 /** The tools the server registers (server.js), in the order it registers them. */
-export const EXPECTED_TOOLS = ["get_status", "get_balances", "get_orderbook", "get_quote", "open_trade"];
+export const EXPECTED_TOOLS = ["get_status", "get_balances", "get_orderbook", "get_quote", "open_trade", "get_trade_status"];
 
 /** Settings the server reads (index.js), as environment variable names. */
-export const SETTINGS = ["AUTRADE_KDF_RPC_URL", "AUTRADE_KDF_USERPASS_FILE", "AUTRADE_MCP_MAX_TRADE_USD", "AUTRADE_PRICES"];
+export const SETTINGS = ["AUTRADE_KDF_RPC_URL", "AUTRADE_KDF_USERPASS_FILE", "AUTRADE_MCP_MAX_TRADE_USD", "AUTRADE_MCP_TRADING", "AUTRADE_PRICES"];
 
 const RELEASE_URL = "https://github.com/autrade-io/autrade/releases/download/";
 
