@@ -1,0 +1,54 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.autrade/mcp",
+  "title": "AuTrade",
+  "description": "Balances, order book and full-cost quotes from your own AuTrade atomic swap engine. Read-only.",
+  "version": "0.2.0",
+  "websiteUrl": "https://autrade.io/agents/",
+  "icons": [
+    { "src": "https://autrade.io/icons/android-chrome-512x512.png", "mimeType": "image/png", "sizes": ["512x512"] }
+  ],
+  "repository": {
+    "url": "https://github.com/autrade-io/autrade",
+    "source": "github",
+    "subfolder": "tools/autrade-mcp"
+  },
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "registryBaseUrl": "https://github.com",
+      "identifier": "https://github.com/autrade-io/autrade/releases/download/mcp-v0.2.0/autrade-mcp-0.2.0.mcpb",
+      "version": "0.2.0",
+      "transport": { "type": "stdio" },
+      "environmentVariables": [
+        {
+          "name": "AUTRADE_KDF_USERPASS_FILE",
+          "description": "File that holds the RPC password of your own AuTrade swap engine",
+          "format": "filepath",
+          "isRequired": true,
+          "isSecret": false
+        },
+        {
+          "name": "AUTRADE_KDF_RPC_URL",
+          "description": "Your engine's RPC address on this machine (127.0.0.1 or localhost only)",
+          "format": "string",
+          "isRequired": false,
+          "default": "http://127.0.0.1:7783"
+        },
+        {
+          "name": "AUTRADE_MCP_MAX_TRADE_USD",
+          "description": "Per-trade limit in USD, set by the owner. Without it no trade can be opened",
+          "format": "number",
+          "isRequired": false
+        },
+        {
+          "name": "AUTRADE_PRICES",
+          "description": "web (Binance, CoinGecko backup), none, or fixed prices like BTC=100000,ETH=3000,USDC=1",
+          "format": "string",
+          "isRequired": false,
+          "default": "web"
+        }
+      ]
+    }
+  ]
+}

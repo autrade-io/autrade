@@ -93,3 +93,29 @@ export class KdfClient {
     return this.#post({ method, ...fields });
   }
 }
+
+/**
+ * Stand-in for KdfClient when the owner has not set the engine RPC password.
+ * Every call fails with EngineNotConfigured, so the server can start and list
+ * its tools but never reaches an engine.
+ * @param {string} [url] Engine RPC URL; it is still checked to be on this machine.
+ * @returns {{url: string, configured: false, v2: function(): Promise<never>, legacy: function(): Promise<never>}}
+ * @throws {Error} When the URL is not http(s) or not on this machine.
+ */
+export function unconfiguredKdf(url = "http://127.0.0.1:7783") {
+  const u = new URL(url);
+  if (u.protocol !== "http:" && u.protocol !== "https:") throw new Error("Engine RPC URL must be http(s).");
+  if (!LOOPBACK.has(u.hostname)) throw new Error("Engine RPC must be on this machine (127.0.0.1 or localhost).");
+  const fail = () => Promise.reject(new KdfError("The engine RPC password is not set. The owner sets AUTRADE_KDF_USERPASS_FILE (or AUTRADE_KDF_USERPASS).", { errorType: "EngineNotConfigured" }));
+  return { url: u.toString(), configured: false, v2: fail, legacy: fail };
+}
+
+/**
+ * True when the error means no engine can be used at all (not reachable or
+ * not configured), as opposed to the engine refusing one request.
+ * @param {unknown} err
+ * @returns {boolean}
+ */
+export function engineDown(err) {
+  return err instanceof KdfError && (err.errorType === "EngineUnreachable" || err.errorType === "EngineNotConfigured");
+}

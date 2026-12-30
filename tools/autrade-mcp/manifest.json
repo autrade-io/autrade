@@ -1,0 +1,112 @@
+{
+  "manifest_version": "0.4",
+  "name": "autrade-mcp",
+  "display_name": "AuTrade",
+  "version": "0.2.0",
+  "description": "Balances, order book and full-cost quotes from your own AuTrade swap engine, for AI agents. Read-only.",
+  "long_description": "AuTrade.io is a zero-custody exchange that settles trades by atomic swap between two parties. Keys stay on your machine and there are no accounts.\n\nThis server runs on your own machine and talks only to your own AuTrade swap engine (KDF) on 127.0.0.1. It shows the balances of your enabled coins, the order book for BTC/USDC and ETH/USDC, and a quote with the full cost of a trade: the exchange fee (0.10%, or 0.05% with an AU holder proof), every network fee, the total cost \"up to\" with a 2x buffer, and the dynamic minimum trade size. You set a per-trade limit in USD; the agent cannot change it.\n\nThis version does not open trades: open_trade runs the same checks and reports what blocks the trade. Swaps on AuTrade use real funds on real networks.",
+  "author": {
+    "name": "AuTrade",
+    "url": "https://autrade.io"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/autrade-io/autrade"
+  },
+  "homepage": "https://autrade.io/agents/",
+  "documentation": "https://github.com/autrade-io/autrade/tree/main/tools/autrade-mcp",
+  "support": "https://github.com/autrade-io/autrade/issues",
+  "icon": "icon.png",
+  "server": {
+    "type": "node",
+    "entry_point": "src/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/src/index.js"
+      ],
+      "env": {
+        "AUTRADE_KDF_RPC_URL": "${user_config.kdf_rpc_url}",
+        "AUTRADE_KDF_USERPASS_FILE": "${user_config.kdf_userpass_file}",
+        "AUTRADE_MCP_MAX_TRADE_USD": "${user_config.max_trade_usd}",
+        "AUTRADE_PRICES": "${user_config.prices}"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "get_status",
+      "description": "Whether trading is on, whether your local swap engine answers, your per-trade limit, pairs and fees."
+    },
+    {
+      "name": "get_balances",
+      "description": "Balances of the coins enabled in your local swap engine."
+    },
+    {
+      "name": "get_orderbook",
+      "description": "Best bids and asks for BTC/USDC or ETH/USDC from your local engine."
+    },
+    {
+      "name": "get_quote",
+      "description": "Full cost of selling an amount as a taker: exchange fee, every network fee, total cost up to, dynamic minimum and your limit."
+    },
+    {
+      "name": "open_trade",
+      "description": "Runs the trade checks and reports what blocks the trade. Does not open trades in this version."
+    }
+  ],
+  "keywords": [
+    "atomic swap",
+    "non-custodial",
+    "exchange",
+    "bitcoin",
+    "ethereum",
+    "usdc",
+    "ai agents",
+    "trading"
+  ],
+  "license": "MIT",
+  "privacy_policies": [
+    "https://autrade.io/terms/"
+  ],
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ],
+    "runtimes": {
+      "node": ">=22.0.0"
+    }
+  },
+  "user_config": {
+    "kdf_userpass_file": {
+      "type": "file",
+      "title": "Engine RPC password file",
+      "description": "A file that holds the RPC password of your own AuTrade swap engine. The password is never shown to the agent.",
+      "required": true,
+      "sensitive": false
+    },
+    "kdf_rpc_url": {
+      "type": "string",
+      "title": "Engine RPC address",
+      "description": "Your engine's RPC address on this machine. Only 127.0.0.1 or localhost is accepted.",
+      "required": false,
+      "default": "http://127.0.0.1:7783"
+    },
+    "max_trade_usd": {
+      "type": "number",
+      "title": "Per-trade limit in USD",
+      "description": "The largest trade the agent may open, in USD. Without it no trade can be opened. The agent cannot change it.",
+      "required": false,
+      "min": 1
+    },
+    "prices": {
+      "type": "string",
+      "title": "Price source",
+      "description": "web (Binance, CoinGecko as backup), none, or fixed prices such as BTC=100000,ETH=3000,USDC=1. Used for the USD totals, the dynamic minimum and the limit.",
+      "required": false,
+      "default": "web"
+    }
+  }
+}

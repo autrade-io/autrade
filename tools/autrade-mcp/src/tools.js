@@ -4,7 +4,7 @@
 // version: it runs the owner's limit and the dynamic minimum, then reports
 // that opening trades is not released yet.
 import { evaluateDynamicMinimum, pairKey, baseTicker, STATUS } from "./dynamic-minimum.js";
-import { KdfError } from "./kdf-client.js";
+import { KdfError, engineDown } from "./kdf-client.js";
 
 // Trading is on in AuTrade's engine (a preview on real networks with real
 // funds), but this server does not open trades yet. Turning that on needs a
@@ -85,7 +85,7 @@ export function createTools({ kdf, prices, maxTradeUsd = null, allowedPairs = ["
       const r = await kdf.v2("get_enabled_coins");
       return (r?.coins ?? []).map((c) => c.ticker);
     } catch (err) {
-      if (!(err instanceof KdfError) || err.errorType === "EngineUnreachable") throw err;
+      if (!(err instanceof KdfError) || engineDown(err)) throw err;
       const r = await kdf.legacy("get_enabled_coins");
       return (r?.result ?? []).map((c) => c.ticker);
     }
@@ -125,7 +125,7 @@ export function createTools({ kdf, prices, maxTradeUsd = null, allowedPairs = ["
         const b = await kdf.legacy("my_balance", { coin });
         out.push({ coin, spendable: String(b.balance), unspendable: String(b.unspendable_balance ?? "0"), address: b.address ?? null });
       } catch (err) {
-        if (!(err instanceof KdfError) || err.errorType === "EngineUnreachable") throw err;
+        if (!(err instanceof KdfError) || engineDown(err)) throw err;
         try {
           out.push({ coin, ...(await hdBalance(coin)), address: null, wallet: "hd" });
         } catch (e2) {
@@ -149,7 +149,7 @@ export function createTools({ kdf, prices, maxTradeUsd = null, allowedPairs = ["
     try {
       ob = await kdf.v2("orderbook", { base, rel });
     } catch (err) {
-      if (err instanceof KdfError && err.errorType !== "EngineUnreachable") throw new ToolError("orderbook_unavailable", err.message);
+      if (err instanceof KdfError && !engineDown(err)) throw new ToolError("orderbook_unavailable", err.message);
       throw err;
     }
     // One order book row with price and volumes as strings.
@@ -190,7 +190,7 @@ export function createTools({ kdf, prices, maxTradeUsd = null, allowedPairs = ["
     try {
       pre = await kdf.v2("trade_preimage", { base, rel, swap_method: "sell", volume, price: usedPrice });
     } catch (err) {
-      if (err instanceof KdfError && err.errorType !== "EngineUnreachable") {
+      if (err instanceof KdfError && !engineDown(err)) {
         throw new ToolError("engine_refused_quote", err.message, { engine_error_type: err.errorType, engine_error_data: err.data });
       }
       throw err;
@@ -216,7 +216,7 @@ export function createTools({ kdf, prices, maxTradeUsd = null, allowedPairs = ["
       sell: { coin: base, amount: volume },
       receive_estimate: { coin: rel, amount: String(round(Number(volume) * Number(usedPrice), 8)) },
       price: { value: usedPrice, unit: `${baseTicker(rel)} per ${baseTicker(base)}`, source: priceSource },
-      exchange_fee: exchangeFee ? { ...exchangeFee, usd: round(dm.exchangeFeeUsd), rate_bps: TAKER_FEE_BPS, refundable: false } : null,
+      exchange_fee: exchangeFee ? { ...exchangeFee, usd: round(dm.exchangeFeeUsd), rate_bps: TAKER_FEE_BPS, effective_rate_bps: exchangeFee.coin === base ? round((exchangeFee.amount / Number(volume)) * 10000) : null, refundable: false } : null,
       network_fees: networkFees.map((f) => ({ ...f, usd: round(f.amount * (usd(f.coin) ?? NaN)) })),
       network_fees_usd: round(dm.networkFeesUsd),
       network_fees_up_to_usd: round(dm.networkFeesUpToUsd),
@@ -265,7 +265,7 @@ export function createTools({ kdf, prices, maxTradeUsd = null, allowedPairs = ["
       const v = await kdf.legacy("version");
       engine = { reachable: true, version: v.result ?? null };
     } catch (err) {
-      engine = { reachable: false, error: err.message };
+      engine = { reachable: false, configured: kdf.configured !== false, error: err.message };
     }
     return {
       trading_status: tradingStatus(),

@@ -1,15 +1,21 @@
 {
   "name": "autrade-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Local MCP server for AI agents: balances, order book and full-cost quotes from the agent owner's own AuTrade swap engine, with an owner-set per-trade limit. Trading is off in this build.",
+  "mcpName": "io.autrade/mcp",
+  "description": "Local MCP server for AI agents: balances, order book and full-cost quotes from the agent owner's own AuTrade swap engine, with an owner-set per-trade limit. It does not open trades yet.",
   "type": "module",
   "license": "MIT",
+  "homepage": "https://autrade.io/agents/",
+  "repository": { "type": "git", "url": "https://github.com/autrade-io/autrade.git", "directory": "tools/autrade-mcp" },
+  "keywords": ["mcp", "ai-agents", "atomic-swap", "non-custodial", "exchange", "bitcoin", "ethereum", "usdc"],
   "engines": { "node": ">=22" },
   "bin": { "autrade-mcp": "src/index.js" },
+  "files": ["src/", "icon.png", "manifest.json", "server.json", "README.md", "LICENSE"],
   "scripts": {
     "start": "node src/index.js",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "build:mcpb": "node scripts/build-mcpb.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.3",

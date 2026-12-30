@@ -167,3 +167,9 @@ test("over MCP: tools are listed and get_quote / open_trade answer", async () =>
   assert.match(bad.content[0].text, /pair_not_supported/);
   await client.close();
 });
+
+test("the quote shows the fee rate the engine actually charged", async () => {
+  const q = await tools().getQuote({ base: "ETH", rel: "USDC-ERC20", volume: "1", price: "3000" });
+  assert.equal(q.exchange_fee.rate_bps, 10);
+  assert.equal(q.exchange_fee.effective_rate_bps, 10);
+});

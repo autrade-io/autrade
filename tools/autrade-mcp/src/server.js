@@ -30,10 +30,11 @@ function wrap(fn) {
  * Registers the five AuTrade tools (get_status, get_balances, get_orderbook,
  * get_quote, open_trade) with input checks. All are marked read-only.
  * @param {object} tools Result of createTools().
- * @param {object} [opts] version reported to clients (default "0.1.0").
+ * @param {object} [opts] version reported to clients (index.js passes the
+ *   package.json version; default "0.0.0").
  * @returns {McpServer} Not yet connected to a transport.
  */
-export function buildMcpServer(tools, { version = "0.1.0" } = {}) {
+export function buildMcpServer(tools, { version = "0.0.0" } = {}) {
   const mcp = new McpServer({ name: "autrade-local", version });
   const ro = { readOnlyHint: true, openWorldHint: false };
 
@@ -58,7 +59,7 @@ export function buildMcpServer(tools, { version = "0.1.0" } = {}) {
 
   mcp.registerTool("get_quote", {
     title: "Quote with total cost",
-    description: "Quote for selling `volume` of `base` for `rel` as a taker: exchange fee (0.10%, not refunded if the swap fails), every network fee, the total cost 'up to' in USD with a 2x buffer, the dynamic minimum, and whether the owner's per-trade limit allows it. Without `price` it uses the best bid.",
+    description: "Quote for selling `volume` of `base` for `rel` as a taker: exchange fee as the engine computes it (0.10%, or 0.05% when the engine holds a valid AU attestation; not refunded if the swap fails), every network fee, the total cost 'up to' in USD with a 2x buffer, the dynamic minimum, and whether the owner's per-trade limit allows it. Without `price` it uses the best bid.",
     inputSchema: { base: ticker, rel: ticker, volume: decimal.describe("Amount of base to sell, whole coins, e.g. \"0.01\""), price: decimal.optional().describe("Price in rel per base") },
     annotations: ro
   }, wrap((a) => tools.getQuote(a)));
