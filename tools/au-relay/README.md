@@ -12,12 +12,16 @@ engine carries the attestation in `NegotiationDataMsg::V4` and applies it.
 ## Flow
 
 1. `POST /v1/challenge` `{address, takerKey}` returns a one-time text, valid
-   for 5 minutes:
+   for 5 minutes, and a `challengeId`. The id carries the text and an
+   HMAC-SHA256 of it made with a key derived from the relay key, so the relay
+   keeps nothing for open challenges and no number of them can fill it:
    `AuTrade.io fee discount proof v1 | network=AU mainnet | address=… | takerKey=… | nonce=… | issuedAt=… | expiresAt=…`
 2. The AU holder signs that exact text with their AU wallet ("Sign message"
    / `signmessage`, P2PKH address).
 3. `POST /v1/attest` `{challengeId, signature, outpoints?}`. The relay:
-   - uses each challenge once, before it expires;
+   - uses each challenge once, before it expires. A challenge is used up
+     only once its signature is good, and the relay keeps the used ones until
+     they expire (at most 100,000; the oldest make way);
    - asks its own AU node (`verifymessage`) to check the signature;
    - checks the node is on AU mainnet;
    - counts only UTXOs of that address with at least 6 confirmations
@@ -93,12 +97,18 @@ own AU address signs with the v32 prefix.
 
 ## Protection before a public server
 
-- **Limits.** Per IP (IPv6 counted per /64): 30 requests a minute, and 10 a
+- **Limits.** Per IP (IPv6 counted per /64): 30 requests a minute, 10 a
   minute for the calls that can reach the AU node (`attest`, `renew`,
-  `balance`), of which `balance` may use 4. Per
-  AU address, from all callers together: 12 requests a minute. For everyone
-  together: at most 4 node checks at once (50 may wait) and 120 a minute;
-  beyond that the answer is `BUSY`. The node runs one `scantxoutset` at a
+  `balance`), of which `balance` may use 4, and 10 new challenges a minute.
+  Per AU address, from all callers together, 12 a minute of each kind, and
+  each kind counts only once the request shows it may: `attest` once its
+  signature is good, `renew` and `unlink` only with the link's token
+  (counted per link), and the read-only `balance` on its own. Challenges are
+  not counted per address. So someone without the AU key or the link token
+  cannot use up the limits the holder relies on. For everyone together: at
+  most 4 node checks at once (50 may wait) and 120 a minute, with a separate
+  120 a minute kept for renewals of linked wallets, so requests anyone can
+  send cannot block those; beyond that the answer is `BUSY`. The node runs one `scantxoutset` at a
   time and refuses a second, so the relay queues scans one by one; a full
   scan checks the 100 largest outputs of the address, so many tiny
   outputs sent to it cannot hide the real coins. So rotating IP addresses or AU

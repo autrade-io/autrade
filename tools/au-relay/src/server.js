@@ -74,6 +74,7 @@ export function ipBucket(ip) {
 // Limits per IP (IPv6 per /64), in memory with a one-minute rolling window:
 //   perMinute       all POST requests (default 30)
 //   checksPerMinute requests that may reach the AU node: attest, renew, balance (default 10)
+//   challengesPerMinute new challenges (default 10)
 // The relay adds a limit per AU address and a cap on node checks for all
 // callers together, so changing IP addresses does not get around them.
 // When the relay sits behind a reverse proxy on the same machine (nginx on
@@ -106,16 +107,20 @@ export function clientIp(req, trustProxy) {
  * fallback "standard_fee"; it never carries an attestation.
  * @param {AuRelay} relay Relay logic.
  * @param {object} [opts] allowedOrigins, perMinute (default 30),
- *   checksPerMinute (default 10), balancePerMinute (default 4, /v1/balance only), healthInfo (function adding /health
+ *   checksPerMinute (default 10), balancePerMinute (default 4, /v1/balance only),
+ *   challengesPerMinute (default 10, /v1/challenge only), healthInfo (function adding /health
  *   fields) and trustProxy (default false).
  * @returns {http.Server} Not yet listening.
  */
-export function createRelayServer(relay, { allowedOrigins = [], perMinute = 30, checksPerMinute = 10, balancePerMinute = 4, healthInfo = null, trustProxy = false } = {}) {
+export function createRelayServer(relay, { allowedOrigins = [], perMinute = 30, checksPerMinute = 10, balancePerMinute = 4, challengesPerMinute = 10, healthInfo = null, trustProxy = false } = {}) {
   const limiter = new SlidingWindowLimiter({ limit: perMinute, windowMs: 60000 });
   const checkLimiter = new SlidingWindowLimiter({ limit: checksPerMinute, windowMs: 60000 });
   // The read-only balance needs no signature, so it gets a tighter limit of
   // its own: it cannot keep the node busy for people who are linking.
   const balanceLimiter = new SlidingWindowLimiter({ limit: balancePerMinute, windowMs: 60000 });
+  // Challenges are not limited per AU address (see relay.js), so they have
+  // a per-IP limit of their own.
+  const challengeLimiter = new SlidingWindowLimiter({ limit: challengesPerMinute, windowMs: 60000 });
   return http.createServer(async (req, res) => {
     const origin = req.headers.origin;
     const headers = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
@@ -137,6 +142,7 @@ export function createRelayServer(relay, { allowedOrigins = [], perMinute = 30, 
       if (!limiter.allow(`ip:${ip}`, Date.now())) throw new RelayError("RATE_LIMITED", 429);
       if ((url.pathname === "/v1/attest" || url.pathname === "/v1/renew" || url.pathname === "/v1/balance") && !checkLimiter.allow(`ip:${ip}`, Date.now())) throw new RelayError("RATE_LIMITED", 429);
       if (url.pathname === "/v1/balance" && !balanceLimiter.allow(`ip:${ip}`, Date.now())) throw new RelayError("RATE_LIMITED", 429);
+      if (url.pathname === "/v1/challenge" && !challengeLimiter.allow(`ip:${ip}`, Date.now())) throw new RelayError("RATE_LIMITED", 429);
       if (!String(req.headers["content-type"] || "").startsWith("application/json")) return send(415, { error: "JSON_ONLY" });
       let body;
       try { body = JSON.parse(await readBody(req)); } catch (e) { if (e instanceof RelayError) throw e; return send(400, { error: "BAD_JSON" }); }

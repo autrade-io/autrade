@@ -31,7 +31,7 @@ async function world(options = {}, serverOpts = {}) {
   const rpc = new FlakyRpc({ host: "127.0.0.1", port: node.port, user: node.user, pass: node.pass });
   const clock = { t: 1_800_000_000 };
   const relay = new AuRelay({ rpc, key: newKey(), options, now: () => clock.t });
-  const server = createRelayServer(relay, { perMinute: 1000, checksPerMinute: 1000, ...serverOpts });
+  const server = createRelayServer(relay, { perMinute: 1000, checksPerMinute: 1000, challengesPerMinute: 1000, ...serverOpts });
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
   const base = `http://127.0.0.1:${server.address().port}`;
   const post = async (path, body) => {
@@ -88,15 +88,23 @@ test("joined in flight: requests that arrive while the node is still answering s
   assert.equal(n, 2, "a failed check is not kept");
 });
 
-test("one AU address: at most 12 requests a minute from all callers together", async () => {
+test("one AU address: at most 12 signed proofs a minute from all callers together; challenges are not counted per address (Dec 30 change)", async () => {
   const w0 = await world();
   try {
     const w = makeWallet();
-    for (let i = 0; i < 12; i++) w0.relay.createChallenge({ address: w.address, takerKey: randomTakerKey() });
-    assert.throws(() => w0.relay.createChallenge({ address: w.address, takerKey: randomTakerKey() }), (e) => e.code === "ADDRESS_RATE_LIMITED" && e.status === 429);
-    w0.relay.createChallenge({ address: makeWallet().address, takerKey: randomTakerKey() }); // another address is fine
+    w0.node.addUtxo({ address: w.address, amount: "1", confirmations: 10 });
+    // Dec 30: a challenge proves nothing and stores nothing, so it no longer
+    // counts per address; before, 12 of them locked the address's holder out.
+    for (let i = 0; i < 30; i++) w0.relay.createChallenge({ address: w.address, takerKey: randomTakerKey() });
+    const taker = randomTakerKey();
+    const statuses = [];
+    for (let i = 0; i < 13; i++) statuses.push((await w0.prove(w, taker)).status);
+    assert.deepEqual(statuses, [...Array(12).fill(200), 429]);
+    const other = makeWallet();
+    w0.node.addUtxo({ address: other.address, amount: "1", confirmations: 10 });
+    assert.equal((await w0.prove(other, randomTakerKey())).status, 200); // another address is fine
     w0.clock.t += 60;
-    w0.relay.createChallenge({ address: w.address, takerKey: randomTakerKey() });
+    assert.equal((await w0.prove(w, taker)).status, 200);
   } finally {
     await w0.close();
   }

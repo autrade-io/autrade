@@ -74,6 +74,7 @@ CLTV/CSV.
 | `AUTRADE_SALE_DB` | SQLite file (default `./autrade-sale.db`) |
 | `AUTRADE_SALE_ORIGINS` | allowed browser origins, comma separated |
 | `AUTRADE_SALE_PORT` / `_BIND` | default `8788` on `127.0.0.1` |
+| `AUTRADE_SALE_TRUST_PROXY` | `1` when nginx on the same machine forwards to the sale: requests from 127.0.0.1 are then counted by the `X-Real-IP` header, so each customer has their own limits (5 new orders an hour, 60 requests a minute) |
 
 Hot wallet notes: a separate AurumCoin node wallet (for example `sale`)
 holding only a small stock of AU; `addresstype=legacy` and
