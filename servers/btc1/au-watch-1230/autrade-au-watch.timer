@@ -1,0 +1,10 @@
+# Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
+[Unit]
+Description=Run the AuTrade AU node watch every 5 minutes
+
+[Timer]
+OnBootSec=5min
+OnUnitInactiveSec=5min
+
+[Install]
+WantedBy=timers.target

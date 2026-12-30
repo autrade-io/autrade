@@ -813,6 +813,13 @@ SystemCallArchitectures=native
 WantedBy=multi-user.target
 UNIT
 
+  # AU node watch (Dec 30): every 5 minutes, read only; mails an alert through
+  # the report service when the node stops answering, falls behind the network
+  # or has no peers, and again when it is OK. It never restarts the node.
+  if [ -f "$HERE/au-watch-1230/apply-au-watch.sh" ]; then
+    bash "$HERE/au-watch-1230/apply-au-watch.sh" install || note "AU node watch not installed; run au-watch-1230/apply-au-watch.sh install later."
+  fi
+
   # ---------- 15. MongoDB for the explorer ----------
   if ! command -v mongod >/dev/null 2>&1; then
     say "MongoDB (only on 127.0.0.1, with a password)"
@@ -907,8 +914,10 @@ const want = {
   "wallet.host": "127.0.0.1", "wallet.port": Number(process.env.AU_RPC_PORT),
   "wallet.username": "autrade", "wallet.password": process.env.AU_RPC_PW,
   "webserver.port": 3001,
-  // Supply from the coinbase totals: AurumCoin v32 has no getinfo.
-  "sync.supply": "COINBASE",
+  // Supply from gettxoutsetinfo (Dec 29): the coins that exist now, as the
+  // official AurumCoin explorer shows. COINBASE (all rewards ever paid) also
+  // counted about 84 AU that no longer exist. AurumCoin v32 has no getinfo.
+  "sync.supply": "TXOUTSET", "api_cmds.gettxoutsetinfo": "gettxoutsetinfo",
   // Our logo and icons, copied to public/img/autrade (see below).
   "shared_pages.logo": "/img/autrade/logo.png",
   "shared_pages.page_header.home_link_logo": "/img/autrade/header-logo.png",

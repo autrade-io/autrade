@@ -1,0 +1,27 @@
+# Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
+[Unit]
+Description=AuTrade: check that the AurumCoin node answers and keeps up with the network
+After=aurumcoind.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+StateDirectory=autrade-au-watch
+LoadCredential=au-rpc:/etc/autrade-btc1/au-rpc.secret
+ExecStart=/usr/bin/python3 -I /usr/local/sbin/autrade-au-watch
+TimeoutStartSec=4min
+Nice=10
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+CapabilityBoundingSet=
+SystemCallFilter=@system-service

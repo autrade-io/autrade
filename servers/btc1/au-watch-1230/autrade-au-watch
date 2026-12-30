@@ -1,0 +1,243 @@
+#!/usr/bin/env python3
+# Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
+"""AuTrade btc1: watch the AurumCoin node and mail an alert when it stops
+answering, falls behind the network or has no peers (Dec 30).
+
+Runs every 5 minutes from autrade-au-watch.timer. It only reads from the
+node (read-only RPC calls, each with a time limit) and never restarts it.
+
+What counts as a problem:
+  no_answer  the node does not answer getblockchaininfo within rpc_timeout
+  behind     the best height known elsewhere is ahead of ours by at least
+             behind_blocks: our node's own header count, the headers our
+             peers have sent (synced_headers), the median height peers said
+             they had when they connected (startingheight), and the
+             reference explorers in the settings
+  no_peers   the node answers but has no connections
+AU blocks can be hours apart, so "no new block for a while" is not a problem.
+
+Alerts: one mail per problem once it has lasted no_answer_minutes or
+problem_minutes, and one mail when it is over. Mail goes through the AuTrade
+report service (alert_url), which sends it to the project's own mailbox; no
+mail address is written here. A mail that fails is retried on the next run.
+
+Usage: autrade-au-watch            one check (what the timer runs)
+       autrade-au-watch --test-mail send one test mail now
+       autrade-au-watch --status     print the last saved state
+Settings: /etc/autrade-au-watch.json. RPC password: the systemd credential
+"au-rpc" (a copy of /etc/autrade-btc1/au-rpc.secret).
+"""
+import base64
+import json
+import os
+import statistics
+import sys
+import time
+import urllib.error
+import urllib.request
+
+CONFIG = os.environ.get("AUTRADE_AU_WATCH_CONFIG", "/etc/autrade-au-watch.json")
+STATE_DIR = os.environ.get("STATE_DIRECTORY", "/var/lib/autrade-au-watch")
+UA = "autrade-au-watch/1.0"
+DEFAULTS = {
+    "alert_url": "https://report.autrade.io/v1/report",
+    "rpc_host": "127.0.0.1",
+    "rpc_port": 21080,
+    "rpc_user": "autrade",
+    "rpc_timeout": 20,
+    "reference_urls": ["https://explorer.aurumcoin-au.com/api/getblockcount"],
+    "behind_blocks": 1,
+    "no_answer_minutes": 10,
+    "problem_minutes": 20,
+}
+
+
+def load_config():
+    """Returns the settings: DEFAULTS overlaid with the JSON file, if any."""
+    cfg = dict(DEFAULTS)
+    if os.path.exists(CONFIG):
+        with open(CONFIG) as f:
+            cfg.update(json.load(f))
+    return cfg
+
+
+def rpc_password():
+    """Returns the AU RPC password from the systemd credential (or the
+    AUTRADE_AU_RPC_PW variable, for tests). The file holds AU_RPC_PW=..."""
+    if os.environ.get("AUTRADE_AU_RPC_PW"):
+        return os.environ["AUTRADE_AU_RPC_PW"]
+    cred = os.path.join(os.environ.get("CREDENTIALS_DIRECTORY", ""), "au-rpc")
+    with open(cred) as f:
+        for line in f:
+            if line.startswith("AU_RPC_PW="):
+                return line.split("=", 1)[1].strip().strip("'\"")
+    raise RuntimeError("no AU_RPC_PW in the au-rpc credential")
+
+
+def rpc(cfg, password, method, params=None):
+    """One read-only call to the AU node. Returns its result; raises on a
+    timeout, a refused connection or an RPC error."""
+    body = json.dumps({"jsonrpc": "1.0", "id": "watch", "method": method, "params": params or []}).encode()
+    auth = base64.b64encode(f"{cfg['rpc_user']}:{password}".encode()).decode()
+    req = urllib.request.Request(f"http://{cfg['rpc_host']}:{cfg['rpc_port']}/", data=body,
+                                 headers={"Content-Type": "text/plain", "Authorization": "Basic " + auth})
+    with urllib.request.urlopen(req, timeout=cfg["rpc_timeout"]) as r:
+        j = json.load(r)
+    if j.get("error"):
+        raise RuntimeError(j["error"].get("message", "rpc error"))
+    return j["result"]
+
+
+def reference_height(url, timeout=15):
+    """Block count from an explorer's /api/getblockcount, or None when it does
+    not answer with a plain number. A reference can only cause an alert, so a
+    wrong one is noticed in the mail, never acted on."""
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            text = r.read(64).decode().strip()
+        n = int(text)
+        return n if n > 0 else None
+    except (OSError, ValueError, urllib.error.URLError):
+        return None
+
+
+def observe(cfg, password):
+    """Collects what the checks need. Returns a dict: answer (bool), error,
+    height, headers, peers, peers_headers, peers_start_median, references."""
+    obs = {"answer": False, "error": None, "height": None, "headers": None, "peers": None,
+           "peers_headers": None, "peers_start_median": None, "references": []}
+    try:
+        info = rpc(cfg, password, "getblockchaininfo")
+        obs.update(answer=True, height=int(info["blocks"]), headers=int(info["headers"]))
+    except Exception as e:  # noqa: BLE001 - any failure means "did not answer"
+        obs["error"] = type(e).__name__ if not str(e) else f"{type(e).__name__}: {str(e)[:80]}"
+    if obs["answer"]:
+        try:
+            peers = rpc(cfg, password, "getpeerinfo")
+            obs["peers"] = len(peers)
+            sh = [p.get("synced_headers", -1) for p in peers if isinstance(p.get("synced_headers"), int)]
+            st = [p.get("startingheight", -1) for p in peers if isinstance(p.get("startingheight"), int)]
+            obs["peers_headers"] = max(sh) if sh and max(sh) > 0 else None
+            st = [h for h in st if h > 0]
+            obs["peers_start_median"] = int(statistics.median(st)) if st else None
+        except Exception:  # noqa: BLE001 - peers unknown this time
+            pass
+    obs["references"] = [reference_height(u) for u in cfg.get("reference_urls", [])]
+    return obs
+
+
+def network_best(obs):
+    """The highest block height known from any source other than our own
+    block count, or None when no source answered."""
+    vals = [obs.get("headers"), obs.get("peers_headers"), obs.get("peers_start_median")]
+    vals += obs.get("references") or []
+    vals = [v for v in vals if isinstance(v, int) and v > 0]
+    return max(vals) if vals else None
+
+
+def condition(obs, cfg):
+    """Returns (kind, detail): kind is "ok", "no_answer", "behind" or "no_peers"."""
+    if not obs["answer"]:
+        return "no_answer", f"the node did not answer within {cfg['rpc_timeout']} s ({obs['error']})"
+    best = network_best(obs)
+    if best is not None and best - obs["height"] >= cfg["behind_blocks"]:
+        return "behind", f"our node is at block {obs['height']}, the network is at {best} ({best - obs['height']} behind)"
+    if obs.get("peers") == 0:
+        return "no_peers", f"the node is at block {obs['height']} with no connections"
+    return "ok", f"block {obs['height']}, {obs.get('peers')} peers"
+
+
+def evaluate(prev, kind, detail, now, cfg):
+    """Decides what to send. prev is the saved state; returns (state, mail)
+    where mail is None or (subject line, text). One alert per problem, sent
+    once the problem has lasted long enough, and one mail when it is over."""
+    s = dict(prev)
+    if kind == "ok":
+        mail = None
+        if s.get("problem") and s.get("alerted"):
+            mins = int((now - s["since"]) / 60)
+            mail = ("AU node watch: OK again",
+                    f"The AurumCoin node on btc1 is OK again after about {mins} minutes: {detail}.")
+        s.update(problem=None, since=None, alerted=False, detail=detail, kind="ok")
+        return s, mail
+    if not s.get("problem"):
+        s.update(problem=kind, since=now, alerted=False)
+    s.update(kind=kind, detail=detail)
+    wait = cfg["no_answer_minutes"] if s["problem"] == "no_answer" and kind == "no_answer" else cfg["problem_minutes"]
+    if not s.get("alerted") and now - s["since"] >= wait * 60:
+        mins = int((now - s["since"]) / 60)
+        what = {"no_answer": "is not answering", "behind": "is behind the network", "no_peers": "has no connections"}[kind]
+        text = (f"The AurumCoin node on btc1 {what} (for about {mins} minutes): {detail}.\n\n"
+                "While this lasts, the AU discount check may give users the normal fee, and the explorer stops updating.\n"
+                "Check on btc1: sudo autrade-btc1-status\n"
+                "If the node stays stuck: sudo systemctl restart aurumcoind (a mail follows when it is OK again).")
+        return s, (f"AU node watch: {what}", text)
+    return s, None
+
+
+def send(cfg, subject, text, now):
+    """Posts one alert to the report service. Raises when it is not accepted."""
+    body = json.dumps({"type": "bug_report", "text": subject + "\n\n" + text,
+                       "meta": {"platform": "btc1 AU node watch", "timestamp": int(now)}}).encode()
+    req = urllib.request.Request(cfg["alert_url"], data=body,
+                                 headers={"Content-Type": "application/json", "User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        if r.status // 100 != 2:
+            raise RuntimeError(f"report service answered {r.status}")
+
+
+def state_path():
+    return os.path.join(STATE_DIR, "state.json")
+
+
+def load_state():
+    try:
+        with open(state_path()) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def save_state(s):
+    tmp = state_path() + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(s, f)
+    os.replace(tmp, state_path())
+
+
+def main(argv):
+    cfg = load_config()
+    now = time.time()
+    if "--status" in argv:
+        print(json.dumps(load_state(), indent=2))
+        return 0
+    if "--test-mail" in argv:
+        send(cfg, "AU node watch: test mail",
+             "This is a test from the AU node watch on btc1. If you read this, alerts reach you.", now)
+        print("test mail sent")
+        return 0
+    obs = observe(cfg, rpc_password())
+    kind, detail = condition(obs, cfg)
+    prev = load_state()
+    s, mail = evaluate(prev, kind, detail, now, cfg)
+    note = ""
+    if mail:
+        try:
+            send(cfg, *mail, now)
+            note = " | mail sent"
+            if kind != "ok":
+                s["alerted"] = True
+        except Exception as e:  # noqa: BLE001 - retried on the next run
+            note = f" | mail not sent yet ({type(e).__name__})"
+            if kind == "ok":  # keep the problem open so the OK mail is retried
+                s = dict(prev, kind="ok", detail=detail)
+    s["checked"] = int(now)
+    s["references"] = obs["references"]
+    save_state(s)
+    print(f"{kind}: {detail}{note}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
