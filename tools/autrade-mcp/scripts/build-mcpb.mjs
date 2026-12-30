@@ -81,6 +81,8 @@ async function main() {
   try {
     mkdirSync(stage);
     for (const f of ["src", "manifest.json", "icon.png", "package.json", "package-lock.json", "README.md", "LICENSE"]) cpSync(join(root, f), join(stage, f), { recursive: true });
+    mkdirSync(join(stage, "scripts"));
+    cpSync(join(root, "scripts/try-trade.mjs"), join(stage, "scripts/try-trade.mjs"));
     if (existsSync(join(repoRoot, "NOTICE"))) cpSync(join(repoRoot, "NOTICE"), join(stage, "NOTICE"));
     execFileSync(process.platform === "win32" ? "npm.cmd" : "npm", ["ci", "--omit=dev", "--ignore-scripts", "--no-audit", "--no-fund"], { cwd: stage, stdio: "inherit", shell: process.platform === "win32" });
 
