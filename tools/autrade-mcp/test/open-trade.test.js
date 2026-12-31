@@ -86,7 +86,54 @@ test("get_trade_status: running, finished and failed swaps", async () => {
   assert.match(s.note, /not refunded/);
 });
 
-test("get_trade_status: a bad or unknown uuid is a clear error", async () => {
+test("get_trade_status: a bad uuid is a clear error", async () => {
   await assert.rejects(tools().getTradeStatus({ uuid: "x; drop" }), (e) => e.code === "bad_uuid");
-  await assert.rejects(tools().getTradeStatus({ uuid: "00000000-0000-4000-8000-000000000000" }), (e) => e.code === "trade_not_found");
+});
+
+test("get_trade_status: before a swap exists it tells matching from not_matched", async () => {
+  const other = "00000000-0000-4000-8000-000000000000";
+  kdf.state.orderOpen = true;
+  try {
+    const m = await tools().getTradeStatus({ uuid: other });
+    assert.equal(m.state, "matching");
+  } finally {
+    kdf.state.orderOpen = false;
+  }
+  const n = await tools().getTradeStatus({ uuid: other });
+  assert.equal(n.state, "not_matched");
+  assert.match(n.message, /nothing was paid/);
+});
+
+test("Dec 31 live case: a repeating price is sent as the engine's exact fraction, never its rounded decimal", async () => {
+  // A maker selling 12 USDC for 0.00736 ETH: 12 / 0.00736 = 75000/46 USDC per ETH,
+  // a repeating decimal. The engine's 100-digit decimal ends rounded up.
+  const longUp = "1630.434782608695652173913043478260869565217391304347826086956521739130434782608695652173913043478261";
+  const saved = kdf.state.bids;
+  kdf.state.bids = [{ decimal: longUp, numer: "75000", denom: "46" }];
+  try {
+    const r = await tools({ maxTradeUsd: 30 }).openTrade({ base: "ETH", rel: "USDC-ERC20", volume: "0.00736" });
+    assert.equal(r.opened, true);
+    assert.deepEqual(kdf.state.sells[0].price, { numer: "75000", denom: "46" });
+    assert.equal(r.quote.price.value, "1630.4347826");
+    assert.deepEqual(r.quote.price.exact, { numer: "75000", denom: "46" });
+    const ob = await tools().getOrderbook({ base: "ETH", rel: "USDC-ERC20" });
+    assert.equal(ob.bids[0].price, "1630.4347826");
+    assert.ok(ob.bids[0].price.length < 20);
+  } finally {
+    kdf.state.bids = saved;
+  }
+});
+
+test("a price the agent gives is sent exactly as given", async () => {
+  await tools().openTrade({ base: "ETH", rel: "USDC-ERC20", volume: "0.1", price: "2999.5" });
+  assert.equal(kdf.state.sells[0].price, "2999.5");
+});
+
+test("balances: HD coins never go through my_balance, a single-address coin still does", async () => {
+  const before = kdf.state.calls.length;
+  const b = await tools().getBalances();
+  const calls = kdf.state.calls.slice(before);
+  assert.equal(calls.filter((m) => m === "my_balance").length, 1, "only BTC-segwit, the single-address coin in the mock");
+  assert.equal(b.balances.find((x) => x.coin === "ETH").spendable, "1.5");
+  assert.equal(b.balances.find((x) => x.coin === "BTC-segwit").address, "bc1qtestaddress");
 });

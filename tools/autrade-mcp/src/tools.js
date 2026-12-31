@@ -17,6 +17,19 @@ export const TAKER_FEE_BPS = 10;
 const DECIMAL_RE = /^(?:0|[1-9]\d{0,15})(?:\.\d{1,18})?$/;
 /** Reads a number from a plain value or an engine {decimal}/{amount} object; null stays null. */
 const num = (x) => (x == null ? null : Number(typeof x === "object" ? x.decimal ?? x.amount : x));
+/**
+ * A decimal string cut to at most 8 decimal places for reading (the engine
+ * can send about 100 digits). Not used for trading: see price_exact.
+ * @param {string} s
+ * @returns {string}
+ */
+function displayDecimal(s) {
+  const m = /^(-?\d+)(?:\.(\d*))?$/.exec(s);
+  if (!m) return s;
+  const frac = (m[2] ?? "").slice(0, 8).replace(/0+$/, "");
+  return frac ? `${m[1]}.${frac}` : m[1];
+}
+
 /** Rounds to d decimals (default 2); null or non-finite gives null. */
 const round = (x, d = 2) => (x == null || !Number.isFinite(x) ? null : Math.round(x * 10 ** d) / 10 ** d);
 
@@ -128,16 +141,19 @@ export function createTools({ kdf, prices, maxTradeUsd = null, tradingOn = false
   async function getBalances() {
     const coins = await enabledCoins();
     const out = [];
+    // HD wallets (AuTrade's default) first: my_balance logs an error for
+    // them. A single-address wallet refuses the HD task and uses my_balance.
     for (const coin of coins) {
       try {
-        const b = await kdf.legacy("my_balance", { coin });
-        out.push({ coin, spendable: String(b.balance), unspendable: String(b.unspendable_balance ?? "0"), address: b.address ?? null });
+        out.push({ coin, ...(await hdBalance(coin)), address: null, wallet: "hd" });
       } catch (err) {
-        if (!(err instanceof KdfError) || engineDown(err)) throw err;
+        if (err instanceof KdfError && engineDown(err)) throw err;
         try {
-          out.push({ coin, ...(await hdBalance(coin)), address: null, wallet: "hd" });
+          const b = await kdf.legacy("my_balance", { coin });
+          out.push({ coin, spendable: String(b.balance), unspendable: String(b.unspendable_balance ?? "0"), address: b.address ?? null });
         } catch (e2) {
-          out.push({ coin, error: e2.code || "balance_failed" });
+          if (e2 instanceof KdfError && engineDown(e2)) throw e2;
+          out.push({ coin, error: e2.code || e2.errorType || "balance_failed" });
         }
       }
     }
@@ -161,7 +177,19 @@ export function createTools({ kdf, prices, maxTradeUsd = null, tradingOn = false
       throw err;
     }
     // One order book row with price and volumes as strings.
-    const row = (o) => ({ price: String(o.price?.decimal ?? o.price), max_volume: String(o.base_max_volume?.decimal ?? o.base_max_volume ?? ""), min_volume: String(o.base_min_volume?.decimal ?? o.base_min_volume ?? "") });
+    // One order book row. price is rounded for reading; price_exact is the
+    // engine's own fraction, which open_trade sends back so a long or
+    // repeating decimal can never round past the maker's price.
+    const row = (o) => {
+      const dec = String(o.price?.decimal ?? o.price);
+      const f = o.price?.fraction;
+      return {
+        price: displayDecimal(dec),
+        price_exact: f && /^\d+$/.test(String(f.numer)) && /^[1-9]\d*$/.test(String(f.denom)) ? { numer: String(f.numer), denom: String(f.denom) } : dec,
+        max_volume: displayDecimal(String(o.base_max_volume?.decimal ?? o.base_max_volume ?? "")),
+        min_volume: displayDecimal(String(o.base_min_volume?.decimal ?? o.base_min_volume ?? ""))
+      };
+    };
     const bids = (ob.bids ?? []).map(row).sort((a, b) => Number(b.price) - Number(a.price)).slice(0, d);
     const asks = (ob.asks ?? []).map(row).sort((a, b) => Number(a.price) - Number(b.price)).slice(0, d);
     return {
@@ -186,17 +214,19 @@ export function createTools({ kdf, prices, maxTradeUsd = null, tradingOn = false
     if (price != null && (typeof price !== "string" || !DECIMAL_RE.test(price) || !(Number(price) > 0))) throw new ToolError("bad_price", "price must be a positive decimal string.");
 
     let usedPrice = price;
+    let exactPrice = price;
     let priceSource = "given";
     if (usedPrice == null) {
       const ob = await getOrderbook({ base, rel, depth: 1 });
       if (!ob.bids.length) throw new ToolError("no_counter_offer", "No one is buying in the order book, so there is no price to quote. Pass a price to see fees at that price.");
       usedPrice = ob.bids[0].price;
+      exactPrice = ob.bids[0].price_exact;
       priceSource = "best_bid";
     }
 
     let pre;
     try {
-      pre = await kdf.v2("trade_preimage", { base, rel, swap_method: "sell", volume, price: usedPrice });
+      pre = await kdf.v2("trade_preimage", { base, rel, swap_method: "sell", volume, price: exactPrice });
     } catch (err) {
       if (err instanceof KdfError && !engineDown(err)) {
         throw new ToolError("engine_refused_quote", err.message, { engine_error_type: err.errorType, engine_error_data: err.data });
@@ -223,7 +253,7 @@ export function createTools({ kdf, prices, maxTradeUsd = null, tradingOn = false
       pair,
       sell: { coin: base, amount: volume },
       receive_estimate: { coin: rel, amount: String(round(Number(volume) * Number(usedPrice), 8)) },
-      price: { value: usedPrice, unit: `${baseTicker(rel)} per ${baseTicker(base)}`, source: priceSource },
+      price: { value: usedPrice, exact: exactPrice, unit: `${baseTicker(rel)} per ${baseTicker(base)}`, source: priceSource },
       exchange_fee: exchangeFee ? { ...exchangeFee, usd: round(dm.exchangeFeeUsd), rate_bps: TAKER_FEE_BPS, effective_rate_bps: exchangeFee.coin === base ? round((exchangeFee.amount / Number(volume)) * 10000) : null, refundable: false } : null,
       network_fees: networkFees.map((f) => ({ ...f, usd: round(f.amount * (usd(f.coin) ?? NaN)) })),
       network_fees_usd: round(dm.networkFeesUsd),
@@ -271,7 +301,7 @@ export function createTools({ kdf, prices, maxTradeUsd = null, tradingOn = false
     }
     let r;
     try {
-      r = await kdf.legacy("sell", { base: args.base, rel: args.rel, volume: args.volume, price: q.price.value, order_type: { type: "FillOrKill" } });
+      r = await kdf.legacy("sell", { base: args.base, rel: args.rel, volume: args.volume, price: q.price.exact, order_type: { type: "FillOrKill" } });
     } catch (err) {
       if (err instanceof KdfError && !engineDown(err)) throw new ToolError("engine_refused_trade", err.message, { engine_error_type: err.errorType });
       throw err;
@@ -287,11 +317,15 @@ export function createTools({ kdf, prices, maxTradeUsd = null, tradingOn = false
   }
 
   /**
-   * Where one swap stands, from the engine's my_swap_status.
+   * Where one trade stands. A swap is read from the engine's my_swap_status.
+   * Before a maker answers there is no swap yet, only the taker order: then
+   * order_status tells whether it is still looking for a match ("matching")
+   * or was cancelled because no offer matched ("not_matched", nothing paid).
    * @param {object} q uuid of the trade, as open_trade returned it.
-   * @returns {Promise<object>} uuid, state (running, finished or failed),
-   *   the coins and amounts, the event names so far, and the last event.
-   * @throws {ToolError} bad_uuid, trade_not_found; KdfError when the engine cannot be used.
+   * @returns {Promise<object>} uuid, state (matching, not_matched, running,
+   *   finished or failed), the coins and amounts, the events so far, and the
+   *   last event.
+   * @throws {ToolError} bad_uuid; KdfError when the engine cannot be used.
    */
   async function getTradeStatus({ uuid }) {
     if (typeof uuid !== "string" || !UUID_RE.test(uuid)) throw new ToolError("bad_uuid", "uuid must be the id open_trade returned.");
@@ -299,8 +333,16 @@ export function createTools({ kdf, prices, maxTradeUsd = null, tradingOn = false
     try {
       r = await kdf.legacy("my_swap_status", { params: { uuid } });
     } catch (err) {
-      if (err instanceof KdfError && !engineDown(err)) throw new ToolError("trade_not_found", err.message);
-      throw err;
+      if (!(err instanceof KdfError) || engineDown(err)) throw err;
+      let order = null;
+      try {
+        order = (await kdf.legacy("order_status", { uuid }))?.order ?? null;
+      } catch (e2) {
+        if (!(e2 instanceof KdfError) || engineDown(e2)) throw e2;
+      }
+      return order
+        ? { uuid, state: "matching", last_event: null, events: [], message: "The order is still looking for a matching offer. A FillOrKill order is cancelled by itself if none answers." }
+        : { uuid, state: "not_matched", last_event: null, events: [], message: "No offer matched, so the FillOrKill order was cancelled. No swap started and nothing was paid." };
     }
     const sw = r?.result ?? {};
     const events = (sw.events ?? []).map((e) => e?.event?.type).filter(Boolean);

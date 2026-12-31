@@ -64,3 +64,15 @@ test("try-trade: with trading off it never asks and never sells", async () => {
     await kdf.close();
   }
 });
+
+test("try-trade: a FillOrKill that no offer answers stops with not matched, nothing paid", async () => {
+  const kdf = await startMockKdf({ bids: [2995] });
+  try {
+    kdf.state.noSwap = true;
+    const r = await tryTrade(kdf, "YES", { AUTRADE_TRY_MAX_POLLS: "50" });
+    assert.equal(r.code, 2, r.text);
+    assert.match(r.text, /Not matched: No offer matched/);
+  } finally {
+    await kdf.close();
+  }
+});

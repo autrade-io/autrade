@@ -74,7 +74,7 @@ export function buildMcpServer(tools, { version = "0.0.0" } = {}) {
 
   mcp.registerTool("get_trade_status", {
     title: "Trade status",
-    description: "Where a swap opened by open_trade stands: running, finished or failed, the coins and amounts, and its events so far.",
+    description: "Where a trade opened by open_trade stands: matching (waiting for an offer), not_matched (cancelled, nothing paid), running, finished or failed, with the coins, amounts and events so far.",
     inputSchema: { uuid: z.string().max(64).describe("The uuid open_trade returned") },
     annotations: ro
   }, wrap((a) => tools.getTradeStatus(a)));

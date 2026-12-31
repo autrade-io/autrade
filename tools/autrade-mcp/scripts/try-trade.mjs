@@ -11,7 +11,7 @@
 //   node scripts/try-trade.mjs --sell ETH --for USDC-ERC20 --volume 0.003 [--price 3000]
 //
 // Real funds when trading is on. Exit code: 0 finished, 1 failed or still
-// running, 2 not opened.
+// running, 2 not opened or not matched (nothing paid).
 import { createInterface } from "node:readline/promises";
 import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -97,9 +97,10 @@ async function main() {
     for (let i = 0; i < MAX_POLLS; i++) {
       const t = await client.callTool({ name: "get_trade_status", arguments: { uuid: o.uuid } });
       const st = t.structuredContent;
-      if (st && st.last_event !== last) {
-        last = st.last_event;
-        console.log(`  ${new Date().toISOString().slice(11, 19)} ${st.state}: ${st.last_event}`);
+      const now = st ? `${st.state}: ${st.last_event ?? "waiting for an offer to answer"}` : null;
+      if (now && now !== last) {
+        last = now;
+        console.log(`  ${new Date().toISOString().slice(11, 19)} ${now}`);
       }
       if (st?.state === "finished") {
         console.log(`Finished: sent ${st.sent.amount} ${st.sent.coin}, received ${st.received.amount} ${st.received.coin}.`);
@@ -108,6 +109,10 @@ async function main() {
       if (st?.state === "failed") {
         console.log(`Failed at ${st.failed_at}. ${st.note}`);
         return 1;
+      }
+      if (st?.state === "not_matched") {
+        console.log(`Not matched: ${st.message}`);
+        return 2;
       }
       await new Promise((r) => setTimeout(r, POLL_MS));
     }

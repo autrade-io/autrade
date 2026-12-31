@@ -13,6 +13,7 @@ import http from "node:http";
 export async function startMockKdf({ userpass = "test-pass", bids = [], asks = [], spike = 1 } = {}) {
   const state = { bids, asks, spike, calls: [] };
   /** Fee object in the engine's trade_preimage format. */
+  const priceObj = (p) => (typeof p === "object" ? { decimal: p.decimal, fraction: { numer: p.numer, denom: p.denom } } : { decimal: String(p) });
   const fee = (coin, amount) => ({ coin, amount: String(amount), amount_fraction: { numer: "1", denom: "1" }, paid_from_trading_vol: false });
   const handlers = {
     version: () => ({ result: "autrade-test", datetime: "2026-12-21" }),
@@ -23,7 +24,9 @@ export async function startMockKdf({ userpass = "test-pass", bids = [], asks = [
       if (req.coin === "BTC-segwit") return { address: "bc1qtestaddress", balance: "0.05", unspendable_balance: "0", coin: "BTC-segwit" };
       return { error: "my_balance is not supported for HD wallets", error_type: "Internal" };
     },
-    "task::account_balance::init": () => ({ mmrpc: "2.0", result: { task_id: 7 } }),
+    "task::account_balance::init": (req) => (req.params.coin === "BTC-segwit"
+      ? { mmrpc: "2.0", error: "Coin is activated with a single-address wallet", error_type: "CoinIsActivatedNotWithHDWallet" }
+      : { mmrpc: "2.0", result: { task_id: 7 } }),
     "task::account_balance::status": (req) => {
       state.polls = (state.polls || 0) + 1;
       if (state.polls % 2 === 1) return { mmrpc: "2.0", result: { status: "InProgress", details: "RequestingAccountBalance" } };
@@ -33,8 +36,10 @@ export async function startMockKdf({ userpass = "test-pass", bids = [], asks = [
       mmrpc: "2.0",
       result: {
         base: req.params.base, rel: req.params.rel, num_bids: state.bids.length, num_asks: state.asks.length, timestamp: 1,
-        bids: state.bids.map((p) => ({ coin: req.params.base, price: { decimal: String(p) }, base_max_volume: { decimal: "1" }, base_min_volume: { decimal: "0.0001" } })),
-        asks: state.asks.map((p) => ({ coin: req.params.base, price: { decimal: String(p) }, base_max_volume: { decimal: "1" }, base_min_volume: { decimal: "0.0001" } }))
+        // A price is a number, or {decimal, numer, denom} like the engine's
+        // exact fraction next to its long decimal.
+        bids: state.bids.map((p) => ({ coin: req.params.base, price: priceObj(p), base_max_volume: { decimal: "1" }, base_min_volume: { decimal: "0.0001" } })),
+        asks: state.asks.map((p) => ({ coin: req.params.base, price: priceObj(p), base_max_volume: { decimal: "1" }, base_min_volume: { decimal: "0.0001" } }))
       }
     }),
     sell: (req) => {
@@ -42,9 +47,12 @@ export async function startMockKdf({ userpass = "test-pass", bids = [], asks = [
       if (state.sellError) return { error: state.sellError, error_type: "Internal" };
       return { result: { uuid: "5b1f2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d", base: req.base, rel: req.rel, method: "request" } };
     },
+    order_status: (req) => (state.orderOpen
+      ? { type: "Taker", order: { request: { uuid: req.uuid }, order_type: { type: "FillOrKill" } } }
+      : { error: `Order with uuid ${req.uuid} is not found`, error_type: "Internal" }),
     my_swap_status: (req) => {
       const uuid = req.params?.uuid;
-      if (uuid !== "5b1f2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d") return { error: `swap ${uuid} not found`, error_type: "NoSwapWithUuid" };
+      if (state.noSwap || uuid !== "5b1f2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d") return { error: `swap ${uuid} not found`, error_type: "NoSwapWithUuid" };
       const types = state.swapEvents ?? ["Started", "Negotiated", "TakerFeeSent"];
       return { result: { type: "Taker", uuid, events: types.map((t, i) => ({ timestamp: i, event: { type: t, data: {} } })), error_events: ["StartFailed", "NegotiateFailed", "TakerFeeSendFailed", "MakerPaymentValidateFailed", "TakerPaymentTransactionFailed", "MakerPaymentSpendFailed", "TakerPaymentRefunded"], success_events: ["Started", "Negotiated", "TakerFeeSent", "MakerPaymentReceived", "TakerPaymentSent", "MakerPaymentSpent", "Finished"], my_info: { my_coin: "ETH", other_coin: "USDC-ERC20", my_amount: "0.1", other_amount: "300", started_at: 1 } } };
     },
