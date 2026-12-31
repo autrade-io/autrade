@@ -86,41 +86,48 @@ class _MakerOrderConfirmationState extends State<MakerOrderConfirmation> {
               // AuTrade: the same dynamic minimum as for a taker.
               final minimum = evaluateTradePreimage(preimage, coinsRepository);
 
-              return SingleChildScrollView(
-                key: const Key('maker-order-conformation-scroll'),
-                controller: ScrollController(),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    _buildTitle(),
-                    const SizedBox(height: 37),
-                    _buildReceive(buyCoin, buyAmount),
-                    _buildFiatReceive(
-                      sellCoin: sellCoin,
-                      buyCoin: buyCoin,
-                      sellAmount: sellAmount,
-                      buyAmount: buyAmount,
-                    ),
-                    const SizedBox(height: 23),
-                    _buildSend(sellCoin, sellAmount),
-                    const SizedBox(height: 24),
-                    const MakerFormExchangeRate(),
-                    const SizedBox(height: 10),
-                    const MakerFormTotalFees(),
-                    const SizedBox(height: 24),
-                    // AuTrade: says why an order below the minimum cannot be posted.
-                    TakerDynamicMinimumNotice(result: minimum),
-                    const SwapConfirmNotice.maker(),
-                    _buildError(),
-                    Flexible(
-                      child: _buildButtons(
-                        sellCoin,
-                        buyCoin,
-                        minimumAllowsTrade: minimum.allowsTrade,
+              // AuTrade: the same scrollbar as the taker confirm, which keeps
+              // room for itself, so it no longer covers the right edge on a
+              // narrow page.
+              final scrollController = ScrollController();
+              return DexScrollbar(
+                scrollController: scrollController,
+                child: SingleChildScrollView(
+                  key: const Key('maker-order-conformation-scroll'),
+                  controller: scrollController,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      _buildTitle(),
+                      const SizedBox(height: 37),
+                      _buildReceive(buyCoin, buyAmount),
+                      _buildFiatReceive(
+                        sellCoin: sellCoin,
+                        buyCoin: buyCoin,
+                        sellAmount: sellAmount,
+                        buyAmount: buyAmount,
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 23),
+                      _buildSend(sellCoin, sellAmount),
+                      const SizedBox(height: 24),
+                      const MakerFormExchangeRate(),
+                      const SizedBox(height: 10),
+                      const MakerFormTotalFees(),
+                      const SizedBox(height: 24),
+                      // AuTrade: says why an order below the minimum cannot be posted.
+                      TakerDynamicMinimumNotice(result: minimum),
+                      const SwapConfirmNotice.maker(),
+                      _buildError(),
+                      Flexible(
+                        child: _buildButtons(
+                          sellCoin,
+                          buyCoin,
+                          minimumAllowsTrade: minimum.allowsTrade,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               );
             },
