@@ -3,6 +3,8 @@ import 'dart:math' as math;
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:web_dex/app_config/app_config.dart';
+import 'package:web_dex/common/screen.dart';
 import 'package:web_dex/generated/codegen_loader.g.dart';
 
 /// Width of the swap card on a wide screen.
@@ -39,8 +41,14 @@ class BoundedConfirmation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final height = MediaQuery.sizeOf(context).height;
+    // AuTrade: the room left under the top bar and above the bottom menu, so
+    // the whole confirmation, buttons included, fits in the window once the
+    // page is scrolled to it.
+    final double topBar = isMobile ? 0 : appBarHeight;
+    final double bottomMenu = isDesktop ? 0 : 80;
+    final double room = height - topBar - bottomMenu - 32;
     return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: math.max(420, height * 0.85)),
+      constraints: BoxConstraints(maxHeight: math.max(420, room)),
       child: child,
     );
   }

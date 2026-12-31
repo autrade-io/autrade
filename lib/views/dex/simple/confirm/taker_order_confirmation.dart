@@ -70,51 +70,59 @@ class _TakerOrderConfirmationState extends State<TakerOrderConfirmation> {
           // within 2% of the trade.
           final minimum = evaluateTradePreimage(preimage, coinsBloc);
           final scrollController = ScrollController();
-          return DexScrollbar(
-            scrollController: scrollController,
-            child: SingleChildScrollView(
-              key: const Key('taker-order-confirmation-scroll'),
-              controller: scrollController,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  _buildTitle(),
-                  const SizedBox(height: 37),
-                  _buildReceive(buyCoin, buyAmount),
-                  _buildFiatReceive(
-                    sellCoin: sellCoin,
-                    buyCoin: buyCoin,
-                    sellAmount: sellAmount,
-                    buyAmount: buyAmount,
-                  ),
-                  const SizedBox(height: 23),
-                  _buildSend(sellCoin, sellAmount),
-                  const SizedBox(height: 24),
-                  const TakerFormExchangeRate(),
-                  const SizedBox(height: 10),
-                  const SizedBox(height: 6),
-                  // AuTrade: every cost of the swap: exchange fee, network fees, total and time.
-                  TakerCostBreakdown(
-                    preimage: preimage,
-                    sellAmount: sellAmount,
-                    minimum: minimum,
-                  ),
-                  const SizedBox(height: 24),
-                  // AuTrade: says why a trade below the minimum cannot start.
-                  TakerDynamicMinimumNotice(result: minimum),
-                  const SwapConfirmNotice.taker(),
-                  _buildError(),
-                  Flexible(
-                    child: _buildButtons(
-                      sellCoin,
-                      buyCoin,
-                      minimumAllowsTrade: minimum.allowsTrade,
+          // AuTrade: the buttons stay below the scrolling details, so both
+          // are always in view however short the window is.
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: DexScrollbar(
+                  scrollController: scrollController,
+                  child: SingleChildScrollView(
+                    key: const Key('taker-order-confirmation-scroll'),
+                    controller: scrollController,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        _buildTitle(),
+                        const SizedBox(height: 37),
+                        _buildReceive(buyCoin, buyAmount),
+                        _buildFiatReceive(
+                          sellCoin: sellCoin,
+                          buyCoin: buyCoin,
+                          sellAmount: sellAmount,
+                          buyAmount: buyAmount,
+                        ),
+                        const SizedBox(height: 23),
+                        _buildSend(sellCoin, sellAmount),
+                        const SizedBox(height: 24),
+                        const TakerFormExchangeRate(),
+                        const SizedBox(height: 10),
+                        const SizedBox(height: 6),
+                        // AuTrade: every cost of the swap: exchange fee, network fees, total and time.
+                        TakerCostBreakdown(
+                          preimage: preimage,
+                          sellAmount: sellAmount,
+                          minimum: minimum,
+                        ),
+                        const SizedBox(height: 24),
+                        // AuTrade: says why a trade below the minimum cannot start.
+                        TakerDynamicMinimumNotice(result: minimum),
+                        const SwapConfirmNotice.taker(),
+                        _buildError(),
+                      ],
                     ),
                   ),
-                ],
+                ),
               ),
-            ),
+              const SizedBox(height: 12),
+              _buildButtons(
+                sellCoin,
+                buyCoin,
+                minimumAllowsTrade: minimum.allowsTrade,
+              ),
+            ],
           );
         },
       ),

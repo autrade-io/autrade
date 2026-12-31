@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:feedback/feedback.dart';
 import 'package:flutter/material.dart';
 import 'package:web_dex/services/feedback/custom_feedback_form.dart';
+import 'package:web_dex/services/feedback/feedback_edge_hit_fix.dart';
 import 'package:web_dex/shared/widgets/autrade_logo.dart';
 
 /// Wraps the app with BetterFeedback in AuTrade's own look: gold and black,
@@ -74,23 +75,26 @@ class AppFeedbackWrapper extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final brightness = Theme.of(context).brightness;
-    return BetterFeedback(
-      feedbackBuilder: (context, onSubmit, scrollController) => Theme(
-        data: formTheme(Theme.of(context).brightness),
-        child: CustomFeedbackForm.feedbackBuilder(
-          context,
-          onSubmit,
-          scrollController,
+    // AuTrade: presses at the screen's side edges reach the app again.
+    return FeedbackEdgeHitFix(
+      child: BetterFeedback(
+        feedbackBuilder: (context, onSubmit, scrollController) => Theme(
+          data: formTheme(Theme.of(context).brightness),
+          child: CustomFeedbackForm.feedbackBuilder(
+            context,
+            onSubmit,
+            scrollController,
+          ),
         ),
+        // The app's language, not the browser's. Every language the app has
+        // is translated in the feedback package; any other falls back to
+        // English there.
+        localeOverride: EasyLocalization.of(context)?.locale,
+        themeMode: ThemeMode.system,
+        theme: _buildFeedbackTheme(brightness),
+        darkTheme: _buildFeedbackTheme(Brightness.dark),
+        child: child,
       ),
-      // The app's language, not the browser's. Every language the app has
-      // is translated in the feedback package; any other falls back to
-      // English there.
-      localeOverride: EasyLocalization.of(context)?.locale,
-      themeMode: ThemeMode.system,
-      theme: _buildFeedbackTheme(brightness),
-      darkTheme: _buildFeedbackTheme(Brightness.dark),
-      child: child,
     );
   }
 

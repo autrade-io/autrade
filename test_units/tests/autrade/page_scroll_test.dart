@@ -1,0 +1,164 @@
+// Part of AuTrade.io and AurumCoin.com: see NOTICE for the vision and license terms.
+import 'dart:io';
+
+import 'package:feedback/feedback.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:web_dex/services/feedback/feedback_edge_hit_fix.dart';
+import 'package:web_dex/views/dex/simple/form/common/dex_form_columns.dart';
+
+String _read(String path) => File(path).readAsStringSync();
+
+final ScrollController _controller = ScrollController();
+
+/// The site runs as a desktop web page, where the scrollbar takes the mouse.
+final _web = TargetPlatformVariant.only(TargetPlatform.linux);
+
+/// A narrow page with the app's gold scrollbar at the screen edge, inside
+/// the bug report layer as in the app.
+Widget _app({required bool withFix, TextDirection dir = TextDirection.ltr}) {
+  final Widget feedback = BetterFeedback(
+    child: MaterialApp(
+      builder: (context, child) =>
+          Directionality(textDirection: dir, child: child!),
+      home: Scaffold(
+        body: Scrollbar(
+          controller: _controller,
+          thumbVisibility: true,
+          thickness: 6,
+          child: SingleChildScrollView(
+            controller: _controller,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: List.generate(
+                30,
+                (i) => SizedBox(height: 100, child: Text('row $i')),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  return withFix ? FeedbackEdgeHitFix(child: feedback) : feedback;
+}
+
+Future<double> _dragThumbAt(WidgetTester tester, double x) async {
+  _controller.jumpTo(0);
+  await tester.pump(const Duration(milliseconds: 100));
+  final gesture = await tester.startGesture(
+    Offset(x, 40),
+    kind: PointerDeviceKind.mouse,
+  );
+  await tester.pump(const Duration(milliseconds: 100));
+  for (var i = 0; i < 10; i++) {
+    await gesture.moveBy(const Offset(0, 20));
+    await tester.pump(const Duration(milliseconds: 16));
+  }
+  await gesture.up();
+  await tester.pumpAndSettle();
+  return _controller.offset;
+}
+
+Future<void> _narrow(WidgetTester tester, Widget app) async {
+  tester.view.physicalSize = const Size(500, 700);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(app);
+  await tester.pump(const Duration(milliseconds: 100));
+}
+
+/// Tests for the page scrollbar and the swap confirmations, from the notes
+/// on test 3 (Dec 31).
+void testPageScroll() {
+  group('Presses at the screen edge in a narrow window', () {
+    testWidgets('without the fix the report layer swallows the edge', (
+      tester,
+    ) async {
+      await _narrow(tester, _app(withFix: false));
+      // The thumb is drawn at about x 492 to 498, inside the dead 8 px.
+      expect(await _dragThumbAt(tester, 495), 0);
+    }, variant: _web);
+
+    testWidgets('the gold scrollbar at the edge can be dragged', (
+      tester,
+    ) async {
+      await _narrow(tester, _app(withFix: true));
+      expect(await _dragThumbAt(tester, 495), greaterThan(0));
+    }, variant: _web);
+
+    testWidgets('in Hebrew and Arabic the scrollbar on the left works too', (
+      tester,
+    ) async {
+      await _narrow(tester, _app(withFix: true, dir: TextDirection.rtl));
+      expect(await _dragThumbAt(tester, 5), greaterThan(0));
+    }, variant: _web);
+
+    testWidgets('the mouse wheel still scrolls the page', (tester) async {
+      await _narrow(tester, _app(withFix: true));
+      _controller.jumpTo(0);
+      final pointer = TestPointer(1, PointerDeviceKind.mouse);
+      await tester.sendEventToBinding(pointer.hover(const Offset(250, 300)));
+      await tester.sendEventToBinding(pointer.scroll(const Offset(0, 300)));
+      await tester.pumpAndSettle();
+      expect(_controller.offset, 300);
+    }, variant: _web);
+
+    test('presses away from the edges are not moved', () {
+      final box = RenderFeedbackEdgeHitFix(8);
+      box.layout(const BoxConstraints.tightFor(width: 500, height: 700));
+      expect(box.hitPoint(const Offset(250, 10)), const Offset(250, 10));
+      expect(box.hitPoint(const Offset(495, 10)).dx, 491.5);
+      expect(box.hitPoint(const Offset(2, 10)).dx, 8.5);
+    });
+
+    test('the app wraps the report layer with the fix', () {
+      final src = _read('lib/services/feedback/app_feedback_wrapper.dart');
+      expect(
+        src.indexOf('FeedbackEdgeHitFix('),
+        lessThan(src.indexOf('BetterFeedback(')),
+      );
+    });
+  });
+
+  group('Swap confirmations keep their buttons in view', () {
+    for (final path in [
+      'lib/views/dex/simple/confirm/maker_order_confirmation.dart',
+      'lib/views/dex/simple/confirm/taker_order_confirmation.dart',
+    ]) {
+      test('buttons sit below the scrolling details: $path', () {
+        final src = _read(path);
+        final scrollEnd = src.indexOf('_buildError(),');
+        final buttons = src.indexOf('_buildButtons(', scrollEnd);
+        expect(scrollEnd, greaterThan(0));
+        expect(buttons, greaterThan(scrollEnd));
+        // The scroll view closes before the buttons start.
+        final between = src.substring(scrollEnd, buttons);
+        expect(between, contains('const SizedBox(height: 12),'));
+        expect(between.split('),').length, greaterThanOrEqualTo(5));
+        expect(src, contains('child: DexScrollbar('));
+      });
+    }
+
+    testWidgets('the confirmation fits in the room under the top bar', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(500, 700);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: BoundedConfirmation(child: SizedBox(height: 5000)),
+            ),
+          ),
+        ),
+      );
+      final size = tester.getSize(find.byType(BoundedConfirmation));
+      expect(size.height, lessThanOrEqualTo(700));
+      expect(size.height, greaterThanOrEqualTo(420));
+    });
+  });
+}
