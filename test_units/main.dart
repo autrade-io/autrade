@@ -76,6 +76,7 @@ import 'tests/autrade/install_app_test.dart';
 import 'tests/autrade/au_restore_test.dart';
 import 'tests/autrade/download_logs_test.dart';
 import 'tests/autrade/real_swaps_test.dart';
+import 'tests/autrade/page_scroll_test.dart';
 import 'tests/autrade/official_build_test.dart';
 import 'tests/autrade/titles_language_row_test.dart';
 import 'tests/wallet/coin_details/withdraw_form_bloc_test.dart';
@@ -116,6 +117,7 @@ void main() {
     testDownloadLogs();
     testRealSwaps();
     testFixList1231();
+    testPageScroll();
     testLicensesPage();
     testHelpPageNoFullLink();
     testOfficialBuild();

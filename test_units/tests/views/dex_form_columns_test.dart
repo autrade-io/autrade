@@ -181,7 +181,8 @@ void testDexFormColumns() {
     expect(tester.takeException(), isNull);
     expect(
       tester.getSize(find.byType(BoundedConfirmation)).height,
-      lessThanOrEqualTo(768 * 0.85 + 0.5),
+      // AuTrade: the room under the top bar and above the bottom menu.
+      lessThanOrEqualTo(768 - 100),
     );
   });
 
