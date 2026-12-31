@@ -354,10 +354,22 @@ class TradingEntitiesBloc implements BlocBase {
       );
       // Mm2Api reports transport failures as a non-String `error` payload, so
       // normalise anything present to the generic message.
-      return response['error'] == null ? null : LocaleKeys.somethingWrong.tr();
+      if (response['error'] != null) return LocaleKeys.somethingWrong.tr();
+      // AuTrade: refresh the order list now, so a cancelled order leaves the
+      // Orders tab at once and not only at the next 10 second update.
+      unawaited(_refreshAfterCancel());
+      return null;
     } catch (_) {
       return LocaleKeys.somethingWrong.tr();
     }
+  }
+
+  /// AuTrade: one order list update right after a successful cancel. Errors
+  /// are left to the regular update, which runs every 10 seconds.
+  Future<void> _refreshAfterCancel() async {
+    try {
+      await fetch();
+    } catch (_) {}
   }
 
   bool isCoinBusy(String coin) {

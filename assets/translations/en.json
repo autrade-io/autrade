@@ -1343,5 +1343,6 @@
   "auiReportTooltip": "Report a bug or send feedback",
   "auiQuitTitle": "Do you want to quit?",
   "auiQuitText": "This closes AuTrade and stops all trading.",
-  "auiYes": "Yes"
+  "auiYes": "Yes",
+  "auiOrderGone": "This order is no longer open."
 }

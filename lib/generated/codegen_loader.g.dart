@@ -1330,5 +1330,6 @@ abstract class  LocaleKeys {
   static const auiQuitTitle = 'auiQuitTitle';
   static const auiQuitText = 'auiQuitText';
   static const auiYes = 'auiYes';
+  static const auiOrderGone = 'auiOrderGone';
 
 }

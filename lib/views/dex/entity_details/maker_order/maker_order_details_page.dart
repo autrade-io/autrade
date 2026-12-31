@@ -17,7 +17,7 @@ import 'package:web_dex/views/dex/entity_details/trading_details_header.dart';
 
 class MakerOrderDetailsPage extends StatefulWidget {
   const MakerOrderDetailsPage(this.makerOrderStatus, {Key? key})
-      : super(key: key);
+    : super(key: key);
 
   final MakerOrderStatus makerOrderStatus;
 
@@ -36,9 +36,7 @@ class _MakerOrderDetailsPageState extends State<MakerOrderDetailsPage> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        TradingDetailsHeader(
-          title: LocaleKeys.makerOrderDetails.tr(),
-        ),
+        TradingDetailsHeader(title: LocaleKeys.makerOrderDetails.tr()),
         const SizedBox(height: 40),
         Flexible(
           child: ConstrainedBox(
@@ -71,11 +69,7 @@ class _MakerOrderDetailsPageState extends State<MakerOrderDetailsPage> {
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
       child: Table(
         columnWidths: const {0: FlexColumnWidth(1.4), 1: FlexColumnWidth(4)},
-        children: [
-          _buildPrice(),
-          _buildCreatedAt(),
-          _buildStatus(),
-        ],
+        children: [_buildPrice(), _buildCreatedAt(), _buildStatus()],
       ),
     );
   }
@@ -97,10 +91,9 @@ class _MakerOrderDetailsPageState extends State<MakerOrderDetailsPage> {
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
             child: Text(
               _cancelingError!,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.copyWith(color: Theme.of(context).colorScheme.error),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.error,
+              ),
             ),
           ),
         IgnorePointer(
@@ -181,8 +174,9 @@ class _MakerOrderDetailsPageState extends State<MakerOrderDetailsPage> {
 
   TableRow _buildPrice() {
     final MyOrder order = widget.makerOrderStatus.order;
-    final String price =
-        formatAmt((order.relAmount / order.baseAmount).toDouble());
+    final String price = formatAmt(
+      (order.relAmount / order.baseAmount).toDouble(),
+    );
 
     return TableRow(
       children: [
@@ -195,13 +189,8 @@ class _MakerOrderDetailsPageState extends State<MakerOrderDetailsPage> {
         ),
         Row(
           children: [
-            Text(
-              price,
-              style: const TextStyle(fontWeight: FontWeight.w500),
-            ),
-            const SizedBox(
-              width: 5,
-            ),
+            Text(price, style: const TextStyle(fontWeight: FontWeight.w500)),
+            const SizedBox(width: 5),
             Text(order.rel),
           ],
         ),
@@ -226,15 +215,28 @@ class _MakerOrderDetailsPageState extends State<MakerOrderDetailsPage> {
     final String? error = await tradingEntitiesBloc.cancelOrder(uuid);
 
     await Future<dynamic>.delayed(const Duration(milliseconds: 1000));
-    if (!mounted) return;
 
-    setState(() => _inProgress = false);
-
-    if (error != null) {
-      setState(() => _cancelingError = error);
-    } else {
-      routingState.dexState.action = DexAction.none;
-      routingState.dexState.uuid = '';
+    // AuTrade: once the order is cancelled, leave its details page even if
+    // this widget was rebuilt away meanwhile (the order's status can change
+    // while the cancel runs). Before, the page stayed open and kept loading.
+    if (error == null) {
+      leaveCancelledOrderDetails(uuid);
+      if (mounted) setState(() => _inProgress = false);
+      return;
     }
+    if (!mounted) return;
+    setState(() {
+      _inProgress = false;
+      _cancelingError = error;
+    });
   }
+}
+
+/// AuTrade: closes the details page of the order [uuid] after it was
+/// cancelled, unless the user already went to another page meanwhile.
+void leaveCancelledOrderDetails(String uuid) {
+  final dex = routingState.dexState;
+  if (dex.action != DexAction.tradingDetails || dex.uuid != uuid) return;
+  dex.action = DexAction.none;
+  dex.uuid = '';
 }

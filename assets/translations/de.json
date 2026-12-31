@@ -1343,5 +1343,6 @@
   "auiReportTooltip": "Fehler melden oder Feedback senden",
   "auiQuitTitle": "Möchtest du die App beenden?",
   "auiQuitText": "Dadurch wird AuTrade geschlossen und der gesamte Handel gestoppt.",
-  "auiYes": "Ja"
+  "auiYes": "Ja",
+  "auiOrderGone": "Diese Order ist nicht mehr offen."
 }
