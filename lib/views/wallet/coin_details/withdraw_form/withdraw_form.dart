@@ -997,7 +997,12 @@ class WithdrawFormFillSection extends StatelessWidget {
                         .add(WithdrawFormMaxAmountEnabled(value)),
                     amountError: state.amountError?.message,
                   ),
-                  if (state.isPriorityFeeSupported) ...[
+                  // AuTrade: the priority picker only when the engine gave fee
+                  // options. Without them it showed an English "Fee
+                  // estimation temporarily unavailable" card; the translated
+                  // custom fee box below is shown instead.
+                  if (state.isPriorityFeeSupported &&
+                      state.feeOptions != null) ...[
                     const SizedBox(height: 16),
                     WithdrawalPrioritySelector(
                       feeOptions: state.feeOptions,

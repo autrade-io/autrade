@@ -7,6 +7,7 @@ import 'package:web_dex/shared/utils/formatters.dart';
 import 'package:web_dex/shared/utils/utils.dart';
 import 'package:komodo_ui_kit/komodo_ui_kit.dart';
 import 'package:web_dex/shared/widgets/copied_text.dart';
+import 'package:url_launcher/link.dart';
 
 class SwapDetailsStep extends StatelessWidget {
   const SwapDetailsStep({
@@ -147,16 +148,24 @@ class SwapDetailsStep extends StatelessWidget {
                       ),
                       Padding(
                         padding: const EdgeInsets.only(left: 6.0, right: 10),
+                        // AuTrade: a real browser link, so the explorer opens
+                        // in a new tab even where a pop-up opened from code
+                        // is held back.
                         child: Material(
                           child: Tooltip(
                             message: LocaleKeys.viewOnExplorer.tr(),
-                            child: InkWell(
-                              child: const Icon(
-                                Icons.open_in_browser,
-                                size: 20,
-                              ),
-                              onTap: () => launchURLString(
+                            child: Link(
+                              uri: Uri.tryParse(
                                 getTxExplorerUrl(coin, txHash),
+                              ),
+                              target: LinkTarget.blank,
+                              builder: (context, followLink) => InkWell(
+                                key: const Key('swap-step-explorer-link'),
+                                onTap: followLink,
+                                child: const Icon(
+                                  Icons.open_in_browser,
+                                  size: 20,
+                                ),
                               ),
                             ),
                           ),

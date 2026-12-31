@@ -13,7 +13,17 @@ class AlphaVersionWarningService {
   AlphaVersionWarningService() : _storage = getStorage();
 
   final BaseStorage _storage;
+
+  /// AuTrade: true once the notice is up in this page load. The main layout
+  /// can be built twice on a first visit, and each build asked for the
+  /// notice, so the user had to press Accept twice.
+  static bool _openInThisLoad = false;
+
+  /// Shows the first-visit notice, unless it was accepted before or is
+  /// already open.
   Future<void> run() async {
+    if (_openInThisLoad) return;
+    _openInThisLoad = true;
     final isShown = await _checkShowingMessageEarlier();
     if (isShown) return;
 
