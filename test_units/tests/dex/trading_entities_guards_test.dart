@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:komodo_defi_local_auth/komodo_defi_local_auth.dart';
 import 'package:komodo_defi_sdk/komodo_defi_sdk.dart';
@@ -7,6 +9,9 @@ import 'package:komodo_defi_types/komodo_defi_type_utils.dart';
 import 'package:komodo_defi_types/komodo_defi_types.dart';
 import 'package:rational/rational.dart';
 import 'package:web_dex/blocs/trading_entities_bloc.dart';
+import 'package:web_dex/router/state/dex_state.dart';
+import 'package:web_dex/router/state/routing_state.dart';
+import 'package:web_dex/views/dex/entity_details/maker_order/maker_order_details_page.dart';
 import 'package:web_dex/mm2/mm2_api/mm2_api.dart';
 import 'package:web_dex/mm2/mm2_api/rpc/cancel_order/cancel_order_request.dart';
 import 'package:web_dex/mm2/mm2_api/rpc/my_recent_swaps/my_recent_swaps_request.dart';
@@ -70,12 +75,14 @@ Future<T> firstWhereBounded<T>(
   Duration timeout = const Duration(seconds: 5),
   String? description,
 }) {
-  return stream.firstWhere(test).timeout(
-    timeout,
-    onTimeout: () => throw TimeoutException(
-      'No matching event within $timeout${description == null ? '' : ': $description'}',
-    ),
-  );
+  return stream
+      .firstWhere(test)
+      .timeout(
+        timeout,
+        onTimeout: () => throw TimeoutException(
+          'No matching event within $timeout${description == null ? '' : ': $description'}',
+        ),
+      );
 }
 
 // ---------------------------------------------------------------------------
@@ -339,6 +346,69 @@ void testTradingEntitiesGuards() {
         isFalse,
         reason: 'the bloc must rebind to the new wallet and drop stale orders',
       );
+    });
+
+    // AuTrade: Dec 31, a live maker order was cancelled but its page kept
+    // loading. These cover the cancel from both places it can start.
+    test('a successful cancel refreshes the order list at once', () async {
+      final harness = await _Harness.create(orders: [_order(_uuidA)]);
+      addTearDown(harness.dispose);
+      // The engine drops the order as soon as it accepts the cancel.
+      harness.mm2Api.onCancelAccepted = () => harness.ordersService.orders = [];
+
+      final error = await harness.bloc.cancelOrder(_uuidA);
+      expect(error, isNull);
+      await firstWhereBounded(
+        harness.bloc.outMyOrders,
+        (orders) => orders.every((o) => o.uuid != _uuidA),
+        description: 'the cancelled order leaves the list without waiting 10 s',
+      );
+      expect(harness.bloc.canCancelOrder(_uuidA), isFalse);
+    });
+
+    test('the order page closes after a cancel even if it was rebuilt', () {
+      final src = File(
+        'lib/views/dex/entity_details/maker_order/maker_order_details_page.dart',
+      ).readAsStringSync();
+      final body = src.substring(src.indexOf('Future<void> _cancelOrder()'));
+      // Leaving the page must not wait for this widget to still be mounted:
+      // the status poll can rebuild it away while the cancel runs.
+      final leave = body.indexOf('leaveCancelledOrderDetails(uuid);');
+      final mountedCheck = body.indexOf('if (!mounted) return;');
+      expect(leave, greaterThan(0));
+      expect(leave, lessThan(mountedCheck));
+      expect(body.indexOf('if (error == null)'), lessThan(leave));
+    });
+
+    test('closing the page leaves another order page alone', () {
+      routingState.dexState.setDetailsAction(_uuidB);
+      addTearDown(() {
+        routingState.dexState.action = DexAction.none;
+        routingState.dexState.uuid = '';
+      });
+      leaveCancelledOrderDetails(_uuidA);
+      expect(routingState.dexState.isTradingDetails, isTrue);
+      expect(routingState.dexState.uuid, _uuidB);
+      leaveCancelledOrderDetails(_uuidB);
+      expect(routingState.dexState.isTradingDetails, isFalse);
+    });
+
+    test('a missing order status keeps the last one instead of a spinner', () {
+      final src = File(
+        'lib/views/dex/entity_details/trading_details.dart',
+      ).readAsStringSync();
+      expect(
+        src,
+        contains(
+          'if (widget.kind == TradingEntityKind.order && orderStatus == null)',
+        ),
+      );
+      expect(src, contains('if (_orderStatus == null && !_orderGone)'));
+      expect(src, contains('LocaleKeys.auiOrderGone.tr()'));
+      for (final lang in ['en', 'es', 'fr', 'de', 'ru', 'zh', 'ar', 'he']) {
+        final text = File('assets/translations/$lang.json').readAsStringSync();
+        expect(text, contains('"auiOrderGone": "'), reason: lang);
+      }
     });
 
     test('cancelAllOrders skips orders that are not cancelable', () async {

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:komodo_defi_sdk/komodo_defi_sdk.dart';
@@ -11,6 +12,7 @@ import 'package:web_dex/analytics/events/transaction_events.dart';
 import 'package:web_dex/analytics/events/cross_chain_events.dart';
 import 'package:web_dex/bloc/coins_bloc/coins_repo.dart';
 import 'package:web_dex/common/screen.dart';
+import 'package:web_dex/generated/codegen_loader.g.dart';
 import 'package:web_dex/model/swap.dart';
 import 'package:web_dex/shared/utils/extensions/kdf_user_extensions.dart';
 import 'package:web_dex/services/orders_service/my_orders_service.dart';
@@ -18,6 +20,7 @@ import 'package:web_dex/shared/utils/utils.dart';
 import 'package:web_dex/views/dex/entity_details/maker_order/maker_order_details_page.dart';
 import 'package:web_dex/views/dex/entity_details/swap/swap_details_page.dart';
 import 'package:web_dex/views/dex/entity_details/taker_order/taker_order_details_page.dart';
+import 'package:web_dex/views/dex/entity_details/trading_details_header.dart';
 
 /// Distinguishes what entity the uuid represents
 enum TradingEntityKind { order, swap }
@@ -43,6 +46,9 @@ class _TradingDetailsState extends State<TradingDetails> {
 
   Swap? _swapStatus;
   OrderStatus? _orderStatus;
+  // AuTrade: true when the engine has no status for this order and none was
+  // known before, so the page says so instead of loading for ever.
+  bool _orderGone = false;
   bool _statusUpdateInProgress = false;
   DateTime? _lastStatusUpdateAt;
   bool _loggedSuccess = false;
@@ -147,7 +153,12 @@ class _TradingDetailsState extends State<TradingDetails> {
         _orderStatus?.takerOrderStatus ??
         _orderStatus?.makerOrderStatus;
 
-    if (entityStatus == null) return const Center(child: UiSpinner());
+    if (entityStatus == null) {
+      if (_orderGone) {
+        return TradingDetailsHeader(title: LocaleKeys.auiOrderGone.tr());
+      }
+      return const Center(child: UiSpinner());
+    }
     final scrollController = ScrollController();
     return DexScrollbar(
       scrollController: scrollController,
@@ -203,9 +214,20 @@ class _TradingDetailsState extends State<TradingDetails> {
     }
 
     if (!mounted) return;
+    // AuTrade: right after a cancel the engine may stop reporting the order,
+    // and a lookup can also fail for a moment. A missing answer keeps the last
+    // status on screen (the page then closes itself after a cancel) instead of
+    // replacing it with a spinner that never ends.
+    if (widget.kind == TradingEntityKind.order && orderStatus == null) {
+      if (_orderStatus == null && !_orderGone) {
+        setState(() => _orderGone = true);
+      }
+      return;
+    }
     setState(() {
       _swapStatus = swapStatus;
       _orderStatus = orderStatus;
+      _orderGone = false;
     });
 
     if (swapStatus != null) {

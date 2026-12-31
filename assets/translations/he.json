@@ -1345,5 +1345,6 @@
   "auiReportTooltip": "דיווח על באג או שליחת משוב",
   "auiQuitTitle": "לצאת מהאפליקציה?",
   "auiQuitText": "הפעולה סוגרת את AuTrade ועוצרת את כל המסחר.",
-  "auiYes": "כן"
+  "auiYes": "כן",
+  "auiOrderGone": "ההזמנה הזו כבר לא פתוחה."
 }

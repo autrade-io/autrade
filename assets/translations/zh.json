@@ -1343,5 +1343,6 @@
   "auiReportTooltip": "报告错误或发送反馈",
   "auiQuitTitle": "要退出吗？",
   "auiQuitText": "这将关闭 AuTrade 并停止所有交易。",
-  "auiYes": "是"
+  "auiYes": "是",
+  "auiOrderGone": "此订单已关闭。"
 }
