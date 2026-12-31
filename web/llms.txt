@@ -207,6 +207,17 @@ The same status is in /fees/fees.json under `trading_status`.
   /fees/fees.json (field fee_address) and at /fees/#fee-address. A maker's
   engine refuses a swap whose taker fee went anywhere else.
 
+## The project's market maker
+
+- One market-making bot run by the project, ETH and USDC only:
+  0x64FBa4e3F436fA8Ec9131BAd792183C40A0EBcF0 (also at /fees/#market-maker).
+- Same rules as every maker: no exchange fee, no special order book access.
+  It only posts offers (never takes), and the engine never matches it with
+  itself.
+- Offers are covered by its own funds: 1% from the market price, never below
+  its average buy price plus 2%, and only large enough to pay network fees.
+- Its swaps and the project's test swaps are not counted as trading volume.
+
 ## Failure and retry semantics
 
 Codes marked (engine) are returned by the swap engine today. Codes marked

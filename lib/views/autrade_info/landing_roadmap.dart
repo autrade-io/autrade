@@ -25,8 +25,8 @@ const List<List<AuRoadmapItem>> auRoadmap = [
     AuRoadmapItem(LocaleKeys.auiRoadmapGuides, done: true),
     // Ticked: the code goes to GitHub with signed versions on launch day.
     AuRoadmapItem(LocaleKeys.auiRoadmapOpenSource, done: true),
-    // Tick when the project's bot starts quoting.
-    AuRoadmapItem(LocaleKeys.auiRoadmapBot),
+    // Ticked: the project's bot quotes ETH/USDC since Dec 31.
+    AuRoadmapItem(LocaleKeys.auiRoadmapBot, done: true),
     // Ticks itself in a build with Bitcoin turned on.
     AuRoadmapItem(LocaleKeys.auiRoadmapBtc, done: autradeBtcEnabled),
   ],
