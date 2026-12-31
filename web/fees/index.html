@@ -120,6 +120,19 @@ h1::after{background:linear-gradient(90deg,#9C8B27,#C9A227 60%,transparent)}
 </table>
 <p>The same values are in <a href="/fees/fees.json"><code>fees.json</code></a> (field <code>fee_address</code>). A maker's engine refuses a swap whose taker fee went anywhere else.</p>
 
+<h2 id="market-maker">The project's market maker</h2>
+<p>At launch the project runs one small market-making bot so there are prices to trade against. It trades from this address only, with its own funds and its own key:</p>
+<table>
+<tr><th>Network</th><th>Bot address</th></tr>
+<tr><td>Ethereum (ETH and USDC)</td><td><code>0x64FBa4e3F436fA8Ec9131BAd792183C40A0EBcF0</code></td></tr>
+</table>
+<ul>
+<li>It follows the same rules as every other maker: it pays no exchange fee, as no maker does, and has no special access to the order book.</li>
+<li>It only posts offers and never takes them, and the swap engine never matches it with itself.</li>
+<li>Every offer is covered by funds it holds. It offers 1% above or below the market price, never below its own average buy price plus 2%, and only offers large enough to pay its network fees.</li>
+<li>Its swaps, and the project's own test swaps, are never counted as trading volume.</li>
+</ul>
+
 <h2 id="schema">fees.json fields</h2>
 <p>All rates are in basis points (bps): 1 bps = 0.01%, so 10 bps = 0.10%. Amounts are decimal strings in whole coins, not satoshi or wei.</p>
 <table>

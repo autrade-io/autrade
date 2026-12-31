@@ -82,6 +82,19 @@ void testTradingStatus() {
     }
   });
 
+  test('the project market maker address is published (CHARTER)', () {
+    const bot = '0x64FBa4e3F436fA8Ec9131BAd792183C40A0EBcF0';
+    for (final page in ['web/llms.txt', 'web/fees/index.html']) {
+      final text = File(page).readAsStringSync();
+      expect(text, contains(bot), reason: page);
+      expect(text, contains('market-maker'), reason: page);
+    }
+    expect(
+      File('CHARTER.md').readAsStringSync(),
+      contains('/fees/#market-maker'),
+    );
+  });
+
   test('llms.txt states the trading status in machine-readable lines', () {
     final text = File('web/llms.txt').readAsStringSync();
     expect(text, contains('status: trading_enabled'));

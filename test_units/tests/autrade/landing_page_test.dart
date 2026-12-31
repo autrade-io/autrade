@@ -187,11 +187,11 @@ void testLandingPage() {
 
     test('the checklist marks what works today', () {
       expect(auRoadmap.length, 3);
-      expect(auRoadmap[0].where((i) => i.done).length, 6);
+      expect(auRoadmap[0].where((i) => i.done).length, 7);
       final btc = auRoadmap[0].last;
       expect(
         auRoadmap[0].firstWhere((i) => i.textKey == 'auiRoadmapBot').done,
-        isFalse,
+        isTrue, // The project's bot quotes ETH/USDC since Dec 31.
       );
       expect(btc.textKey, 'auiRoadmapBtc');
       expect(btc.done, isFalse); // Bitcoin is off in this build.
