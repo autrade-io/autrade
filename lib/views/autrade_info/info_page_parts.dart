@@ -294,9 +294,13 @@ class InfoFullPageLink extends StatelessWidget {
 /// A page title between two gold lines, as on aurumcoin.com. The lines fade
 /// out toward the edges.
 class AuTitleBar extends StatelessWidget {
-  const AuTitleBar({super.key, required this.title});
+  const AuTitleBar({super.key, required this.title, this.compact = false});
 
   final String title;
+
+  /// A smaller title with less room around it, for working screens (Wallet,
+  /// Swap), so balances and swap fields keep their place on a phone.
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -326,7 +330,7 @@ class AuTitleBar extends StatelessWidget {
         children: [
           line(true),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 16),
             child: ConstrainedBox(
               constraints: BoxConstraints(
                 maxWidth: constraints.maxWidth.isFinite
@@ -336,10 +340,11 @@ class AuTitleBar extends StatelessWidget {
               child: SelectableText(
                 title,
                 textAlign: TextAlign.center,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: heading,
-                ),
+                style:
+                    (compact
+                            ? theme.textTheme.titleMedium
+                            : theme.textTheme.titleLarge)
+                        ?.copyWith(fontWeight: FontWeight.w700, color: heading),
               ),
             ),
           ),

@@ -6,6 +6,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:web_dex/services/feedback/feedback_edge_hit_fix.dart';
+import 'package:web_dex/views/autrade_info/info_page_parts.dart';
+import 'package:web_dex/views/wallet/wallet_page/wallet_main/wallet_overview.dart';
 import 'package:web_dex/views/dex/simple/form/common/dex_form_columns.dart';
 
 String _read(String path) => File(path).readAsStringSync();
@@ -159,6 +161,111 @@ void testPageScroll() {
       final size = tester.getSize(find.byType(BoundedConfirmation));
       expect(size.height, lessThanOrEqualTo(700));
       expect(size.height, greaterThanOrEqualTo(420));
+    });
+  });
+}
+
+/// Tests for the gold page titles on Wallet and Swap (Dec 31).
+void testWorkPageTitles() {
+  group('Gold titles on the Wallet and Swap pages', () {
+    testWidgets('the compact title is smaller than the full one', (
+      tester,
+    ) async {
+      Future<double> fontSize({required bool compact}) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: SizedBox(
+                width: 400,
+                child: AuTitleBar(title: 'Swap', compact: compact),
+              ),
+            ),
+          ),
+        );
+        return tester
+            .widget<SelectableText>(find.byType(SelectableText))
+            .style!
+            .fontSize!;
+      }
+
+      final full = await fontSize(compact: false);
+      final compact = await fontSize(compact: true);
+      expect(compact, lessThan(full));
+      expect(find.byKey(const Key('au-title-bar')), findsOneWidget);
+    });
+
+    test('the Swap page shows "Swap" in the gold style on every tab', () {
+      final src = _read('lib/views/dex/dex_page.dart');
+      expect(
+        src,
+        contains('AuTitleBar(title: LocaleKeys.swap.tr(), compact: true)'),
+      );
+      // Both the Swap tab and the other tabs put it above the tab bar.
+      expect('const _SwapTitle(),'.allMatches(src).length, 2);
+    });
+
+    test('the Wallet page shows "Wallet" in the gold style', () {
+      final src = _read(
+        'lib/views/wallet/wallet_page/wallet_main/wallet_main.dart',
+      );
+      expect(src, contains("key: const Key('wallet-page-title')"));
+      expect(src, contains('title: LocaleKeys.wallet.tr(),'));
+      expect(src, contains('compact: true'));
+      // The phone header no longer repeats the name above the gold title.
+      expect(src, contains("const PageHeader(title: '')"));
+    });
+
+    test(
+      'the cumulative investment and profit cards are hidden by one switch',
+      () {
+        expect(autradeShowHistoryCards, isFalse);
+        final src = _read(
+          'lib/views/wallet/wallet_page/wallet_main/wallet_overview.dart',
+        );
+        final gate = src.indexOf('if (autradeShowHistoryCards) ...[');
+        expect(gate, greaterThan(0));
+        // Both cards sit behind the switch; the balance card does not.
+        expect(
+          src.indexOf("Key('overview-all-time-investment')"),
+          greaterThan(gate),
+        );
+        expect(
+          src.indexOf("Key('overview-all-time-profit')"),
+          greaterThan(gate),
+        );
+        expect(src.indexOf("Key('overview-current-value')"), lessThan(gate));
+      },
+    );
+
+    testWidgets('one card on a phone shows no page dots', (tester) async {
+      Future<int> dots(int cards) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: StatisticsCarousel(
+                cards: List.generate(cards, (i) => Text('card $i')),
+              ),
+            ),
+          ),
+        );
+        return find.byType(AnimatedContainer).evaluate().length;
+      }
+
+      expect(await dots(1), 0);
+      expect(await dots(3), 3);
+    });
+
+    test('Wallet and Swap are named in all 8 languages', () {
+      for (final lang in ['en', 'es', 'fr', 'de', 'ru', 'zh', 'ar', 'he']) {
+        final text = _read('assets/translations/$lang.json');
+        expect(text, contains('"wallet": "'), reason: lang);
+        expect(text, contains('"swap": "'), reason: lang);
+      }
+      // The Hebrew names are the menu's own (\u05d0\u05e8\u05e0\u05e7 and
+      // \u05d4\u05d7\u05dc\u05e4\u05d4), so no Hebrew sits in code.
+      final he = _read('assets/translations/he.json');
+      expect(he, contains('"wallet": "\u05d0\u05e8\u05e0\u05e7"'));
+      expect(he, contains('"swap": "\u05d4\u05d7\u05dc\u05e4\u05d4"'));
     });
   });
 }
