@@ -117,8 +117,15 @@ case "${1:-status}" in
 import json,sys
 d=json.load(sys.stdin).get("result",{})
 m=d.get("maker_orders",{})
+from decimal import Decimal, ROUND_DOWN
+def short(v, places):
+  # The engine gives exact fractions with up to ~100 digits; show a few.
+  try: q=Decimal(str(v)).quantize(Decimal(1).scaleb(-places), rounding=ROUND_DOWN)
+  except Exception: return str(v)
+  t=format(q,"f")
+  return t.rstrip("0").rstrip(".") if "." in t else t
 if not m: print("  none")
-for o in m.values(): print("  sell {} {} at {} {}".format(o.get("max_base_vol"), o.get("base"), o.get("price"), o.get("rel")))'
+for o in m.values(): print("  sell {} {} at {} {}".format(short(o.get("max_base_vol"),8), o.get("base"), short(o.get("price"),8), o.get("rel")))'
     echo "recent swaps:"
     rpc '{"method":"my_recent_swaps","limit":5}' | python3 -I -c '
 import json,sys
