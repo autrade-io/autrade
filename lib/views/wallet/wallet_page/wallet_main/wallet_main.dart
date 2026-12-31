@@ -4,6 +4,8 @@ import 'package:app_theme/app_theme.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:web_dex/shared/widgets/autrade_logo.dart';
+import 'package:web_dex/views/autrade_info/info_page_parts.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:komodo_defi_sdk/komodo_defi_sdk.dart';
 import 'package:komodo_defi_types/komodo_defi_types.dart';
@@ -149,8 +151,10 @@ class _WalletMainState extends State<WalletMain> with TickerProviderStateMixin {
         return ZhtlcConfigurationHandler(
           child: PageLayout(
             noBackground: true,
+            // AuTrade: the gold title below names the page, so this phone
+            // header keeps only its Connect wallet button.
             header: (isMobile && !isLoggedIn)
-                ? PageHeader(title: LocaleKeys.wallet.tr())
+                ? const PageHeader(title: '')
                 : null,
             padding: EdgeInsets.zero,
             // Removed page padding here
@@ -165,10 +169,21 @@ class _WalletMainState extends State<WalletMain> with TickerProviderStateMixin {
                     key: const Key('wallet-page-scroll-view'),
                     controller: _scrollController,
                     slivers: [
-                      // Add a SizedBox at the top of the sliver list for spacing
+                      // AuTrade: the page title in the site's gold style.
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          key: const Key('wallet-page-title'),
+                          padding: EdgeInsets.only(
+                            top: isMobile ? 4 : 20,
+                            bottom: 10,
+                          ),
+                          child: AuTitleBar(
+                            title: LocaleKeys.wallet.tr(),
+                            compact: true,
+                          ),
+                        ),
+                      ),
                       if (isLoggedIn) ...[
-                        if (!isMobile)
-                          const SliverToBoxAdapter(child: SizedBox(height: 32)),
                         // AuTrade: a phone has no top bar, so the wallet's
                         // name goes here.
                         if (isMobile)
@@ -179,13 +194,41 @@ class _WalletMainState extends State<WalletMain> with TickerProviderStateMixin {
                         ),
                         const SliverToBoxAdapter(child: Gap(16)),
                         SliverToBoxAdapter(
-                          child: WalletOverview(
-                            key: const Key('wallet-overview'),
-                            onPortfolioGrowthPressed: () =>
-                                _tabController.animateTo(1),
-                            onPortfolioProfitLossPressed: () =>
-                                _tabController.animateTo(2),
-                            onAssetsPressed: () => _tabController.animateTo(0),
+                          // AuTrade: a soft gold frame around the balance
+                          // cards, as on the landing page. Only the look.
+                          child: Container(
+                            key: const Key('wallet-overview-frame'),
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: autradeGold.withValues(alpha: 0.35),
+                              ),
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  autradeGold.withValues(alpha: 0.08),
+                                  Theme.of(context).colorScheme.surface,
+                                ],
+                              ),
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: Color(0x0F000000),
+                                  blurRadius: 14,
+                                  offset: Offset(0, 5),
+                                ),
+                              ],
+                            ),
+                            child: WalletOverview(
+                              key: const Key('wallet-overview'),
+                              onPortfolioGrowthPressed: () =>
+                                  _tabController.animateTo(1),
+                              onPortfolioProfitLossPressed: () =>
+                                  _tabController.animateTo(2),
+                              onAssetsPressed: () =>
+                                  _tabController.animateTo(0),
+                            ),
                           ),
                         ),
                         const SliverToBoxAdapter(child: Gap(24)),

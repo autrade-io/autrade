@@ -118,6 +118,7 @@ void main() {
     testRealSwaps();
     testFixList1231();
     testPageScroll();
+    testWorkPageTitles();
     testLicensesPage();
     testHelpPageNoFullLink();
     testOfficialBuild();

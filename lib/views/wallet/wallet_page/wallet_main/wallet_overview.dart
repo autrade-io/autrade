@@ -29,6 +29,13 @@ import 'package:web_dex/views/wallet/wallet_page/wallet_main/balance_summary_wid
 // - All-time Investment: Uses AssetOverviewBloc.totalInvestment
 // - All-time Profit: Uses AssetOverviewBloc.profitAmount and profitIncreasePercentage
 
+/// AuTrade: shows the "All-time investment" and "All-time profit" cards.
+/// Both come from the wallet's transaction history, and ETH/USDC history is
+/// off (it came from a Gleec server, which AuTrade does not use), so they
+/// would always show $0. Set to true to bring both cards back; nothing else
+/// changes.
+const bool autradeShowHistoryCards = false;
+
 class WalletOverview extends StatefulWidget {
   const WalletOverview({
     super.key,
@@ -182,81 +189,84 @@ class _WalletOverviewState extends State<WalletOverview> {
                   : null,
             ),
           ],
-          StatisticCard(
-            key: const Key('overview-all-time-investment'),
-            caption: SizedBox(
-              height: _desktopCaptionHeight,
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(LocaleKeys.allTimeInvestment.tr()),
+          // AuTrade: hidden for now, see [autradeShowHistoryCards].
+          if (autradeShowHistoryCards) ...[
+            StatisticCard(
+              key: const Key('overview-all-time-investment'),
+              caption: SizedBox(
+                height: _desktopCaptionHeight,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(LocaleKeys.allTimeInvestment.tr()),
+                ),
+              ),
+              value: totalBalance != null
+                  ? (stateWithData?.totalInvestment.value)
+                  : null,
+              valueText: hideBalances && totalBalance != null
+                  ? '\$$maskedBalanceText'
+                  : null,
+              onTap: widget.onPortfolioGrowthPressed,
+              onLongPress:
+                  totalBalance != null && stateWithData != null && !hideBalances
+                  ? () {
+                      final formattedValue = NumberFormat.currency(
+                        symbol: '\$',
+                      ).format(stateWithData.totalInvestment.value);
+                      copyToClipBoard(context, formattedValue);
+                    }
+                  : null,
+              trendWidget: ActionChip(
+                avatar: Icon(Icons.pie_chart, size: 16),
+                onPressed: widget.onAssetsPressed,
+                visualDensity: const VisualDensity(vertical: -4),
+                label: Text(
+                  LocaleKeys.assetNumber.plural(assetCount),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
             ),
-            value: totalBalance != null
-                ? (stateWithData?.totalInvestment.value)
-                : null,
-            valueText: hideBalances && totalBalance != null
-                ? '\$$maskedBalanceText'
-                : null,
-            onTap: widget.onPortfolioGrowthPressed,
-            onLongPress:
-                totalBalance != null && stateWithData != null && !hideBalances
-                ? () {
-                    final formattedValue = NumberFormat.currency(
-                      symbol: '\$',
-                    ).format(stateWithData.totalInvestment.value);
-                    copyToClipBoard(context, formattedValue);
-                  }
-                : null,
-            trendWidget: ActionChip(
-              avatar: Icon(Icons.pie_chart, size: 16),
-              onPressed: widget.onAssetsPressed,
-              visualDensity: const VisualDensity(vertical: -4),
-              label: Text(
-                LocaleKeys.assetNumber.plural(assetCount),
-                style: Theme.of(context).textTheme.bodySmall,
+            StatisticCard(
+              key: const Key('overview-all-time-profit'),
+              caption: SizedBox(
+                height: _desktopCaptionHeight,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(LocaleKeys.allTimeProfit.tr()),
+                ),
               ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
+              value: totalBalance != null
+                  ? (stateWithData?.profitAmount.value)
+                  : null,
+              valueText: hideBalances && totalBalance != null
+                  ? '\$$maskedBalanceText'
+                  : null,
+              onTap: widget.onPortfolioProfitLossPressed,
+              onLongPress:
+                  totalBalance != null && stateWithData != null && !hideBalances
+                  ? () {
+                      final formattedValue = NumberFormat.currency(
+                        symbol: '\$',
+                      ).format(stateWithData.profitAmount.value);
+                      copyToClipBoard(context, formattedValue);
+                    }
+                  : null,
+              trendWidget:
+                  totalBalance != null && stateWithData != null && !hideBalances
+                  ? TrendPercentageText(
+                      percentage: stateWithData.profitIncreasePercentage,
+                      upColor: themeCustom.increaseColor,
+                      downColor: themeCustom.decreaseColor,
+                      // Show the total profit amount as the value
+                      value: stateWithData.profitAmount.value,
+                      valueFormatter: NumberFormat.currency(symbol: '\$').format,
+                    )
+                  : null,
             ),
-          ),
-          StatisticCard(
-            key: const Key('overview-all-time-profit'),
-            caption: SizedBox(
-              height: _desktopCaptionHeight,
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(LocaleKeys.allTimeProfit.tr()),
-              ),
-            ),
-            value: totalBalance != null
-                ? (stateWithData?.profitAmount.value)
-                : null,
-            valueText: hideBalances && totalBalance != null
-                ? '\$$maskedBalanceText'
-                : null,
-            onTap: widget.onPortfolioProfitLossPressed,
-            onLongPress:
-                totalBalance != null && stateWithData != null && !hideBalances
-                ? () {
-                    final formattedValue = NumberFormat.currency(
-                      symbol: '\$',
-                    ).format(stateWithData.profitAmount.value);
-                    copyToClipBoard(context, formattedValue);
-                  }
-                : null,
-            trendWidget:
-                totalBalance != null && stateWithData != null && !hideBalances
-                ? TrendPercentageText(
-                    percentage: stateWithData.profitIncreasePercentage,
-                    upColor: themeCustom.increaseColor,
-                    downColor: themeCustom.decreaseColor,
-                    // Show the total profit amount as the value
-                    value: stateWithData.profitAmount.value,
-                    valueFormatter: NumberFormat.currency(symbol: '\$').format,
-                  )
-                : null,
-          ),
+          ],
         ];
 
         if (isMobile) {
@@ -362,28 +372,32 @@ class _StatisticsCarouselState extends State<StatisticsCarousel> {
             },
           ),
         ),
-        const SizedBox(height: 16),
-        // Page indicators
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: List.generate(
-            widget.cards.length,
-            (index) => Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4.0),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 300),
-                height: 8,
-                width: _currentPage == index ? 24 : 8,
-                decoration: BoxDecoration(
-                  color: _currentPage == index
-                      ? Theme.of(context).colorScheme.primary
-                      : Theme.of(context).colorScheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(4),
+        // AuTrade: with a single card there is nothing to swipe to, so no
+        // page dots.
+        if (widget.cards.length > 1) ...[
+          const SizedBox(height: 16),
+          // Page indicators
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: List.generate(
+              widget.cards.length,
+              (index) => Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
+                  height: 8,
+                  width: _currentPage == index ? 24 : 8,
+                  decoration: BoxDecoration(
+                    color: _currentPage == index
+                        ? Theme.of(context).colorScheme.primary
+                        : Theme.of(context).colorScheme.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
                 ),
               ),
             ),
           ),
-        ),
+        ],
       ],
     );
   }
