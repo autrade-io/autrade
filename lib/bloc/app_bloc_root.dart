@@ -68,6 +68,7 @@ import 'package:web_dex/services/platform_web_api/platform_web_api.dart';
 import 'package:web_dex/shared/utils/debug_utils.dart';
 import 'package:web_dex/shared/utils/ipfs_gateway_manager.dart';
 import 'package:web_dex/shared/utils/utils.dart';
+import 'package:web_dex/shared/ui/autrade_scroll_behavior.dart';
 import 'package:web_dex/services/swap_leave_guard/swap_leave_guard.dart';
 
 class AppBlocRoot extends StatelessWidget {
@@ -346,6 +347,8 @@ class _MyAppViewState extends State<_MyAppView> {
   Widget build(BuildContext context) {
     return MaterialApp.router(
       onGenerateTitle: (_) => appTitle,
+      // AuTrade: room for the gold scrollbar beside the cards (narrow window).
+      scrollBehavior: const AuTradeScrollBehavior(),
       themeMode: context.select(
         (SettingsBloc settingsBloc) => settingsBloc.state.themeMode,
       ),
