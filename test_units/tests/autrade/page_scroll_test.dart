@@ -284,6 +284,54 @@ void testWorkPageTitles() {
       },
     );
 
+    test(
+      "each coin's page hides Growth and Profit & Loss with the same switch "
+      '(Jan 1)',
+      () {
+        final src = _read(
+          'lib/views/wallet/coin_details/coin_details_info/coin_details_info.dart',
+        );
+        // Both places (desktop and phone) put the chart tabs behind it.
+        final uses = '_CoinDetailsMarketMetricsTabBar(coin: coin),';
+        expect(uses.allMatches(src).length, 2);
+        var from = 0;
+        for (var i = 0; i < 2; i++) {
+          final use = src.indexOf(uses, from);
+          final gate = src.lastIndexOf('if (autradeShowHistoryCards) ...[', use);
+          expect(gate, greaterThan(0));
+          expect(use - gate, lessThan(120), reason: 'use $i');
+          from = use + 1;
+        }
+        // Nothing is loaded for the hidden charts.
+        final init = src.indexOf('void initState()');
+        final stop = src.indexOf('if (!autradeShowHistoryCards) return;', init);
+        expect(stop, greaterThan(init));
+        expect(stop, lessThan(src.indexOf('PortfolioGrowthLoadRequested(')));
+        expect(
+          stop,
+          lessThan(src.indexOf('ProfitLossPortfolioChartLoadRequested(')),
+        );
+      },
+    );
+
+    test(
+      'a visitor keeps the Statistics tab: it shows market prices, not '
+      'wallet history',
+      () {
+        final wallet = _read(
+          'lib/views/wallet/wallet_page/wallet_main/wallet_main.dart',
+        );
+        expect(wallet, contains('Tab(text: LocaleKeys.statistics.tr())'));
+        expect(wallet, contains('child: PriceChartPage(),'));
+        final bloc = _read(
+          'lib/bloc/cex_market_data/price_chart/price_chart_bloc.dart',
+        );
+        expect(bloc, contains('_sdk.marketData.fiatPriceHistory('));
+        expect(bloc, isNot(contains('PortfolioGrowth')));
+        expect(bloc, isNot(contains('ProfitLoss')));
+      },
+    );
+
     testWidgets('one card on a phone shows no page dots', (tester) async {
       Future<int> dots(int cards) async {
         await tester.pumpWidget(
