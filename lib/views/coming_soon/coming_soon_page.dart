@@ -61,11 +61,16 @@ class _ComingSoonPageState extends State<ComingSoonPage> {
                   // works and Fees (a gold line on each side).
                   if (title != null) AuTitleBar(title: title),
                   const SizedBox(height: 8),
+                  // AuTrade: the page's body text colour (dark on light, light
+                  // on dark), so it does not read as a second gold title.
+                  // (colorScheme.onSurface is the page background in this
+                  // theme, so it is not used here.)
                   Text(
                     LocaleKeys.comingSoon.tr(),
+                    key: const Key('coming-soon-label'),
                     textAlign: TextAlign.center,
                     style: theme.textTheme.headlineSmall?.copyWith(
-                      color: const Color(0xFFC9A227),
+                      color: theme.textTheme.bodyMedium?.color,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
