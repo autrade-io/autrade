@@ -255,16 +255,19 @@ class _DesktopContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(top: 16),
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(18.0),
-      ),
-      child: DexScrollbar(
-        scrollController: scrollController,
-        isMobile: isMobile,
+    // AuTrade: the scrollbar wraps the white card, so its gold bar runs
+    // beside the card and not inside it, as on the Swap page.
+    return DexScrollbar(
+      scrollController: scrollController,
+      isMobile: isMobile,
+      child: Container(
+        key: const Key('coin-details-desktop-card'),
+        margin: const EdgeInsets.only(top: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(
+          color: Theme.of(context).cardColor,
+          borderRadius: BorderRadius.circular(18.0),
+        ),
         child: CustomScrollView(
           controller: scrollController,
           slivers: <Widget>[

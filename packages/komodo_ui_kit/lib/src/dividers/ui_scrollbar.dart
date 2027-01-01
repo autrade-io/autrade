@@ -95,8 +95,11 @@ class DexScrollbarState extends State<DexScrollbar> {
         onNotification: _onScrollMetricsChanged,
         child: ScrollConfiguration(
           behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+          // AuTrade: keep the gap on the scrollbar's side. The bar sits at
+          // the end edge (the left in Hebrew and Arabic), so a fixed right
+          // padding left the content under the bar in those languages.
           child: Padding(
-            padding: EdgeInsets.only(right: rightPadding),
+            padding: EdgeInsetsDirectional.only(end: rightPadding),
             child: widget.child,
           ),
         ),
