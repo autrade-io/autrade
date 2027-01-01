@@ -36,6 +36,8 @@ import 'package:web_dex/views/common/page_header/disable_coin_button.dart';
 import 'package:web_dex/views/common/page_header/page_header.dart';
 import 'package:web_dex/views/common/pages/page_layout.dart';
 import 'package:web_dex/views/wallet/coin_details/coin_details_info/charts/portfolio_growth_chart.dart';
+import 'package:web_dex/views/wallet/wallet_page/wallet_main/wallet_overview.dart'
+    show autradeShowHistoryCards;
 import 'package:web_dex/views/wallet/coin_details/coin_details_info/charts/portfolio_profit_loss_chart.dart';
 import 'package:web_dex/views/wallet/coin_details/coin_details_info/coin_addresses.dart';
 import 'package:web_dex/views/wallet/coin_details/coin_details_info/coin_details_balance_confirmation_controller.dart';
@@ -78,6 +80,9 @@ class _CoinDetailsInfoState extends State<CoinDetailsInfo>
   @override
   void initState() {
     super.initState();
+    // AuTrade: the Growth and Profit & Loss charts are hidden, so there is
+    // nothing to load for them (see [autradeShowHistoryCards]).
+    if (!autradeShowHistoryCards) return;
     const selectedDurationInitial = Duration(hours: 1);
 
     context.read<PortfolioGrowthBloc>().add(
@@ -351,8 +356,12 @@ class _DesktopCoinDetails extends StatelessWidget {
             onShowTransactions: onShowTransactions,
             onShowAddresses: onShowAddresses,
           ),
-          const Gap(16),
-          _CoinDetailsMarketMetricsTabBar(coin: coin),
+          // AuTrade: Growth and Profit & Loss need trade history that phase A
+          // does not keep; hidden with the wallet page's history cards.
+          if (autradeShowHistoryCards) ...[
+            const Gap(16),
+            _CoinDetailsMarketMetricsTabBar(coin: coin),
+          ],
         ],
       ),
     );
@@ -473,8 +482,11 @@ class _CoinDetailsInfoHeader extends StatelessWidget {
             onShowTransactions: onShowTransactions,
             onShowAddresses: onShowAddresses,
           ),
-          const SizedBox(height: 12),
-          _CoinDetailsMarketMetricsTabBar(coin: coin),
+          // AuTrade: hidden for now, see [autradeShowHistoryCards].
+          if (autradeShowHistoryCards) ...[
+            const SizedBox(height: 12),
+            _CoinDetailsMarketMetricsTabBar(coin: coin),
+          ],
         ],
       ),
     );
