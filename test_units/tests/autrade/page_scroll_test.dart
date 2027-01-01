@@ -5,6 +5,7 @@ import 'package:feedback/feedback.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:komodo_ui_kit/komodo_ui_kit.dart';
 import 'package:web_dex/services/feedback/feedback_edge_hit_fix.dart';
 import 'package:web_dex/views/autrade_info/info_page_parts.dart';
 import 'package:web_dex/views/wallet/wallet_page/wallet_main/wallet_overview.dart';
@@ -331,6 +332,63 @@ void testWorkPageTitles() {
         expect(bloc, isNot(contains('ProfitLoss')));
       },
     );
+
+    // Jan 1 (0.2.1): in Hebrew the scrollbar's gold bar sat on top of the
+    // Wallet cards. The gap now goes on the bar's side in both directions.
+    for (final dir in [TextDirection.ltr, TextDirection.rtl]) {
+      testWidgets('the scrollbar keeps its gap on its own side ($dir)', (
+        tester,
+      ) async {
+        final controller = ScrollController();
+        addTearDown(controller.dispose);
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Directionality(
+              textDirection: dir,
+              child: Center(
+                child: SizedBox(
+                width: 400,
+                height: 300,
+                child: DexScrollbar(
+                  scrollController: controller,
+                  child: ListView(
+                    controller: controller,
+                    children: [
+                      Container(
+                        key: const Key('scroll-content'),
+                        height: 1000,
+                      ),
+                    ],
+                  ),
+                ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        final box = tester.getRect(find.byType(DexScrollbar));
+        final rect = tester.getRect(find.byKey(const Key('scroll-content')));
+        if (dir == TextDirection.rtl) {
+          expect(rect.left - box.left, 10, reason: 'gap on the left, by the bar');
+          expect(rect.right, box.right);
+        } else {
+          expect(rect.left, box.left);
+          expect(box.right - rect.right, 10, reason: 'gap on the right, by the bar');
+        }
+      });
+    }
+
+    test("the coin page's scrollbar runs beside its card, not inside", () {
+      final src = _read(
+        'lib/views/wallet/coin_details/coin_details_info/coin_details_info.dart',
+      );
+      final bar = src.indexOf('return DexScrollbar(');
+      final card = src.indexOf("key: const Key('coin-details-desktop-card')");
+      expect(bar, greaterThan(0));
+      expect(card, greaterThan(bar));
+      expect(card - bar, lessThan(200));
+    });
 
     testWidgets('one card on a phone shows no page dots', (tester) async {
       Future<int> dots(int cards) async {
