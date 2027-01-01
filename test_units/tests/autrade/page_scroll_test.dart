@@ -237,6 +237,53 @@ void testWorkPageTitles() {
       },
     );
 
+    test(
+      'the Portfolio Growth and Profit & Loss tabs are hidden by the same '
+      'switch (Jan 1)',
+      () {
+        final src = _read(
+          'lib/views/wallet/wallet_page/wallet_main/wallet_main.dart',
+        );
+        // A connected wallet has one tab (assets) while the switch is off,
+        // and three when it is on; a visitor keeps assets + statistics.
+        expect(
+          src,
+          contains('authenticated ? (autradeShowHistoryCards ? 3 : 1) : 2'),
+        );
+        expect('_tabCount(authenticated)'.allMatches(src).length, 2);
+        // Both tab labels sit behind the switch.
+        final gate = src.indexOf('else if (autradeShowHistoryCards) ...[');
+        expect(gate, greaterThan(0));
+        expect(
+          src.indexOf('LocaleKeys.portfolioGrowth.tr()'),
+          greaterThan(gate),
+        );
+        expect(src.indexOf('LocaleKeys.profitAndLoss.tr()'), greaterThan(gate));
+        // With a single tab there is no tab bar at all.
+        final bar = src.indexOf('SliverPersistentHeader(');
+        expect(
+          src.lastIndexOf('if (_tabController.length > 1)', bar),
+          greaterThan(bar - 120),
+        );
+        // No tap can jump to a tab that is not shown.
+        expect('_tabController.animateTo('.allMatches(src).length, 1);
+        expect(
+          src,
+          contains(
+            'if (index < _tabController.length) '
+            '_tabController.animateTo(index);',
+          ),
+        );
+        expect(src, contains('onPortfolioGrowthPressed: () => _goToTab(1)'));
+        expect(
+          src,
+          contains('onPortfolioProfitLossPressed: () => _goToTab(2)'),
+        );
+        // Switching wallet or logging out starts again on the first tab.
+        expect(src, contains('_activeTabIndex = 0;'));
+      },
+    );
+
     testWidgets('one card on a phone shows no page dots', (tester) async {
       Future<int> dots(int cards) async {
         await tester.pumpWidget(

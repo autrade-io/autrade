@@ -75,8 +75,18 @@ class _WalletMainState extends State<WalletMain> with TickerProviderStateMixin {
   late final Stopwatch _walletListStopwatch;
   bool _walletHalfLogged = false;
 
+  /// AuTrade: how many wallet tabs to show. With the history cards hidden
+  /// ([autradeShowHistoryCards]), a connected wallet shows only its assets.
+  int _tabCount(bool authenticated) =>
+      authenticated ? (autradeShowHistoryCards ? 3 : 1) : 2;
+
+  /// AuTrade: switch tab only when that tab is shown.
+  void _goToTab(int index) {
+    if (index < _tabController.length) _tabController.animateTo(index);
+  }
+
   void _initTabController(bool authenticated) {
-    _tabController = TabController(length: authenticated ? 3 : 2, vsync: this)
+    _tabController = TabController(length: _tabCount(authenticated), vsync: this)
       ..addListener(() {
         if (_activeTabIndex != _tabController.index) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -87,9 +97,10 @@ class _WalletMainState extends State<WalletMain> with TickerProviderStateMixin {
   }
 
   void _updateTabController(bool authenticated) {
-    final newLength = authenticated ? 3 : 2;
+    final newLength = _tabCount(authenticated);
     if (_tabController.length != newLength) {
       _tabController.dispose();
+      _activeTabIndex = 0;
       _initTabController(authenticated);
     }
   }
@@ -222,12 +233,9 @@ class _WalletMainState extends State<WalletMain> with TickerProviderStateMixin {
                             ),
                             child: WalletOverview(
                               key: const Key('wallet-overview'),
-                              onPortfolioGrowthPressed: () =>
-                                  _tabController.animateTo(1),
-                              onPortfolioProfitLossPressed: () =>
-                                  _tabController.animateTo(2),
-                              onAssetsPressed: () =>
-                                  _tabController.animateTo(0),
+                              onPortfolioGrowthPressed: () => _goToTab(1),
+                              onPortfolioProfitLossPressed: () => _goToTab(2),
+                              onAssetsPressed: () => _goToTab(0),
                             ),
                           ),
                         ),
@@ -239,6 +247,8 @@ class _WalletMainState extends State<WalletMain> with TickerProviderStateMixin {
                           const SliverToBoxAdapter(child: Gap(16)),
                         ],
                       ],
+                      // AuTrade: no tab bar when only the assets tab is left.
+                      if (_tabController.length > 1)
                       SliverPersistentHeader(
                         pinned: true,
                         delegate: _SliverTabBarDelegate(
@@ -252,12 +262,12 @@ class _WalletMainState extends State<WalletMain> with TickerProviderStateMixin {
                                 : null,
                             tabs: [
                               Tab(text: LocaleKeys.assets.tr()),
-                              if (isLoggedIn)
-                                Tab(text: LocaleKeys.portfolioGrowth.tr())
-                              else
-                                Tab(text: LocaleKeys.statistics.tr()),
-                              if (isLoggedIn)
+                              if (!isLoggedIn)
+                                Tab(text: LocaleKeys.statistics.tr())
+                              else if (autradeShowHistoryCards) ...[
+                                Tab(text: LocaleKeys.portfolioGrowth.tr()),
                                 Tab(text: LocaleKeys.profitAndLoss.tr()),
+                              ],
                             ],
                           ),
                         ),
@@ -357,7 +367,7 @@ class _WalletMainState extends State<WalletMain> with TickerProviderStateMixin {
     context.read<PriceChartBloc>().add(
       PriceChartStarted(symbols: [assetId.symbol.configSymbol], period: period),
     );
-    _tabController.animateTo(1);
+    _goToTab(1);
   }
 
   List<Widget> _buildTabSlivers(AuthorizeMode mode) {

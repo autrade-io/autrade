@@ -5,6 +5,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:app_theme/app_theme.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -64,6 +65,7 @@ Future<void> _pump(
   Widget child, {
   String lang = 'en',
   Size size = const Size(390, 1400),
+  ThemeData? themeData,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -82,6 +84,7 @@ Future<void> _pump(
       assetLoader: const _FileAssetLoader(),
       child: Builder(
         builder: (context) => MaterialApp(
+          theme: themeData,
           locale: context.locale,
           supportedLocales: context.supportedLocales,
           localizationsDelegates: context.localizationDelegates,
@@ -131,6 +134,28 @@ void testTitlesAndLanguageRow() {
     );
     expect(find.byKey(const Key('fiat-explanation')), findsOneWidget);
   });
+
+  // Jan 1: the "coming soon" word under the gold Buy / Sell title is plain
+  // text colour (dark on light, light on dark), not a second gold line.
+  for (final dark in [false, true]) {
+    testWidgets('Buy / Sell: "coming soon" is plain text colour '
+        '(${dark ? 'dark' : 'light'} mode)', (tester) async {
+      final t = dark ? theme.global.dark : theme.global.light;
+      await _pump(
+        tester,
+        const ComingSoonPage(title: 'Buy / Sell', explainFiat: true),
+        themeData: t,
+      );
+      final label = tester.widget<Text>(
+        find.byKey(const Key('coming-soon-label')),
+      );
+      final color = label.style?.color;
+      expect(color, t.textTheme.bodyMedium!.color);
+      expect(color, isNot(const Color(0xFFC9A227)));
+      // Dark text on the light page, light text on the dark page.
+      expect(color!.computeLuminance() < 0.5, !dark);
+    });
+  }
 
   testWidgets('a coming-soon page without a title has no title bar', (
     tester,
