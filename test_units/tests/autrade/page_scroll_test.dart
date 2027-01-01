@@ -2,11 +2,13 @@
 import 'dart:io';
 
 import 'package:feedback/feedback.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:komodo_ui_kit/komodo_ui_kit.dart';
 import 'package:web_dex/services/feedback/feedback_edge_hit_fix.dart';
+import 'package:web_dex/shared/ui/autrade_scroll_behavior.dart';
 import 'package:web_dex/views/autrade_info/info_page_parts.dart';
 import 'package:web_dex/views/wallet/wallet_page/wallet_main/wallet_overview.dart';
 import 'package:web_dex/views/dex/simple/form/common/dex_form_columns.dart';
@@ -378,6 +380,95 @@ void testWorkPageTitles() {
         }
       });
     }
+
+    // Jan 1 (0.2.1): in a narrow desktop window the pages' cards reach the
+    // edge, and the bar Flutter adds sat on them. The app's scroll behavior
+    // keeps a gap on the bar's side wherever Flutter draws a bar.
+    Future<(Rect, Rect)> pumpList(
+      WidgetTester tester,
+      TextDirection dir, {
+      Axis axis = Axis.vertical,
+    }) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          scrollBehavior: const AuTradeScrollBehavior(),
+          home: Directionality(
+            textDirection: dir,
+            child: Center(
+              child: SizedBox(
+                width: 390,
+                height: 300,
+                child: ListView(
+                  key: const Key('narrow-list'),
+                  scrollDirection: axis,
+                  children: [
+                    SizedBox(
+                      key: const Key('narrow-card'),
+                      width: 2000,
+                      height: 2000,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      return (
+        tester.getRect(find.byKey(const Key('narrow-list'))),
+        tester.getRect(find.byKey(const Key('narrow-card'))),
+      );
+    }
+
+    for (final dir in [TextDirection.rtl, TextDirection.ltr]) {
+      testWidgets('narrow desktop window: cards keep clear of the bar ($dir)', (
+        tester,
+      ) async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+        try {
+          final (list, card) = await pumpList(tester, dir);
+          if (dir == TextDirection.rtl) {
+            expect(card.left - list.left, AuTradeScrollBehavior.barGap);
+          } else {
+            expect(list.right - card.right, AuTradeScrollBehavior.barGap);
+          }
+          expect(find.byType(Scrollbar), findsOneWidget);
+        } finally {
+          debugDefaultTargetPlatformOverride = null;
+        }
+      });
+    }
+
+    testWidgets('a phone gets no bar and no gap; sideways lists no gap', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      try {
+        final (list, card) = await pumpList(tester, TextDirection.rtl);
+        expect(card.left, list.left);
+        expect(card.right, list.right);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      try {
+        final (list, card) = await pumpList(
+          tester,
+          TextDirection.rtl,
+          axis: Axis.horizontal,
+        );
+        expect(card.top, list.top);
+        expect(card.bottom, list.bottom);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+
+    test('the app uses the AuTrade scroll behavior', () {
+      final src = _read('lib/bloc/app_bloc_root.dart');
+      expect(src, contains('scrollBehavior: const AuTradeScrollBehavior(),'));
+    });
 
     test("the coin page's scrollbar runs beside its card, not inside", () {
       final src = _read(
