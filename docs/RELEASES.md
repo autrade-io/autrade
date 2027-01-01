@@ -12,6 +12,23 @@ Every official release has:
 The release key's public part is at https://autrade.io/release-key.txt. Only
 the release key holder has the private part. It is never on a server.
 
+## Release names
+
+From 2027 a release is named by its year, month and day, and a letter for
+each release that day: `2027-0101b`, with the tag `v2027-0101b`. The same name
+is the version in releases.json. The releases before 2027 were all in 2026 and
+have no year in their names (`v1230b`, `v1231d`).
+
+The app's version number, shown in Settings, moves on its own:
+
+- `0.2.0`: 2027-0101, the first release of 2027 (`0.1.0` before it).
+- `0.3.0`: when BTC trading is turned on.
+- A last number above 0, such as `0.2.1`: a small fix only.
+- `1.0.0`: when phase A is complete.
+
+`tools/release/release-name.sh sort` lists names oldest first, old and new
+together, and `tools/release/release-name.sh check NAME` checks a new name.
+
 ## Check a release
 
 Linux or macOS:

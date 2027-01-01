@@ -106,6 +106,29 @@ void testOfficialBuild() {
       expect(parseReleases('{"other":[]}'), isEmpty);
     });
 
+    // Jan 1: release names carry the year from 2027 (2027-0101b), so a
+    // January name sorts before December's as plain text. The check goes by
+    // commit only, so the names and their order never matter.
+    test('names with or without the year, in any order, match by commit', () {
+      const dec = '7c7b466dd6617249a5d01785f8f0756948c7cef7';
+      const jan = '02f6b48baae51552845f86293c78a3fdd66050b3';
+      for (final body in [
+        '{"releases":[{"commit":"$dec","version":"1231d"},'
+            '{"commit":"$jan","version":"2027-0101b"}]}',
+        '{"releases":[{"commit":"$jan","version":"2027-0101b"},'
+            '{"commit":"$dec","version":"1231d"}]}',
+      ]) {
+        final l = parseReleases(body);
+        expect(l, {dec, jan});
+        for (final c in [dec, jan]) {
+          expect(
+            officialBuildStatus(host: 'autrade.io', commit: c, listed: l),
+            OfficialBuildStatus.official,
+          );
+        }
+      }
+    });
+
     test(
       'the list is read from autrade.io only, and failures give null',
       () async {
