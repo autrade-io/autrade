@@ -333,7 +333,10 @@ void testTradingStatus() {
 
   test('AuTrade has its own version number', () {
     final pubspec = File('pubspec.yaml').readAsStringSync();
-    expect(pubspec, contains('\nversion: 0.1.0+'));
+    // 0.2.0 from the 2027-0101 release (see docs/RELEASES.md).
+    expect(pubspec, contains('\nversion: 0.2.0+2\n'));
+    final doc = File('docs/RELEASES.md').readAsStringSync();
+    expect(doc, contains('`0.2.0`'));
   });
 
   // Expected values are the Hebrew labels, written as escapes.
